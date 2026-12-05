@@ -1,0 +1,77 @@
+{
+  "schema": "sdr8266-iqest-command-accept-timing-plan-v1",
+  "experiment": "IQEST-COMMAND-ACCEPT-TIMING-001",
+  "revision": 1,
+  "claim_class": "PREREGISTERED-PHYSICAL-METHOD",
+  "question": "With no controlled TX source commanded, does the v0.2.2 receiver expose an early command-accept receipt, wire-consistent receiver-local CCOUNT timing, and bounded finite raw-register capture across 12 sequential captures?",
+  "purpose": "Prospectively qualify the new command-accept event and acquisition/transfer path after the separate R5 experiment stopped at 218.787 ms from CAPTURE write to post-acquisition RX_BEGIN. This experiment does not retry, score, or reinterpret any R5 row.",
+  "roles": {
+    "Board A": "left idle control, rawburst 0.1.3 at 80 MHz / 115200 baud, radio off",
+    "Board B": "middle source held on TX fixed 0.1.18 at 80 MHz / 115200 baud, exact gate-off response TG 0 0 0 0, radio off; the runner issues no Board B command",
+    "Board C": "right receiver, rxrawreg160accept 0.2.2-rawreg at 160 MHz / 115200 baud"
+  },
+  "receiver_profile": {
+    "channel": 1,
+    "sample_count": 64,
+    "window_k": 11,
+    "decimation": 16,
+    "gain_profile": "sp8esa-rf0-vga0",
+    "pll_offset_units": 0,
+    "capture_command": "RX CAPTURE_RAWREG 1 64 11 16",
+    "captures": 12,
+    "ordering": "sequential capture-01 through capture-12; stop at first failed gate; no retries",
+    "transfer_timeout_s": 5.0,
+    "header_deadline_s": 10.0,
+    "serial_baud": 115200,
+    "cpu_setting_mhz": 160
+  },
+  "stimulus_and_controls": {
+    "controlled_source": "none; Board B remains on the pinned TX 0.1.18 image and gate-off; no ARM, START, profile, or TX command is issued",
+    "ambient_rf": "unclassified",
+    "Board_A": "remains idle and radio off",
+    "geometry_changes": false,
+    "geometry": "three ceiling-mounted boards, 31 cm adjacent antenna-centre spacing, 29 cm PCB edge gap, aligned antenna traces and boards facing down; reported steel rail and parallel high-current cable remain unmeasured environmental covariates",
+    "randomization": "none; one fixed, sequential receiver profile"
+  },
+  "per_capture_gates": {
+    "identity_and_off": "Fresh A/B/C preflight must identify A rawburst 0.1.3/off, B TX fixed 0.1.18/off with exact TG 0 0 0 0 and shutdown predicates, and C raw-register 0.2.2/off before the first capture; repeat the all-board check after the last attempted row.",
+    "command_accept": "The complete RX_ACCEPT_RAWREG line must be received within 200000000 ns from the host perf_counter_ns timestamp immediately before the serial write; the receipt labels this host API/read interval and does not call it a wire time.",
+    "post_acquisition_header": "RX_BEGIN_RAWREG must be completely received no later than the existing 10 s request deadline. Its CCOUNT must equal the early ACK CCOUNT.",
+    "payload_transfer": "All finite frames must be delivered within the fixed 5 s transfer deadline beginning after the RX_BEGIN_RAWREG header is parsed.",
+    "integrity": "Require exact 64 IQ outputs, 1024 raw IQ_EST register records, expected E4 stride/count, all frame counts and CRCs, zero sequence gaps/drops, exact wire hash, RX_END radio=off and radio-off before serial payload transfer.",
+    "transform": "Capture-time raw-register application-transform replay and independent saved-wire replay must both PASS and agree.",
+    "receiver_clock": "Independently recompute all 63 valid positive modular IQ CCOUNT intervals from the saved wire. Require the receiver-local command-accept-to-first-IQ difference to be positive, less than 2^31 cycles and at most 0.010 s when divided by the firmware-reported 160 MHz CPU setting; require the 63-interval capture span to be positive and at most 0.100 s. These are CPU-cycle-derived application intervals, not RF sample-clock measurements.",
+    "source_state": "No source command is sent. The final A/B/C preflight must independently read all three radios off and Board B TX gate/window stopped."
+  },
+  "stop_criteria": [
+    "Stop after the first profile, identity, radio-off, ACK, header, transfer, integrity, transform, CCOUNT or finalization failure.",
+    "Do not retry or replace an incomplete row. Preserve capture attempt files and all prior completed rows.",
+    "On any ambiguous or failed receiver request, perform the existing bounded RX DISARM/off-readback path and retain its result.",
+    "After the capture batch, restore Board C to its pinned rawburst 0.1.5 image with exact readback and verify A/B/C identity and radio-off state before closing the physical session."
+  ],
+  "interpretation": {
+    "pass": "All 12 sequential source-off captures pass every fixed operational and replay gate and the final restoration/off-state checks pass.",
+    "fail": "A complete measurable ACK interval exceeds 200 ms, an ACK/header or CCOUNT consistency check fails, or a reproducible integrity/transform gate fails.",
+    "inconclusive": "A capture, response, transfer, recovery, or required status check is incomplete or ambiguous without a decisive measured failure.",
+    "not_established": [
+      "controlled-source association or signal detection",
+      "RF/sample-rate or PLL calibration",
+      "meaning of physical IQ_EST words beyond the implemented application transform",
+      "absolute RF power, sensitivity, bandwidth, spectrum, EIRP, or compliance",
+      "causal effects of board spacing, ceiling, steel rail, power cable, USB, or host scheduling"
+    ]
+  },
+  "restoration": {
+    "Board_A": "rawburst 0.1.3, 80 MHz / 115200 baud, radio off",
+    "Board_B": "TX fixed 0.1.18, 80 MHz / 115200 baud, gate off and radio off",
+    "Board_C": "rawburst 0.1.5, 160 MHz / 460800 baud, exact original image readback and radio off",
+    "final_state_receipt": "fresh INFO-only A/B/C identity and radio-off receipt after Board C restoration"
+  },
+  "safety": {
+    "rf_transmission": "NOT_REQUESTED; Board B remains off and receives no command",
+    "custom_tx_enabled": false,
+    "s3_endpoints_opened": false,
+    "hybrid_specimen_used": false,
+    "unique_hardware_ids_in_git": false
+  }
+}

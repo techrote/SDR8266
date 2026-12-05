@@ -1,6 +1,8 @@
 import hashlib
 import json
+import signal
 import struct
+import time
 import unittest
 import sys
 import tempfile
@@ -21,11 +23,14 @@ from sdr8266.iqest_register_model import model_register_words
 from sdr8266.artifacts import append_suffix
 from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
                             IQ_MOMENT_RECORD_DTYPE,
+                            _BufferedSerialReader, _capture_interruption_guard,
                             _read_rx_end, capture_rx, parse_rx_begin,
+                            parse_rx_accept,
                             parse_rx_lowif_begin,
                             parse_rx_prepared,
                             decode_e4_energy_frames, decode_iq_estimator_frames,
                             decode_rx_iq_moment_frames)
+from sdr8266.rxwire import identify_rx
 from sdr8266.rxwire import RAW_REGISTER_RECORD_DTYPE
 from tools.replay_iqest_raw_register_capture import replay_capture
 
@@ -47,6 +52,407 @@ FLASH_PROVENANCE = {
 
 
 class RxWireTests(unittest.TestCase):
+    def test_identify_rx_uses_only_pinned_baud_profiles(self) -> None:
+        class FakeSerial:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args) -> None:
+                pass
+
+        with patch("sdr8266.rxwire.validate_candidate"), patch(
+            "sdr8266.rxwire._connect", return_value=FakeSerial()
+        ) as connect, patch("sdr8266.rxwire._rx_info", return_value={"radio": "off"}):
+            self.assertEqual(identify_rx("COM24", baud=460800), {"radio": "off"})
+            self.assertEqual(connect.call_args.args[:2], ("COM24", 460800))
+        with self.assertRaisesRegex(ValueError, "pinned 115200 or 460800"):
+            identify_rx("COM24", baud=230400)
+
+    def test_buffered_serial_reader_bulk_chunks_keep_host_observation_times_and_suffix(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.timeout = 0.25
+                self.read_sizes: list[int] = []
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                self.read_sizes.append(size)
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                return result
+
+        observed = iter((101, 202, 303))
+        fake = FakeSerial(b"BEGIN-XYZ\nTAIL-frame")
+        reader = _BufferedSerialReader(
+            fake, max_read_bytes=7, host_clock_ns=lambda: next(observed)
+        )
+        line, first_ns, complete_ns = reader.readline_with_host_timestamps(
+            time.monotonic() + 1.0
+        )
+
+        self.assertEqual(line, b"BEGIN-XYZ\n")
+        self.assertEqual((first_ns, complete_ns), (101, 202))
+        self.assertEqual(fake.read_sizes, [7, 7])
+        # The second serial read included both the LF and following bytes. They
+        # remain queued for binary/next-line parsing in their original order.
+        self.assertEqual(reader.read(64), b"TAIL-frame")
+        self.assertEqual(fake.read_sizes, [7, 7, 6])
+
+    def test_buffered_serial_reader_keeps_two_lines_and_binary_from_one_chunk(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.read_sizes: list[int] = []
+                self.timeout = 0.25
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                self.read_sizes.append(size)
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                return result
+
+        accept = b"RX_ACCEPT_RAWREG ccount=123\r\n"
+        begin = b"RX_BEGIN_RAWREG synthetic\r\n"
+        binary = b"\xA5\n\x00\xFFframe\x00"
+        fake = FakeSerial(accept + begin + binary)
+        reader = _BufferedSerialReader(
+            fake, max_read_bytes=len(accept) + len(begin) + len(binary),
+            host_clock_ns=lambda: 987654321,
+        )
+
+        accept_line, accept_first, accept_complete = (
+            reader.readline_with_host_timestamps(time.monotonic() + 1.0)
+        )
+        begin_line, begin_first, begin_complete = (
+            reader.readline_with_host_timestamps(time.monotonic() + 1.0)
+        )
+
+        self.assertEqual(accept_line, accept)
+        self.assertEqual(begin_line, begin)
+        self.assertEqual(
+            (accept_first, accept_complete, begin_first, begin_complete),
+            (987654321, 987654321, 987654321, 987654321),
+        )
+        self.assertEqual(reader.read(len(binary)), binary)
+        self.assertEqual(fake.read_sizes, [len(accept) + len(begin) + len(binary)])
+        self.assertEqual(fake.data, bytearray())
+
+    def test_buffered_capture_peek_survives_interrupt_before_caller_receives_chunk(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.timeout = 0.25
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                return result
+
+        payload = b"queued capture bytes"
+        reader = _BufferedSerialReader(FakeSerial(payload))
+        original = reader.read_capture
+        interrupted = False
+
+        def interrupt_after_retention(size: int) -> bytes:
+            nonlocal interrupted
+            data = original(size)
+            if not interrupted:
+                interrupted = True
+                raise KeyboardInterrupt()
+            return data
+
+        with patch.object(reader, "read_capture", side_effect=interrupt_after_retention):
+            with self.assertRaises(KeyboardInterrupt):
+                reader.read_capture(len(payload))
+        self.assertEqual(reader.pending_capture_bytes(), payload)
+        reader.acknowledge_capture_read(len(payload))
+        self.assertEqual(reader.in_waiting, 0)
+
+    def test_buffered_capture_peek_interrupt_does_not_consume_segments(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.timeout = 0.25
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                return result
+
+        payload = b"segment data stays queued"
+        reader = _BufferedSerialReader(FakeSerial(payload))
+        with patch.object(reader, "_peek", side_effect=KeyboardInterrupt()):
+            with self.assertRaises(KeyboardInterrupt):
+                reader.read_capture(len(payload))
+        self.assertEqual(reader.in_waiting, len(payload))
+        self.assertEqual(reader.read_capture(len(payload)), payload)
+        reader.acknowledge_capture_read(len(payload))
+
+    def test_serial_ctrl_c_is_deferred_until_read_bytes_are_buffered(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.timeout = 0.25
+                self.raise_signal = None
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                if self.raise_signal is not None:
+                    self.raise_signal(signal.SIGINT, None)
+                return result
+
+        payload = b"bytes consumed inside serial.read"
+        fake = FakeSerial(payload)
+        reader = _BufferedSerialReader(fake)
+        installed_handlers = []
+
+        def install_handler(_signum, handler):
+            if callable(handler) and handler is not signal.default_int_handler:
+                installed_handlers.append(handler)
+            return signal.default_int_handler
+
+        fake.raise_signal = lambda *_args: installed_handlers[-1](*_args)
+        with patch("sdr8266.rxwire.signal.getsignal",
+                   return_value=signal.default_int_handler), patch(
+            "sdr8266.rxwire.signal.signal", side_effect=install_handler,
+        ):
+            with self.assertRaises(KeyboardInterrupt):
+                reader.read_capture(len(payload))
+        self.assertEqual(reader.in_waiting, len(payload))
+        self.assertEqual(reader.read_capture(len(payload)), payload)
+        reader.acknowledge_capture_read(len(payload))
+
+    def test_serial_ctrl_c_between_read_return_and_buffer_publication_is_deferred(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.timeout = 0.25
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                return result
+
+        payload = b"bytes returned before segment publication"
+        reader = _BufferedSerialReader(FakeSerial(payload))
+        installed_handlers = []
+
+        def install_handler(_signum, handler):
+            if callable(handler) and handler is not signal.default_int_handler:
+                installed_handlers.append(handler)
+            return signal.default_int_handler
+
+        append_received = reader._append_received
+
+        def interrupt_before_publication(chunk: bytes) -> None:
+            # Model Ctrl+C at the bytecode boundary after serial.read() returns
+            # and before the reader publishes its consumed bytes.
+            installed_handlers[-1](signal.SIGINT, None)
+            append_received(chunk)
+
+        with patch("sdr8266.rxwire.signal.getsignal",
+                   return_value=signal.default_int_handler), patch(
+            "sdr8266.rxwire.signal.signal", side_effect=install_handler,
+        ), patch.object(reader, "_append_received",
+                        side_effect=interrupt_before_publication):
+            with self.assertRaises(KeyboardInterrupt):
+                reader.read_capture(len(payload))
+
+        self.assertEqual(reader.in_waiting, len(payload))
+        self.assertEqual(reader.read_capture(len(payload)), payload)
+        reader.acknowledge_capture_read(len(payload))
+
+    def test_interrupted_accept_read_is_drained_into_partial_wire(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.timeout = 0.25
+                self.raise_signal = None
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                if self.raise_signal is not None:
+                    self.raise_signal(signal.SIGINT, None)
+                return result
+
+        line = b"RX_ACCEPT_RAWREG ccount=654321\r\n"
+        suffix = b"RX_BEGIN_RAWREG fixture\r\n"
+        fake = FakeSerial(line + suffix)
+        reader = _BufferedSerialReader(fake, max_read_bytes=len(line + suffix))
+        installed_handlers = []
+
+        def install_handler(_signum, handler):
+            if callable(handler) and handler is not signal.default_int_handler:
+                installed_handlers.append(handler)
+            return signal.default_int_handler
+
+        fake.raise_signal = lambda *_args: installed_handlers[-1](*_args)
+        partial_wire = bytearray()
+        with patch("sdr8266.rxwire.signal.getsignal",
+                   return_value=signal.default_int_handler), patch(
+            "sdr8266.rxwire.signal.signal", side_effect=install_handler,
+        ):
+            with self.assertRaises(KeyboardInterrupt):
+                with _capture_interruption_guard(lambda: reader, partial_wire):
+                    reader.readline_with_host_timestamps(
+                        time.monotonic() + 1.0, retain_until_ack=True,
+                    )
+
+        self.assertEqual(bytes(partial_wire), line + suffix)
+        self.assertEqual(reader.in_waiting, 0)
+
+    def test_buffered_line_remains_queued_until_caller_acknowledges_it(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.timeout = 0.25
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                return result
+
+        line = b"RX_ACCEPT_RAWREG ccount=321\r\n"
+        binary = b"frame-data"
+        reader = _BufferedSerialReader(FakeSerial(line + binary))
+        accepted, first_ns, complete_ns = reader.readline_with_host_timestamps(
+            time.monotonic() + 1.0, retain_until_ack=True,
+        )
+        self.assertEqual(accepted, line)
+        self.assertIsNotNone(first_ns)
+        self.assertIsNotNone(complete_ns)
+        self.assertEqual(reader.pending_line_bytes(), line)
+        self.assertEqual(reader.in_waiting, len(line) + len(binary))
+        reader.acknowledge_line_read(len(line))
+        self.assertEqual(reader.read_capture(len(binary)), binary)
+        reader.acknowledge_capture_read(len(binary))
+
+    def test_buffered_serial_reader_shortens_first_byte_wait_and_restores_timeout(self) -> None:
+        class FakeSerial:
+            def __init__(self) -> None:
+                self.data = bytearray(b"A\nTAIL")
+                self._timeout = 0.25
+                self.timeout_set_count = 0
+                self.first_read = True
+                self.timeout_seen: list[float | None] = []
+                self.read_sizes: list[int] = []
+
+            @property
+            def timeout(self) -> float:
+                return self._timeout
+
+            @timeout.setter
+            def timeout(self, value: float) -> None:
+                self.timeout_set_count += 1
+                self._timeout = value
+
+            @property
+            def in_waiting(self) -> int:
+                return 0 if self.first_read else len(self.data)
+
+            def read(self, size: int) -> bytes:
+                self.read_sizes.append(size)
+                self.timeout_seen.append(self.timeout)
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                self.first_read = False
+                return result
+
+        fake = FakeSerial()
+        reader = _BufferedSerialReader(fake, host_clock_ns=lambda: 444)
+        line, first_ns, complete_ns = reader.readline_with_host_timestamps(
+            time.monotonic() + 0.05
+        )
+
+        self.assertEqual(line, b"A\n")
+        self.assertEqual((first_ns, complete_ns), (444, 444))
+        self.assertEqual(fake.read_sizes, [1, 5])
+        self.assertGreater(fake.timeout_seen[0], 0)
+        self.assertLess(fake.timeout_seen[0], 0.25)
+        self.assertEqual(fake.timeout_seen[1], 0.25)
+        self.assertEqual(fake.timeout, 0.25)
+        self.assertEqual(fake.timeout_set_count, 2)
+        self.assertEqual(reader.read(64), b"TAIL")
+
+    def test_buffered_serial_reader_does_not_reconfigure_sufficient_timeout(self) -> None:
+        class FakeSerial:
+            def __init__(self) -> None:
+                self.data = bytearray(b"X\n")
+                self._timeout = 0.25
+                self.timeout_set_count = 0
+                self.first_read = True
+
+            @property
+            def timeout(self) -> float:
+                return self._timeout
+
+            @timeout.setter
+            def timeout(self, value: float) -> None:
+                self.timeout_set_count += 1
+                self._timeout = value
+
+            @property
+            def in_waiting(self) -> int:
+                return 0 if self.first_read else len(self.data)
+
+            def read(self, size: int) -> bytes:
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                self.first_read = False
+                return result
+
+        fake = FakeSerial()
+        reader = _BufferedSerialReader(fake, host_clock_ns=lambda: 555)
+        line, _first_ns, _complete_ns = reader.readline_with_host_timestamps(
+            time.monotonic() + 1.0
+        )
+
+        self.assertEqual(line, b"X\n")
+        self.assertEqual(fake.timeout_set_count, 0)
+
+    def test_parse_rx_accept_requires_bounded_uint32_and_line_terminator(self) -> None:
+        self.assertEqual(parse_rx_accept(b"RX_ACCEPT_RAWREG ccount=4294967295\r\n"),
+                         {"ccount": 0xFFFFFFFF})
+        for line in (b"RX_ACCEPT_RAWREG ccount=-1\n",
+                     b"RX_ACCEPT_RAWREG ccount=4294967296\n",
+                     b"RX_ACCEPT_RAWREG ccount=1", b"RX_ACCEPT_RAWREG ccount=x\n"):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                parse_rx_accept(line)
+
     def test_raw_register_capture_rejects_one_output_before_device_validation(self) -> None:
         with tempfile.TemporaryDirectory() as temp, patch(
             "sdr8266.rxwire.validate_candidate"
@@ -122,7 +528,13 @@ class RxWireTests(unittest.TestCase):
                 self.lines: list[bytes] = []
                 self.binary = bytearray()
                 self.commands: list[str] = []
+                self.read_sizes: list[int] = []
+                self.begin_line = begin
+                self.early_ack = False
                 self.capture_wire = b"".join(frames) + b"RX_END radio=off\r\n"
+                self.hold_rx_end = False
+                self.rx_end_pending = bytearray()
+                self.interrupt_rx_end = None
 
             def reset_input_buffer(self) -> None:
                 pass
@@ -141,8 +553,19 @@ class RxWireTests(unittest.TestCase):
                 elif command == "RX ARM OWNED_FIXTURE":
                     self.lines.append(b"RX_ARMED window_ms=15000 fixture_ack=required\r\n")
                 elif command == "RX CAPTURE_RAWREG 1 64 11 1":
-                    self.lines.append(begin)
-                    self.binary.extend(self.capture_wire)
+                    if self.early_ack:
+                        capture_wire = self.capture_wire
+                        rx_end = b"RX_END radio=off\r\n"
+                        if self.hold_rx_end and capture_wire.endswith(rx_end):
+                            self.rx_end_pending.extend(rx_end)
+                            capture_wire = capture_wire[:-len(rx_end)]
+                        self.binary.extend(
+                            b"RX_ACCEPT_RAWREG ccount=4294967040\r\n"
+                            + self.begin_line + capture_wire
+                        )
+                    else:
+                        self.lines.append(self.begin_line)
+                        self.binary.extend(self.capture_wire)
                 return len(data)
 
             def readline(self) -> bytes:
@@ -150,12 +573,24 @@ class RxWireTests(unittest.TestCase):
 
             @property
             def in_waiting(self) -> int:
-                return len(self.binary)
+                return len(self.binary) + (
+                    len(self.rx_end_pending) if not self.binary else 0
+                )
 
             def read(self, size: int) -> bytes:
+                self.read_sizes.append(size)
                 count = min(size, len(self.binary))
-                result = bytes(self.binary[:count])
-                del self.binary[:count]
+                if count:
+                    result = bytes(self.binary[:count])
+                    del self.binary[:count]
+                else:
+                    count = min(size, len(self.rx_end_pending))
+                    result = bytes(self.rx_end_pending[:count])
+                    del self.rx_end_pending[:count]
+                    if result and self.interrupt_rx_end is not None:
+                        interrupt = self.interrupt_rx_end
+                        self.interrupt_rx_end = None
+                        interrupt()
                 return result
 
             def __enter__(self):
@@ -226,6 +661,569 @@ class RxWireTests(unittest.TestCase):
             replay_path = Path(temp) / "rx-raw-registers.replay.json"
             replay = replay_capture(Path(str(prefix) + ".capture.json"), replay_path)
             self.assertEqual(replay["result"], "PASS")
+
+            # v0.2.2 acknowledges syntax/command acceptance before acquisition;
+            # the host callback must run after that line and before RX_BEGIN.
+            info.update({"version": "0.2.2-rawreg", "rawreg_accept_ack_supported": True})
+            fake.early_ack = True
+            fake.begin_line = begin
+            build_receipt.update({
+                "environment": "rxrawreg160accept",
+                "firmware_version": "0.2.2-rawreg",
+            })
+            build_receipt_path.write_text(json.dumps(build_receipt), encoding="utf-8")
+            flash_receipt_v2 = {
+                **FLASH_PROVENANCE,
+                "firmware_version": "0.2.2-rawreg",
+                "image_bytes": 284288,
+                "build_receipt_sha256": hashlib.sha256(
+                    build_receipt_path.read_bytes()).hexdigest().upper(),
+            }
+            flash_bytes_v2 = (json.dumps(flash_receipt_v2, sort_keys=True, indent=2)
+                              + "\n").encode()
+            flash_path.write_bytes(flash_bytes_v2)
+            flash_provenance_v2 = {
+                **flash_receipt_v2,
+                "flash_receipt_file": flash_path.name,
+                "flash_receipt_sha256": hashlib.sha256(flash_bytes_v2).hexdigest().upper(),
+                "build_receipt_path": build_receipt_path.relative_to(ROOT).as_posix(),
+            }
+            callback_order: list[bool] = []
+            ns_counter = iter(range(1_000_000, 1_000_100))
+            v2_prefix = Path(temp) / "rx-raw-registers-v2"
+            v2_read_start = len(fake.read_sizes)
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxwire.time.perf_counter_ns", side_effect=lambda: next(ns_counter)):
+                v2_receipt = capture_rx(
+                    "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                    owned_source_label="no controlled TX source; early-ACK protocol fixture",
+                    output_prefix=v2_prefix, prepare_receiver=True,
+                    after_capture_request=lambda: callback_order.append(
+                        fake.binary.startswith(b"RX_ACCEPT_RAWREG ccount=")
+                    ),
+                    capture_raw_registers=True,
+                    expected_firmware_version="0.2.2-rawreg",
+                    expected_cpu_mhz=160,
+                    expected_flash_bytes=4 * 1024 * 1024,
+                    expected_firmware_sha256="A" * 64,
+                    firmware_readback_provenance=flash_provenance_v2,
+                )
+            self.assertEqual(callback_order, [True])
+            v2_read_sizes = fake.read_sizes[v2_read_start:]
+            self.assertLess(len(v2_read_sizes), len(begin))
+            self.assertTrue(any(size > 1 for size in v2_read_sizes))
+            self.assertEqual(v2_receipt["result"], "PASS")
+            self.assertTrue(Path(str(v2_prefix) + ".s26wire").is_file())
+            self.assertFalse(Path(str(v2_prefix) + ".partial.s26wire").exists())
+            self.assertEqual(v2_receipt["measurements"]["rx_accept_ccount"], 4294967040)
+            self.assertEqual(v2_receipt["measurements"]["rx_accept_line"],
+                             "RX_ACCEPT_RAWREG ccount=4294967040")
+            host_timing = v2_receipt["measurements"]["host_capture_timing"]
+            self.assertIsNotNone(host_timing["capture_request_write_api_start_perf_counter_ns"])
+            self.assertGreater(
+                host_timing["capture_request_write_start_to_accept_line_complete_ns"], 0
+            )
+            # Both lines may be returned by one bulk host read, in which case
+            # their host observation timestamps are equal.
+            self.assertGreaterEqual(
+                host_timing["accept_line_complete_to_begin_line_complete_ns"], 0
+            )
+            self.assertEqual(
+                v2_receipt["measurements"]["capture_begin_received_monotonic_ns"],
+                host_timing["rx_begin_line_complete_perf_counter_ns"],
+            )
+
+            # Ctrl+C during the separately received RX_END line must preserve
+            # the terminating acknowledgment exactly once and still run RX
+            # cleanup before the interrupted capture receipt is written.
+            rx_end_prefix = Path(temp) / "rx-raw-registers-interrupted-rx-end"
+            expected_rx_end_wire = fake.capture_wire
+            fake.hold_rx_end = True
+            fake.interrupt_rx_end = lambda: signal.raise_signal(signal.SIGINT)
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as rx_end_disarm:
+                with self.assertRaises(KeyboardInterrupt):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX; RX_END interrupt fixture",
+                        output_prefix=rx_end_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            rx_end_disarm.assert_called_once_with("COM24")
+            rx_end_partial = Path(str(rx_end_prefix) + ".partial.s26wire").read_bytes()
+            self.assertEqual(rx_end_partial, expected_rx_end_wire)
+            rx_end_attempt = json.loads(
+                Path(str(rx_end_prefix) + ".attempt.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(rx_end_attempt["partial_wire_bytes"], len(expected_rx_end_wire))
+            self.assertEqual(rx_end_attempt["receiver_cleanup"]["result"], "PASS")
+            self.assertEqual(rx_end_attempt["interrupted_read_drain"]["result"], "PASS")
+            self.assertEqual(
+                rx_end_attempt["interrupted_read_drain"]["bytes_drained"],
+                len(b"RX_END radio=off\r\n"),
+            )
+            self.assertEqual(fake.rx_end_pending, bytearray())
+            fake.hold_rx_end = False
+
+            # A complete wire is durable before the serial session closes and
+            # remains replayable if offline decode is interrupted afterward.
+            finalization_prefix = Path(temp) / "rx-raw-registers-interrupted-finalization"
+            # The capture's .s26wire format contains binary frames and RX_END;
+            # ACK/BEGIN control lines are retained separately in its receipt.
+            expected_finalization_wire = fake.capture_wire
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch(
+                "sdr8266.rxwire.decode_iq_estimator_frames",
+                side_effect=KeyboardInterrupt(),
+            ):
+                with self.assertRaises(KeyboardInterrupt):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX; finalization interrupt fixture",
+                        output_prefix=finalization_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            self.assertEqual(
+                Path(str(finalization_prefix) + ".partial.s26wire").read_bytes(),
+                expected_finalization_wire,
+            )
+            finalization_attempt = json.loads(
+                Path(str(finalization_prefix) + ".attempt.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(finalization_attempt["stage"], "capture-finalization")
+            self.assertEqual(finalization_attempt["partial_wire_bytes"],
+                             len(expected_finalization_wire))
+            self.assertEqual(finalization_attempt["partial_wire_sha256"],
+                             hashlib.sha256(expected_finalization_wire).hexdigest())
+
+            # PREPARE moves the receiver to RX-idle before a capture request is
+            # written. A host interrupt in the callback must still DISARM and
+            # retain an attempt receipt even though no capture command was sent.
+            before_capture_prefix = Path(temp) / "rx-raw-registers-interrupted-after-prepare"
+            prior_capture_request_count = fake.commands.count(
+                "RX CAPTURE_RAWREG 1 64 11 1"
+            )
+
+            # An interrupt after PREPARE consumes its response but before the
+            # caller receives it is still an ambiguous armed state. The
+            # pre-write flag must cause shutdown and an attempt receipt.
+            prepare_read_prefix = Path(temp) / "rx-raw-registers-interrupted-prepare-read"
+            base_fake_readline = fake.readline
+
+            def interrupt_after_prepare_response() -> bytes:
+                response = base_fake_readline()
+                if response.startswith(b"RX_PREPARED "):
+                    raise KeyboardInterrupt()
+                return response
+
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch.object(
+                fake, "readline", side_effect=interrupt_after_prepare_response
+            ), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as prepare_read_disarm:
+                with self.assertRaises(KeyboardInterrupt):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX; prepare response interrupt fixture",
+                        output_prefix=prepare_read_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            prepare_read_disarm.assert_called_once_with("COM24")
+            prepare_read_attempt = json.loads(
+                Path(str(prepare_read_prefix) + ".attempt.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertTrue(prepare_read_attempt["receiver_arm_request_attempted"])
+            self.assertFalse(prepare_read_attempt["capture_request_write_attempted"])
+            self.assertFalse(prepare_read_attempt["capture_started"])
+            self.assertEqual(prepare_read_attempt["receiver_cleanup"]["result"], "PASS")
+            self.assertEqual(
+                fake.commands.count("RX CAPTURE_RAWREG 1 64 11 1"),
+                prior_capture_request_count,
+            )
+
+            def interrupt_before_capture_request() -> None:
+                raise KeyboardInterrupt()
+
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as prepare_interrupt_disarm:
+                with self.assertRaises(KeyboardInterrupt):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX; post-prepare interrupt fixture",
+                        output_prefix=before_capture_prefix, prepare_receiver=True,
+                        before_capture=interrupt_before_capture_request,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            prepare_interrupt_disarm.assert_called_once_with("COM24")
+            prepare_interrupt_attempt = json.loads(
+                Path(str(before_capture_prefix) + ".attempt.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertTrue(prepare_interrupt_attempt["receiver_arm_request_attempted"])
+            self.assertFalse(prepare_interrupt_attempt["capture_request_write_attempted"])
+            self.assertFalse(prepare_interrupt_attempt["capture_started"])
+            self.assertEqual(
+                prepare_interrupt_attempt["receiver_cleanup"]["result"], "PASS"
+            )
+            self.assertEqual(
+                fake.commands.count("RX CAPTURE_RAWREG 1 64 11 1"),
+                prior_capture_request_count,
+            )
+
+            # A second Ctrl+C during DISARM cannot displace the original
+            # interrupt before its failure receipt is committed.
+            double_interrupt_prefix = Path(temp) / "rx-raw-registers-double-interrupt-cleanup"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch(
+                "sdr8266.rxwire.disarm_rx", side_effect=KeyboardInterrupt()
+            ) as double_interrupt_disarm:
+                with self.assertRaises(KeyboardInterrupt):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX; double interrupt fixture",
+                        output_prefix=double_interrupt_prefix, prepare_receiver=True,
+                        before_capture=interrupt_before_capture_request,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            double_interrupt_disarm.assert_called_once_with("COM24")
+            double_interrupt_attempt = json.loads(
+                Path(str(double_interrupt_prefix) + ".attempt.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertTrue(double_interrupt_attempt["receiver_arm_request_attempted"])
+            self.assertEqual(double_interrupt_attempt["receiver_cleanup"]["result"], "FAIL")
+            self.assertIn(
+                "second KeyboardInterrupt",
+                double_interrupt_attempt["receiver_cleanup"]["error"],
+            )
+
+            # Ctrl+C inside the buffered transfer must retain bytes consumed
+            # from the reader's private queue as well as bytes still waiting in
+            # the serial driver before capture_rx closes the handle.
+            interrupted_prefix = Path(temp) / "rx-raw-registers-interrupted"
+            interrupted_wire = bytes(range(256)) * 6
+            normal_v2_wire = fake.capture_wire
+            fake.binary.clear()
+            fake.capture_wire = interrupted_wire
+            original_fake_read = fake.read
+            serial_read_calls = 0
+
+            def interrupt_second_serial_read(size: int) -> bytes:
+                nonlocal serial_read_calls
+                serial_read_calls += 1
+                if serial_read_calls == 2:
+                    raise KeyboardInterrupt()
+                return original_fake_read(size)
+
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch.object(fake, "read", side_effect=interrupt_second_serial_read), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as interrupt_disarm:
+                with self.assertRaises(KeyboardInterrupt):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX; interrupted buffered-reader fixture",
+                        output_prefix=interrupted_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            interrupt_disarm.assert_called_once_with("COM24")
+            retained_wire_path = Path(str(interrupted_prefix) + ".partial.s26wire")
+            retained_wire = retained_wire_path.read_bytes()
+            self.assertEqual(retained_wire, interrupted_wire)
+            interrupted_attempt = json.loads(
+                Path(str(interrupted_prefix) + ".attempt.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(interrupted_attempt["result"], "INCONCLUSIVE")
+            self.assertEqual(interrupted_attempt["error"],
+                             "KeyboardInterrupt during raw capture transfer")
+            self.assertEqual(interrupted_attempt["partial_wire_bytes"], len(interrupted_wire))
+            self.assertEqual(interrupted_attempt["partial_wire_sha256"],
+                             hashlib.sha256(interrupted_wire).hexdigest())
+            self.assertEqual(interrupted_attempt["interrupted_read_drain"]["result"], "PASS")
+            self.assertEqual(interrupted_attempt["interrupted_read_drain"]["bytes_drained"],
+                             len(interrupted_wire))
+            self.assertFalse(fake.binary)
+            fake.capture_wire = normal_v2_wire
+            fake.binary.clear()
+
+            # Inject Ctrl+C after the retained read has returned to its
+            # caller but before the caller can assign the returned bytes.
+            # The reader-owned pending span must still be recoverable.
+            boundary_prefix = Path(temp) / "rx-raw-registers-interrupted-return"
+            boundary_wire = bytes(range(256)) * 3
+            fake.capture_wire = boundary_wire
+            base_read_capture = _BufferedSerialReader.read_capture
+            boundary_interrupt_fired = False
+
+            def interrupt_after_read_capture(reader, size: int) -> bytes:
+                nonlocal boundary_interrupt_fired
+                data = base_read_capture(reader, size)
+                if data and not boundary_interrupt_fired:
+                    boundary_interrupt_fired = True
+                    raise KeyboardInterrupt()
+                return data
+
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch.object(
+                _BufferedSerialReader, "read_capture", autospec=True,
+                side_effect=interrupt_after_read_capture,
+            ), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as boundary_disarm:
+                with self.assertRaises(KeyboardInterrupt):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX; caller-boundary interrupt fixture",
+                        output_prefix=boundary_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            boundary_disarm.assert_called_once_with("COM24")
+            self.assertTrue(boundary_interrupt_fired)
+            self.assertEqual(
+                Path(str(boundary_prefix) + ".partial.s26wire").read_bytes(),
+                boundary_wire,
+            )
+            boundary_attempt = json.loads(
+                Path(str(boundary_prefix) + ".attempt.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(boundary_attempt["partial_wire_bytes"], len(boundary_wire))
+            self.assertEqual(boundary_attempt["interrupted_read_drain"]["result"], "PASS")
+            fake.capture_wire = normal_v2_wire
+            fake.binary.clear()
+
+            # An interrupt before the caller accepts RX_ACCEPT must retain the
+            # pending control line and all bytes already buffered behind it.
+            line_interrupt_prefix = Path(temp) / "rx-raw-registers-interrupted-accept-line"
+            fake.capture_wire = normal_v2_wire
+            prior_capture_commands = fake.commands.count("RX CAPTURE_RAWREG 1 64 11 1")
+            base_readline = _BufferedSerialReader.readline_with_host_timestamps
+            line_interrupt_fired = False
+
+            def interrupt_after_retained_line(
+                    reader, deadline: float, max_bytes: int = 512,
+                    retain_until_ack: bool = False):
+                nonlocal line_interrupt_fired
+                result = base_readline(
+                    reader, deadline, max_bytes, retain_until_ack=retain_until_ack
+                )
+                if result[0] and not line_interrupt_fired:
+                    line_interrupt_fired = True
+                    raise KeyboardInterrupt()
+                return result
+
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch.object(
+                _BufferedSerialReader, "readline_with_host_timestamps", autospec=True,
+                side_effect=interrupt_after_retained_line,
+            ), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as line_interrupt_disarm:
+                with self.assertRaises(KeyboardInterrupt):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX; accept-line interrupt fixture",
+                        output_prefix=line_interrupt_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            line_interrupt_disarm.assert_called_once_with("COM24")
+            self.assertTrue(line_interrupt_fired)
+            expected_line_stream = (
+                b"RX_ACCEPT_RAWREG ccount=4294967040\r\n"
+                + fake.begin_line + normal_v2_wire
+            )
+            line_partial = Path(str(line_interrupt_prefix) + ".partial.s26wire").read_bytes()
+            self.assertEqual(line_partial, expected_line_stream)
+            line_attempt = json.loads(
+                Path(str(line_interrupt_prefix) + ".attempt.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(line_attempt["partial_wire_bytes"], len(expected_line_stream))
+            self.assertEqual(line_attempt["interrupted_read_drain"]["result"], "PASS")
+            self.assertEqual(fake.commands.count("RX CAPTURE_RAWREG 1 64 11 1"),
+                             prior_capture_commands + 1)
+            fake.capture_wire = normal_v2_wire
+            fake.binary.clear()
+
+            # An unobserved ACK leaves acceptance unknown. Preserve the attempted
+            # request and verify the explicit receiver DISARM recovery path.
+            unknown_prefix = Path(temp) / "rx-raw-registers-ack-unknown"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxwire._readline_with_host_timestamps",
+                     return_value=(b"", None, None)), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as disarm:
+                with self.assertRaisesRegex(RxCaptureAttemptError, "did not begin"):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX source; missing ACK fixture",
+                        output_prefix=unknown_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            disarm.assert_called_once_with("COM24")
+            unknown_attempt = json.loads(
+                Path(str(unknown_prefix) + ".attempt.json").read_text(encoding="utf-8")
+            )
+            self.assertTrue(unknown_attempt["capture_request_write_attempted"])
+            self.assertEqual(unknown_attempt["capture_acceptance_state"], "unknown")
+            self.assertFalse(unknown_attempt["rx_begin_received"])
+            self.assertEqual(unknown_attempt["receiver_cleanup"]["result"], "PASS")
+            fake.binary.clear()
+
+            late_prefix = Path(temp) / "rx-raw-registers-ack-late"
+            ns_counter = iter((10_000_000, 10_000_001))
+            late_ack = b"RX_ACCEPT_RAWREG ccount=4294967040\r\n"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxwire.time.perf_counter_ns", side_effect=lambda: next(ns_counter)), patch(
+                "sdr8266.rxwire._readline_with_host_timestamps",
+                return_value=(late_ack, 250_000_000, 250_000_001),
+            ), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as disarm:
+                with self.assertRaisesRegex(RxCaptureAttemptError, "200 ms host receipt gate"):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX source; late ACK fixture",
+                        output_prefix=late_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            disarm.assert_called_once_with("COM24")
+            late_attempt = json.loads(
+                Path(str(late_prefix) + ".attempt.json").read_text(encoding="utf-8")
+            )
+            self.assertFalse(late_attempt["host_capture_timing"]["acceptance_deadline_passed"])
+            self.assertEqual(late_attempt["capture_acceptance_state"], "accepted")
+            self.assertFalse(late_attempt["rx_begin_received"])
+            fake.binary.clear()
+
+            # A disagreement between the early and post-acquisition CCOUNTs is
+            # a protocol failure and invokes the existing DISARM/off verifier.
+            fake.begin_line = begin.replace(
+                b"rawreg_command_accept_ccount=4294967040",
+                b"rawreg_command_accept_ccount=4294967041",
+            ).replace(
+                b"rawreg_accept_to_first_iq_cycles=256",
+                b"rawreg_accept_to_first_iq_cycles=255",
+            )
+            mismatch_prefix = Path(temp) / "rx-raw-registers-ack-mismatch"
+            ns_counter = iter(range(2_000_000, 2_000_100))
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxwire.time.perf_counter_ns", side_effect=lambda: next(ns_counter)), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as disarm:
+                with self.assertRaisesRegex(RxCaptureAttemptError, "does not match"):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX source; mismatched ACK fixture",
+                        output_prefix=mismatch_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            disarm.assert_called_once_with("COM24")
+            mismatch_attempt = json.loads(
+                Path(str(mismatch_prefix) + ".attempt.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(mismatch_attempt["receiver_cleanup"]["result"], "PASS")
+            self.assertEqual(mismatch_attempt["rx_accept_line"],
+                             "RX_ACCEPT_RAWREG ccount=4294967040")
+
+            # The remaining mismatch/incomplete fixtures intentionally cover
+            # the older 0.2.1 protocol without an early ACK.
+            info.update({"version": "0.2.1-rawreg"})
+            info.pop("rawreg_accept_ack_supported", None)
+            fake.early_ack = False
+            fake.begin_line = begin
+            fake.binary.clear()
+            build_receipt.update({
+                "environment": "rxrawreg160timing",
+                "firmware_version": "0.2.1-rawreg",
+            })
+            build_receipt_path.write_text(json.dumps(build_receipt), encoding="utf-8")
+            flash_path.write_bytes(flash_bytes)
 
             decoded = FrameParser()
             decoded_frames = decoded.feed(b"".join(frames))

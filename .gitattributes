@@ -1,5 +1,6 @@
 # Preserve exact capture and receipt bytes for evidence hashes.
 evidence/** -text whitespace=cr-at-eol
+research/iqest-command-accept-timing-001/rawreg-023-one-shot-plan.json text eol=lf
 # This manifest's bytes are named by the source-to-image qualification receipt.
 tools/pinned_firmware_provenance_candidates.json text eol=lf
 # These source files are byte-pinned by the cross-language coupling receipt.
@@ -81,6 +82,11 @@ specimens/s3-rabbit-hole/patches/*.patch text eol=lf whitespace=-blank-at-eol
 # The R5 runtime and tests verify these receipts' exact raw-byte hashes.
 research/iqest-source-association-001/plan.json text eol=lf
 research/iqest-source-association-001/host-source-freeze.json text eol=lf
+# The command-accept qualification hashes these frozen plan bytes at runtime.
+research/iqest-command-accept-timing-001/PLAN.json text eol=lf
+research/iqest-command-accept-timing-001/rawreg-023-one-shot-plan.json text eol=lf
+research/iqest-command-accept-timing-001/CONTINUATION.md text eol=lf
+research/iqest-command-accept-timing-001/RESULTS.md text eol=lf
 # Keep every R5 source-freeze input byte-stable across Windows and Unix checkouts.
 .gitattributes text eol=lf
 AGENTS.md text eol=lf
@@ -92,11 +98,23 @@ tools/** text eol=lf
 specimens/rx/** text eol=lf
 specimens/tx/** text eol=lf
 tests/test_iqest_source_association*.py text eol=lf
+tests/test_iqest_raw_replay.py text eol=lf
+tests/test_protocol.py text eol=lf
+tests/test_restore_iqest_raw_candidate_v2.py text eol=lf
 tests/test_rxwire.py text eol=lf
 tests/test_iqest_raw_candidate_rom_recovery.py text eol=lf
 tests/test_flash_iqest_raw_candidate.py text eol=lf
 tests/test_restore_iqest_raw_candidate.py text eol=lf
 tests/test_capture_iqest_raw_registers.py text eol=lf
+tests/test_rxrawreg023*.py text eol=lf
 tests/test_replay_iqest_raw_register_capture.py text eol=lf
 research/iqest-source-association-001/METHOD.md text eol=lf
+# Keep every source-association-002 freeze input byte-stable across Windows and Unix checkouts.
+research/iqest-source-association-002/** text eol=lf
+tests/test_iqest_reader_smoke_002.py text eol=lf
+tests/test_e4_board_c_v2_identity.py text eol=lf
+tests/test_rawburst_capture.py text eol=lf
+tests/test_txcontrol.py text eol=lf
+# Keep every root-level Python test hash-stable in the cross-platform freezes.
+tests/*.py text eol=lf
 *.bin -text

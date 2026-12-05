@@ -108,12 +108,87 @@ class IqestSourceAssociationToolTests(unittest.TestCase):
         timing = {**base, "version": "0.2.1-rawreg",
                   "rawreg_accept_ccount_supported": True}
         self.assertTrue(preflight_tool._raw_register_receiver_profile(timing))
+        early_accept = {**timing, "version": "0.2.2-rawreg",
+                        "rawreg_accept_ack_supported": True}
+        self.assertTrue(preflight_tool._raw_register_receiver_profile(early_accept))
+        diagnostic = {
+            **early_accept,
+            "version": "0.2.3-rawreg",
+            "serial_baud": 460800,
+            "rawreg_latency_diagnostics_supported": True,
+        }
+        self.assertTrue(preflight_tool._raw_register_receiver_profile(
+            diagnostic, receiver_baud=460800,
+        ))
+        self.assertFalse(preflight_tool._raw_register_receiver_profile(
+            diagnostic, receiver_baud=115200,
+        ))
+        self.assertFalse(preflight_tool._raw_register_receiver_profile(
+            {**diagnostic, "rawreg_latency_diagnostics_supported": False},
+            receiver_baud=460800,
+        ))
+        self.assertFalse(preflight_tool._raw_register_receiver_profile(
+            {**diagnostic, "rawreg_accept_ack_supported": False},
+            receiver_baud=460800,
+        ))
+        self.assertFalse(preflight_tool._raw_register_receiver_profile(
+            {**early_accept, "rawreg_accept_ack_supported": False}
+        ))
+        self.assertFalse(preflight_tool._raw_register_receiver_profile(
+            {**timing, "rawreg_accept_ack_supported": True}
+        ))
         self.assertFalse(preflight_tool._raw_register_receiver_profile(
             {**base, "version": "0.2.1-rawreg"}
         ))
         self.assertFalse(preflight_tool._raw_register_receiver_profile(
             {**base, "version": "0.2.0-rawreg", "rawreg_accept_ccount_supported": True}
         ))
+
+    def test_candidate_preflight_opens_rx023_at_its_explicit_460800_baud(self) -> None:
+        with tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:
+            output = Path(temp) / "candidate-role-preflight.json"
+            tx_info = {
+                "chip": "ESP8266EX", "firmware": "sdr8266-tx-fixed-2412",
+                "version": "0.1.18", "cpu_mhz": 80,
+                "flash_bytes": 4 * 1024 * 1024, "radio": "off", "tx_window_ms": 0,
+                "shutdown_checks_passed": True, "tone_gate_off_readback": True,
+                "pbus_teardown_ok": True, "manual_mode_off_readback": True,
+                "wifi_off_readback": True, "tx_clock_disable_issued": True,
+                "tx_clock_readback": False,
+            }
+            board_a = {
+                "chip": "ESP8266EX", "firmware": "sdr8266-rawburst",
+                "version": "0.1.3", "cpu_mhz": 80,
+                "flash_bytes": 4 * 1024 * 1024, "radio": "off",
+            }
+            board_c = {
+                "chip": "ESP8266EX", "firmware": "sdr8266-rx-iqest",
+                "version": "0.2.3-rawreg", "cpu_mhz": 160,
+                "flash_bytes": 4 * 1024 * 1024, "radio": "off",
+                "serial_baud": 460800, "raw_register_capture_supported": True,
+                "raw_register_output_limit": 64, "raw_register_record_bytes": 12,
+                "rawreg_accept_ccount_supported": True,
+                "rawreg_accept_ack_supported": True,
+                "rawreg_latency_diagnostics_supported": True,
+            }
+            ports = [{"port": port, "description": "USB-SERIAL CH340"}
+                     for port in ("COM21", "COM12", "COM24")]
+            with (patch.object(preflight_tool, "candidates", return_value=ports),
+                  patch.object(preflight_tool, "validate_candidate"),
+                  patch.object(preflight_tool, "_connect"),
+                  patch.object(preflight_tool, "_read_tx_info", return_value=tx_info),
+                  patch.object(preflight_tool, "_read_gate", return_value="TG 0 0 0 0"),
+                  patch.object(preflight_tool, "_holdout_rawburst_info", return_value=board_a),
+                  patch.object(preflight_tool, "identify_rx", return_value=board_c) as identify):
+                receipt = preflight_tool.run_preflight(
+                    "COM21", "COM12", "COM24", output, receiver_baud=460800,
+                )
+            self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["receiver_baud"], 460800)
+            self.assertFalse(receipt["s3_endpoints_opened"])
+            self.assertEqual(receipt["devices_by_board"]["Board B"]["gate_response"],
+                             "TG 0 0 0 0")
+            identify.assert_called_once_with("COM24", baud=460800)
 
     def test_incomplete_flash_receipt_binds_rom_recovery_to_original_preflight(self) -> None:
         with tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:

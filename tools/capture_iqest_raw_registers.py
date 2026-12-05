@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from sdr8266.rxwire import RX_GAIN_PROFILE_FIXED, capture_rx
 _RAWREG_PROFILES = {
     "rxrawreg160": ("0.2.0-rawreg", False),
     "rxrawreg160timing": ("0.2.1-rawreg", True),
+    "rxrawreg160accept": ("0.2.2-rawreg", True),
 }
 
 
@@ -66,8 +68,12 @@ def _load_flash_provenance(port: str, build_receipt_path: Path,
 
 
 def run_capture(port: str, output_prefix: Path, build_receipt_path: Path,
-                flash_receipt_path: Path) -> dict[str, object]:
+                flash_receipt_path: Path, timeout_s: float = 60.0
+                ) -> dict[str, object]:
     """Capture the predeclared Board C profile with explicit gain preparation."""
+    if (isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float))
+            or not math.isfinite(timeout_s) or timeout_s <= 0 or timeout_s > 60):
+        raise ValueError("capture transfer timeout must be greater than zero and at most 60 seconds")
     if flash_receipt_path.resolve().parent != output_prefix.resolve().parent:
         raise ValueError("flash receipt and capture artifacts must share one evidence directory")
     expected_image_sha256, flash_provenance, expected_firmware_version = _load_flash_provenance(
@@ -87,7 +93,7 @@ def run_capture(port: str, output_prefix: Path, build_receipt_path: Path,
             "IQ_EST application-transform conformance only"
         ),
         output_prefix=output_prefix,
-        timeout_s=60.0,
+        timeout_s=float(timeout_s),
         prepare_receiver=True,
         capture_raw_registers=True,
         expected_firmware_version=expected_firmware_version,
@@ -108,10 +114,12 @@ def main() -> int:
                         help="clean source-bound 160 MHz raw-register build receipt")
     parser.add_argument("--flash-receipt", type=Path, required=True,
                         help="Board C exact-image readback receipt for the same build")
+    parser.add_argument("--timeout-s", type=float, default=60.0,
+                        help="finite payload-transfer timeout in seconds (default: 60)")
     args = parser.parse_args()
     try:
         receipt = run_capture(args.port, args.output_prefix,
-                              args.build_receipt, args.flash_receipt)
+                              args.build_receipt, args.flash_receipt, args.timeout_s)
     except Exception as exc:
         attempt_file = getattr(exc, "failure_receipt_file", None)
         parser.error(f"{exc}" + (f"; durable attempt receipt: {attempt_file}"

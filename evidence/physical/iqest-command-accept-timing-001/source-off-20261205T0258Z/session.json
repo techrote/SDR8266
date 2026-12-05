@@ -1,0 +1,302 @@
+{
+  "build_receipt_file": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json",
+  "build_receipt_sha256": "A9CF56C63C0BF47DB9006D15FC8D4AF68D058F278804AECD0D9229498A2390C6",
+  "candidate_flash_receipt_copy": {
+    "file": "candidate-flash-receipt.json",
+    "sha256": "0C6111249DBFA8FF710CF969A3ACD64FDF76332490AB193EEDE4C5822F0E0E06"
+  },
+  "candidate_flash_receipt_input_file": "evidence/physical/iqest-command-accept-timing-001/candidate-flash-20261205T0257Z.json",
+  "candidate_flash_receipt_sha256": "0C6111249DBFA8FF710CF969A3ACD64FDF76332490AB193EEDE4C5822F0E0E06",
+  "candidate_image_bytes": 294304,
+  "candidate_image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+  "capture_gate_result": "PASS",
+  "captures": [
+    {
+      "capture_artifact": {
+        "file": "capture-01.capture.json",
+        "sha256": "E61381D8AF54AF4FE6A5FF423DE96317BEEFA8E4EB18FC3F1C0C742B20D4A0A9"
+      },
+      "capture_id": "capture-01",
+      "measurements": {
+        "accept_to_first_iq_cycles": 643140,
+        "accept_to_first_iq_s_from_cycles": 0.004019625,
+        "capture_span_s_from_cycles": 0.054605525,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.0005724,
+        "host_write_start_to_ack_line_complete_ns": 169624100
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-01.rawreg-replay.json",
+        "sha256": "9358CCFCEB97F6D54FD9C40311614A0DFB036A0CF1860C2B57D9926465B2EC77"
+      },
+      "result": "PASS"
+    },
+    {
+      "capture_artifact": {
+        "file": "capture-02.capture.json",
+        "sha256": "EBC9E2D58BF6223F2A10D88ECCC4274F9E01C5A3C6FE5099B720216BBA6727F6"
+      },
+      "capture_id": "capture-02",
+      "measurements": {
+        "accept_to_first_iq_cycles": 644528,
+        "accept_to_first_iq_s_from_cycles": 0.0040283,
+        "capture_span_s_from_cycles": 0.054615025,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.000565,
+        "host_write_start_to_ack_line_complete_ns": 169808600
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-02.rawreg-replay.json",
+        "sha256": "DEF5D21C0B8187983BF5D712BA780AD439A120D1C6014CA6CDD8843303478B8E"
+      },
+      "result": "PASS"
+    },
+    {
+      "capture_artifact": {
+        "file": "capture-03.capture.json",
+        "sha256": "066BEB2D0E52D3A53CA81D5D5D0DF1ADF7BE2F79BFAA0485B8A9499FA9DB0C42"
+      },
+      "capture_id": "capture-03",
+      "measurements": {
+        "accept_to_first_iq_cycles": 643092,
+        "accept_to_first_iq_s_from_cycles": 0.004019325,
+        "capture_span_s_from_cycles": 0.0546046,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.0055128,
+        "host_write_start_to_ack_line_complete_ns": 170139600
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-03.rawreg-replay.json",
+        "sha256": "BCDB04361E855FEEFE1F45E432EE2BB82F291127C48E2FD0A18B90D3F5A443E1"
+      },
+      "result": "PASS"
+    },
+    {
+      "capture_artifact": {
+        "file": "capture-04.capture.json",
+        "sha256": "58A99C2BE7DE5E53BECBDE9810808B7A6959DA78A15CECE34D12363D794C1DB1"
+      },
+      "capture_id": "capture-04",
+      "measurements": {
+        "accept_to_first_iq_cycles": 644714,
+        "accept_to_first_iq_s_from_cycles": 0.0040294625,
+        "capture_span_s_from_cycles": 0.05461685,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.0010898,
+        "host_write_start_to_ack_line_complete_ns": 170133700
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-04.rawreg-replay.json",
+        "sha256": "BC1288047D89BCB4E9D54C214B0BDEDDC48FB192B711493A04578D0F0E5FB60D"
+      },
+      "result": "PASS"
+    },
+    {
+      "capture_artifact": {
+        "file": "capture-05.capture.json",
+        "sha256": "C4E1D4052432092FD1F5CFF620949C6646AF09892B62646E76A8C26964F4FE54"
+      },
+      "capture_id": "capture-05",
+      "measurements": {
+        "accept_to_first_iq_cycles": 643172,
+        "accept_to_first_iq_s_from_cycles": 0.004019825,
+        "capture_span_s_from_cycles": 0.054607625,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.0002189,
+        "host_write_start_to_ack_line_complete_ns": 169497100
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-05.rawreg-replay.json",
+        "sha256": "0A1A2A8B5207A3A7D578EF960E67F6425412F3F058A08A2ACA44D5EB6B879729"
+      },
+      "result": "PASS"
+    },
+    {
+      "capture_artifact": {
+        "file": "capture-06.capture.json",
+        "sha256": "3A31A6D52454F7692A3AF2B64F2011AFAF77BA580C458E23CE9E0EBDCD4E189A"
+      },
+      "capture_id": "capture-06",
+      "measurements": {
+        "accept_to_first_iq_cycles": 643130,
+        "accept_to_first_iq_s_from_cycles": 0.0040195625,
+        "capture_span_s_from_cycles": 0.054628375,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.0016674,
+        "host_write_start_to_ack_line_complete_ns": 169855800
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-06.rawreg-replay.json",
+        "sha256": "048723112172C8591DC903FF3DB80F97D4A2B9E1DC441EEC016B9E965FE81719"
+      },
+      "result": "PASS"
+    },
+    {
+      "capture_artifact": {
+        "file": "capture-07.capture.json",
+        "sha256": "72835514030CAABE068443BCB17D9947569B1F58CCDE883148EC33D65FE65118"
+      },
+      "capture_id": "capture-07",
+      "measurements": {
+        "accept_to_first_iq_cycles": 644656,
+        "accept_to_first_iq_s_from_cycles": 0.0040291,
+        "capture_span_s_from_cycles": 0.054631425,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.0003286,
+        "host_write_start_to_ack_line_complete_ns": 170098600
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-07.rawreg-replay.json",
+        "sha256": "4075B71B5384A4D9CD45F0B68B95BAB8DA34F935AB8DB3E6EC942B0A856656DD"
+      },
+      "result": "PASS"
+    },
+    {
+      "capture_artifact": {
+        "file": "capture-08.capture.json",
+        "sha256": "23A08C0EB504951BCD5EC72C9A9B472D906F9A695295C0487E0F77AC0C0EA2B8"
+      },
+      "capture_id": "capture-08",
+      "measurements": {
+        "accept_to_first_iq_cycles": 643242,
+        "accept_to_first_iq_s_from_cycles": 0.0040202625,
+        "capture_span_s_from_cycles": 0.054611975,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.0003316,
+        "host_write_start_to_ack_line_complete_ns": 170545800
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-08.rawreg-replay.json",
+        "sha256": "B2317CD0386F084199C1F215064EC06452CAFFC19268E4EE85BE268B975DE641"
+      },
+      "result": "PASS"
+    },
+    {
+      "capture_artifact": {
+        "file": "capture-09.capture.json",
+        "sha256": "55EC5E3512EC010582052FF91857E457B27F548563D5BA63E6E9CC75B4DE2784"
+      },
+      "capture_id": "capture-09",
+      "measurements": {
+        "accept_to_first_iq_cycles": 643176,
+        "accept_to_first_iq_s_from_cycles": 0.00401985,
+        "capture_span_s_from_cycles": 0.054605625,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.0005633,
+        "host_write_start_to_ack_line_complete_ns": 169779100
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-09.rawreg-replay.json",
+        "sha256": "8180FD65406E8DA2152C453605282545B138A265E36533FC5BA5D417A884089B"
+      },
+      "result": "PASS"
+    },
+    {
+      "capture_artifact": {
+        "file": "capture-10.capture.json",
+        "sha256": "0472BD3F8EA99476846B96FF20863AD5B685FAE4D6BB3A3C14067811BC4F45A7"
+      },
+      "capture_id": "capture-10",
+      "measurements": {
+        "accept_to_first_iq_cycles": 644600,
+        "accept_to_first_iq_s_from_cycles": 0.00402875,
+        "capture_span_s_from_cycles": 0.054607625,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.0021665,
+        "host_write_start_to_ack_line_complete_ns": 169936000
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-10.rawreg-replay.json",
+        "sha256": "FA96F6D7179D94F8A5888AD2A214BA550D54913FD2A93584BDA9CDCB44B3EB9D"
+      },
+      "result": "PASS"
+    },
+    {
+      "capture_artifact": {
+        "file": "capture-11.capture.json",
+        "sha256": "C26AE38F4B068012F94D295937CDE654636B705B086D2DDC69C098C0CAFB343E"
+      },
+      "capture_id": "capture-11",
+      "measurements": {
+        "accept_to_first_iq_cycles": 644644,
+        "accept_to_first_iq_s_from_cycles": 0.004029025,
+        "capture_span_s_from_cycles": 0.05461805,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.0014354,
+        "host_write_start_to_ack_line_complete_ns": 169647300
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-11.rawreg-replay.json",
+        "sha256": "3FE53394A0BAC631A3D8EB855D27A7E0E877019431AFD579DE7C918C47C76B04"
+      },
+      "result": "PASS"
+    },
+    {
+      "capture_artifact": {
+        "file": "capture-12.capture.json",
+        "sha256": "2010AD96B2017610C45303FF6A15C770066B5901706ECDB39EA6FEB494AEBCA7"
+      },
+      "capture_id": "capture-12",
+      "measurements": {
+        "accept_to_first_iq_cycles": 644656,
+        "accept_to_first_iq_s_from_cycles": 0.0040291,
+        "capture_span_s_from_cycles": 0.0546195,
+        "cycle_interval_count": 63,
+        "frame_transfer_elapsed_s": 0.0004097,
+        "host_write_start_to_ack_line_complete_ns": 169797700
+      },
+      "problems": [],
+      "replay_artifact": {
+        "file": "capture-12.rawreg-replay.json",
+        "sha256": "AB9E7A6C120949826B86118F22214411D609E0901D438BF12E4B4642A1ECDB1A"
+      },
+      "result": "PASS"
+    }
+  ],
+  "claim_class": "PHYSICAL-SOURCE-OFF-COMMAND-ACCEPT-AND-CAPTURE-QUALIFICATION",
+  "controlled_tx_commanded": false,
+  "created_utc": "2026-12-05T02:58:39.369Z",
+  "experiment": "IQEST-COMMAND-ACCEPT-TIMING-001",
+  "finalization": {
+    "candidate_preflight": "PASS",
+    "candidate_preflight_file": "post-capture-preflight.json",
+    "candidate_preflight_problems": [],
+    "candidate_preflight_sha256": "88FB121C733BBB4D009E08869E32433EB6685C6F0F29FC02E3A9DA2795CF29B8",
+    "receiver_disarm": "PASS",
+    "receiver_disarm_radio_off": true
+  },
+  "plan_file": "research/iqest-command-accept-timing-001/PLAN.json",
+  "plan_sha256": "8C28C09DD16ACCE2502FAB57C7E15347743088C334B79FACBC66EEBF645A6B97",
+  "ports_by_board": {
+    "Board A": "COM21",
+    "Board B": "COM12",
+    "Board C": "COM24"
+  },
+  "pre_capture_preflight": {
+    "file": "pre-capture-preflight.json",
+    "problems": [],
+    "result": "PASS",
+    "sha256": "A8B87B5B95A449CC3A3BF6823491883055F152F687124719330093086624C084"
+  },
+  "profiles": {
+    "Board A": "left idle control, rawburst 0.1.3 at 80 MHz / 115200 baud, radio off",
+    "Board B": "middle source held on TX fixed 0.1.18 at 80 MHz / 115200 baud, exact gate-off response TG 0 0 0 0, radio off; the runner issues no Board B command",
+    "Board C": "right receiver, rxrawreg160accept 0.2.2-rawreg at 160 MHz / 115200 baud"
+  },
+  "restoration_result": "REQUIRED",
+  "result": "IN_PROGRESS",
+  "schema": "sdr8266-iqest-command-accept-timing-session-v1",
+  "source_commit": "7d72ffb9fa8b54357389335a50e2e42041354f31",
+  "updated_utc": "2026-12-05T02:59:55.007Z"
+}

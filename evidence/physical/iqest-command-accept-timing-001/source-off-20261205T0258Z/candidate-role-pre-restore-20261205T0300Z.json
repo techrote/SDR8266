@@ -1,0 +1,167 @@
+{
+  "claim_class": "PHYSICAL-IDENTITY-AND-RADIO-OFF",
+  "completed_utc": "2026-12-05T03:00:26.993923+00:00",
+  "created_utc": "2026-12-05T03:00:22.378696+00:00",
+  "devices_by_board": {
+    "Board A": {
+      "device_alias": "Board A/left Wemos D1 mini",
+      "firmware_status": {
+        "bss_end": "0x3fff3328",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34664,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff09e4",
+        "version": "0.1.3"
+      },
+      "port_locator": "COM21",
+      "radio_off_verified": true
+    },
+    "Board B": {
+      "device_alias": "Board B/middle Wemos D1 mini",
+      "firmware_status": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "heap_free": 47728,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_pll_offset_center_restore_issued": false,
+        "tx_pll_offset_max_units": 12,
+        "tx_pll_offset_supported": true,
+        "tx_pll_offset_unit_hz": 976.5625,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "hello",
+        "version": "0.1.18",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_off_readback": true
+      },
+      "gate_response": "TG 0 0 0 0",
+      "port_locator": "COM12",
+      "radio_off_verified": true
+    },
+    "Board C": {
+      "device_alias": "Board C/right Wemos D1 mini",
+      "firmware_status": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "e4_register": "0x600005E4",
+        "firmware": "sdr8266-rx-iqest",
+        "flash_bytes": 4194304,
+        "heap_free": 32968,
+        "iq_estimator_mode": 1,
+        "low_if_capture_supported": true,
+        "low_if_decimation_range": [
+          4,
+          512
+        ],
+        "low_if_estimator_mode": 0,
+        "low_if_offset_max_units": 410,
+        "low_if_window_k": 5,
+        "max_decimation": 16,
+        "max_rx_iq_moment_samples": 64,
+        "max_samples": 64,
+        "protocol": 1,
+        "radio": "off",
+        "raw_register_capture_supported": true,
+        "raw_register_min_free_heap": 12288,
+        "raw_register_output_limit": 64,
+        "raw_register_record_bytes": 12,
+        "rawreg_accept_ack_supported": true,
+        "rawreg_accept_ccount_supported": true,
+        "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+        "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+        "rx_gain_capture_rf": 0,
+        "rx_gain_capture_vga": 0,
+        "rx_gain_restore_ok": true,
+        "rx_gain_state": "agc",
+        "rx_gain_supported_profiles": [
+          "agc",
+          "sp8esa-rf0-vga0"
+        ],
+        "rx_iq_moment_register_semantics_verified": false,
+        "rx_iq_moment_registers": [
+          "0x60000580",
+          "0x60000584",
+          "0x60000588",
+          "0x6000058C"
+        ],
+        "rx_iq_moment_registers_supported": true,
+        "rx_pll_offset_max_units": 12,
+        "rx_pll_offset_supported": true,
+        "rx_pll_offset_unit_hz": 976.5625,
+        "rx_pll_offset_units": 0,
+        "sdk_mode_off_readback": true,
+        "sdk_opmode": 0,
+        "type": "info",
+        "version": "0.2.2-rawreg",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_mode_call_ok": true
+      },
+      "port_locator": "COM24",
+      "radio_off_verified": true
+    }
+  },
+  "enumerated_ch340_candidates": [
+    {
+      "description": "USB-SERIAL CH340 (COM12)",
+      "port": "COM12"
+    },
+    {
+      "description": "USB-SERIAL CH340 (COM21)",
+      "port": "COM21"
+    },
+    {
+      "description": "USB-SERIAL CH340 (COM24)",
+      "port": "COM24"
+    },
+    {
+      "description": "USB-SERIAL CH340 (COM28)",
+      "port": "COM28"
+    }
+  ],
+  "failures": [],
+  "not_opened_ch340_candidates": [
+    "COM28"
+  ],
+  "ports_by_board": {
+    "Board A": "COM21",
+    "Board B": "COM12",
+    "Board C": "COM24"
+  },
+  "result": "PASS",
+  "s3_endpoints_opened": false,
+  "schema": "sdr8266-iqest-source-association-preflight-v1",
+  "scope": "Selected ESP8266 INFO/status only; no flash, receiver capture, arm or RF transmission.",
+  "serial_ports_opened": [
+    "COM21",
+    "COM12",
+    "COM24"
+  ]
+}

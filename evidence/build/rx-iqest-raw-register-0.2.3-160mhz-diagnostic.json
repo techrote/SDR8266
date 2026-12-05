@@ -1,0 +1,55 @@
+{
+  "board": "esp12e",
+  "claim_class": "TARGET-BUILD",
+  "cpu_mhz": 160,
+  "created_utc": "2026-12-05T11:19:14.549974+00:00",
+  "elf": {
+    "path": "specimens/rx023/.pio/build/rxrawreg160diag460800/firmware.elf",
+    "sha256": "939F87D5A850A6F9969DDB0E5D2AD5356F135DE3C6FE96C2E8CB5EC1EB2AD637"
+  },
+  "environment": "rxrawreg160diag460800",
+  "firmware_version": "0.2.3-rawreg",
+  "flash_mode": "dout",
+  "framework_package": "framework-arduinoespressif8266@3.30102.0",
+  "image": {
+    "bytes": 294720,
+    "path": "specimens/rx023/.pio/build/rxrawreg160diag460800/firmware.bin",
+    "sha256": "E6B5AA74F455CA9056CB10F7FA791D1764F308C01B623780255752094C487E88"
+  },
+  "memory_map_receipt": {
+    "linked_static_headroom_bytes": 34152,
+    "path": "evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic-map.json",
+    "result": "PASS",
+    "sha256": "7EA1B485F07C4A7FA865B98B948C05C2547F01EFADF13794A8278904EE7F0D9F"
+  },
+  "platform": "espressif8266@4.2.1",
+  "result": "PASS",
+  "schema": "sdr8266-iqest-raw-register-build-v1",
+  "scope": "Isolated .2.3 receive-only candidate build and linked layout only. No flash, target execution, physical capture, or RF output is established.",
+  "serial_baud": 460800,
+  "source_commit_at_build": "9b196b2e91eedb6ea98518b53001684d289563b2",
+  "source_filter": "-<*> +<rawreg023_main.cpp>",
+  "source_hash_method": "SHA-256 of committed Git blob bytes at source_commit_at_build",
+  "source_sha256": {
+    "specimens/rx/platformio.ini": "800F84DEFF253EF31CF715C2CE6965A09B48A9AF3CD0BFF26FF2652A90258EFE",
+    "specimens/rx/src/rawreg_main.cpp": "119EB5FE038C70B5C6F74A42A326793E12A0FF49B04C5EEAAB5F91092C641454",
+    "specimens/rx023/platformio.ini": "188E5D11D947D6BB118E225B4F86172732BCE8FA61732D4FF7836AE120728D80",
+    "specimens/rx023/src/rawreg023_main.cpp": "37C31658D2A949B4F43235994B5D7025692FD178612C89799C7555116F9A6B19",
+    "tools/qualify_iqest_raw_register_023_build.py": "ED19CFCA5FDA550CA70991E07BCAD210D5B1EBED2C6DFBC5CF9E44650BABA5F6"
+  },
+  "target_execution": "NOT_RUN",
+  "toolchain": {
+    "compiler_version": "xtensa-lx106-elf-g++.exe (GCC) 10.3.0",
+    "executable_sha256": {
+      "xtensa-lx106-elf-ar.exe": "7C0CE12AE503C9AA010AB79C159D98E836B75A6899D966049AD5376B03E8C9FE",
+      "xtensa-lx106-elf-as.exe": "36C398F615569C15C1F1D5E5EA4D96BDF7B68AC5E823540CA93D1BA413AEC596",
+      "xtensa-lx106-elf-g++.exe": "AC810FE7A99F54F29DB711D2DA8F9EFFE10AFB6485A33EB255CCE84A02EDEAEC",
+      "xtensa-lx106-elf-gcc.exe": "413927577A946DB9657F8B8D8EA5637FF9628F5BE1761E3A3FA5A9C565B1D231",
+      "xtensa-lx106-elf-ld.exe": "06B71B0E90F60EEFF620A751587BACC867FD968AD908B2ACBCAF52DD3CB17B68",
+      "xtensa-lx106-elf-objcopy.exe": "33A72EBCDD52C72AA246295B5ACDB895D08DA950BB0C19BA4F3381AB9C16F2F8"
+    },
+    "package": "toolchain-xtensa@2.100300.220621",
+    "package_metadata_sha256": "4CBB3807695151E2480734374F4EA7127D7FE4041C2763ABDCFE1CF8BCFAB08F"
+  },
+  "upload_baud": 115200
+}

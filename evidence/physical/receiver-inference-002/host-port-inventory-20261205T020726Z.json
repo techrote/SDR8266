@@ -1,0 +1,19 @@
+{
+  "schema": "sdr8266-passive-host-port-inventory-v1",
+  "created_utc": "2026-12-05T02:07:26.335Z",
+  "method": "Win32_SerialPort passive enumeration; no serial endpoints opened",
+  "ports": [
+    {
+      "port": "COM16",
+      "name": "USB Serial Device (COM16)",
+      "manufacturer": null,
+      "vid_pid": "303A:1001"
+    },
+    {
+      "port": "COM27",
+      "name": "USB Serial Device (COM27)",
+      "manufacturer": null,
+      "vid_pid": "303A:1001"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "board_c_state": "candidate image remains installed pending pinned .15 restoration",
+  "candidate_flash_receipt": "evidence/physical/receiver-inference-002/flash-iqest-source-association-002-20261205T061835Z.json",
+  "candidate_flash_result": "PASS",
+  "capture_attempt_count": 0,
+  "capture_created": false,
+  "claim_class": "HOST_VALIDATION_BLOCK_BEFORE_CAPTURE",
+  "created_utc": "2026-12-05T06:19:38Z",
+  "failure": "ValueError: preflash .15/off baseline rejected: Board A does not match the exact preflash .15/off restoration profile; Board B does not match the exact preflash .15/off restoration profile; Board B is not TX 0.1.18 with the exact gate-off and safe-shutdown predicates",
+  "failure_stage": "baseline_preflight_validation",
+  "next_action": "Fresh selected-board candidate-role off preflight, then exact .15 restoration with full-image readback and final all-board off verification.",
+  "result": "BLOCKED",
+  "runner_serial_open_count": 0,
+  "schema": "sdr8266-iqest-reader-smoke-attempt-v1",
+  "smoke_output_directory_created": false,
+  "tx_commanded": false
+}

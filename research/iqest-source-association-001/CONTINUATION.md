@@ -1,5 +1,10 @@
 # Active continuation — IQ_EST source association 001
 
+> Campaign active pointer moved on 2026-12-05 to
+> [`research/iqest-command-accept-timing-001/CONTINUATION.md`](../iqest-command-accept-timing-001/CONTINUATION.md).
+> This document remains the historical R5 record; its incomplete 5/72 result
+> and NOT-RUN association score are unchanged.
+
 **Updated 2026-12-04 after 23:32Z restoration closeout.** This R5 physical
 session is **INCOMPLETE (5/72 captures)**. Capture integrity and independent
 replay passed for all five completed rows, but row `a10-on` failed the frozen

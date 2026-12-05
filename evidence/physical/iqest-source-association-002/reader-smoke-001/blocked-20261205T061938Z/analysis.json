@@ -1,0 +1,32 @@
+{
+  "capture_attempt_count": 0,
+  "claim_class": "POSTHOC_HOST_VALIDATION_ROOT_CAUSE_AND_RESTORATION",
+  "created_utc": "2026-12-05T06:36:19.258Z",
+  "final_all_board_off_file": "evidence/physical/receiver-inference-002/device-state-after-reader-smoke-blocked-restore-20261205T0625Z.json",
+  "final_all_board_off_sha256": "FD88349B3F80003F23C1C0E4652609A09ADB381C464F22CEC080220DE0BD8C4D",
+  "next_action": "Commit and exact-head qualify the correction; then start a new fresh baseline/ROM/flash/smoke chain in a new output directory.",
+  "original_attempt_file": "evidence/physical/iqest-source-association-002/reader-smoke-001/blocked-20261205T061938Z/attempt.json",
+  "original_attempt_sha256": "111FD1FDBA41278798BC3BAE8B6BD7C42F2E9DDB987D28D3DC56F9B9F11A3CA3",
+  "posthoc_corrected_baud_validator_problems_on_old_receipt": [
+    "Board B is not TX 0.1.18 with the exact gate-off and safe-shutdown predicates"
+  ],
+  "preflash_baseline_file": "evidence/physical/receiver-inference-002/preflash-baseline-20261205T061813Z.json",
+  "preflash_baseline_sha256": "085F814D1CC90B63EA9A1EDCD8C537561B5A9348D991165625FB7D14EA7B3FCD",
+  "resolution": [
+    "Validate host_baud for all three boards, require serial_baud absence on pinned A/B profiles, and require exact 460800 on C.",
+    "Extend the selected Board B baseline identity preflight with bounded read-only TX GATE?; require exact TG 0 0 0 0 and fail before querying later boards when it is not exact.",
+    "Make the baseline fixture match actual A/B INFO shape, test host-baud and gate negatives, and pin the baseline producer and its tests in the .002 plan freeze."
+  ],
+  "restoration_and_final_state_result": "PASS",
+  "restoration_file": "evidence/physical/receiver-inference-002/restore-iqest-reader-smoke-blocked-20261205T0623Z.json",
+  "restoration_sha256": "FF2686971CD8287EF690B690324449E126BAE97EF3419908FE9727C0D33FAB50",
+  "root_causes": [
+    "The runner required firmware_status.serial_baud for A/B even though their INFO payloads omit it; their receipt-level host_baud is 115200. Board C INFO reports serial_baud=460800.",
+    "The frozen preflash baseline requires exact TG 0 0 0 0, but the prior E4 identity producer queried INFO only and omitted gate_response. Board B INFO did report tone_gate_off_readback=true and the other available safe-shutdown predicates.",
+    "The test fixture had fabricated A/B serial_baud and gate_response fields, so it did not match the baseline producer wire/receipt shape."
+  ],
+  "runner_serial_open_count": 0,
+  "schema": "sdr8266-iqest-reader-smoke-block-analysis-v1",
+  "scientific_plan_hash_unchanged": true,
+  "tx_commanded": false
+}

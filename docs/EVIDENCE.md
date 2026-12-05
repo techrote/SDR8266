@@ -1,5 +1,207 @@
 # Evidence and qualification contract
 
+## RXRAWREG-023 execution-guard hardening — 2026-12-05 10:28Z
+
+Local focused verification passed **110/110** tests for the one-shot capture,
+independent analysis, finalizer, hosted-CI timestamp validation, source freeze,
+diagnostic flashing, ROM identity/recovery and restoration paths. Coverage now
+includes forged-provenance rejection at the capture API boundary, alternate
+capture/lock path rejection, subsecond CI chronology, and a stale post-ROM
+source-off receipt or timed-out ROM query blocking flash write. Plan revision 3 is SHA-256
+`3D29154290C8B91E36C9ED84698858333BE2F2988C43AFC17CF8403193AD27C0`.
+
+These results are local software tests, not target execution. No endpoint was
+opened. The source freeze and exact-head hosted workflows remain pending; the
+physical one-shot is **NOT-RUN**. Current port ownership and radio-off state
+must be refreshed only after exact-head CI passes. Keep the prior `.2.2`
+timing-gate failure below immutable.
+
+## `.2.2` buffered-reader smoke — timing gate failed; restored — 2026-12-05 07:24Z
+
+The exact-head workflows passed at `c88e388e`. A fresh all-board baseline and
+Board C ROM identity passed before the pinned `.2.2` image was flashed and
+fully read back. One source-off capture then passed integrity and independent
+wire replay (1,024 raw-register records, 64 exact IQ outputs, no CRC or
+sequence errors), while the frozen CAPTURE-write-return-to-`RX_BEGIN` host
+gate failed at 221.7916 ms against 200 ms. `RX_ACCEPT` passed at 10.0744 ms.
+No retry or controlled TX occurred. The receiver was disarmed, Board C was
+restored to exact `.15` readback, and the final A/B/C off check passed. The
+[machine analysis](../evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/analysis.json)
+links the capture, replay, flash, restoration and final-state receipts. Overall
+smoke disposition is **INCONCLUSIVE** for receiver qualification; the specific
+timing gate is **FAIL**. This is not source-association or calibrated RF
+evidence. Keep PR #32 Draft/HOLD and preserve the frozen 200 ms gate for any
+new versioned smoke. The 485-byte `RX_BEGIN_RAWREG` line plus CRLF took
+42.2682 ms from first-byte to line-complete observation, closely matching its
+42.2743 ms 115200-baud 8N1 serialization estimate. The 179.5234 ms to first
+byte remains unexplained. Pinned firmware turns Wi-Fi off before the header;
+the local Arduino ESP8266 SDK source has an asynchronous mode-change poll and
+force-sleep delays, making shutdown a hypothesis rather than a measured cause.
+A new `.2.3`/460800 source-off one-shot with CCOUNT timing reported after
+RX_BEGIN is planned; the existing gate and header format stay fixed.
+
+## `.002` buffered-reader pre-capture block and restoration — 2026-12-05 06:50Z
+
+The first one-capture runner invocation was **BLOCKED before capture**. Board C
+had passed the exact `.2.2` flash/readback gate, but host validation rejected
+the real preflash receipt before opening a serial port or creating a smoke
+output directory. The initial exception and post-hoc source/receipt analysis
+are preserved in
+[`attempt.json`](../evidence/physical/iqest-source-association-002/reader-smoke-001/blocked-20261205T061938Z/attempt.json)
+and
+[`analysis.json`](../evidence/physical/iqest-source-association-002/reader-smoke-001/blocked-20261205T061938Z/analysis.json).
+No capture or TX command occurred.
+
+The root causes were that A/B firmware INFO omits `serial_baud` while their
+identity receipt records `host_baud`, and the frozen method requires an exact
+Board B gate response that the prior INFO-only preflash producer did not save.
+The test fixture had fabricated both fields. The runner contract and fixture
+now match the real status schema; the selected-board baseline identity tool
+adds a bounded read-only `TX GATE?` query and the runner requires the exact
+receipt command order `["INFO", "TX GATE?"]`. An independent review found the
+baseline's imported parsing and TX-off helpers were not yet pinned. The source
+freeze now hashes the wrapper, implementation, tests, `rawburst_capture.py`,
+`txcontrol.py`, and their focused tests; their checkout line endings are pinned
+to LF. The 72-row scientific plan and thresholds are unchanged.
+
+After the block, a fresh candidate-role A/B/C preflight passed. Board C was
+restored with ROM continuity and full-image readback PASS at
+[`restore-iqest-reader-smoke-blocked-20261205T0623Z.json`](../evidence/physical/receiver-inference-002/restore-iqest-reader-smoke-blocked-20261205T0623Z.json).
+The final A/B/C identity/off receipt passes at
+[`device-state-after-reader-smoke-blocked-restore-20261205T0625Z.json`](../evidence/physical/receiver-inference-002/device-state-after-reader-smoke-blocked-restore-20261205T0625Z.json).
+Current source changes pass **84/84** baseline identity, reader-smoke, source
+freeze and RX-wire tests and **70/70** rawburst-capture and TX-control helper
+tests, source-freeze verification, Python compilation and `git diff --check`;
+hosted exact-head checks are pending. A 06:41:49Z read-only identity refresh passes for A/COM21 rawburst
+.13/off, B/COM12 TX .18 with exact gate-off/shutdown predicates, and C/COM24
+rawburst .15/off. The receipt is
+[`device-state-refresh-20261205T064148Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261205T064148Z.json).
+The 06:42:21Z passive port inventory is
+[`host-port-inventory-20261205T064221Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T064221Z.json);
+it records CH340 candidates COM12/21/24, unmatched COM28 and excluded
+S3-class COM16/27, with no endpoint opened. No new candidate flash or capture
+may occur before both push and PR workflows pass at the corrected head, and a
+new post-CI baseline must be collected.
+
+## `.002` buffered-reader runner integration — 2026-12-05 05:59Z
+
+The integrated one-capture `.2.2` runner/finalizer passes independent
+read-only review, stable source-freeze verification and the focused suite
+(**68/68** across freeze, runner and RX reader tests). A stale hard-coded plan
+digest was caught by the first rerun after a readiness-text change; the plan
+pin and generated freeze were corrected before the passing run. This is source
+and host-test evidence only; physical smoke is NOT-RUN and exact-head hosted
+CI is pending.
+
+Fresh passive inventory
+[`host-port-inventory-20261205T055331Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T055331Z.json)
+records CH340 candidates COM12/21/24, unmatched COM28 and excluded S3-class
+COM16/27. The CH340 bridge does not identify COM28's attached board. The scan
+opened no endpoint and did not observe firmware or radio state.
+The owner confirms all three Wemos USB data cables are connected to this PC.
+After exact-head push and PR workflows pass, reidentify and verify off state
+on only the three selected ESP8266 boards before the pinned physical smoke.
+COM28 and both S3 ports remain unopened.
+
+## Buffered-reader interruption recovery — 2026-12-05
+
+The host reliability fix is committed on the PR #32 branch at
+`08020f5b5d5d448fca0fbe78640a17eb9a5c358d`. It retains raw ACK/BEGIN/RX_END
+lines and capture chunks until persisted; default Windows CLI Ctrl+C is deferred
+until pyserial-returned bytes reach that retained queue. An attempted RX
+ARM/PREPARE without verified RX_END triggers a bounded verified DISARM and an
+attempt receipt. A complete RX wire is staged as `.partial.s26wire` before
+offline decode and atomically promoted after success. Focused `tests.test_rxwire`
+passes 36 tests, including synthetic read-to-buffer and acceptance-line
+interruption recovery plus RX_END interruption dispatched with
+`signal.raise_signal(SIGINT)`, exactly-once wire recovery and cleanup. Python
+compilation and `git diff --check` pass. This guarantee is
+scoped to the `.2.2` early-ACK buffered path; older non-early-ACK paths still
+use raw pyserial. The second
+Ctrl+C cleanup path records FAIL and does not claim the receiver is off.
+
+The `.2.2` firmware image is unchanged: 294,304 bytes, SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`. The
+source-bound build receipt
+[`rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json`](../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json)
+passes the existing linked-memory gate with 34,360 B static headroom; target
+execution remains NOT-RUN. No physical capture has used the buffered reader.
+
+The 05:24:14Z passive inventory
+[`host-port-inventory-20261205T052414Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T052414Z.json)
+lists mapped COM12/21/24 CH340 candidates, unmatched COM28 and excluded
+S3-class COM16/27. It opened no endpoints and did not observe firmware or radio
+state. COM28 remains unmatched; the three ESP8266 ports still require immediate
+pre-operation INFO and radio-off verification. The owner confirms all three
+Wemos data cables are connected to this PC. The source-on 2 s transfer gate
+remains NOT-TESTED.
+
+## Initial buffered host-reader checkpoint — 2026-12-05 (superseded)
+
+The earlier 52-test checkpoint and its receipt remain historical. The latest
+interruption-retention implementation and current source-bound build receipt
+are recorded above.
+
+The new capture-scoped bulk reader is committed in PR #32 at `7942c751`; it
+preserves serial read-ahead across response and binary boundaries and reports
+host observation timestamps. Focused local tests pass 52/52. The exact `.2.2`
+firmware image is unchanged and is bound by the refreshed
+[`build receipt`](../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json)
+and [memory-map receipt](../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-7942c75-map.json).
+No physical capture has yet used the buffered reader; that qualification is
+NOT-RUN. A passive 03:59:31Z PnP inventory
+[`host-port-inventory-20261205T035930Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T035930Z.json)
+lists COM12/21/24/28 CH340 candidates and excludes COM16/27 as S3-class; it
+opened no endpoints and carries no identity/off state. The user confirms the
+three ESP8266 USB data cables are connected to this PC. The source-on 2 s
+transfer gate remains NOT-TESTED.
+
+## IQ_EST command-accept source-off qualification — 2026-12-05
+
+### Latest session — PASS, 12/12 source-off captures
+
+The second, separately identified session completed under the unchanged
+[preregistered plan](../research/iqest-command-accept-timing-001/PLAN.json).
+All 12 acquisition-integrity, host ACK, CCOUNT, transform, independent replay
+and finite-transfer gates passed. Host write-start to ACK median was
+169.8322 ms (169.4971–170.5458 ms). The
+[finalizer receipt](../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z/finalization.json)
+reports PASS and binds the row results, 0.2.2 candidate flash/readback,
+restoration and final all-board off receipt. The full raw wire and replay bundle
+is retained at
+[evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z](../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z/).
+Board C was restored to rawburst .15 with exact readback; final INFO/off passed
+for all three boards at 03:01:46Z. No controlled TX was commanded.
+
+Exact-head push and PR workflows passed on experiment head 7d72ffb9
+([push 47468156466](https://github.com/techrote/SDR8266/actions/runs/47468156466),
+[PR 47468160796](https://github.com/techrote/SDR8266/actions/runs/47468160796)).
+The subsequent evidence/documentation head needs its own exact-head checks before
+further physical work. The first source-off session below remains INCONCLUSIVE
+and immutable; it is not replaced by the passing second session.
+
+The first `.2.2` source-off session is **INCONCLUSIVE**. It acquired one
+integrity-passing finite capture and stopped because the host replay gate
+expected the ACK at the wrong JSON level. The saved raw-wire replay later
+passed, but the frozen method requires 12 records and explicitly stops at the
+first failed gate; no retroactive PASS applies. The full
+[result record](../research/iqest-command-accept-timing-001/RESULTS.md) and
+[raw capture bundle](../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T014332Z/)
+preserve the error and post-hoc replay. The follow-up adds fail-closed closeout
+for stopped sessions and corrects hash-case, restoration-preflight binding and
+`host_baud` receipt validation. Fifty-four focused regression tests and the
+offline closeout pass. The clean-source `.2.2` firmware receipt is now PASS and
+preserves the expected image identity. Exact-head hosted checks passed on experiment head 7d72ffb9; preserve the
+original build receipt hash pinned by that first session. The evidence/docs
+commit that follows requires its own exact-head check before further board
+operation.
+
+Board C was restored to rawburst .15 with exact full-image readback. The
+[post-restore identity/off receipt](../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T014952Z.json)
+passed for all three ESP8266 boards. Board B TX-clock readback remains
+unavailable. No controlled TX was commanded and no independent RF output or
+absolute sample timing was measured.
+
 ## IQ_EST bounded-source association — 2026-12-04
 
 ### Latest physical outcome — 2026-12-04 23:32Z

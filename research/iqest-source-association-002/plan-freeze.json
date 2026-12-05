@@ -1,0 +1,397 @@
+{
+  "buffered_line_reader": {
+    "path": "python/sdr8266/rxwire.py",
+    "sha256": "66311D19C5D618176C3E5969AC646738AC74791ECC54FF19CE07A9FC75FA8D06",
+    "source_commit": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f",
+    "test_path": "tests/test_rxwire.py",
+    "test_sha256": "8B2FC2B3D951D7239BDBF48C30B16B6EEB96331FE2D4F321992190DAAA2B6797",
+    "test_source_commit": "08d5d4d7791ee9e41183231bf294f49d46fcc78a"
+  },
+  "execution_readiness_update": {
+    "evidence_status": "PROVISIONAL-PARENT-REPORTED; RECEIPTS PENDING INTEGRATION",
+    "explicit_tx_gate_query_evidence_required_for_new_runs": [
+      "tools/record_iqest_source_association_002_gate.py issues the actual Board B TX GATE? write and creates a session/phase-bound runtime or role receipt",
+      "Board B .19 install receipt binds distinct preflash, prewrite, and postflash query evidence to the session ID",
+      "Board B .18 restore receipt binds distinct preflash, prewrite, and postflash query evidence to the session ID",
+      "offline finalization rejects missing evidence and evidence replayed from a different session or phase"
+    ],
+    "future_runner_contract": {
+      "query_timestamps_are_host_observations_not_wire_or_rf_time": true,
+      "runtime_or_role_receipt_command": "python tools/record_iqest_source_association_002_gate.py --preflight <passing-receipt> --output <new-receipt> --session-id <session-id> --phase runtime|candidate-role",
+      "tx_flash_command_requires_same_session_id": true
+    },
+    "note": "Provisional informational execution readiness only; receipt files are expected from the parent integration batch.",
+    "observed_utc": "2026-12-05T07:22:00Z",
+    "older_receipts_are_historical_and_do_not_qualify_new_runs": true,
+    "reader_smoke_analysis": "evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/analysis.json",
+    "reader_smoke_session": "evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/session.json",
+    "reported_result": {
+      "acquisition_integrity": "PASS",
+      "final_all_board_radio_off": "PASS",
+      "independent_replay": "PASS",
+      "iqest_source_association_002_72_row_study": "NOT-RUN",
+      "restoration": "PASS",
+      "rx_accept_gate": "PASS",
+      "rx_accept_host_ms": 10.0744,
+      "rx_accept_limit_ms": 200.0,
+      "rx_begin_gate": "FAIL",
+      "rx_begin_host_ms": 221.7916,
+      "rx_begin_limit_ms": 200.0,
+      "scope": "one source-off capture; no custom TX or retry"
+    },
+    "schema": "sdr8266-iqest-source-association-002-execution-readiness-note-v1",
+    "scientific_plan_sha256": "8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA",
+    "scientific_schedule_metrics_and_gates_changed": false,
+    "status": "NOT-READY"
+  },
+  "experiment": "IQEST-SOURCE-ASSOCIATION-002",
+  "freeze_class": "PROTOCOL-AND-SCIENTIFIC-INVARIANT-FREEZE",
+  "git_attributes": {
+    "path": ".gitattributes",
+    "sha256": "CD65B3D3408538F8EED87AC500AE1493BFE04858B29A81BB3CF461C96786E661"
+  },
+  "host_execution_source_status_at_freeze": {
+    "required_source_commit": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f",
+    "required_source_sha256": "66311D19C5D618176C3E5969AC646738AC74791ECC54FF19CE07A9FC75FA8D06",
+    "required_test_commit": "08d5d4d7791ee9e41183231bf294f49d46fcc78a",
+    "required_test_sha256": "8B2FC2B3D951D7239BDBF48C30B16B6EEB96331FE2D4F321992190DAAA2B6797",
+    "source_commit_is_ancestor": true,
+    "source_path": "python/sdr8266/rxwire.py",
+    "source_sha256_at_head": "05E2FDC2A56D79E2275FF4503435307CD06D6EA77BA5CDA22613A4000A4380BE",
+    "status": "NOT-INTEGRATED",
+    "test_commit_is_ancestor": true,
+    "test_path": "tests/test_rxwire.py",
+    "test_sha256_at_head": "33DF806E2AE66BE6DDAD4EE779CA9C3E6DA3B88FB7FB8FE9622833056E4B4D6E"
+  },
+  "method": {
+    "path": "research/iqest-source-association-002/METHOD.md",
+    "sha256": "2D8B04E39DFCB3DD4A6231725DB16DD42B11DB91D618D3F67B92ED00EFD39257"
+  },
+  "offline_finalizer": {
+    "dependencies": [
+      {
+        "path": "python/sdr8266/iqest_source_association.py",
+        "sha256": "7030934031C44A3A9F49A07420E8BA7E0C813467D31FE112C4FA0620D23938AA"
+      },
+      {
+        "path": "python/sdr8266/iqest_raw_replay.py",
+        "sha256": "BAE6B73E17FEBE33E0C57E771C95504BB595A3C3D4F54CB811725440BC2B3959"
+      },
+      {
+        "path": "python/sdr8266/iqest_register_model.py",
+        "sha256": "3113FBBC9C875E9AE49477E12E86CC5B6F39D04416FEF56E5298A05755B98446"
+      },
+      {
+        "path": "python/sdr8266/protocol.py",
+        "sha256": "0C4524129800D1C9B67D8D10AA701791FE0754C85DA802751EF712BE09A1DC56"
+      },
+      {
+        "path": "python/sdr8266/rxwire.py",
+        "sha256": "05E2FDC2A56D79E2275FF4503435307CD06D6EA77BA5CDA22613A4000A4380BE"
+      },
+      {
+        "path": "python/sdr8266/txcontrol.py",
+        "sha256": "0D6C92A893A7FBB2442F4E42FECB89B8ACE470C6814B52B3A2C0135FE4DBE99D"
+      },
+      {
+        "path": "python/sdr8266/rawburst_capture.py",
+        "sha256": "367D2852FDC9FC1642449861CE327FB1455AFFC2C453F06BDAD15704A2021A54"
+      },
+      {
+        "path": "python/sdr8266/iqest_source_association_002_gate.py",
+        "sha256": "17D615BFA7683DFDF689D6C4166A40CBED0745AEFF2EB3F7EDED5861C50C06C9"
+      },
+      {
+        "path": "python/sdr8266/e4_board_c_v2_identity.py",
+        "sha256": "F3C9C860A5B66CA3018A403A7F55304E75940630C845FA5B8DDCAAE9771D525C"
+      },
+      {
+        "path": "tools/finalize_iqest_command_accept_timing.py",
+        "sha256": "754E952FD85E4AC367AC8FE79BA8ED200906D68C45FB0151814330443FCBBE9F"
+      },
+      {
+        "path": "tools/restore_iqest_raw_candidate_v2.py",
+        "sha256": "EF598C9B6B60C2D9DD86B8033BD5CD46D1E6A707C110AB14625C8E6F5D0BDA9E"
+      },
+      {
+        "path": "tools/qualify_iqest_reader_smoke_002.py",
+        "sha256": "9551D42E4647B38DD6BAB08198A299A4E2294D8BC6B7A2CE285FE6AC37155CBA"
+      },
+      {
+        "path": "tools/flash_iqest_source_association_tx.py",
+        "sha256": "FE501E14E22746B118D6B10CB1F92F52D7D5759C14B221689E5F98C8CF3B4804"
+      },
+      {
+        "path": "tools/record_iqest_source_association_002_gate.py",
+        "sha256": "194BFB969AF5C9BA3916F6068E34A240B33E17F7993FEBEAE69DC8810F3936DE"
+      },
+      {
+        "path": "evidence/build/tx-fixed-2412-0.1.19.json",
+        "sha256": "666F9EED16F24C905A28A14B67048CA6A1C198EB619F5C2366510011D76C96D1"
+      },
+      {
+        "path": "dist/tx-0.1.19/sdr8266-tx-fixed-2412-0.1.19.bin",
+        "sha256": "D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101"
+      },
+      {
+        "path": "evidence/build/tx-fixed-2412-0.1.18.json",
+        "sha256": "0BB27A138082DC381950167B8D4E6A4E800F238F7C17B79056F38FC13497AAD0"
+      },
+      {
+        "path": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+        "sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C"
+      },
+      {
+        "path": "evidence/build/rx-rawburst-460800-0.1.5.json",
+        "sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4"
+      },
+      {
+        "path": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+        "sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF"
+      },
+      {
+        "path": "specimens/tx/platformio.ini",
+        "sha256": "DE67E5CCF60CD33BC8851F9C880C49A2A55D5B61F867022BD0AD544F6B433B0F"
+      },
+      {
+        "path": "specimens/tx/src/main.cpp",
+        "sha256": "91F4C71AA1D81C51C4FD0B0CE90045377FB645505DB49B7BC248F0AA34C4D392"
+      },
+      {
+        "path": "tests/test_iqest_source_association.py",
+        "sha256": "B9BD0DCE9DEE61191D00CB237ED69DD822382FCDF66DD98D3B93C6C31B6DCF39"
+      },
+      {
+        "path": "tests/test_iqest_raw_replay.py",
+        "sha256": "4201EA211363D3767E9CAF8CF20331A776BE631228A2B28A1D1357AE1ED07712"
+      },
+      {
+        "path": "tests/test_rxwire.py",
+        "sha256": "33DF806E2AE66BE6DDAD4EE779CA9C3E6DA3B88FB7FB8FE9622833056E4B4D6E"
+      },
+      {
+        "path": "tests/test_protocol.py",
+        "sha256": "BBF53BFC9865D09185228975E2CCA33AA39DAE7B204546BFD086EB98E6D4AAE0"
+      },
+      {
+        "path": "tests/test_txcontrol.py",
+        "sha256": "24CC3AEAF6D044722B93432E36EBB74E5152545586B477D5B83A602BC8B8A5DE"
+      },
+      {
+        "path": "tests/test_rawburst_capture.py",
+        "sha256": "BA8D41F5D4D1CEFCDC2C870196046CB8389A2F3D55D39E2EDBE80D93F1F7BC52"
+      },
+      {
+        "path": "tests/test_iqest_source_association_002_gate.py",
+        "sha256": "5BD4ABACDF2DCFFFB8F5732483C006CD35A5A07EB7B51909008204898E4F80AD"
+      },
+      {
+        "path": "tests/test_finalize_iqest_command_accept_timing.py",
+        "sha256": "B4078FA2C8BDD86AFC2694A8F0182087727329E27983C6238E7B73335ABAC524"
+      },
+      {
+        "path": "tests/test_restore_iqest_raw_candidate_v2.py",
+        "sha256": "2278124C63A97A51B7D1C8AAA14D656077978047D5C4568372955B6826E637B4"
+      },
+      {
+        "path": "tests/test_iqest_source_association_orchestration.py",
+        "sha256": "63E7C9B46289ABC1AB5642DF2EEBE1C04F6E3D56667DEC2E0929F6926968175A"
+      }
+    ],
+    "finalizer": {
+      "path": "python/sdr8266/iqest_source_association_002_finalizer.py",
+      "sha256": "A9B52DAB1E478CA3B29249E1FDD468AA7AA3F77A2CEC0FFE3EC4857FEF7328D4"
+    },
+    "interpretation": "uncalibrated IQ_EST application-code power; no RF calibration or shared clock claim",
+    "schema": "sdr8266-iqest-source-association-002-finalizer-freeze-v1",
+    "scientific_gate": "10/12 positive active deltas and median active delta >= 3x max(median bracket drift, median absolute sham delta, 1 code^2)",
+    "session_contract": {
+      "partial_or_first_failure_sessions_are_preserved_without_scoring": true,
+      "requires_exact_plan_sha256": true,
+      "requires_exactly_72_ordered_rows": true,
+      "requires_fresh_session_bound_tx_gate_query_evidence_in_runtime_and_role_receipts": true,
+      "requires_source_freeze_sha256_matching_current_plan_freeze": true,
+      "requires_unique_phase_bound_tx_gate_query_evidence_in_candidate_and_restore_flash_receipts": true,
+      "score_requires_all_acquisition_source_restoration_and_final_off_gates": true,
+      "session_schema": "sdr8266-iqest-source-association-002-session-v1"
+    },
+    "tests": {
+      "path": "tests/test_iqest_source_association_002_finalizer.py",
+      "sha256": "3E2839BF4E3425EC444F7451B8BDC84305780665436865FDCA3025D2ED83D425"
+    },
+    "wrapper": {
+      "path": "tools/finalize_iqest_source_association_002.py",
+      "sha256": "4C4836618458726D0A9DF25D4442914D82EB6379FF65D33B2842EF32FE6A7C84"
+    }
+  },
+  "parent_plan": {
+    "path": "research/iqest-source-association-001/plan.json",
+    "sha256": "D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD"
+  },
+  "physical_execution": "NOT-READY; see plan.execution_readiness",
+  "plan": {
+    "path": "research/iqest-source-association-002/plan.json",
+    "sha256": "8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA"
+  },
+  "preserved_r5_fields": [
+    "source_profile",
+    "schedule_seed",
+    "schedule (72 rows / 24 blocks)",
+    "metric and pass threshold",
+    "scientific gate",
+    "off/sham/active control structure"
+  ],
+  "reader_smoke": {
+    "active_tx_start_to_capture_return": "NOT-TESTED; no TX START is issued",
+    "finalizer": {
+      "path": "tools/finalize_iqest_reader_smoke_002.py",
+      "sha256": "C71B5379AA8366867898344D660DAE54530935DBBD798AAF2268F1C39F0E6344"
+    },
+    "method": {
+      "path": "research/iqest-source-association-002/reader-smoke-001/METHOD.md",
+      "sha256": "512AA94CF16F65F0ECB9A2E298BE42B3B6F2F253CADF32AD81AE6211B2F2F572"
+    },
+    "physical_result": "NOT-RUN",
+    "plan": {
+      "path": "research/iqest-source-association-002/reader-smoke-001/plan.json",
+      "sha256": "401AAEC9927E769425CBBEF2A10E6DC1620BD59A449F4FDC0F552CFA3E1881E8"
+    },
+    "preflash_baseline_identity": {
+      "helper_sources": [
+        {
+          "path": "python/sdr8266/rawburst_capture.py",
+          "sha256": "367D2852FDC9FC1642449861CE327FB1455AFFC2C453F06BDAD15704A2021A54"
+        },
+        {
+          "path": "python/sdr8266/txcontrol.py",
+          "sha256": "0D6C92A893A7FBB2442F4E42FECB89B8ACE470C6814B52B3A2C0135FE4DBE99D"
+        }
+      ],
+      "helper_tests": [
+        {
+          "path": "tests/test_rawburst_capture.py",
+          "sha256": "BA8D41F5D4D1CEFCDC2C870196046CB8389A2F3D55D39E2EDBE80D93F1F7BC52"
+        },
+        {
+          "path": "tests/test_txcontrol.py",
+          "sha256": "24CC3AEAF6D044722B93432E36EBB74E5152545586B477D5B83A602BC8B8A5DE"
+        }
+      ],
+      "implementation": {
+        "path": "python/sdr8266/e4_board_c_v2_identity.py",
+        "sha256": "F3C9C860A5B66CA3018A403A7F55304E75940630C845FA5B8DDCAAE9771D525C"
+      },
+      "tests": {
+        "path": "tests/test_e4_board_c_v2_identity.py",
+        "sha256": "F0268924C91F8F14EA495C3AD88B3C0005134D8E9705B7A2A6D9DB2A923B0EAD"
+      },
+      "wrapper": {
+        "path": "tools/e4_board_c_v2_identity.py",
+        "sha256": "9F3449C2090AB457BABA2324FB05DBF5B11F94035FC0D39A742DFF66BE509C05"
+      }
+    },
+    "runner": {
+      "path": "tools/qualify_iqest_reader_smoke_002.py",
+      "sha256": "9551D42E4647B38DD6BAB08198A299A4E2294D8BC6B7A2CE285FE6AC37155CBA"
+    },
+    "tests": {
+      "path": "tests/test_iqest_reader_smoke_002.py",
+      "sha256": "ABB708392F331CDDE9800D45E5F74E0F60DE3587F900FF35766BC8B0A0DCCAE8"
+    }
+  },
+  "receiver_candidate": {
+    "firmware_version": "0.2.2-rawreg",
+    "image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+    "source_bound_build_receipt": {
+      "image_bytes": 294304,
+      "image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+      "memory_map_receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-7942c75-map.json",
+      "memory_map_receipt_sha256": "0872B5BDB4A04B247D87D5EBE0FF60E07CDAC63EEA0C676252E5660E8C93EE45",
+      "previous_receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json",
+      "previous_receipt_sha256": "A9CF56C63C0BF47DB9006D15FC8D4AF68D058F278804AECD0D9229498A2390C6",
+      "previous_source_commit_at_build": "241c1c5981e11c319f1b54b01a83e5ef27b48e56",
+      "receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json",
+      "receipt_sha256": "A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209",
+      "refreshed_source_hash_delta": [
+        "python/sdr8266/rxwire.py"
+      ],
+      "source_commit_at_build": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f",
+      "source_commit_is_execution_head_ancestor": true,
+      "source_tree_at_build": "2fcb65075c4e23d76727361ec3d040b10b566e4e",
+      "target_execution": "NOT_RUN"
+    },
+    "timing_source_path": "specimens/rx/src/rawreg_main.cpp",
+    "timing_source_sha256": "119EB5FE038C70B5C6F74A42A326793E12A0FF49B04C5EEAAB5F91092C641454"
+  },
+  "receiver_flash_restore_sources": {
+    "build_receipt_note": "The .2.2 image receipt remains the historical source-bound firmware-build record. Current shared identity, flash, restore sources and their imports/tests are pinned for offline review. The flash tool still rejects this post-build source drift, so this freeze does not qualify a physical .002 run.",
+    "dependencies": [
+      {
+        "path": "python/sdr8266/rawburst_capture.py",
+        "sha256": "367D2852FDC9FC1642449861CE327FB1455AFFC2C453F06BDAD15704A2021A54"
+      },
+      {
+        "path": "python/sdr8266/serialbench.py",
+        "sha256": "DCF78E6C1DC0F21C325B6BA438068A1736BBB2B722DCC0913ED56ED9144BA80B"
+      },
+      {
+        "path": "python/sdr8266/txcontrol.py",
+        "sha256": "0D6C92A893A7FBB2442F4E42FECB89B8ACE470C6814B52B3A2C0135FE4DBE99D"
+      }
+    ],
+    "physical_execution_authorized_by_this_freeze": false,
+    "schema": "sdr8266-iqest-source-association-002-current-flash-restore-source-freeze-v1",
+    "source_commit": "2d54015fc6ccc850e33901b13e6462931e4efece",
+    "sources": [
+      {
+        "path": "tools/flash_iqest_raw_candidate.py",
+        "sha256": "373CE0D06A9F4DC59E55F385A21C9EF617210E05EE2D443BDC620529D361FBFB"
+      },
+      {
+        "path": "tools/preflight_iqest_source_association.py",
+        "sha256": "8FFDBF7DC0B2A422A4E7C04AD0CCB2D2D775FCEF5A6FC86425712B9B45B108E3"
+      },
+      {
+        "path": "tools/restore_iqest_raw_candidate_v2.py",
+        "sha256": "EF598C9B6B60C2D9DD86B8033BD5CD46D1E6A707C110AB14625C8E6F5D0BDA9E"
+      }
+    ],
+    "status": "NOT-READY",
+    "tests": [
+      {
+        "path": "tests/test_flash_iqest_raw_candidate.py",
+        "sha256": "2ECF7B7A4686CED0B6B376622A5A9A285C014DDB535FDC30C63EEA20F4CEFFF6"
+      },
+      {
+        "path": "tests/test_iqest_source_association_tools.py",
+        "sha256": "6B46811F5B27C9AA335026FF72D832244B7946979447906094CF72BE9674E419"
+      },
+      {
+        "path": "tests/test_rawburst_capture.py",
+        "sha256": "BA8D41F5D4D1CEFCDC2C870196046CB8389A2F3D55D39E2EDBE80D93F1F7BC52"
+      },
+      {
+        "path": "tests/test_restore_iqest_raw_candidate_v2.py",
+        "sha256": "2278124C63A97A51B7D1C8AAA14D656077978047D5C4568372955B6826E637B4"
+      },
+      {
+        "path": "tests/test_serialbench.py",
+        "sha256": "F7480C918B7CDA282CFE134DE5DC9AB577C62BF5FF4FC983E31814ED8986C409"
+      },
+      {
+        "path": "tests/test_txcontrol.py",
+        "sha256": "24CC3AEAF6D044722B93432E36EBB74E5152545586B477D5B83A602BC8B8A5DE"
+      }
+    ]
+  },
+  "result": "PASS",
+  "schema": "sdr8266-iqest-source-association-002-plan-freeze-v1",
+  "tests": {
+    "path": "tests/test_iqest_source_association_002_freeze.py",
+    "sha256": "82A3A6B7B17D9B29AA5ECFE16497E390103C73F9E8E0748F8A6A885E7EB6446E"
+  },
+  "validator": {
+    "path": "tools/freeze_iqest_source_association_002.py",
+    "sha256": "AD7E9466E517234D4F4C9DB592F29A475CBEB3227A82C49A2E2599F01DC65549"
+  }
+}
