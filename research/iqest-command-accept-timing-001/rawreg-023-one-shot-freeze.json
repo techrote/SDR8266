@@ -27,7 +27,7 @@
   },
   "experiment_id": "RXRAWREG-023-RADIOOFF-LOCAL-001",
   "pinned_source_blobs_sha256": {
-    ".gitattributes": "6748F60ED9E303DB96B4F6446339A4480A8DC561D78ECF59A20D1B632CAA46D8",
+    ".gitattributes": "6AE1446426E7D5170E3C469ACD30DC04CF05A66A4FC4E87E659E16E8FBCE93CC",
     ".github/workflows/qualification.yml": "99FC13BACCCAB2630AE2EAE08306B4FF81D6F240D1C93A46B9E59309D5DCB437",
     ".github/workflows/receiver-inference.yml": "46FB3B0CD47F06337A819BDD8A06C08ACE4D1D23B5A04DFD560ADED7398B102F",
     "evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic.json": "806894539DD248A8A88CD99348EFF3545ADEE4B428D4623CB2CFA7879B6C3854",
@@ -119,6 +119,6 @@
     }
   },
   "schema": "sdr8266-rxrawreg-023-one-shot-source-freeze-v1",
-  "source_commit": "30b78d74880dc8320bc520257b48385c147b0724",
+  "source_commit": "b6f4355e7996b21e011bb44dbeae37a5a29b02ac",
   "status": "FROZEN-SOURCES; CI AND PHYSICAL EXECUTION NOT YET QUALIFIED"
 }
