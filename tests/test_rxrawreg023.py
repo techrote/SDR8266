@@ -23,6 +23,7 @@ from sdr8266.rxrawreg023 import (
     CPU_MHZ,
     FIRMWARE_VERSION,
     HOST_GATE_NS,
+    POST_TERMINAL_QUIET_WINDOW_S,
     SERIAL_BAUD,
     RxRawreg023Error,
     _TimedSerialReader,
@@ -127,9 +128,14 @@ class _FakeSerial:
         self.timeout = 0.005
         self.capture_behavior = capture_behavior
         self.capture_write_ns: int | None = None
+        self._tail_release_time: float | None = None
 
     @property
     def in_waiting(self) -> int:
+        if (self._tail_release_time is not None
+                and time.monotonic() >= self._tail_release_time):
+            self._stream.extend(b"DELAYED-TRAILER")
+            self._tail_release_time = None
         return len(self._stream)
 
     def reset_input_buffer(self) -> None:
@@ -163,6 +169,9 @@ class _FakeSerial:
         take = min(size, len(self._stream))
         chunk = bytes(self._stream[:take])
         del self._stream[:take]
+        if (self.capture_behavior == "delayed-trailing"
+                and b"RX_END radio=off" in chunk):
+            self._tail_release_time = time.monotonic() + 0.010
         return chunk
 
     def readline(self) -> bytes:
@@ -290,6 +299,11 @@ class RxRawreg023Tests(unittest.TestCase):
                     "Board B source-off; no controlled TX",
                 )
             self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["post_terminal_quiet_check"]["result"], "PASS")
+            self.assertEqual(
+                receipt["post_terminal_quiet_check"]["window_ns"],
+                int(POST_TERMINAL_QUIET_WINDOW_S * 1_000_000_000),
+            )
             self.assertEqual(receipt["firmware_identity_expected"]["serial_baud"], 460800)
             self.assertEqual(receipt["raw_register_timing_diagnostic"]["timing_schema"],
                              "ccount-v1")
@@ -416,15 +430,29 @@ class RxRawreg023Tests(unittest.TestCase):
                 _TimedSerialReader(split_error_reader), split_error_wire, 1
             )
 
+    def test_terminal_without_trailing_bytes_waits_for_fixed_quiet_window(self) -> None:
+        frame = encode_frame(KIND_IQ_CF32, 0, 1, b"binary")
+        terminal = _timed_end_line(100, 200, 300, 400)
+        serial = _FakeSerial()
+        serial._stream.extend(terminal)
+        wire = bytearray(frame)
+        started = time.monotonic()
+        observed = _terminal_line_from_stream(_TimedSerialReader(serial), wire, 1)
+        elapsed = time.monotonic() - started
+        self.assertEqual(observed, terminal)
+        self.assertGreaterEqual(elapsed, POST_TERMINAL_QUIET_WINDOW_S)
+        self.assertLess(elapsed, POST_TERMINAL_QUIET_WINDOW_S + 0.25)
+
     def test_terminal_rejects_and_retains_reader_buffer_bytes_after_rx_end(self) -> None:
         frame = encode_frame(KIND_IQ_CF32, 0, 1, b"binary")
         terminal = _timed_end_line(100, 200, 300, 400)
         reader = _TimedSerialReader(_FakeSerial())
         reader._buffer.extend(b"already-buffered-trailer")
         wire = bytearray(frame + terminal)
-        with self.assertRaisesRegex(ValueError, "already buffered after"):
+        with self.assertRaisesRegex(ValueError, "bytes arrived after"):
             _terminal_line_from_stream(reader, wire, 1)
-        self.assertEqual(reader._buffer, b"already-buffered-trailer")
+        self.assertTrue(wire.endswith(b"already-buffered-trailer"))
+        self.assertFalse(reader._buffer)
 
     def test_live_capture_rejects_resynchronized_frames_even_if_terminal_is_valid(self) -> None:
         fake = _FakeSerial(capture_behavior="resync")
@@ -469,6 +497,29 @@ class RxRawreg023Tests(unittest.TestCase):
             self.assertIn(b"RX_END radio=off", Path(str(prefix) + ".s26wire").read_bytes())
             self.assertTrue(Path(str(prefix) + ".s26wire").read_bytes().endswith(b"TRAILING"))
 
+    def test_live_capture_rejects_delayed_trailing_bytes_in_later_read(self) -> None:
+        fake = _FakeSerial(capture_behavior="delayed-trailing")
+
+        @contextlib.contextmanager
+        def fake_connect(_port: str, baud: int, **_kwargs):
+            self.assertEqual(baud, SERIAL_BAUD)
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "delayed-trailing-capture"
+            with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
+                "sdr8266.rxrawreg023._connect", side_effect=fake_connect
+            ):
+                receipt = capture_rawreg_023(
+                    "COM24", "Board C/right", prefix, "A" * 64,
+                    {"image_sha256": "A" * 64}, "Board B source-off",
+                )
+            wire = Path(str(prefix) + ".s26wire").read_bytes()
+            self.assertEqual(receipt["result"], "FAIL")
+            self.assertIn("bytes arrived after the terminal", receipt["failure"]["message"])
+            self.assertEqual(receipt["post_terminal_quiet_check"]["result"], "FAIL")
+            self.assertTrue(wire.endswith(b"DELAYED-TRAILER"))
+
     def test_live_capture_persists_buffered_bytes_after_terminal_and_fails(self) -> None:
         fake = _FakeSerial()
         terminal_reader = _terminal_line_from_stream
@@ -495,9 +546,9 @@ class RxRawreg023Tests(unittest.TestCase):
                     {"image_sha256": "A" * 64}, "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "FAIL")
-            self.assertIn("already buffered after", receipt["failure"]["message"])
+            self.assertIn("bytes arrived after the terminal", receipt["failure"]["message"])
             self.assertEqual(
-                base64.b64decode(receipt["partial_observation_tail_b64"]),
+                Path(str(prefix) + ".s26wire").read_bytes()[-len(b"ALREADY-BUFFERED"):],
                 b"ALREADY-BUFFERED",
             )
 

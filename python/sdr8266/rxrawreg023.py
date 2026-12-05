@@ -21,6 +21,10 @@ from .serialbench import _connect, validate_candidate
 
 FIRMWARE_VERSION = "0.2.3-rawreg"
 SERIAL_BAUD = 460800
+SERIAL_READ_TIMEOUT_S = 0.005
+# Five serial read-timeout periods catch output split into later USB-serial reads.
+# Output arriving after this bounded quiet window remains outside the live guarantee.
+POST_TERMINAL_QUIET_WINDOW_S = 5 * SERIAL_READ_TIMEOUT_S
 CPU_MHZ = 160
 FLASH_BYTES = 4 * 1024 * 1024
 CHANNEL = 1
@@ -333,6 +337,20 @@ class _TimedSerialReader:
             self._buffer_first_ns = None
         return chunk
 
+    def read_available_chunk(self) -> bytes:
+        """Return already available bytes without waiting on the serial timeout."""
+        if self._buffer:
+            count = min(self._max_read_bytes, len(self._buffer))
+            chunk = bytes(self._buffer[:count])
+            del self._buffer[:count]
+            if not self._buffer:
+                self._buffer_first_ns = None
+            return chunk
+        waiting = int(getattr(self._ser, "in_waiting", 0) or 0)
+        if not waiting:
+            return b""
+        return self._ser.read(min(self._max_read_bytes, waiting))
+
 
 def _frame_prefix_length(wire: bytes, expected_frames: int) -> int:
     """Return the exact clean S26B prefix length or reject misplaced bytes."""
@@ -383,12 +401,9 @@ def _terminal_line_from_stream(reader: _TimedSerialReader, wire: bytearray,
                 if newline >= 0:
                     if newline != len(tail) - 1:
                         raise ValueError("bytes follow the terminal .2.3 RX_END line")
-                    if reader._buffer:
-                        raise ValueError(
-                            "bytes were already buffered after the terminal .2.3 RX_END line"
-                        )
                     line = tail[:newline + 1]
                     parse_rx_end_023(line, require_timing=True)
+                    _require_post_terminal_quiet(reader, wire)
                     return line
                 if len(tail) > MAX_CONTROL_LINE_BYTES:
                     raise ValueError("post-payload RX_END line exceeded its bounded size")
@@ -402,6 +417,23 @@ def _terminal_line_from_stream(reader: _TimedSerialReader, wire: bytearray,
                 raise ValueError("post-payload wire exceeded the bounded capture size")
             wire.extend(chunk)
     raise TimeoutError("timed out waiting for the terminal .2.3 RX_END line")
+
+
+def _require_post_terminal_quiet(reader: _TimedSerialReader, wire: bytearray) -> None:
+    """Reject and retain any UART bytes observed for five serial read timeouts."""
+    deadline = time.monotonic() + POST_TERMINAL_QUIET_WINDOW_S
+    while time.monotonic() < deadline:
+        chunk = reader.read_available_chunk()
+        if not chunk:
+            time.sleep(min(0.0005, max(0.0, deadline - time.monotonic())))
+            continue
+        remaining = MAX_CAPTURE_WIRE_BYTES - len(wire)
+        if remaining > 0:
+            wire.extend(chunk[:remaining])
+        raise ValueError(
+            "bytes arrived after the terminal .2.3 RX_END line during the "
+            f"{POST_TERMINAL_QUIET_WINDOW_S * 1000:g} ms quiet window"
+        )
 
 
 def _replay_frames(begin: Mapping[str, Any], frames: list[Frame]) -> dict[str, Any]:
@@ -447,7 +479,7 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
                        expected_image_sha256: str,
                        firmware_readback_provenance: Mapping[str, Any],
                        owned_source_label: str) -> dict[str, Any]:
-    """Run one fixed, finite raw-register capture using the .2.3/460800 profile."""
+    """Run one fixed .2.3 capture with a 25 ms post-RX_END quiet check."""
     if not _SHA256_RE.fullmatch(expected_image_sha256):
         raise ValueError("expected .2.3 image SHA-256 must contain 64 hexadecimal digits")
     provenance = dict(firmware_readback_provenance)
@@ -473,6 +505,7 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
     accept_line: bytes | None = None
     begin_line: bytes | None = None
     terminal_line: bytes | None = None
+    post_terminal_quiet_result = "NOT-RUN"
     accept_observation: dict[str, Any] | None = None
     begin_observation: dict[str, Any] | None = None
     accept: dict[str, Any] | None = None
@@ -494,7 +527,7 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
     capture_data_status = "NOT-STARTED"
 
     try:
-        with _connect(port, SERIAL_BAUD, timeout=0.005) as ser:
+        with _connect(port, SERIAL_BAUD, timeout=SERIAL_READ_TIMEOUT_S) as ser:
             stage = "INFO"
             info = validate_device_info_023(_rx_info(ser))
             ser.reset_input_buffer()
@@ -670,6 +703,7 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
                                 terminal_line = _terminal_line_from_stream(
                                     reader, wire, begin["frames"]
                                 )
+                                post_terminal_quiet_result = "PASS"
                                 diagnostic = parse_rx_end_023(
                                     terminal_line, require_timing=True
                                 )
@@ -697,6 +731,10 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
                                     )
                                 raw_replay = _replay_frames(begin, frames)
     except Exception as exc:
+        if (stage == "RX_END observation"
+                and ("bytes follow the terminal .2.3 RX_END line" in str(exc)
+                     or "bytes arrived after the terminal .2.3 RX_END line" in str(exc))):
+            post_terminal_quiet_result = "FAIL"
         if command_attempted and failure is None:
             failure = _exception_record(stage, exc)
         elif not command_attempted:
@@ -772,6 +810,18 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
         if begin_observation and begin_observation["complete"] else None,
         "rx_end_line": terminal_line.decode("ascii", errors="replace").strip()
         if terminal_line else None,
+        "post_terminal_quiet_check": {
+            "window_ns": int(POST_TERMINAL_QUIET_WINDOW_S * 1_000_000_000),
+            "result": post_terminal_quiet_result,
+            "observed_tail_retention": (
+                "appended to raw wire up to the existing 64 KiB capture bound"
+            ),
+            "scope": (
+                f"Rejects and appends bytes observed for "
+                f"{POST_TERMINAL_QUIET_WINDOW_S * 1000:g} ms after a valid RX_END. "
+                "Bytes arriving after that bounded window are not covered."
+            ),
+        },
         "host_gate": {
             "limit_ns": HOST_GATE_NS,
             "rx_accept": accept_gate,
