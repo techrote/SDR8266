@@ -48,7 +48,7 @@
   "freeze_class": "PROTOCOL-AND-SCIENTIFIC-INVARIANT-FREEZE",
   "git_attributes": {
     "path": ".gitattributes",
-    "sha256": "6AE1446426E7D5170E3C469ACD30DC04CF05A66A4FC4E87E659E16E8FBCE93CC"
+    "sha256": "CD65B3D3408538F8EED87AC500AE1493BFE04858B29A81BB3CF461C96786E661"
   },
   "host_execution_source_status_at_freeze": {
     "required_source_commit": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f",
@@ -388,7 +388,7 @@
   "schema": "sdr8266-iqest-source-association-002-plan-freeze-v1",
   "tests": {
     "path": "tests/test_iqest_source_association_002_freeze.py",
-    "sha256": "24536E3F3BE669A86C2A1908E31744421555A318AAA6EBEAA4CB6622D473B486"
+    "sha256": "82A3A6B7B17D9B29AA5ECFE16497E390103C73F9E8E0748F8A6A885E7EB6446E"
   },
   "validator": {
     "path": "tools/freeze_iqest_source_association_002.py",

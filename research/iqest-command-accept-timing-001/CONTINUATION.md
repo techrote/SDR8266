@@ -11,15 +11,20 @@ old `d744c088` operational-source assertion after the required source pin had
 moved to `2d54015f`.
 
 The follow-up makes all `.002` workspace text hashes obey Git attributes,
-keeps `-text` evidence byte-exact, adds LF rules for those three tests, records
-the attribute file in the freeze, and updates the source-commit assertion. The
-refresh returns **PASS** with the unchanged plan SHA
-`8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA`; targeted
-EOL, metadata-hash and operational-pin tests pass. The other five required CI
-jobs on `1281fffd` have completed: both firmware jobs and offline Windows
-passed; both Windows host-qualification jobs and offline Ubuntu failed on the
-same `.002` freeze mismatch and stale source-commit assertion. This follow-up
-has not yet been hosted-qualified. No physical operation was performed.
+keeps `-text` evidence byte-exact, adds `tests/*.py text eol=lf` for root-level
+Python tests, records the attribute file in the freeze, and updates the
+source-commit assertion. A finalizer audit found a fourth `.002` test
+dependency; `tests/*.py text eol=lf` covers every root-level Python test. The
+regression test explicitly checks the offline-finalizer paths and dependencies.
+The post-edit refresh returns **PASS** with the unchanged plan SHA
+`8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA`; the
+metadata-hash and text/binary normalization tests pass after that refresh, and
+the operational-pin test passed in the preceding focused run. The other five
+required CI jobs on `1281fffd` have completed: both firmware jobs and offline
+Windows passed; both Windows host-qualification jobs and offline Ubuntu failed
+on the same `.002` freeze mismatch and stale source-commit assertion. This
+follow-up has not yet been hosted-qualified. No physical operation was
+performed during this repair.
 
 **Updated 2026-12-05 12:27Z.** Exact-head workflows for `5554f1e7` exposed
 three host-gate problems. Windows ran receipt tests before building the pinned

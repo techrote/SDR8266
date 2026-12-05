@@ -56,6 +56,9 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
         ]
         smoke = saved["reader_smoke"]
         entries.extend(smoke[key] for key in ("method", "plan", "runner", "finalizer", "tests"))
+        finalizer = saved["offline_finalizer"]
+        entries.extend(finalizer[key] for key in ("finalizer", "wrapper", "tests"))
+        entries.extend(finalizer["dependencies"])
         baseline = smoke["preflash_baseline_identity"]
         entries.extend(baseline[key] for key in ("wrapper", "implementation", "tests"))
         entries.extend(baseline["helper_sources"])

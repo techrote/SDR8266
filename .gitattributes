@@ -115,4 +115,6 @@ tests/test_iqest_reader_smoke_002.py text eol=lf
 tests/test_e4_board_c_v2_identity.py text eol=lf
 tests/test_rawburst_capture.py text eol=lf
 tests/test_txcontrol.py text eol=lf
+# Keep every root-level Python test hash-stable in the cross-platform freezes.
+tests/*.py text eol=lf
 *.bin -text
