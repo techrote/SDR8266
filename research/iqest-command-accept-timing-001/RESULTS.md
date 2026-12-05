@@ -13,10 +13,14 @@ terminal state, and records each job ID and completion timestamp. The run
 completion bound is the latest completion among its required jobs; fractional
 seconds remain preserved. Regression coverage now rejects a missing job, a
 failed job, and a missing completion timestamp. The focused CI receipt, freeze,
-candidate-flash, capture and finalizer suites pass **75/75**. This software
-correction still requires a refreshed one-shot source freeze and new exact-head
-hosted qualification. No physical operation was performed and no one-shot
-attempt lock was created.
+candidate-flash, capture and finalizer suites pass **75/75**; the CI receipt
+subset also passes **9/9** after the final source edit. Commit `ffe69355`
+contains the fix. Its one-shot freeze refresh passes with pinned source count
+52 and unchanged plan SHA-256
+`3D29154290C8B91E36C9ED84698858333BE2F2988C43AFC17CF8403193AD27C0`. The
+refreshed freeze receipt is committed and exact-head hosted qualification is
+pending. No physical operation was performed and no one-shot attempt lock was
+created.
 
 ## RX 0.2.3 exact-source build receipt refresh — 2026-12-05 11:24Z
 

@@ -8,11 +8,14 @@ list API has no `completed_at` field; the previous mock incorrectly supplied
 one. The live jobs endpoint does provide job-level completion timestamps. The
 receipt writer now fetches each run's jobs, requires the exact expected job set
 and successful completion, and uses the latest required-job completion for
-each run. The focused CI, freeze, flash, capture and finalizer tests pass 75/75.
-The correction still needs its one-shot source freeze refresh, commit, push and
-exact-head hosted qualification. No physical operation was performed and the
-canonical attempt-lock path remains unused. After the corrected head passes,
-write a fresh CI receipt and execute the frozen revision-3 one-capture chain.
+each run. The focused CI, freeze, flash, capture and finalizer tests pass 75/75;
+the CI receipt subset also passes 9/9. Commit `ffe69355` contains the fix, and
+the one-shot source freeze refresh passes at that source commit with unchanged
+plan SHA `3D29154290C8B91E36C9ED84698858333BE2F2988C43AFC17CF8403193AD27C0`.
+The refreshed freeze receipt is now committed; exact-head hosted qualification
+is pending. No physical operation was performed and the canonical
+attempt-lock path remains unused. After the corrected head passes, write a
+fresh CI receipt and execute the frozen revision-3 one-capture chain.
 
 **Updated 2026-12-05 12:56Z.** The first repair head, `1281fffd`, passed both
 firmware matrices and the Windows offline raw-register step, but Ubuntu
