@@ -27,10 +27,10 @@ PARENT_PLAN_PATH = Path("research/iqest-source-association-001/plan.json")
 PARENT_PLAN_SHA256 = "D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD"
 BASE_COMMIT = "6618d588e293380a944c63b802f091c2cbad3718"
 BUILD_RECEIPT_PATH = Path(
-    "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json"
+    "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json"
 )
-BUILD_RECEIPT_SHA256 = "CC748C3827517646B62E8581B4DAE7A216A450B3E8E6151711BAC1AF9D1C3A0A"
-BUILD_SOURCE_COMMIT = "434a37500be342c07b4bea4a8a3aa25db2b7a163"
+BUILD_RECEIPT_SHA256 = "A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209"
+BUILD_SOURCE_COMMIT = "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f"
 MAP_RECEIPT_PATH = Path(
     "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-7942c75-map.json"
 )
@@ -42,6 +42,9 @@ ORIGINAL_BUILD_RECEIPT_SHA256 = "A9CF56C63C0BF47DB9006D15FC8D4AF68D058F278804AEC
 ORIGINAL_BUILD_SOURCE_COMMIT = "241c1c5981e11c319f1b54b01a83e5ef27b48e56"
 HOST_READER_SOURCE_PATH = Path("python/sdr8266/rxwire.py")
 HOST_READER_SOURCE_PATH_POSIX = HOST_READER_SOURCE_PATH.as_posix()
+HOST_READER_SOURCE_SHA256 = "66311D19C5D618176C3E5969AC646738AC74791ECC54FF19CE07A9FC75FA8D06"
+HOST_READER_TEST_COMMIT = "08d5d4d7791ee9e41183231bf294f49d46fcc78a"
+HOST_READER_TEST_SHA256 = "8B2FC2B3D951D7239BDBF48C30B16B6EEB96331FE2D4F321992190DAAA2B6797"
 IMAGE_SHA256 = "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55"
 BUILD_SOURCE_PATHS = {
     "python/sdr8266/iqest_raw_replay.py",
@@ -237,10 +240,9 @@ def _validate_build_receipt(repo: Path, receipt: dict[str, Any], head: str) -> d
     if source_commit != BUILD_SOURCE_COMMIT:
         raise ValueError(".2.2 build source commit differs from the pinned receipt")
     if not (_is_ancestor(repo, ORIGINAL_BUILD_SOURCE_COMMIT, BASE_COMMIT)
-            and _is_ancestor(repo, BASE_COMMIT, source_commit)
-            and _is_ancestor(repo, source_commit, head)):
+            and _is_ancestor(repo, BASE_COMMIT, source_commit)):
         raise ValueError(
-            ".2.2 refreshed build must follow the implementation base and precede this checkout"
+            ".2.2 refreshed build must follow the implementation base and its exact source commit must exist"
         )
     image = receipt.get("image")
     if (not isinstance(image, dict) or image.get("sha256", "").upper() != IMAGE_SHA256
@@ -275,7 +277,7 @@ def _validate_build_receipt(repo: Path, receipt: dict[str, Any], head: str) -> d
     for path in source_hashes:
         build_bytes = _git_blob(repo, source_commit, path)
         head_bytes = _git_blob(repo, head, path)
-        if build_bytes != head_bytes:
+        if build_bytes != head_bytes and path not in BUILD_ALLOWED_SOURCE_DELTAS:
             raise ValueError(
                 f".2.2 refreshed source differs between build and checkout: {path}"
             )
@@ -317,6 +319,7 @@ def _validate_build_receipt(repo: Path, receipt: dict[str, Any], head: str) -> d
         "previous_receipt_path": ORIGINAL_BUILD_RECEIPT_PATH.as_posix(),
         "previous_receipt_sha256": ORIGINAL_BUILD_RECEIPT_SHA256,
         "previous_source_commit_at_build": ORIGINAL_BUILD_SOURCE_COMMIT,
+        "source_commit_is_execution_head_ancestor": _is_ancestor(repo, source_commit, head),
         "target_execution": "NOT_RUN",
     }
 
@@ -365,17 +368,56 @@ def validate_timing_source(repo: Path = ROOT) -> str:
 
 
 def validate_host_line_reader(repo: Path = ROOT) -> str:
-    source = (repo / HOST_READER_SOURCE_PATH).read_text(encoding="utf-8")
+    source_bytes = _git_blob(repo, BUILD_SOURCE_COMMIT, HOST_READER_SOURCE_PATH_POSIX)
+    source = source_bytes.decode("utf-8")
     required = (
         "class _BufferedSerialReader",
         "def readline_with_host_timestamps(",
         "in_waiting",
     )
     if any(marker not in source for marker in required):
-        raise ValueError("qualified buffered serial line reader is missing from rxwire.py")
-    if "_BufferedSerialReader" not in (repo / HOST_READER_TEST_PATH).read_text(encoding="utf-8"):
-        raise ValueError("rxwire unit tests do not cover the buffered serial line reader")
-    return _sha256((repo / HOST_READER_SOURCE_PATH).read_bytes())
+        raise ValueError("pinned buffered serial line reader is missing from its source commit")
+    if not _is_ancestor(repo, BUILD_SOURCE_COMMIT, HOST_READER_TEST_COMMIT):
+        raise ValueError("focused reader-interruption test commit must descend from its source implementation")
+    if (_git_blob(repo, HOST_READER_TEST_COMMIT, HOST_READER_SOURCE_PATH_POSIX)
+            != source_bytes):
+        raise ValueError("focused reader-interruption tests were not committed against the pinned reader source")
+    test_bytes = _git_blob(repo, HOST_READER_TEST_COMMIT, HOST_READER_TEST_PATH.as_posix())
+    test_source = test_bytes.decode("utf-8")
+    if any(token not in test_source for token in
+           ("_BufferedSerialReader", "KeyboardInterrupt", ".partial.s26wire")):
+        raise ValueError("pinned rxwire unit tests omit buffered-reader interruption/artifact coverage")
+    if (_sha256(source_bytes) != HOST_READER_SOURCE_SHA256
+            or _sha256(test_bytes) != HOST_READER_TEST_SHA256):
+        raise ValueError("pinned buffered-reader source or test hash differs from the final source commit")
+    return _sha256(source_bytes)
+
+
+def host_execution_source_status(repo: Path = ROOT) -> dict[str, Any]:
+    """Report whether the exact pinned reader and tests are in the current HEAD."""
+    head = _git_text(repo, "rev-parse", "HEAD")
+    source_hash = _sha256(_git_blob(repo, head, HOST_READER_SOURCE_PATH_POSIX))
+    test_hash = _sha256(_git_blob(repo, head, HOST_READER_TEST_PATH.as_posix()))
+    source_commit_is_ancestor = _is_ancestor(repo, BUILD_SOURCE_COMMIT, head)
+    test_commit_is_ancestor = _is_ancestor(repo, HOST_READER_TEST_COMMIT, head)
+    integrated = (source_commit_is_ancestor
+                  and test_commit_is_ancestor
+                  and source_hash == HOST_READER_SOURCE_SHA256
+                  and test_hash == HOST_READER_TEST_SHA256)
+    return {
+        "status": "INTEGRATED" if integrated else "NOT-INTEGRATED",
+        "execution_head": head,
+        "required_source_commit": BUILD_SOURCE_COMMIT,
+        "source_commit_is_ancestor": source_commit_is_ancestor,
+        "source_path": HOST_READER_SOURCE_PATH_POSIX,
+        "source_sha256_at_head": source_hash,
+        "required_source_sha256": HOST_READER_SOURCE_SHA256,
+        "test_path": HOST_READER_TEST_PATH.as_posix(),
+        "required_test_commit": HOST_READER_TEST_COMMIT,
+        "test_commit_is_ancestor": test_commit_is_ancestor,
+        "test_sha256_at_head": test_hash,
+        "required_test_sha256": HOST_READER_TEST_SHA256,
+    }
 
 
 def validate_reader_smoke_artifacts(repo: Path = ROOT) -> dict[str, Any]:
@@ -394,6 +436,12 @@ def validate_reader_smoke_artifacts(repo: Path = ROOT) -> dict[str, Any]:
             or plan.get("capture", {}).get("count") != 1
             or plan.get("candidate", {}).get("build_receipt_path") != BUILD_RECEIPT_PATH.as_posix()
             or plan.get("candidate", {}).get("build_receipt_sha256") != BUILD_RECEIPT_SHA256
+            or plan.get("candidate", {}).get("source_commit_at_build") != BUILD_SOURCE_COMMIT
+            or plan.get("candidate", {}).get("host_reader_source_sha256") != HOST_READER_SOURCE_SHA256
+            or plan.get("candidate", {}).get("host_reader_test_source_commit") != HOST_READER_TEST_COMMIT
+            or plan.get("candidate", {}).get("host_reader_test_sha256") != HOST_READER_TEST_SHA256
+            or plan.get("candidate", {}).get("host_execution_source_status_at_plan_freeze")
+            != host_execution_source_status(repo)["status"]
             or plan.get("candidate", {}).get("image_sha256") != IMAGE_SHA256
             or plan.get("host_timing_gates", {}).get("rx_accept_endpoint", {}).get("limit_ns") != 200_000_000
             or plan.get("host_timing_gates", {}).get("r5_rx_begin_endpoint", {}).get("limit_ns") != 200_000_000
@@ -405,7 +453,8 @@ def validate_reader_smoke_artifacts(repo: Path = ROOT) -> dict[str, Any]:
     method = method_path.read_text(encoding="utf-8")
     required_method_claims = (
         "exact `TG 0 0 0 0`", "Board C rawburst 0.1.5/off",
-        "positive Board C ROM", "COM16, COM27",
+        "positive Board C ROM", "COM16, COM27", "ef84a744",
+        "NOT-INTEGRATED", ".partial.s26wire",
         "NOT-TESTED", "five minutes",
     )
     if any(text not in method for text in required_method_claims):
@@ -436,7 +485,7 @@ def read_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def build_follow_on_plan(parent: dict[str, Any]) -> dict[str, Any]:
+def build_follow_on_plan(parent: dict[str, Any], repo: Path = ROOT) -> dict[str, Any]:
     """Create the only permitted adaptation of the exact R5 plan."""
     child = copy.deepcopy(parent)
     child["experiment"] = "IQEST-SOURCE-ASSOCIATION-002"
@@ -517,6 +566,10 @@ def build_follow_on_plan(parent: dict[str, Any]) -> dict[str, Any]:
         "receipt_path": BUILD_RECEIPT_PATH.as_posix(),
         "receipt_sha256": BUILD_RECEIPT_SHA256,
         "source_commit_at_build": BUILD_SOURCE_COMMIT,
+        "host_reader_source_sha256": HOST_READER_SOURCE_SHA256,
+        "host_reader_test_source_commit": HOST_READER_TEST_COMMIT,
+        "host_reader_test_sha256": HOST_READER_TEST_SHA256,
+        "host_execution_source_status_at_plan_generation": host_execution_source_status(repo)["status"],
         "image_sha256": IMAGE_SHA256,
         "image_bytes": 294304,
         "memory_map_receipt_path": MAP_RECEIPT_PATH.as_posix(),
@@ -533,7 +586,7 @@ def build_follow_on_plan(parent: dict[str, Any]) -> dict[str, Any]:
             "The R5 executor/source-freeze is pinned to receiver 0.2.1 and cannot execute this 0.2.2 plan.",
             "The pinned 0.2.2 image has a source-bound build receipt with target_execution=NOT_RUN; a full R5-compatible active-source 0.2.2 executor/finalizer is still required before the 72-row protocol.",
             "The 2026-12-05 02:58Z source-off command-accept qualification passed 12/12 and restored the boards, but used the per-byte reader; run a new small source-off qualification after buffered-reader integration.",
-            "Use the qualified buffered RX_ACCEPT/RX_BEGIN reader; the per-byte reader's line-completion timestamps are too slow to satisfy the retained R5 gates.",
+            "The final buffered reader is pinned to source commit ef84a744 and its source-bound .2.2 receipt; this isolated branch does not yet contain the exact rxwire.py and tests/test_rxwire.py blobs, so runner source guards must fail closed until integration.",
             "The dedicated one-capture buffered-reader runner/finalizer now defines that small qualification, but its exact-head tests/CI and physical capture/restoration remain NOT-RUN.",
             "Freeze and verify the executor, finalizer, exact firmware/source/image identities, and all capture/replay receipts against the exact execution head.",
             "The full START-ack-to-capture-return <=2 s gate requires a later active protocol row; source-off qualification does not exercise it.",
@@ -545,11 +598,11 @@ def build_follow_on_plan(parent: dict[str, Any]) -> dict[str, Any]:
 
 
 def validate_plan(parent: dict[str, Any], child: dict[str, Any],
-                  parent_bytes: bytes | None = None) -> None:
+                  parent_bytes: bytes | None = None, repo: Path = ROOT) -> None:
     parent_sha = _sha256(parent_bytes if parent_bytes is not None else _json_bytes(parent))
     if parent_sha != PARENT_PLAN_SHA256:
         raise ValueError("R5 parent plan content is not the exact frozen revision 5 input")
-    expected = build_follow_on_plan(parent)
+    expected = build_follow_on_plan(parent, repo)
     if child != expected:
         raise ValueError(".002 plan differs from the exact R5-preserving adaptation")
     if child["schedule"] != parent["schedule"] or sum(
@@ -568,7 +621,7 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
     parent_bytes = (repo / PARENT_PLAN_PATH).read_bytes()
     parent = json.loads(parent_bytes)
     child = read_json(repo / PLAN_PATH)
-    validate_plan(parent, child, parent_bytes)
+    validate_plan(parent, child, parent_bytes, repo)
     build = validate_candidate_build(repo)
     timing_source_sha256 = validate_timing_source(repo)
     buffered_reader_sha256 = validate_host_line_reader(repo)
@@ -598,8 +651,11 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
             "path": HOST_READER_SOURCE_PATH.as_posix(),
             "sha256": buffered_reader_sha256,
             "test_path": HOST_READER_TEST_PATH.as_posix(),
-            "test_sha256": _sha256((repo / HOST_READER_TEST_PATH).read_bytes()),
+            "test_sha256": HOST_READER_TEST_SHA256,
+            "test_source_commit": HOST_READER_TEST_COMMIT,
+            "source_commit": BUILD_SOURCE_COMMIT,
         },
+        "host_execution_source_status_at_freeze": host_execution_source_status(repo),
         "reader_smoke": reader_smoke,
         "receiver_candidate": {
             "firmware_version": "0.2.2-rawreg",
@@ -641,7 +697,7 @@ def main() -> int:
             parser.error(f"refusing to overwrite {PLAN_PATH}")
         parent_bytes = (ROOT / PARENT_PLAN_PATH).read_bytes()
         parent = json.loads(parent_bytes)
-        plan = build_follow_on_plan(parent)
+        plan = build_follow_on_plan(parent, ROOT)
         validate_plan(parent, plan, parent_bytes)
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(_json_bytes(plan))

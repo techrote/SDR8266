@@ -4,16 +4,20 @@
   "status": "FROZEN-NOT-READY",
   "purpose": "One finite source-off capture to qualify the buffered RX_ACCEPT_RAWREG and RX_BEGIN_RAWREG host read path after the .2.2 build receipt refresh.",
   "hardware_scope": {
-    "boards": ["Board A", "Board B", "Board C"],
+    "boards": [
+      "Board A",
+      "Board B",
+      "Board C"
+    ],
     "source_state": "Board B identified as TX fixed 0.1.18, radio off, TX window zero, exact gate-off response before and after; no TX ARM, START, STOP, ESTOP, or custom source command is issued.",
     "receiver": "Board C/right Wemos D1 mini; rxrawreg160accept 0.2.2-rawreg, 160 MHz, channel 1, 64 outputs, window k=11, fixed gain, decimation 16, PLL offset 0.",
     "idle_control": "Board A identified as rawburst 0.1.3, 80 MHz, radio off before and after.",
     "transmission": "NOT-RUN; this plan never commands RF transmission."
   },
   "candidate": {
-    "build_receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json",
-    "build_receipt_sha256": "CC748C3827517646B62E8581B4DAE7A216A450B3E8E6151711BAC1AF9D1C3A0A",
-    "source_commit_at_build": "434a37500be342c07b4bea4a8a3aa25db2b7a163",
+    "build_receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json",
+    "build_receipt_sha256": "A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209",
+    "source_commit_at_build": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f",
     "image_bytes": 294304,
     "image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
     "map_receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-7942c75-map.json",
@@ -21,7 +25,11 @@
     "original_241c_receipt_preserved": true,
     "preflash_baseline": "Require a fresh all-board identity/off receipt before flashing: A rawburst 0.1.3/off, B TX fixed 0.1.18/off/window zero/exact TG 0 0 0 0, C rawburst 0.1.5/off.",
     "rom_identity": "Require a positive, fresh ESP8266EX Board C ROM identity receipt bound to that exact baseline preflight before flashing.",
-    "board_c_flash_readback_receipt": "Must be freshly produced after the pinned ROM identity and bound to the exact refreshed build receipt and image SHA; a prior receipt bound to the 241c receipt is invalid."
+    "board_c_flash_readback_receipt": "Must be freshly produced after the pinned ROM identity and bound to the exact refreshed build receipt and image SHA; a prior receipt bound to the 241c receipt is invalid.",
+    "host_reader_source_sha256": "66311D19C5D618176C3E5969AC646738AC74791ECC54FF19CE07A9FC75FA8D06",
+    "host_reader_test_source_commit": "08d5d4d7791ee9e41183231bf294f49d46fcc78a",
+    "host_reader_test_sha256": "8B2FC2B3D951D7239BDBF48C30B16B6EEB96331FE2D4F321992190DAAA2B6797",
+    "host_execution_source_status_at_plan_freeze": "NOT-INTEGRATED"
   },
   "capture": {
     "count": 1,
@@ -30,7 +38,7 @@
     "early_ack_expected": "With Board B off, Board C accepts the explicit finite RX RAWREG command, emits a complete RX_ACCEPT_RAWREG line before acquisition, then acquires one fixed-profile capture, disables its radio, and emits the complete RX_BEGIN_RAWREG header before the framed payload.",
     "acquisition_integrity": "Require exact candidate/readback identity, fixed receiver preparation, complete 64-IQ/1024-raw-register profile, 27 expected frames, all CRC and sequence checks, no estimated drops, receiver radio-off acknowledgment before transfer, receiver-local CCOUNT integrity and capture-time transform replay.",
     "independent_replay": "Independently replay the saved S26B raw wire and require agreement with the capture-time transform result, exact counts, hashes and CCOUNT endpoints.",
-    "keyboard_interrupt_partial_artifact": "Before physical qualification, capture_rx must flush host-reader-buffered and currently available serial bytes to .partial.s26wire and .attempt.json on KeyboardInterrupt, then re-raise; the smoke receipt hash-binds both files. Bytes still in flight outside host buffers remain unknown."
+    "keyboard_interrupt_partial_artifact": "The pinned capture_rx handler preserves reader-buffered and currently available serial bytes in .partial.s26wire and .attempt.json on KeyboardInterrupt; it also stages complete RX_END wire before offline decode and atomically promotes the wire on success. The smoke receipt hash-binds available partial wire and attempt artifacts, then the runner disarms and performs off-state postflight without retry. Bytes still in flight outside host buffers cannot be guaranteed."
   },
   "host_timing_gates": {
     "clock_domain": "time.perf_counter_ns host API/read observations; not UART wire timestamps or RF event timestamps.",
@@ -77,7 +85,7 @@
     "status": "NOT-READY",
     "reasons": [
       "The exact-head runner/finalizer and focused tests still require integration review and CI.",
-      "This checkout does not yet include the lower-level KeyboardInterrupt handler that flushes buffered and currently available wire bytes to .partial.s26wire and .attempt.json; its integration and receipt-binding test are required before physical qualification.",
+      "The final buffered reader and interrupt-preserving capture_rx fix are pinned to ef84a744, but this isolated branch lacks the exact rxwire.py and tests/test_rxwire.py blobs; the committed-source guard must fail closed until they are integrated into execution HEAD.",
       "The required refreshed-receipt flash/readback and source-off physical smoke have not been performed on this plan.",
       "The full active-source 2 s endpoint is not exercised by this smoke."
     ]

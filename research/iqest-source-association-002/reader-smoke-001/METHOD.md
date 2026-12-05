@@ -41,14 +41,25 @@ return limit remains 2 s in R5 and `.002`; this source-off smoke records it as
 ## Fixed capture and integrity
 
 Use the refreshed, source-bound `.2.2` receipt at
-`evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json`
-(SHA-256 `CC748C3827517646B62E8581B4DAE7A216A450B3E8E6151711BAC1AF9D1C3A0A`).
+`evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json`
+(SHA-256 `A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209`),
+source commit `ef84a74464d05ea9bed91eb7ca5c58a35484ef0f`.
 Its image remains 294,304 bytes with SHA-256
 `F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`; the
 passing memory-map receipt is independently pinned in the build record. The
 older 241c build receipt remains immutable and cannot qualify a flash receipt
 after the buffered reader source change. Require a fresh Board C flash/readback
 receipt bound to the refreshed build receipt and exact same image.
+
+The required host execution source is `python/sdr8266/rxwire.py` SHA-256
+`66311D19C5D618176C3E5969AC646738AC74791ECC54FF19CE07A9FC75FA8D06`; its
+focused test file is `tests/test_rxwire.py` SHA-256
+`8B2FC2B3D951D7239BDBF48C30B16B6EEB96331FE2D4F321992190DAAA2B6797` at test
+commit `08d5d4d7791ee9e41183231bf294f49d46fcc78a`. That test commit descends
+from the reader source commit. This `.002` branch does not yet contain those
+exact blobs. The committed-source guard requires both commits and blob hashes
+to match execution HEAD, so this isolated branch remains NOT-INTEGRATED and
+cannot start the physical runner.
 
 Before flashing, require a fresh all-board baseline: Board A rawburst 0.1.3/off,
 Board B TX fixed 0.1.18/off with zero TX window, exact `TG 0 0 0 0` and shutdown
@@ -96,13 +107,16 @@ source-off and receiver-off state.
 
 If the host receives `KeyboardInterrupt` during capture, the runner writes a
 durable interruption receipt, prohibits retry, and still attempts DISARM and
-postflight. Before physical qualification, the lower-level handler must flush
-bytes already buffered by the host reader and bytes currently available from
-the serial port into `.partial.s26wire` and `.attempt.json`, then re-raise the
-interrupt. The runner hash-binds both files when present. Bytes still in flight
+postflight. The pinned lower-level handler saves bytes already buffered by the
+reader and bytes currently available from the serial port into
+`.partial.s26wire` and `.attempt.json`, stages a complete `RX_END` wire before
+offline decode, and re-raises the interrupt. Successful decode atomically
+promotes the staged wire. The runner hash-binds the partial wire, capture
+library attempt, and interruption receipt when present. Bytes still in flight
 outside host buffers cannot be guaranteed; an absent artifact is unknown and
 does not prove that the receiver returned no bytes. This checkout remains
-NOT-READY until that lower-level behavior is integrated and tested.
+NOT-READY because the pinned source/test blobs are not yet integrated into its
+execution HEAD, and the source-off physical smoke has not run.
 
 ## Claim limit
 

@@ -37,7 +37,7 @@ METHOD_PATH = Path("research/iqest-source-association-002/reader-smoke-001/METHO
 RUNNER_PATH = Path("tools/qualify_iqest_reader_smoke_002.py")
 FINALIZER_PATH = Path("tools/finalize_iqest_reader_smoke_002.py")
 TEST_PATH = Path("tests/test_iqest_reader_smoke_002.py")
-PLAN_SHA256 = "E5357B81B937CC52EF614A72A39D7988877FB85910326B508D59C843D04D71B1"
+PLAN_SHA256 = "B73391F6C3827DB9022FAC7855C879AA193A64B814B68737EA481BD4CA1B824A"
 SESSION_SCHEMA = "sdr8266-iqest-buffered-reader-smoke-session-v1"
 RESULT_SCHEMA = "sdr8266-iqest-buffered-reader-smoke-result-v1"
 EXPERIMENT = "IQEST-SOURCE-ASSOCIATION-002-READER-SMOKE-001"
@@ -119,12 +119,32 @@ def _validate_plan(repo: Path = ROOT) -> tuple[dict[str, Any], str]:
     candidate = plan.get("candidate", {})
     if (candidate.get("build_receipt_path") != BUILD_RECEIPT_PATH.as_posix()
             or candidate.get("build_receipt_sha256") != BUILD_RECEIPT_SHA256
+            or candidate.get("source_commit_at_build") != protocol_freeze.BUILD_SOURCE_COMMIT
+            or candidate.get("host_reader_source_sha256") != protocol_freeze.HOST_READER_SOURCE_SHA256
+            or candidate.get("host_reader_test_source_commit") != protocol_freeze.HOST_READER_TEST_COMMIT
+            or candidate.get("host_reader_test_sha256") != protocol_freeze.HOST_READER_TEST_SHA256
+            or candidate.get("host_execution_source_status_at_plan_freeze")
+            != protocol_freeze.host_execution_source_status(repo)["status"]
             or candidate.get("image_sha256") != IMAGE_SHA256
             or candidate.get("image_bytes") != 294304
             or candidate.get("map_receipt_path") != protocol_freeze.MAP_RECEIPT_PATH.as_posix()
             or candidate.get("map_receipt_sha256") != protocol_freeze.MAP_RECEIPT_SHA256):
         raise ValueError("source-off smoke plan no longer pins the refreshed .2.2 build/image")
     return plan, digest
+
+
+def _require_pinned_source_commits_in_head(repo: Path = ROOT,
+                                          head: str | None = None) -> str:
+    if head is None:
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=repo,
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+    if not protocol_freeze._is_ancestor(repo, protocol_freeze.BUILD_SOURCE_COMMIT, head):
+        raise ValueError("pinned buffered-reader source commit is not integrated into execution HEAD")
+    if not protocol_freeze._is_ancestor(repo, protocol_freeze.HOST_READER_TEST_COMMIT, head):
+        raise ValueError("pinned buffered-reader tests are not integrated into execution HEAD")
+    return head
 
 
 def _require_committed_freeze(repo: Path = ROOT) -> dict[str, Any]:
@@ -135,7 +155,9 @@ def _require_committed_freeze(repo: Path = ROOT) -> dict[str, Any]:
         freeze["validator"]["path"]: freeze["validator"]["sha256"],
         freeze["tests"]["path"]: freeze["tests"]["sha256"],
         freeze["buffered_line_reader"]["path"]: freeze["buffered_line_reader"]["sha256"],
+        freeze["buffered_line_reader"]["test_path"]: freeze["buffered_line_reader"]["test_sha256"],
     }
+    _require_pinned_source_commits_in_head(repo)
     smoke = freeze.get("reader_smoke")
     if not isinstance(smoke, dict):
         raise ValueError("source-association freeze does not bind the one-capture smoke")

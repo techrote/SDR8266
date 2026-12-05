@@ -128,12 +128,20 @@ The plan pins the `.2.2` image SHA `F8F0BB6C12401EA978A5219665E989F98FD21E66C889
 The original source-bound receipt
 [`rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json)
 remains immutable at source commit `241c1c5981e11c319f1b54b01a83e5ef27b48e56`.
-The candidate now pins the refreshed
-[`rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json)
-at source commit `434a37500be342c07b4bea4a8a3aa25db2b7a163`, with a passing map
-receipt from `7942c751`. The validator checks each receipt's source hashes at
-its exact build commit and confirms that the only refreshed source hash is
-`python/sdr8266/rxwire.py`; the image remains 294,304 bytes with SHA-256
+The candidate now pins the final refreshed
+[`rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json)
+(SHA-256 `A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209`)
+at source commit `ef84a74464d05ea9bed91eb7ca5c58a35484ef0f`, with a passing map
+receipt from `7942c751`. The receipt binds `python/sdr8266/rxwire.py` SHA-256
+`66311D19C5D618176C3E5969AC646738AC74791ECC54FF19CE07A9FC75FA8D06`; focused
+interruption tests are pinned at `tests/test_rxwire.py` SHA-256
+`8B2FC2B3D951D7239BDBF48C30B16B6EEB96331FE2D4F321992190DAAA2B6797` from
+commit `08d5d4d7791ee9e41183231bf294f49d46fcc78a`. The
+same 294,304-byte image SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`. The
+validator checks every receipt source hash at its exact build commit, confirms
+that only the declared host-reader hash changed since the original receipt,
+and keeps firmware inputs identical. The refreshed image remains 294,304 bytes with SHA-256
 `F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`, and the
 firmware source and PlatformIO configuration remain byte-identical from the
 original build through base `6618d588e293380a944c63b802f091c2cbad3718`, the
@@ -149,7 +157,12 @@ exact refreshed `.2.2` flash/readback, one finite capture, independent replay,
 receiver DISARM and post-capture off checks, then the exact `.15` restoration
 and final A/B/C identity/off proof. Its two 200 ms endpoints are independently
 gated; its active START-ack-to-return 2 s gate remains NOT-TESTED. This new
-smoke is not physically executed yet. The old-reader 02:58Z 12/12 source-off
+smoke is not physically executed yet. At this freeze, the isolated `.002`
+execution branch does not contain the pinned `ef84a744` `rxwire.py` and test
+blobs. The runner requires the exact source commit to be an ancestor of
+execution HEAD and requires both blob hashes to match, so its source guard
+fails closed until the parent integrates those blobs and re-freezes the
+committed runner inputs. The old-reader 02:58Z 12/12 source-off
 PASS does not qualify the buffered path. The full 72-row R5-compatible active
 executor/finalizer remains a separate requirement; the current R5 executor and
 host-source freeze pin `.2.1`. Physical readiness stays NOT-READY until the

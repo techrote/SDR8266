@@ -217,6 +217,16 @@ class IQestReaderSmoke002Tests(unittest.TestCase):
     def test_plan_pins_source_off_one_shot_and_r5_endpoints(self) -> None:
         plan, digest = smoke._validate_plan()
         self.assertEqual(digest, smoke.PLAN_SHA256)
+        self.assertEqual(plan["candidate"]["source_commit_at_build"],
+                         smoke.protocol_freeze.BUILD_SOURCE_COMMIT)
+        self.assertEqual(plan["candidate"]["host_reader_source_sha256"],
+                         smoke.protocol_freeze.HOST_READER_SOURCE_SHA256)
+        self.assertEqual(plan["candidate"]["host_reader_test_source_commit"],
+                         smoke.protocol_freeze.HOST_READER_TEST_COMMIT)
+        self.assertEqual(plan["candidate"]["host_reader_test_sha256"],
+                         smoke.protocol_freeze.HOST_READER_TEST_SHA256)
+        self.assertEqual(plan["candidate"]["host_execution_source_status_at_plan_freeze"],
+                         smoke.protocol_freeze.host_execution_source_status()["status"])
         self.assertEqual(plan["capture"]["count"], 1)
         self.assertEqual(plan["host_timing_gates"]["rx_accept_endpoint"]["limit_ns"], 200_000_000)
         self.assertEqual(plan["host_timing_gates"]["r5_rx_begin_endpoint"]["limit_ns"], 200_000_000)
@@ -225,8 +235,14 @@ class IQestReaderSmoke002Tests(unittest.TestCase):
         self.assertIn("KeyboardInterrupt",
                       plan["capture"]["keyboard_interrupt_partial_artifact"])
         self.assertEqual(plan["execution_readiness"]["status"], "NOT-READY")
-        self.assertTrue(any("KeyboardInterrupt" in reason
+        self.assertTrue(any("ef84a744" in reason
                             for reason in plan["execution_readiness"]["reasons"]))
+
+    def test_committed_source_guard_fails_closed_before_reader_integration(self) -> None:
+        with self.assertRaisesRegex(ValueError, "not integrated into execution HEAD"):
+            smoke._require_pinned_source_commits_in_head(
+                head=smoke.protocol_freeze.BASE_COMMIT,
+            )
 
     def test_ack_and_r5_header_endpoints_pass_at_their_independent_boundaries(self) -> None:
         capture = _timed_capture()
@@ -527,7 +543,7 @@ class IQestReaderSmoke002Tests(unittest.TestCase):
                 patch.object(smoke, "_validate_plan", return_value=({}, smoke.PLAN_SHA256)),
                 patch.object(smoke, "_require_committed_freeze", return_value={}),
                 patch.object(smoke.protocol_freeze, "validate_candidate_build",
-                             return_value={"source_commit_at_build": "434a3750"}),
+                             return_value={"source_commit_at_build": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f"}),
                 patch.object(smoke, "_validate_flash_chain", return_value={
                     "flash": {"completed_utc": smoke._utc_now()},
                     "baseline": {}, "baseline_path": baseline_path,

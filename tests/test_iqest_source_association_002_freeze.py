@@ -149,13 +149,23 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
         self.assertEqual(self.child["timing_contract"]["source_basis"][0]["path"],
                          "specimens/rx/src/rawreg_main.cpp")
 
-    def test_candidate_build_receipt_has_complete_ancestral_source_chain(self) -> None:
+    def test_candidate_build_receipt_is_source_bound_and_reports_integration_status(self) -> None:
         actual = freeze.validate_candidate_build(ROOT)
         self.assertEqual(actual["source_commit_at_build"], freeze.BUILD_SOURCE_COMMIT)
         self.assertEqual(actual["source_tree_at_build"],
                          freeze._git_text(ROOT, "rev-parse", f"{freeze.BUILD_SOURCE_COMMIT}^{{tree}}"))
         self.assertEqual(actual["image_sha256"], freeze.IMAGE_SHA256)
         self.assertEqual(actual["target_execution"], "NOT_RUN")
+        status = freeze.host_execution_source_status(ROOT)
+        self.assertIn(status["status"], ("INTEGRATED", "NOT-INTEGRATED"))
+        self.assertEqual(actual["source_commit_is_execution_head_ancestor"],
+                         status["source_commit_is_ancestor"])
+        self.assertEqual(status["required_source_commit"], freeze.BUILD_SOURCE_COMMIT)
+        if status["status"] == "INTEGRATED":
+            self.assertEqual(status["source_sha256_at_head"], freeze.HOST_READER_SOURCE_SHA256)
+            self.assertEqual(status["test_sha256_at_head"], freeze.HOST_READER_TEST_SHA256)
+        else:
+            self.assertFalse(status["source_commit_is_ancestor"])
 
     def test_incomplete_or_mismatched_build_provenance_is_rejected(self) -> None:
         receipt = freeze.read_json(ROOT / freeze.BUILD_RECEIPT_PATH)
@@ -215,10 +225,30 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
 
     def test_buffered_reader_is_bound_by_the_protocol_freeze(self) -> None:
         digest = freeze.validate_host_line_reader(ROOT)
-        self.assertEqual(len(digest), 64)
+        self.assertEqual(digest, freeze.HOST_READER_SOURCE_SHA256)
         record = freeze.make_freeze(ROOT)
         self.assertEqual(record["buffered_line_reader"]["sha256"], digest)
         self.assertEqual(record["buffered_line_reader"]["test_path"], "tests/test_rxwire.py")
+        self.assertEqual(record["buffered_line_reader"]["test_sha256"],
+                         freeze.HOST_READER_TEST_SHA256)
+        self.assertEqual(record["buffered_line_reader"]["test_source_commit"],
+                         freeze.HOST_READER_TEST_COMMIT)
+        self.assertEqual(record["host_execution_source_status_at_freeze"],
+                         freeze.host_execution_source_status(ROOT))
+
+    def test_reader_interruption_tests_are_bound_to_pinned_reader_source(self) -> None:
+        original_blob = freeze._git_blob
+
+        def changed_reader_in_test_commit(repo: Path, revision: str, path: str) -> bytes:
+            value = original_blob(repo, revision, path)
+            if (revision == freeze.HOST_READER_TEST_COMMIT
+                    and path == freeze.HOST_READER_SOURCE_PATH_POSIX):
+                return value + b"\\n# changed reader source under the test commit\\n"
+            return value
+
+        with patch.object(freeze, "_git_blob", side_effect=changed_reader_in_test_commit):
+            with self.assertRaisesRegex(ValueError, "tests were not committed against"):
+                freeze.validate_host_line_reader(ROOT)
 
     def test_saved_protocol_freeze_matches_current_inputs(self) -> None:
         self.assertTrue((ROOT / freeze.FREEZE_PATH).is_file())

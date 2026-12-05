@@ -1,12 +1,16 @@
 {
   "candidate_build": {
+    "host_execution_source_status_at_plan_generation": "NOT-INTEGRATED",
+    "host_reader_source_sha256": "66311D19C5D618176C3E5969AC646738AC74791ECC54FF19CE07A9FC75FA8D06",
+    "host_reader_test_sha256": "8B2FC2B3D951D7239BDBF48C30B16B6EEB96331FE2D4F321992190DAAA2B6797",
+    "host_reader_test_source_commit": "08d5d4d7791ee9e41183231bf294f49d46fcc78a",
     "image_bytes": 294304,
     "image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
     "memory_map_receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-7942c75-map.json",
     "memory_map_receipt_sha256": "0872B5BDB4A04B247D87D5EBE0FF60E07CDAC63EEA0C676252E5660E8C93EE45",
-    "receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json",
-    "receipt_sha256": "CC748C3827517646B62E8581B4DAE7A216A450B3E8E6151711BAC1AF9D1C3A0A",
-    "source_commit_at_build": "434a37500be342c07b4bea4a8a3aa25db2b7a163",
+    "receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json",
+    "receipt_sha256": "A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209",
+    "source_commit_at_build": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f",
     "source_inputs_must_match_implementation_base": [
       "specimens/rx/platformio.ini",
       "specimens/rx/src/rawreg_main.cpp"
@@ -32,7 +36,7 @@
       "The R5 executor/source-freeze is pinned to receiver 0.2.1 and cannot execute this 0.2.2 plan.",
       "The pinned 0.2.2 image has a source-bound build receipt with target_execution=NOT_RUN; a full R5-compatible active-source 0.2.2 executor/finalizer is still required before the 72-row protocol.",
       "The 2026-12-05 02:58Z source-off command-accept qualification passed 12/12 and restored the boards, but used the per-byte reader; run a new small source-off qualification after buffered-reader integration.",
-      "Use the qualified buffered RX_ACCEPT/RX_BEGIN reader; the per-byte reader's line-completion timestamps are too slow to satisfy the retained R5 gates.",
+      "The final buffered reader is pinned to source commit ef84a744 and its source-bound .2.2 receipt; this isolated branch does not yet contain the exact rxwire.py and tests/test_rxwire.py blobs, so runner source guards must fail closed until integration.",
       "The dedicated one-capture buffered-reader runner/finalizer now defines that small qualification, but its exact-head tests/CI and physical capture/restoration remain NOT-RUN.",
       "Freeze and verify the executor, finalizer, exact firmware/source/image identities, and all capture/replay receipts against the exact execution head.",
       "The full START-ack-to-capture-return <=2 s gate requires a later active protocol row; source-off qualification does not exercise it.",
