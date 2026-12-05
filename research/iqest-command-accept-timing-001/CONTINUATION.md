@@ -1,6 +1,6 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 09:42Z.** The `.2.2` source-off smoke remains
+**Updated 2026-12-05 09:48Z.** The `.2.2` source-off smoke remains
 **INCONCLUSIVE**: acquisition integrity, independent replay, restoration and
 final all-board off passed, but its unchanged 200 ms `RX_BEGIN` host gate
 failed at 221.7916 ms. It was not repeated.
@@ -32,12 +32,17 @@ association, flash/restore and RX-wire tests; Python compilation and
 computational historical E4 timing/aperture-grid replay after about ten
 minutes, with no failure reported before interruption.
 
-The pinned candidate image remains 294,720 bytes, SHA-256
-`E6B5AA74F455CA9056CB10F7FA791D1764F308C01B623780255752094C487E88`.
-A fresh clean-source `.2.3` build receipt, finalizer receipt binding, committed
-source freeze and three exact-head hosted workflow passes are still pending;
-physical execution is **NOT-RUN**. The stable build receipt will be recorded at
-[`rx-iqest-raw-register-0.2.3-160mhz-diagnostic.json`](../../evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic.json).
+The clean-source `.2.3` build passed at source commit
+`7646698dd5026f3f882ef2e576b2abccaf12743c`; its stable receipt is
+[`rx-iqest-raw-register-0.2.3-160mhz-diagnostic.json`](../../evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic.json),
+SHA-256 `A50382D49426BF5598DBCB1A06BB30466783999B68D0C3452F51F1E8739785D4`.
+The target image remains 294,720 bytes, SHA-256
+`E6B5AA74F455CA9056CB10F7FA791D1764F308C01B623780255752094C487E88`; the
+committed linked-map receipt passes with 34,152 bytes static headroom. The
+finalizer now binds this receipt, and the offline workflow builds the exact
+candidate before its receipt tests. The committed source freeze and three
+exact-head hosted workflow passes are still pending; physical execution is
+**NOT-RUN**.
 
 The last live identity/off check is historical at 08:15Z: A/left COM21 rawburst
 .13/off; B/middle COM12 TX .18 with `TG 0 0 0 0`, available shutdown

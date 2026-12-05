@@ -34,9 +34,9 @@ ROM_IDENTITY_SCHEMA = "sdr8266-iqest-raw-candidate-rom-identity-v1"
 RESTORE_SOURCE_OFF_SCHEMA = "sdr8266-iqest-rawreg-restore-source-off-check-v1"
 
 BUILD_RECEIPT_PATH = Path(
-    "evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic-51e1ed98.json"
+    "evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic.json"
 )
-BUILD_RECEIPT_SHA256 = "572BAD308F4A769DB3535ABF2221D6E684650CCCB476B6D2240F2C6499387488"
+BUILD_RECEIPT_SHA256 = "A50382D49426BF5598DBCB1A06BB30466783999B68D0C3452F51F1E8739785D4"
 BUILD_IMAGE_PATH = Path(
     "specimens/rx023/.pio/build/rxrawreg160diag460800/firmware.bin"
 )
