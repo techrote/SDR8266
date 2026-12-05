@@ -1,0 +1,38 @@
+{
+  "attempted_capture_count": 1,
+  "candidate_build_receipt_file": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz.json",
+  "candidate_build_receipt_sha256": "B7BB34DFE476A2CC20FACCA2B993E8608E7C6C48B080830E54E5FA42A5F8D171",
+  "candidate_image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+  "candidate_role_preflight_file": "evidence/physical/iqest-command-accept-timing-001/candidate-role-pre-restore-20261205T014814Z.json",
+  "candidate_role_preflight_sha256": "63381F3D79E1EABC0A01BCDD16B466D3A279BAEF4C15998FB1E98F56C5DAB42D",
+  "capture_gate_result": "INCONCLUSIVE",
+  "capture_rows": [
+    {
+      "capture_id": "capture-01",
+      "capture_receipt_sha256": "AD7A771BA95944EF927ADDDC1B7B1EFF133648693F9ED15BAF99D5F3E99ED567",
+      "error": "ValueError: v0.2.2 capture lacks a complete RX_ACCEPT_RAWREG line",
+      "raw_wire_sha256": "FDE7736B4D6D9A5C1CE2D5F778ADAB39FF8294686F48A65D4F0FF485BC018C09",
+      "replay_receipt_sha256": null,
+      "result": "INCONCLUSIVE"
+    }
+  ],
+  "claim_class": "PHYSICAL-STOPPED-SESSION-RESTORATION-CLOSEOUT",
+  "closeout_result": "PASS",
+  "controlled_tx_commanded": false,
+  "created_utc": "2026-12-05T02:21:25.000Z",
+  "current_hardware_state": "NOT_RECHECKED_AFTER_FINAL_RECEIPT",
+  "experiment": "IQEST-COMMAND-ACCEPT-TIMING-001",
+  "final_all_board_state_file": "evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T014952Z.json",
+  "final_all_board_state_sha256": "664422A58B795537BB95922F520E76D237E7CB1F32E25C31AB16CD4AF8B1EFD5",
+  "final_state_observed_utc": "2026-12-05T01:49:53.348Z",
+  "interpretation": "PASS means the stopped session and its restoration/off-state receipts are hash-linked and internally consistent. It does not change the session outcome to PASS or assert the devices' current state.",
+  "plan_file": "research/iqest-command-accept-timing-001/PLAN.json",
+  "plan_sha256": "8C28C09DD16ACCE2502FAB57C7E15347743088C334B79FACBC66EEBF645A6B97",
+  "restoration_receipt_file": "evidence/physical/receiver-inference-002/command-accept-restore-20261205T0148Z.json",
+  "restoration_receipt_sha256": "2721C233976B425B5D8D589F8D8548D434FDEEDD9FE29F5C3D7F52ABDC9C04EC",
+  "restoration_result": "PASS",
+  "schema": "sdr8266-iqest-command-accept-timing-closeout-v1",
+  "session_file": "session.json",
+  "session_result": "INCONCLUSIVE",
+  "session_sha256": "73D3203CDB94788124D10E50D4663751CFC22F36966D8140E610D32E23C40A68"
+}

@@ -125,7 +125,7 @@ more source/receipt mismatches found when applying it to the saved evidence:
 
 The new
 [`closeout.json`](../../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T014332Z/closeout.json),
-SHA-256 `6E9E1ECFC81D0AA9154235847F80F2A759970984B61AA02CEA56B930D6E18386`,
+SHA-256 `D6CA92687C9F61E3F99B6C8D5331258AD231DE979128F25E8F205DF86C2DB864`,
 has `closeout_result=PASS`, `session_result=INCONCLUSIVE`,
 `restoration_result=PASS`, and binds the final all-board off observation at
 01:49:53Z. It explicitly says current hardware state was not rechecked after
