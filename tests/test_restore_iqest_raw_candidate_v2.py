@@ -77,6 +77,7 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             "environment": candidate_environment,
             "cpu_mhz": 160,
             "firmware_version": candidate_version,
+            **({"serial_baud": 460800} if candidate_version == "0.2.3-rawreg" else {}),
             "image": {"bytes": len(candidate_bytes), "sha256": candidate_sha},
         }), encoding="utf-8")
 
@@ -106,11 +107,15 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
         status_by_board = {
             "Board A": _device("sdr8266-rawburst", "0.1.3", 80, 115200)["firmware_status"],
             "Board B": _device("sdr8266-tx-fixed-2412", "0.1.18", 80, 115200)["firmware_status"],
-            "Board C": _device("sdr8266-rx-iqest", candidate_version, 160, 115200)["firmware_status"],
+            "Board C": _device(
+                "sdr8266-rx-iqest", candidate_version, 160,
+                460800 if candidate_version == "0.2.3-rawreg" else 115200,
+            )["firmware_status"],
         }
         status_by_board["Board B"]["tx_window_ms"] = 0
-        for status in status_by_board.values():
-            status.pop("serial_baud", None)
+        for board, status in status_by_board.items():
+            if board != "Board C" or candidate_version != "0.2.3-rawreg":
+                status.pop("serial_baud", None)
         candidate_preflight = directory / "candidate-role-preflight.json"
         candidate_preflight.write_text(json.dumps({
             "schema": restore_tool.ROLE_PREFLIGHT_SCHEMA,
@@ -139,6 +144,7 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             "board": "Board C/right Wemos D1 mini",
             "firmware_version": candidate_version,
             "cpu_mhz": 160,
+            **({"serial_baud": 460800} if candidate_version == "0.2.3-rawreg" else {}),
             "flash_bytes": 4 * 1024 * 1024,
             "preflight_result": "PASS",
             "preflight_radio_off": True,
@@ -293,6 +299,7 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             ("rxrawreg160", "0.2.0-rawreg"),
             ("rxrawreg160timing", "0.2.1-rawreg"),
             ("rxrawreg160accept", "0.2.2-rawreg"),
+            ("rxrawreg160diag460800", "0.2.3-rawreg"),
         ):
             with self.subTest(environment=environment), tempfile.TemporaryDirectory(
                     dir=restore_tool.EVIDENCE_DIR) as temp:

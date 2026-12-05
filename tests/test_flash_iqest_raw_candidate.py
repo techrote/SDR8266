@@ -51,6 +51,7 @@ class FlashIqestRawCandidateTests(unittest.TestCase):
             "environment": environment,
             "cpu_mhz": 160,
             "firmware_version": firmware_version,
+            **({"serial_baud": 460800} if environment == "rxrawreg160diag460800" else {}),
             "image": {"bytes": len(raw_image), "sha256": image_sha},
             "source_sha256": {
                 "AGENTS.md": hashlib.sha256(agent_source).hexdigest().upper(),
@@ -136,6 +137,27 @@ class FlashIqestRawCandidateTests(unittest.TestCase):
             )
             self.assertEqual(receipt["result"], "PASS")
             self.assertEqual(receipt["firmware_version"], "0.2.1-rawreg")
+
+    def test_diagnostic_profile_flash_binds_460800_baud(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            image, build, identity, output, raw_image = self.make_inputs(
+                directory, environment="rxrawreg160diag460800",
+                firmware_version="0.2.3-rawreg",
+            )
+
+            def fake_runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                if "read_flash" in command:
+                    Path(command[-1]).write_bytes(raw_image)
+                return subprocess.CompletedProcess(command, 0, "ok", "")
+
+            receipt = flash_candidate(
+                "COM24", image, build, identity, output,
+                runner=fake_runner, esptool_version="4.14.0",
+            )
+            self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["firmware_version"], "0.2.3-rawreg")
+            self.assertEqual(receipt["serial_baud"], 460800)
 
     def test_readback_mismatch_is_persisted_as_fail(self) -> None:
         with tempfile.TemporaryDirectory(dir=ROOT) as temp:

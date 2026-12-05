@@ -23,6 +23,9 @@ EXPECTED_BUILDS = {
     "rxrawreg160": {"cpu_mhz": 160, "firmware_version": "0.2.0-rawreg"},
     "rxrawreg160timing": {"cpu_mhz": 160, "firmware_version": "0.2.1-rawreg"},
     "rxrawreg160accept": {"cpu_mhz": 160, "firmware_version": "0.2.2-rawreg"},
+    "rxrawreg160diag460800": {
+        "cpu_mhz": 160, "firmware_version": "0.2.3-rawreg", "serial_baud": 460800,
+    },
 }
 _PORT_RE = re.compile(r"COM([1-9][0-9]*)\Z", re.IGNORECASE)
 
@@ -78,6 +81,8 @@ def validate_inputs(port: str, image_path: Path, build_receipt_path: Path,
             or build_profile is None
             or build.get("cpu_mhz") != build_profile["cpu_mhz"]
             or build.get("firmware_version") != build_profile["firmware_version"]
+            or ("serial_baud" in build_profile
+                and build.get("serial_baud") != build_profile["serial_baud"])
             or not isinstance(image, dict)):
         raise ValueError("build receipt is not a PASS for a pinned 160 MHz raw-register profile")
     expected_commit = build.get("source_commit_at_build")
@@ -160,6 +165,7 @@ def flash_candidate(port: str, image_path: Path, build_receipt_path: Path,
         "chip": "ESP8266EX",
         "firmware_version": build["firmware_version"],
         "cpu_mhz": 160,
+        "serial_baud": EXPECTED_BUILDS[build["environment"]].get("serial_baud", 115200),
         "flash_bytes": 4 * 1024 * 1024,
         "image_file": image_path.name,
         "image_bytes": image_path.stat().st_size,

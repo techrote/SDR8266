@@ -37,6 +37,7 @@ _RAWREG_BUILDS = {
     "rxrawreg160": "0.2.0-rawreg",
     "rxrawreg160timing": "0.2.1-rawreg",
     "rxrawreg160accept": "0.2.2-rawreg",
+    "rxrawreg160diag460800": "0.2.3-rawreg",
 }
 _PORT_RE = re.compile(r"COM([1-9][0-9]*)\Z", re.IGNORECASE)
 _SENSITIVE_LINE_RE = re.compile(
@@ -198,10 +199,11 @@ def _validate_candidate_role_preflight(path: Path, port: str, receiver_version: 
            or devices[board].get("port_locator") != ports[board]
            for board in ("Board A", "Board B", "Board C")):
         raise ValueError("candidate-role device port locators do not match the Board A/B/C map")
+    receiver_baud = 460800 if receiver_version == "0.2.3-rawreg" else 115200
     expected = {
         "Board A": ("sdr8266-rawburst", "0.1.3", 80, 115200),
         "Board B": ("sdr8266-tx-fixed-2412", "0.1.18", 80, 115200),
-        "Board C": ("sdr8266-rx-iqest", receiver_version, 160, 115200),
+        "Board C": ("sdr8266-rx-iqest", receiver_version, 160, receiver_baud),
     }
     for board, (firmware, version, cpu_mhz, baud) in expected.items():
         device = devices[board]
@@ -213,6 +215,8 @@ def _validate_candidate_role_preflight(path: Path, port: str, receiver_version: 
                 or status.get("firmware") != firmware
                 or status.get("version") != version
                 or status.get("cpu_mhz") != cpu_mhz
+                or (board == "Board C" and version == "0.2.3-rawreg"
+                    and status.get("serial_baud") != baud)
                 or ("serial_baud" in status and
                     (type(status.get("serial_baud")) is not int
                      or status.get("serial_baud") != baud))
@@ -295,6 +299,8 @@ def validate_inputs(port: str, image_path: Path, restore_build_receipt_path: Pat
             or candidate_version is None
             or candidate_build.get("cpu_mhz") != 160
             or candidate_build.get("firmware_version") != candidate_version
+            or (candidate_version == "0.2.3-rawreg"
+                and candidate_build.get("serial_baud") != 460800)
             or not candidate_image.get("sha256") or not candidate_image.get("bytes")):
         raise ValueError("candidate build receipt is not a PASS for a pinned 160 MHz raw-register profile")
 
@@ -341,6 +347,8 @@ def validate_inputs(port: str, image_path: Path, restore_build_receipt_path: Pat
             or flashed.get("board") != "Board C/right Wemos D1 mini"
             or flashed.get("firmware_version") != candidate_version
             or flashed.get("cpu_mhz") != 160
+            or (candidate_version == "0.2.3-rawreg"
+                and flashed.get("serial_baud") != 460800)
             or flashed.get("flash_bytes") != 4 * 1024 * 1024
             or flashed.get("preflight_result") != "PASS"
             or flashed.get("preflight_radio_off") is not True
