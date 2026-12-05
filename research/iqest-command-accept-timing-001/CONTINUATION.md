@@ -1,5 +1,28 @@
 # IQEST command-accept timing — active continuation
 
+**Updated 2026-12-05 12:27Z.** Exact-head workflows for `5554f1e7` exposed
+three host-gate problems. Windows ran receipt tests before building the pinned
+`.2.3` candidate, so several finalizer checks stopped on the missing image;
+Ubuntu hashed CRLF worktree bytes against an LF-based `.002` freeze; and three
+diagnostic flash tests used wall-clock freshness receipts that could cross the
+one-minute TTL under hosted scheduling. Commit `2d54015f` fixes these gates:
+the workflow builds the pinned image first, the `.002` freeze normalizes only
+Git-attributed text input bytes, and the diagnostic tests use a fixed test
+clock while retaining production TTL checks. It also preserves the frozen
+reader-status enum instead of recomputing it from the current checkout.
+
+The refreshed `.002` plan-freeze verifies **PASS** on this Windows checkout,
+and its scientific plan hash remains
+`8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA`. The
+text-versus-binary EOL regression passes, as do the earlier focused groups
+(29/29 and 79/79), Python compilation, and `git diff --check`. A combined
+`.002` freeze/finalizer/reader-smoke invocation was interrupted after several
+minutes without a result; it is **NOT-CONCLUDED**, not a pass. No exact-head CI
+has yet qualified commit `2d54015f` or the pending freeze updates. The RX
+`.023` source freeze still has the pre-`2d54015f` workflow hash and must be
+refreshed from the committed source before push. No board was opened, reset,
+flashed, or captured during this repair.
+
 **Updated 2026-12-05 11:24Z.** The RXRAWREG-023 one-shot still has four
 pre-execution safeguards: serial acquisition accepts only repository receipts
 and verifies the committed freeze, exact-head CI, pinned build, flash/readback,

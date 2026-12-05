@@ -7,6 +7,7 @@ import argparse
 import copy
 import hashlib
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -136,7 +137,7 @@ POSTBUILD_OPERATIONAL_DEPENDENCY_PATHS = {
     "python/sdr8266/txcontrol.py",
 }
 POSTBUILD_OPERATIONAL_SOURCE_COMMIT = (
-    "d744c088a5e96652dc278a631c4fa531d8a7b04c"
+    "2d54015fc6ccc850e33901b13e6462931e4efece"
 )
 BUILD_ALLOWED_SOURCE_DELTAS = (
     BUILD_REFRESH_SOURCE_DELTAS | POSTBUILD_OPERATIONAL_SOURCE_PATHS
@@ -243,14 +244,22 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest().upper()
 
 
+@lru_cache(maxsize=512)
+def _git_text_attribute(repo_root: str, relative_name: str) -> str:
+    relative = Path(relative_name)
+    attribute = _git_text(
+        Path(repo_root), "check-attr", "--cached", "text", "--", relative_name,
+    )
+    prefix = f"{relative.as_posix()}: text: "
+    if not attribute.startswith(prefix):
+        raise ValueError(f"could not determine Git text attribute for {relative_name}")
+    return attribute[len(prefix):]
+
+
 def _workspace_input_sha256(repo: Path, relative: Path) -> str:
     """Hash a checkout input using Git's text/binary attribute for EOL stability."""
     raw = (repo / relative).read_bytes()
-    attribute = _git_text(repo, "check-attr", "--cached", "text", "--", relative.as_posix())
-    prefix = f"{relative.as_posix()}: text: "
-    if not attribute.startswith(prefix):
-        raise ValueError(f"could not determine Git text attribute for {relative.as_posix()}")
-    text_mode = attribute[len(prefix):]
+    text_mode = _git_text_attribute(str(repo.resolve()), relative.as_posix())
     if text_mode not in {"unset", "unspecified"}:
         raw = raw.replace(b"\r\n", b"\n")
     return _sha256(raw)
