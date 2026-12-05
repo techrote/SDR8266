@@ -1,6 +1,6 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 11:12Z.** The RXRAWREG-023 one-shot still has four
+**Updated 2026-12-05 11:21Z.** The RXRAWREG-023 one-shot still has four
 pre-execution safeguards: serial acquisition accepts only repository receipts
 and verifies the committed freeze, exact-head CI, pinned build, flash/readback,
 baseline, ROM identity and source-off evidence; capture/finalization enforce
@@ -22,17 +22,28 @@ The refreshed `.002` freeze verifies. All **73/73** affected offline tests
 pass; Python compilation and `git diff --check` pass. These fixes are local and
 not yet on a hosted CI head.
 
-Next: commit the tested repair, refresh and verify the RXRAWREG source freeze
-from that clean commit, then push and require all six jobs across push
-qualification, PR qualification and the two-platform offline workflow to pass
-on the exact new head. The one-shot remains **NOT-RUN**; no serial endpoint was
-opened and no board was reset or flashed in this batch. The owner reports all
-three Wemos cables are connected to this PC. Refresh the board map and
-radio-off state after CI; the last mapped ports are historical A/left COM21,
-B/middle COM12, C/right COM24. Keep unmatched COM28 and S3-class COM16/27
-unopened. If the gate passes, run the fixed single Board C capture with Board B
-source-off and Board A idle, replay it independently, restore `.15`, and verify
-all three radio-off states. Leave PR #32 Draft/HOLD; do not merge.
+The repair is committed at `9b196b2e`. Its exact `.2.3` environment built
+locally; the 294,720-byte candidate retained SHA-256
+`E6B5AA74F455CA9056CB10F7FA791D1764F308C01B623780255752094C487E88`, and a
+fresh linked-map check passes with 34,152 bytes of static headroom. The new
+source-bound build receipt is SHA-256
+`806894539DD248A8A88CD99348EFF3545ADEE4B428D4623CB2CFA7879B6C3854`, from
+source commit `9b196b2e`; the earlier `7646698` receipt is preserved as a
+dated-source record. The previous one-shot freeze is also archived. Updating
+the finalizer to this receipt pin passes **24/24** finalizer, freeze and
+toolchain-name tests. These are offline checks; no serial endpoint was opened
+and no board was reset or flashed.
+
+Next: commit the receipt and pin update, refresh/verify the RXRAWREG source
+freeze from a clean commit, commit that freeze, then push and require all six
+jobs across push qualification, PR qualification and the two-platform offline
+workflow to pass on the exact head. The one-shot remains **NOT-RUN**. The owner
+reports all three Wemos cables are connected to this PC. Refresh board identity
+and radio-off state after CI; the last mapped ports are historical A/left
+COM21, B/middle COM12, C/right COM24. Keep unmatched COM28 and S3-class COM16/27
+unopened. If the gate passes, make the fixed single Board C capture with Board
+B source-off and Board A idle, replay it independently, restore `.15`, and
+verify all three radio-off states. Leave PR #32 Draft/HOLD; do not merge.
 
 **Updated 2026-12-05 09:48Z.** The `.2.2` source-off smoke remains
 **INCONCLUSIVE**: acquisition integrity, independent replay, restoration and

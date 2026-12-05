@@ -2,7 +2,7 @@
   "board": "esp12e",
   "claim_class": "TARGET-BUILD",
   "cpu_mhz": 160,
-  "created_utc": "2026-12-05T09:48:27.224783+00:00",
+  "created_utc": "2026-12-05T11:19:14.549974+00:00",
   "elf": {
     "path": "specimens/rx023/.pio/build/rxrawreg160diag460800/firmware.elf",
     "sha256": "939F87D5A850A6F9969DDB0E5D2AD5356F135DE3C6FE96C2E8CB5EC1EB2AD637"
@@ -27,7 +27,7 @@
   "schema": "sdr8266-iqest-raw-register-build-v1",
   "scope": "Isolated .2.3 receive-only candidate build and linked layout only. No flash, target execution, physical capture, or RF output is established.",
   "serial_baud": 460800,
-  "source_commit_at_build": "7646698dd5026f3f882ef2e576b2abccaf12743c",
+  "source_commit_at_build": "9b196b2e91eedb6ea98518b53001684d289563b2",
   "source_filter": "-<*> +<rawreg023_main.cpp>",
   "source_hash_method": "SHA-256 of committed Git blob bytes at source_commit_at_build",
   "source_sha256": {
@@ -35,7 +35,7 @@
     "specimens/rx/src/rawreg_main.cpp": "119EB5FE038C70B5C6F74A42A326793E12A0FF49B04C5EEAAB5F91092C641454",
     "specimens/rx023/platformio.ini": "188E5D11D947D6BB118E225B4F86172732BCE8FA61732D4FF7836AE120728D80",
     "specimens/rx023/src/rawreg023_main.cpp": "37C31658D2A949B4F43235994B5D7025692FD178612C89799C7555116F9A6B19",
-    "tools/qualify_iqest_raw_register_023_build.py": "820232C22DE32898C1699F733B63BDDED84F614F0A81B82EC45EEB60CB0F424E"
+    "tools/qualify_iqest_raw_register_023_build.py": "ED19CFCA5FDA550CA70991E07BCAD210D5B1EBED2C6DFBC5CF9E44650BABA5F6"
   },
   "target_execution": "NOT_RUN",
   "toolchain": {

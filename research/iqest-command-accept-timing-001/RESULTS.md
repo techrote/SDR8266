@@ -1,5 +1,25 @@
 # IQEST command-accept timing — physical qualification
 
+## RX 0.2.3 exact-source build receipt refresh — 2026-12-05 11:21Z
+
+After the Linux tool-name fix was committed at `9b196b2e`, the exact isolated
+`.2.3` PlatformIO environment built successfully on Windows with the pinned
+ESP8266 platform, framework and Xtensa package. The image remains 294,720 bytes
+with the prospectively fixed SHA-256
+`E6B5AA74F455CA9056CB10F7FA791D1764F308C01B623780255752094C487E88`. A fresh
+linked-map qualification passes with 34,152 bytes of static headroom, and the
+refreshed build receipt binds the current qualifier source at commit
+`9b196b2e`. Its receipt SHA-256 is
+`806894539DD248A8A88CD99348EFF3545ADEE4B428D4623CB2CFA7879B6C3854`.
+
+The prior receipt and source freeze are preserved at
+[`rx-iqest-raw-register-0.2.3-160mhz-diagnostic-source-7646698.json`](../../evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic-source-7646698.json)
+and [`rawreg-023-one-shot-freeze-before-linux-toolchain-repair-20261205.json`](rawreg-023-one-shot-freeze-before-linux-toolchain-repair-20261205.json).
+The finalizer now pins the refreshed receipt. Its focused finalizer, freeze and
+toolchain-name tests pass **24/24** with compilation and whitespace checks. The
+source freeze still needs refreshing from the next clean committed tree. No
+device was accessed; target execution remains **NOT-RUN**.
+
 ## Exact-head CI repair — local verification complete, hosted gate pending — 2026-12-05 11:12Z
 
 The first guarded push exposed two software-qualification issues. Push and PR
