@@ -81,7 +81,7 @@ static void reset_segment(sri_observer *s,const sri_sample_meta *m) {
  s->history_head=s->history_count=0;
  s->window_count=s->warmed_windows=s->above_windows=s->below_windows=0;
  s->window_energy=0;s->noise_power=s->last_power=s->last_threshold=0;
- s->high=false;s->holdoff_valid=false;
+ s->high=false;s->holdoff_valid=false;s->segment_ended=false;
  s->generation=m->generation;s->epoch=m->epoch;s->config_id=m->config_id;s->sample_rate_hz=m->sample_rate_hz;
  s->next_index=m->first_index;s->started=true;
  s->spectral_n=0;s->spectral_noise=0;s->spectral_row=0;memset(s->tracks,0,sizeof(s->tracks));
@@ -115,7 +115,7 @@ static bool start_or_retrigger(sri_observer *s,const sri_sample_meta *m,
  event->first_index=index-pre;event->trigger_index=event->last_trigger_index=index;
  event->detection_window_first=s->window_first;event->timestamp_us=m->timestamp_us;
  event->generation=m->generation;event->epoch=m->epoch;event->config_id=m->config_id;
- event->sample_rate_hz=m->sample_rate_hz;event->source_flags=m->flags;
+ event->sample_rate_hz=m->sample_rate_hz;event->source_flags=m->flags&(SRI_FLAG_SYNTHETIC|SRI_FLAG_REPLAY|SRI_FLAG_PHYSICAL);
  event->count=pre+1;event->pre_count=pre;
  event->flags=cause|(pre<s->config.pre_samples?SRI_EVENT_SHORT_PREHISTORY:0);
  event->trigger_power=s->last_power;event->noise_power=s->noise_power;event->threshold_power=s->last_threshold;
@@ -163,7 +163,7 @@ bool sri_observer_feed(sri_observer *s,const sri_sample_meta *m,
  bool changed=s->started&&(s->generation!=m->generation||s->epoch!=m->epoch||
  s->config_id!=m->config_id||s->sample_rate_hz!=m->sample_rate_hz);
  bool marked=(m->flags&SRI_FLAG_GAP_BEFORE)!=0;
- if(s->started&&((!marked&&(changed||m->first_index!=s->next_index))||
+ if(s->started&&((!marked&&(s->segment_ended||changed||m->first_index!=s->next_index))||
  (marked&&!changed&&m->first_index<s->next_index))){s->stats.refused_feeds++;return false;}
  sri_observer_drain(s,sink,context);
  if(!s->started||marked) {
@@ -181,7 +181,6 @@ bool sri_observer_feed(sri_observer *s,const sri_sample_meta *m,
    sri_capture_slot *slot=&s->slots[s->active_slot];
    sri_iq8 *out=s->capture_storage+(size_t)s->active_slot*s->config.capture_capacity;
    if(slot->event.count<s->config.capture_capacity)out[slot->event.count++]=sample;
-   if(index>=slot->end_index||slot->event.count==s->config.capture_capacity)complete_active(s,0);
   }
   if(!s->window_count)s->window_first=index;
   s->window_energy+=(uint32_t)((int)sample.i*sample.i+(int)sample.q*sample.q);s->window_count++;
@@ -191,17 +190,23 @@ bool sri_observer_feed(sri_observer *s,const sri_sample_meta *m,
    s->window_count=0;s->window_energy=0;
   }
   if(cause)start_or_retrigger(s,m,index,sample,cause);
+  if(s->active_slot>=0) {
+   sri_capture_slot *slot=&s->slots[s->active_slot];
+   if(index>=slot->end_index||slot->event.count==s->config.capture_capacity)complete_active(s,0);
+  }
   if(s->config.pre_samples) {
    s->history[s->history_head]=sample;s->history_head=(s->history_head+1)%s->config.pre_samples;
    if(s->history_count<s->config.pre_samples)s->history_count++;
   }
   s->next_index=index+1;s->stats.input_samples++;
  }
- if(m->flags&SRI_FLAG_END_EPOCH)complete_active(s,SRI_EVENT_END_TRUNCATED);
+ if(m->flags&SRI_FLAG_END_EPOCH){complete_active(s,SRI_EVENT_END_TRUNCATED);s->segment_ended=true;}
  sri_observer_drain(s,sink,context);return true;
 }
 void sri_observer_finish(sri_observer *s,sri_event_sink sink,void *context) {
- if(!s||!s->initialized)return;complete_active(s,SRI_EVENT_END_TRUNCATED);sri_observer_drain(s,sink,context);
+ if(!s||!s->initialized)return;
+ complete_active(s,SRI_EVENT_END_TRUNCATED);s->segment_ended=true;
+ sri_observer_drain(s,sink,context);
 }
 bool sri_observer_request(sri_observer *s,uint32_t cause) {
  if(!s||!s->initialized||cause!=SRI_EVENT_MANUAL||s->pending_cause)return false;
@@ -260,7 +265,8 @@ bool sri_observer_spectrum(sri_observer *s,const float *power,unsigned n,
   sri_peak_track *track=&s->tracks[target];
   if(!track->active){memset(track,0,sizeof(*track));track->first_index=first;}
   track->active=true;track->bin=candidate_bins[c];track->power=candidate_power[c];track->last_index=end;track->age=0;
-  if(track->consecutive<UINT32_MAX)track->consecutive++;matched[target]=true;
+  if(track->consecutive<UINT32_MAX)track->consecutive++;
+  matched[target]=true;
  }
  for(unsigned t=0;t<SRI_OBSERVER_TRACKS;t++) {
   sri_peak_track *track=&s->tracks[t];

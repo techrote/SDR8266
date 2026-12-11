@@ -83,7 +83,7 @@ typedef struct {
  uint32_t window_count,warmed_windows,above_windows,below_windows;
  uint32_t generation,epoch,config_id,sample_rate_hz,pending_cause;
  float noise_power,last_power,last_threshold;
- bool initialized,started,high,holdoff_valid;
+ bool initialized,started,high,holdoff_valid,segment_ended;
  unsigned spectral_n;
  uint32_t spectral_generation,spectral_epoch;
  uint64_t spectral_last_end,spectral_row;
