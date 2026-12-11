@@ -84,7 +84,7 @@ def validated_settings(settings):
     channel_format=settings.get("channel_format","iq16")
     if channel_format not in ("iq16","f32"):raise WorkbenchError("Unknown channel format")
     channel_backend=settings.get("channel_backend","float")
-    if channel_backend not in ("float","q15"):raise WorkbenchError("Unknown channel backend")
+    if channel_backend not in ("float","q15","float-symmetric","q15-symmetric"):raise WorkbenchError("Unknown channel backend")
     window=settings.get("window","hann")
     if window not in ("hann","rect"):raise WorkbenchError("Unknown spectral window")
     retrigger=settings.get("retrigger","extend")
