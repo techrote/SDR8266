@@ -70,6 +70,8 @@ def main():
             shutil.copy2(path, stage / "web/s3-resident" / path.name)
     for path in SPEC.glob("*.md"):
         shutil.copy2(path, stage / "specimens/s3-resident-instrument" / path.name)
+    if (SPEC / "reports").is_dir():
+        shutil.copytree(SPEC / "reports",stage / "specimens/s3-resident-instrument/reports",dirs_exist_ok=True)
     for name in ("START-RESIDENT-SDR.cmd", "CODEX-HANDOVER.md"):
         if (ROOT / name).is_file():
             shutil.copy2(ROOT / name, stage / name)
@@ -112,7 +114,7 @@ def main():
         "The bundled Python runtime needs no installation or pip packages.\n"
         "Keep the console open. Ctrl+C stops the local server.\n\n"
         "The default offline demo runs the production C HYBRID graph on generated bursts.\n"
-        "Use Source to replay authorized IQ8 or saved SRI records; use controls to compare\n"
+        "Use Source to replay authorized IQ8, original IQS or saved SRI records; use controls to compare\n"
         "spectra, channels, bounded events and modeled export pressure. See WORKBENCH.md\n"
         "under specimens/s3-resident-instrument for the guide and evidence boundaries.\n\n"
         "This archive does not access serial devices, flash hardware or activate a radio.\n"

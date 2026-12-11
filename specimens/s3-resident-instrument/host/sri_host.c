@@ -3,6 +3,7 @@
 #endif
 #include "sri_graph.h"
 #include "sri_signal.h"
+#include "sri_iqs.h"
 #include <errno.h>
 #include <inttypes.h>
 #include <math.h>
@@ -16,6 +17,9 @@
 #endif
 #ifndef SRI_SOURCE_COMMIT
 #define SRI_SOURCE_COMMIT "unrecorded"
+#endif
+#ifndef SRI_SOURCE_DIRTY
+#define SRI_SOURCE_DIRTY 0
 #endif
 
 typedef struct {
@@ -81,15 +85,71 @@ static double quantile(double *v,size_t n,double p){
     size_t k=(size_t)ceil(p*(double)n);if(k==0)k=1;if(k>n)k=n;
     return v[k-1];
 }
+#define SRI_HOST_MAX_IQS_FRAMES 65536u
+typedef struct {
+    uint64_t samples,frames,first_index;
+    uint32_t crc;
+    bool started;
+} iqs_scan;
+typedef struct { sri_iqs_frame frame; uint32_t mapped_epoch; } iqs_provenance;
+typedef struct {
+    sri_graph *graph; host_sink *output;
+    iqs_provenance *provenance;
+    double *latencies;
+    size_t capacity,count;
+    uint64_t samples;
+    uint32_t budget,stall_every,stall_blocks;
+    double processing_us,transport_us;
+    bool failed;
+} iqs_processing;
+static bool count_iqs(void *context,const sri_sample_meta *m,const sri_iq8 *x,const sri_iqs_frame *f){
+    (void)x;(void)f;iqs_scan *s=context;
+    if(s->frames>=SRI_HOST_MAX_IQS_FRAMES || s->samples+m->count>4000000u)return false;
+    if(!s->started){s->first_index=m->first_index;s->started=true;}
+    s->samples+=m->count;s->frames++;return true;
+}
+static bool preflight_iqs(FILE *input,const sri_iqs_config *config,iqs_scan *scan){
+    sri_iqs_reader reader;uint8_t bytes[4096];memset(scan,0,sizeof(*scan));
+    if(!sri_iqs_init(&reader,config))return false;
+    size_t n;
+    while((n=fread(bytes,1,sizeof(bytes),input))!=0){
+        scan->crc=sri_crc32(scan->crc,bytes,n);
+        size_t used=0;sri_iqs_status status=sri_iqs_feed(&reader,bytes,n,&used,count_iqs,scan);
+        if(used!=n || (status!=SRI_IQS_OK && status!=SRI_IQS_NEED_MORE)){
+            fprintf(stderr,"IQS preflight: %s (maximum 4,000,000 pairs / 65,536 frames)\n",sri_iqs_status_name(status));
+            return false;
+        }
+    }
+    bool good=!ferror(input)&&scan->started&&sri_iqs_finish(&reader)==SRI_IQS_OK;
+    rewind(input);return good;
+}
+static bool process_iqs(void *context,const sri_sample_meta *m,const sri_iq8 *x,const sri_iqs_frame *f){
+    iqs_processing *p=context;
+    if(p->failed || p->count>=p->capacity)return false; /* no effects before refusal */
+    p->provenance[p->count].frame=*f;p->provenance[p->count].mapped_epoch=m->epoch;
+    double start=now_us();bool good=sri_graph_feed(p->graph,m,x);double elapsed=now_us()-start;
+    p->latencies[p->count]=elapsed;p->processing_us+=elapsed;p->count++;
+    if(good)p->samples+=m->count;else p->failed=true;
+    bool stalled=p->stall_every && p->count%p->stall_every<p->stall_blocks;
+    start=now_us();
+    if(!stalled)(void)sri_export_pump(&p->output->transport,p->budget,write_record,p->output);
+    p->transport_us+=now_us()-start;
+    if(p->output->write_failed)p->failed=true;
+    /* A failed graph may have effects. Accept this parsed source frame and
+     * stop before the next one; never ask the reader to replay those effects. */
+    return true;
+}
 static void usage(void){
     puts("sri_host --profile raw-reference|spectral-fast|spectral-hires|channel|multichannel|event|hybrid|diagnostic");
     puts("  --output recording.sri [--report report.json] [--input authorized.iq8] [--generated-input]");
+    puts("  --input-iqs authorized.iqs (strict IQS1 records; preserves original indices, frames and gaps)");
     puts("  --rate 125000 --samples 125000 --block 256 --signal event --seed 8266");
     puts("  --fft 128 --hop 128 --average 16 --factor 8 --taps 129 --center-hz 10000");
-    puts("  --channel-format iq16|f32 --channel-backend float|q15 --stages 4,4 --channel-cutoff 0");
+    puts("  --channel-format iq16|f32 --channel-backend float|q15|float-symmetric|q15-symmetric --stages 4,4 --channel-cutoff 0");
     puts("  --factor selects single FIR; --stages selects a cascade (last selector wins); --taps is final-stage taps.");
     puts("  --first-index 0 --epoch 1 --generation 1 --source-config-id 0 (preserved replay identity)");
     puts("  --pre 256 --post 767 --capture-capacity 2048 --capture-slots 2");
+    puts("  --band-low-hz HZ --band-high-hz HZ --occupied-fraction 0.99 --stats-every SAMPLES");
     puts("  --trigger-ratio 6 --trigger-floor 100 --trigger-window 64 --attack 1 --holdoff 2048");
     puts("  --warmup-windows 8 --release-windows 2 --release-ratio 2 --noise-alpha 0.05");
     puts("  --retrigger ignore|extend --spectral-ratio 6 --peak-persistence 3");
@@ -110,7 +170,7 @@ int main(int argc,char **argv){
     uint64_t total=125000,gap_at=0,gap_size=0,first_index=0;
     uint32_t first_epoch=1,generation=1;
     uint32_t seed=8266,block=256,budget=65536,stall_every=0,stall_blocks=0;
-    bool ok=true,generated_input=false,samples_explicit=false,hop_explicit=false;
+    bool ok=true,generated_input=false,samples_explicit=false,hop_explicit=false,iqs_input=false,stats_explicit=false;
     unsigned centers=0;
     for(int i=1;i<argc;i++){
         const char *key=argv[i];
@@ -118,7 +178,8 @@ int main(int argc,char **argv){
         if(i+1==argc)return fail("missing option value");
         const char *v=argv[++i];
         if(strcmp(key,"--profile")==0)continue;
-        else if(strcmp(key,"--input")==0)input=v;
+        else if(strcmp(key,"--input")==0){if(input)return fail("one input source required");input=v;}
+        else if(strcmp(key,"--input-iqs")==0){if(input)return fail("one input source required");input=v;iqs_input=true;}
         else if(strcmp(key,"--output")==0)output=v;
         else if(strcmp(key,"--report")==0)report=v;
         else if(strcmp(key,"--memory")==0)memory=v;
@@ -129,6 +190,10 @@ int main(int argc,char **argv){
         else if(strcmp(key,"--fft")==0)cfg.fft_size=(unsigned)number(v,2048,&ok);
         else if(strcmp(key,"--hop")==0){cfg.hop_size=(unsigned)number(v,2048,&ok);hop_explicit=true;}
         else if(strcmp(key,"--average")==0)cfg.averages=(unsigned)number(v,65536,&ok);
+        else if(strcmp(key,"--band-low-hz")==0)cfg.band_low_hz=real(v,&ok);
+        else if(strcmp(key,"--band-high-hz")==0)cfg.band_high_hz=real(v,&ok);
+        else if(strcmp(key,"--occupied-fraction")==0)cfg.occupied_fraction=real(v,&ok);
+        else if(strcmp(key,"--stats-every")==0){cfg.stats_every_samples=(uint32_t)number(v,UINT32_MAX,&ok);stats_explicit=true;}
         else if(strcmp(key,"--factor")==0){cfg.decimation=(unsigned)number(v,64,&ok);cfg.stage_count=0;}
         else if(strcmp(key,"--stages")==0)ok=stages(v,&cfg)&&ok;
         else if(strcmp(key,"--channel-cutoff")==0)cfg.channel_cutoff=real(v,&ok);
@@ -147,6 +212,8 @@ int main(int argc,char **argv){
         }else if(strcmp(key,"--channel-backend")==0){
             if(strcmp(v,"q15")==0)cfg.channel_backend=SRI_CHANNEL_Q15;
             else if(strcmp(v,"float")==0)cfg.channel_backend=SRI_CHANNEL_F32;
+            else if(strcmp(v,"float-symmetric")==0)cfg.channel_backend=SRI_CHANNEL_F32_SYMMETRIC;
+            else if(strcmp(v,"q15-symmetric")==0)cfg.channel_backend=SRI_CHANNEL_Q15_SYMMETRIC;
             else ok=false;
         }else if(strcmp(key,"--signal")==0)ok=sri_signal_parse(v,&signal)&&ok;
         else if(strcmp(key,"--window")==0){
@@ -182,26 +249,36 @@ int main(int argc,char **argv){
     }
     if(centers)cfg.channels=centers;
     if(!hop_explicit && cfg.hop_size>cfg.fft_size)cfg.hop_size=cfg.fft_size;
-    cfg.stats_every_samples=cfg.sample_rate_hz;
+    if(!stats_explicit)cfg.stats_every_samples=cfg.sample_rate_hz;
     if(cfg.observer.pre_samples+cfg.observer.post_samples+1u>cfg.observer.capture_capacity)
         cfg.observer.capture_capacity=cfg.observer.pre_samples+cfg.observer.post_samples+1u;
     if(!ok||!output||!block||!total||!generation||!sri_graph_config_valid(&cfg))
         return fail("invalid configuration or missing --output");
     if(generated_input&&!input)return fail("--generated-input requires an input fixture");
+    if(iqs_input&&(generated_input||samples_explicit||first_index||gap_at||gap_size))
+        return fail("IQS replay preserves its complete recorded indices; no generated flag, sample truncation or injected origin/gap");
     if(strcmp(memory,"sram")&&strcmp(memory,"hybrid")&&strcmp(memory,"psram"))return fail("invalid memory profile");
     if(input&&(!strcmp(input,output)||(report&&!strcmp(input,report))))return fail("input and output must differ");
     if(report&&!strcmp(report,output))return fail("report and record output must differ");
-    FILE *in=NULL;
+    FILE *in=NULL;iqs_scan scan={0};
+    sri_iqs_config iqcfg={generation,first_epoch,1,cfg.sample_rate_hz};
     if(input){
         in=fopen(input,"rb");if(!in)return fail("cannot open input");
         if(fseek(in,0,SEEK_END)!=0){fclose(in);return fail("input must be a finite regular IQ8 file");}
         long bytes=ftell(in);rewind(in);
-        if(bytes<0||bytes%2||bytes/2>4000000){fclose(in);return fail("input bound is 4,000,000 complete IQ8 pairs");}
-        uint64_t pairs=(uint64_t)bytes/2u;
-        if(!samples_explicit)total=pairs;
-        if(!total||total>pairs){fclose(in);return fail("requested sample count exceeds input");}
+        if(iqs_input){
+            if(bytes<0||bytes>32*1024*1024||!preflight_iqs(in,&iqcfg,&scan)){
+                fclose(in);return fail("invalid, truncated or oversized strict IQS1 replay");
+            }
+            total=scan.samples;first_index=scan.first_index;
+        }else{
+            if(bytes<0||bytes%2||bytes/2>4000000){fclose(in);return fail("input bound is 4,000,000 complete IQ8 pairs");}
+            uint64_t pairs=(uint64_t)bytes/2u;
+            if(!samples_explicit)total=pairs;
+            if(!total||total>pairs){fclose(in);return fail("requested sample count exceeds input");}
+        }
     }
-    if(total>UINT64_MAX-first_index || gap_size>UINT64_MAX-first_index-total ||
+    if((!iqs_input&&(total>UINT64_MAX-first_index || gap_size>UINT64_MAX-first_index-total)) ||
        (gap_at && gap_at<total && first_epoch==UINT32_MAX)) {
         if(in)fclose(in);
         return fail("original sample index or epoch would overflow");
@@ -218,20 +295,42 @@ int main(int argc,char **argv){
     sri_graph *g=calloc(1,sizeof(*g));void *hb=NULL,*cb=NULL;
     size_t hn=sri_graph_hot_bytes(&cfg),cn=sri_graph_cold_bytes(&cfg);
     void *hot=allocate(hn,&hb),*cold=allocate(cn,&cb);
-    size_t latency_capacity=(size_t)((total+block-1u)/block)+2u;
+    size_t latency_capacity=iqs_input?(size_t)scan.frames:(size_t)((total+block-1u)/block)+2u;
     double *latencies=malloc(latency_capacity*sizeof(double));
-    bool admitted=event&&summary&&raw&&g&&hot&&cold&&latencies&&
+    iqs_provenance *provenance=iqs_input?calloc(latency_capacity,sizeof(*provenance)):NULL;
+    bool admitted=event&&summary&&raw&&g&&hot&&cold&&latencies&&(!iqs_input||provenance)&&
         sri_export_init(&hs.transport,generation,event,event_size,summary,summary_size,raw,raw_size)&&
         sri_graph_init(g,&cfg,hot,hn,cold,cn,sink_record,&hs);
     if(!admitted){
         if(in) fclose(in);
         fclose(hs.file);free(event);free(summary);free(raw);free(g);
-        free(hb);free(cb);free(latencies);return fail("allocation or graph admission refused");
+        free(hb);free(cb);free(latencies);free(provenance);return fail("allocation or graph admission refused");
     }
     uint64_t consumed=0,offset=0,blocks=0;uint32_t epoch=first_epoch;bool failed=false,gap_done=false;
-    double source_us=0,processing_us=0,wall_start=now_us();
+    double source_us=0,processing_us=0,iqs_parser_us=0,wall_start=now_us();
     size_t latency_count=0;
-    while(consumed<total){
+    sri_iqs_reader reader;memset(&reader,0,sizeof(reader));
+    if(iqs_input){
+        iqcfg.config_id=g->config.config_id;
+        failed=!sri_iqs_init(&reader,&iqcfg);
+        iqs_processing ip={0};ip.graph=g;ip.output=&hs;ip.provenance=provenance;
+        ip.latencies=latencies;ip.capacity=latency_capacity;ip.budget=budget;
+        ip.stall_every=stall_every;ip.stall_blocks=stall_blocks;
+        uint8_t bytes[4096];uint32_t crc=0;
+        while(!failed&&!ip.failed){
+            double start=now_us();size_t n=fread(bytes,1,sizeof(bytes),in);source_us+=now_us()-start;
+            if(!n)break;
+            crc=sri_crc32(crc,bytes,n);
+            double processing_before=ip.processing_us,transport_before=ip.transport_us;
+            size_t used=0;start=now_us();
+            sri_iqs_status status=sri_iqs_feed(&reader,bytes,n,&used,process_iqs,&ip);
+            double parser=now_us()-start-(ip.processing_us-processing_before)-(ip.transport_us-transport_before);
+            if(parser>0)iqs_parser_us+=parser;
+            if(used!=n||(status!=SRI_IQS_OK&&status!=SRI_IQS_NEED_MORE))failed=true;
+        }
+        failed|=ip.failed||ferror(in)||crc!=scan.crc||sri_iqs_finish(&reader)!=SRI_IQS_OK;
+        consumed=ip.samples;blocks=ip.count;processing_us=ip.processing_us;latency_count=ip.count;
+    }else while(consumed<total){
         unsigned count=(unsigned)((total-consumed)<block?(total-consumed):block);
         if(gap_at&&!gap_done&&consumed<gap_at&&consumed+count>gap_at)count=(unsigned)(gap_at-consumed);
         bool gap=gap_at&&!gap_done&&consumed==gap_at;
@@ -274,11 +373,11 @@ int main(int argc,char **argv){
     bool accounted=sri_export_accounting_valid(&hs.transport);
     bool drained=sri_export_empty(&hs.transport);
     qsort(latencies,latency_count,sizeof(double),compare_double);
-    char graph_json[3072];size_t graph_n=sri_graph_stats_json(g,graph_json,sizeof(graph_json));
+    char graph_json[SRI_GRAPH_JSON_BYTES];size_t graph_n=sri_graph_stats_json(g,graph_json,sizeof(graph_json));
     FILE *rf=fopen(report,"wbx");if(!rf)failed=true;
     if(rf){
         fprintf(rf,"{\n\"schema\":\"sri-host-report/1\",\"classification\":\"HOST_EXECUTION\","
-            "\"source_commit\":\"%s\",\"profile\":\"%s\",\"source_kind\":\"%s\","
+            "\"source_commit\":\"%s\",\"source_dirty\":%s,\"profile\":\"%s\",\"source_kind\":\"%s\","
             "\"sample_rate_hz\":%" PRIu32 ",\"input_samples\":%" PRIu64 ","
             "\"first_index\":\"%" PRIu64 "\",\"epoch\":%" PRIu32 ",\"generation\":%" PRIu32 ","
             "\"timestamp_class\":\"%s\","
@@ -287,7 +386,7 @@ int main(int argc,char **argv){
             "\"transport\":{\"classification\":\"deterministic_service_budget_not_USB_measurement\","
             "\"budget_bytes_per_block\":%" PRIu32 ",\"stall_every_blocks\":%" PRIu32 ","
             "\"stall_blocks\":%" PRIu32 ",\"delivered_bytes\":%" PRIu64 ",\"accounting_valid\":%s,\"lanes\":[",
-            SRI_SOURCE_COMMIT,sri_profile_name(profile),(!input||generated_input)?"GENERATED":"ARCHIVED_REPLAY",
+            SRI_SOURCE_COMMIT,SRI_SOURCE_DIRTY?"true":"false",sri_profile_name(profile),iqs_input?"ARCHIVED_IQS_REPLAY":((!input||generated_input)?"GENERATED":"ARCHIVED_REPLAY"),
             cfg.sample_rate_hz,consumed,first_index,first_epoch,generation,
             (!input||generated_input)?"nominal-workload-relative":"unknown-zero",
             quantile(latencies,latency_count,.5),
@@ -305,7 +404,27 @@ int main(int argc,char **argv){
                 r->producer.refused_records,r->producer.refused_bytes,r->consumer.accepted_records,
                 r->consumer.accepted_bytes,r->producer.high_water_bytes,sri_export_occupancy(&hs.transport,(sri_lane)lane));
         }
-        fprintf(rf,"]},\"memory\":{\"placement_label\":\"%s_HOST_RAM_ONLY\","
+        fprintf(rf,"]}");
+        if(iqs_input){
+            fprintf(rf,",\"iqs_source\":{\"parser_us\":%.9g,\"crc32\":%" PRIu32
+                ",\"epoch_mapping\":\"caller initial epoch plus accepted noninitial discontinuities\","
+                "\"timestamp\":\"unknown-zero\",\"sample_gaps\":%" PRIu64
+                ",\"missing_samples\":%" PRIu64 ",\"sequence_gaps\":%" PRIu64
+                ",\"missing_records\":%" PRIu64 ",\"raw_drop_flags\":%" PRIu64
+                ",\"gain_changes\":%" PRIu64 ",\"frames\":[",
+                iqs_parser_us,scan.crc,reader.stats.sample_gaps,reader.stats.missing_samples,
+                reader.stats.sequence_gaps,reader.stats.missing_records,reader.stats.raw_drop_flags,reader.stats.gain_changes);
+            for(size_t i=0;i<latency_count;i++){
+                const sri_iqs_frame *f=&provenance[i].frame;
+                fprintf(rf,"%s{\"sequence\":%" PRIu32 ",\"first_index\":\"%" PRIu64
+                    "\",\"count\":%u,\"decimation\":%u,\"bits\":%u,\"flags\":%u,"
+                    "\"gain\":%u,\"shift\":%u,\"mapped_epoch\":%" PRIu32 "}",
+                    i?",":"",f->sequence,f->first_index,(unsigned)f->count,(unsigned)f->decimation,
+                    (unsigned)f->bits,(unsigned)f->flags,(unsigned)f->gain,(unsigned)f->shift,provenance[i].mapped_epoch);
+            }
+            fprintf(rf,"]}");
+        }
+        fprintf(rf,",\"memory\":{\"placement_label\":\"%s_HOST_RAM_ONLY\","
             "\"hot_workspace_bytes\":%zu,\"cold_retention_bytes\":%zu,\"graph_state_bytes\":%zu},"
             "\"status\":\"%s\",\"physical_execution\":\"NOT_RUN\"}\n",
             memory,hn,cn,sizeof(*g),(!failed&&finished&&accounted&&drained)?"PASS":"FAIL");
@@ -313,6 +432,6 @@ int main(int argc,char **argv){
     }
     printf("SRI host %s: %" PRIu64 " input samples; %" PRIu64 " framed bytes; %.3f ms processing; no target timing\n",
         (!failed&&finished&&accounted&&drained)?"PASS":"FAIL",consumed,hs.bytes_written,processing_us/1000.0);
-    free(event);free(summary);free(raw);free(hb);free(cb);free(latencies);free(g);
+    free(event);free(summary);free(raw);free(hb);free(cb);free(latencies);free(provenance);free(g);
     return (!failed&&finished&&accounted&&drained)?0:1;
 }

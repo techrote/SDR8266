@@ -31,7 +31,7 @@ def main(profile,memory,backend,build,idf,dsp,out):
     linked=selected or profile=="diagnostic"
     for setting in (f"-DSRI_PROFILE_ID={PROFILES.index(profile)}",f'-DSRI_PROFILE_NAME="{profile}"',
         f"-DSRI_MEMORY_ID={MEMORIES.index(memory)}",f'-DSRI_MEMORY_NAME="{memory}"',
-        f"-DSRI_USE_ESP_DSP={int(selected)}",f'-DSRI_SOURCE_COMMIT="{git(ROOT)}"'):
+        f"-DSRI_USE_ESP_DSP={int(selected)}",f'-DSRI_SOURCE_COMMIT="{git(ROOT)}"',"-DSRI_SOURCE_DIRTY=0"):
         need(setting in args,"compiler mismatch: "+setting)
     need(any("modules/fft/include" in x.replace("\\","/") for x in args)==linked,"DSP includes")
     compiler=next((Path(x) for x in args if x.endswith("gcc") and not x.startswith("-")),None)
@@ -80,6 +80,15 @@ def main(profile,memory,backend,build,idf,dsp,out):
         "idf_commit":git(idf),"esp_dsp_commit":git(dsp),"idf_tools_json_sha256":sha(idf/"tools/tools.json"),
         "section_bytes":section_bytes,"files":payloads,"sources":sources,"classification":"TARGET_BUILD_ONLY",
         "target_execution":"NOT_RUN","hardware_timing":"NOT_MEASURED","physical_memory_peak":"NOT_MEASURED"}
+    (out/"receipt.json").write_text(json.dumps(record,indent=2)+"\n")
+    # Extract actual Xtensa ABI sizes from this exact ELF, independently of
+    # host sizeof estimates. This remains build evidence, never a heap peak.
+    readelf=compiler.with_name(compiler.name[:-3]+"readelf")
+    subprocess.run([sys.executable,str(ROOT/"tools/s3_resident_elf_types.py"),
+        str(out/elf.name),"--receipt",str(out/"receipt.json"),"--readelf",str(readelf),
+        "--output",str(out/"compiled-types.json")],check=True)
+    types=out/"compiled-types.json"
+    record["files"][types.name]={"bytes":types.stat().st_size,"sha256":sha(types)}
     (out/"receipt.json").write_text(json.dumps(record,indent=2)+"\n")
     print(json.dumps({"status":"PASS","profile":profile,"memory":memory,"backend":backend,
         "source_commit":record["source_commit"],"section_bytes":section_bytes}))

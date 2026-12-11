@@ -8,8 +8,8 @@
 <main class="shell">
 <aside class="controls" aria-label="Experiment configuration">
 <div class="section-heading"><h2>Experiment</h2><span class="small-label">Finite · radio disabled</span></div>
-<label>Source<select id="source"><option value="generated">Deterministic generated signals</option><option value="iq8">Authorized IQ8 replay</option><option value="records">Saved SRI records</option></select></label>
-<div id="fileControls" hidden><label>Local recording<input id="recording" type="file" accept=".iq8,.sri,.bin"></label><label id="authorizationLine" class="check"><input id="authorized" type="checkbox">I confirm this IQ8 recording is authorized</label></div>
+<label>Source<select id="source"><option value="generated">Deterministic generated signals</option><option value="iq8">Authorized IQ8 replay</option><option value="iqs">Authorized archived IQS1 replay</option><option value="records">Saved SRI records</option></select></label>
+<div id="fileControls" hidden><label>Local recording<input id="recording" type="file" accept=".iq8,.sri,.bin"></label><label id="authorizationLine" class="check"><input id="authorized" type="checkbox">I confirm this recording is authorized</label></div>
 <div id="generatorControls">
 <label>Signal population<select id="signal"><option value="bursts">Transient tone bursts</option><option value="tone">Single tone</option><option value="multitone">Multiple tones</option><option value="chirp">Linear chirp</option><option value="am">Amplitude modulation</option><option value="fm">Frequency modulation</option><option value="bandnoise">Band-limited noise</option><option value="weak-adjacent">Weak signal beside strong tone</option><option value="intermittent">Intermittent narrowband activity</option><option value="clipping">Clipping</option><option value="offset">Varying frequency offset</option><option value="quantised">Coarse quantisation</option></select></label>
 <div class="two"><label>Input pairs<select id="pairs"><option>16384</option><option selected>65536</option><option>131072</option><option>262144</option></select></label><label>Seed<input id="seed" type="number" value="85471234" min="0" max="4294967295"></label></div>
@@ -20,6 +20,13 @@
 <details open><summary>Spectral observation</summary>
 <div class="two"><label>FFT size<select id="fft"><option>64</option><option>128</option><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></label><label>Overlap<select id="overlap"><option value="0" selected>0%</option><option value=".5">50%</option><option value=".75">75%</option></select></label></div>
 <div class="two"><label>Average windows<select id="average"><option>1</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select></label><label>Generator tone · Hz<input id="frequency" type="number" value="14125" step="125"></label></div>
+</details>
+<details><summary>Native band measurements</summary>
+<label class="check"><input id="measurementFullBand" type="checkbox" checked>Measure the full input band</label>
+<div class="two"><label>Low relative Hz<input id="bandLow" type="number" value="-62500" step="1" disabled></label><label>High relative Hz<input id="bandHigh" type="number" value="62500" step="1" disabled></label></div>
+<button id="measureSelection" class="full secondary">Measure the selected spectrum region</button>
+<div class="two"><label>Occupied power fraction<select id="occupiedFraction"><option value=".9">90%</option><option value=".99" selected>99%</option></select></label><label>Snapshot interval · pairs<input id="statsEvery" type="number" min="1" max="4000000" value="16384"></label></div>
+<p class="hint">Measurements use native float FFT powers. Snapshot traffic depends on this interval; the spectrum selection readout remains a quantized display sum.</p>
 </details>
 <details><summary>Selected channels</summary>
 <label>Centers · Hz, comma separated<input id="centers" value="14125" spellcheck="false"></label>
@@ -32,6 +39,27 @@
 <div class="two"><label>Pre-trigger pairs<input id="pre" type="number" min="0" max="16384" value="256"></label><label>Post-trigger pairs<input id="post" type="number" min="0" max="16384" value="512"></label></div>
 <label>Holdoff · input pairs<input id="holdoff" type="number" min="0" max="1000000" value="256"></label>
 <p class="hint">Adaptive energy detection starts with quiet input. Narrow signals beside a strong continuous tone may need spectral interpretation.</p>
+</details>
+<details><summary>Filter architecture and arithmetic</summary>
+<label>Rate-reduction stages<select id="stages"><option value="">Single FIR stage</option><option value="4,4" selected>4 × 4 · factor16</option><option value="4,8">4 × 8 · factor32</option><option value="4,4,4">4 × 4 × 4 · factor64</option></select></label>
+<div class="two"><label>Final-stage taps<select id="taps"><option>33</option><option selected>65</option><option>129</option></select></label><label>Arithmetic<select id="channelBackend"><option value="float">Float32</option><option value="q15">Q15 coefficients</option><option value="float-symmetric">Float symmetric FIR</option><option value="q15-symmetric">Q15 symmetric FIR</option></select></label></div>
+<label>Cutoff · cycles/original input sample<input id="channelCutoff" type="number" min="0" max=".249" step=".001" value="0"></label>
+<label>Spectral window<select id="window"><option value="hann">Periodic Hann</option><option value="rect">Rectangular reference</option></select></label><p id="channelBudget" class="hint">Zero cutoff selects the filter default.</p>
+</details>
+<details><summary>Detector policy and capture capacity</summary>
+<div class="two"><label>Quiet warmup windows<input id="warmupWindows" type="number" min="1" max="64" value="8"></label><label>Release windows<input id="releaseWindows" type="number" min="1" max="4096" value="2"></label></div>
+<div class="two"><label>Release power ratio<input id="releaseRatio" type="number" min="1" step=".5" value="2"></label><label>Floor adaptation alpha<input id="noiseAlpha" type="number" min=".000001" max="1" step=".01" value=".0625"></label></div>
+<div class="two"><label>Hard pairs/event<input id="captureCapacity" type="number" min="1" max="65536" value="2048"></label><label>Event slots<select id="captureSlots"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label></div>
+<label>Retrigger<select id="retrigger"><option value="extend">Extend within hard capacity</option><option value="ignore">Ignore while capturing</option></select></label>
+<div class="two"><label>Spectral activity ratio<input id="spectralRatio" type="number" min="1.001" max="10000" value="16"></label><label>Persistent peak rows<input id="peakPersistence" type="number" min="1" max="65535" value="3"></label></div>
+</details>
+<details><summary>Input identity and discontinuities</summary>
+<label>First sample index<input id="firstIndex" type="text" inputmode="numeric" pattern="[0-9]{1,20}" value="0" spellcheck="false"></label>
+<div class="two"><label>Acquisition epoch<input id="epoch" type="number" min="0" max="4294967295" value="1"></label><label>Lifecycle generation<input id="generation" type="number" min="1" max="4294967295" value="1"></label></div>
+<label>Original acquisition config ID<input id="sourceConfigId" type="number" min="0" max="4294967295" value="0"></label>
+<div id="gapControls"><div class="two"><label>Gap after N pairs<input id="gapAt" type="number" min="0" max="262144" value="0"></label><label>Missing sample count<input id="gapSize" type="number" min="0" max="4000000" value="0"></label></div></div>
+<label id="provenanceControls">Optional original-file provenance JSON<input id="provenanceFile" type="file" accept=".json"></label>
+<p class="hint">Unframed IQ8 starts at file-relative zero unless matching provenance supplies an origin. IQS1 retains original framed indices and gaps. Generated gap injection starts a new epoch.</p>
 </details>
 <details><summary>Service and backpressure experiment</summary>
 <div class="two"><label>Feed block pairs<input id="block" type="number" min="1" max="512" value="256"></label><label>Export bytes/service<input id="exportBudget" type="number" min="0" max="1048576" value="4096"></label></div>
@@ -59,21 +87,29 @@
 <canvas id="waterfall" width="1200" height="240" role="img" aria-label="Waterfall spectral history, click to inspect a row"></canvas>
 <label class="scrubber"><span>Observation</span><input id="row" type="range" min="0" max="0" value="0" disabled></label>
 </article>
-<nav class="tabs" aria-label="Inspection views"><button data-tab="samples" class="active">Time & I/Q</button><button data-tab="events">Event timeline</button><button data-tab="channels">Selected channels</button><button data-tab="resources">Resources & transport</button></nav>
+<nav class="tabs" aria-label="Inspection views"><button data-tab="samples" class="active">Time & I/Q</button><button data-tab="events">Event timeline</button><button data-tab="activity">Activity & bandwidth</button><button data-tab="channels">Selected channels</button><button data-tab="resources">Resources & transport</button></nav>
 <section id="tab-samples" class="tab-panel">
-<div class="plot-heading"><div><h2 id="sampleTitle">Original input</h2><p id="sampleDetail">Signed IQ8 samples retain their original identities.</p></div><button id="saveInput" disabled>Save original IQ8</button></div>
+<div class="plot-heading"><div><h2 id="sampleTitle">Original input</h2><p id="sampleDetail">Signed IQ8 samples retain their original identities.</p></div><div class="inline-actions"><select id="inputSegment" aria-label="Original contiguous input segment"></select><label id="inputFrameControl" class="frame-control" hidden>IQS frame<input id="inputFrameNumber" type="number" min="1" max="1" value="1"><span id="inputFrameCount"></span></label><button id="saveInput" disabled>Save original IQ8</button></div></div>
 <div class="sample-plots"><canvas id="timePlot" width="800" height="230" role="img" aria-label="Original time domain I and Q"></canvas><canvas id="iqPlot" width="320" height="230" role="img" aria-label="Original IQ constellation"></canvas></div>
 <label class="scrubber"><span>First sample</span><input id="sampleOffset" type="range" min="0" max="0" value="0" disabled><output id="sampleOffsetValue">0</output></label>
 </section>
 <section id="tab-events" class="tab-panel" hidden>
-<div class="plot-heading"><div><h2>Event retention</h2><p>Gray bars are generated truth. Amber bars are retained windows. Click an event to inspect its original bytes.</p></div><button id="saveEvent" disabled>Save selected event</button></div>
+<div class="plot-heading"><div><h2>Event retention</h2><p>Gray bars are generated truth. Amber bars are retained windows. Click an event to inspect its original bytes.</p></div><div class="inline-actions"><select id="eventEpoch" aria-label="Event timeline generation and epoch"></select><button id="saveEvent" disabled>Save selected event</button></div></div>
 <canvas id="eventTimeline" width="1200" height="140" role="img" aria-label="Event detection and retained sample timeline"></canvas>
 <div id="eventList" class="event-list"><p class="empty">No event records yet.</p></div>
 </section>
+<section id="tab-activity" class="tab-panel" hidden>
+<div class="plot-heading"><div><h2>Resident spectral observations</h2><p id="activityDetail">Periodic production statistics, independent of the currently selected waterfall row.</p></div><select id="featureSnapshot" aria-label="Resident feature snapshot"></select></div>
+<canvas id="occupancyPlot" width="1200" height="220" role="img" aria-label="Sixteen native spectral region occupancy measurements"></canvas>
+<p id="activitySummary" class="hint"></p>
+<h3>Occupancy history</h3><canvas id="occupancyHistory" width="1200" height="160" role="img" aria-label="Periodic occupancy history; click to inspect a snapshot"></canvas>
+<p class="hint">Each column is one exported statistics snapshot, with lower relative frequencies below. Gaps between snapshots are not interpolated.</p>
+<div class="activity-grid"><div><h3>Persistent narrowband candidates</h3><div id="peakTracks"></div></div><div><h3>Native selected-band measurements</h3><div id="bandMeasurement"></div><p id="bandMeasurementNote" class="hint"></p></div></div>
+</section>
 <section id="tab-channels" class="tab-panel" hidden>
-<div class="plot-heading"><div><h2>Selected channel output</h2><p id="channelDetail">Frequency translation and decimation from the native resident graph.</p></div><select id="channelSelect" aria-label="Selected output channel"></select></div>
+<div class="plot-heading"><div><h2>Selected channel output</h2><p id="channelDetail">Frequency translation and decimation from the native resident graph.</p></div><div class="inline-actions"><select id="channelSelect" aria-label="Selected output channel"></select><select id="channelView" aria-label="Channel view"><option value="iq">I/Q</option><option value="envelope">Envelope</option><option value="fm">FM discriminator</option></select></div></div>
 <canvas id="channelPlot" width="1200" height="240" role="img" aria-label="Selected channel I Q envelope and FM observations"></canvas>
-<p id="channelStats" class="hint"></p>
+<p id="channelStats" class="hint"></p><p id="identityDetail" class="hint"></p>
 </section>
 <section id="tab-resources" class="tab-panel" hidden>
 <div class="plot-heading"><div><h2>Resource and transport evidence</h2><p>Observed desktop execution, injected service conditions, record integrity and explicit refusals.</p></div></div>

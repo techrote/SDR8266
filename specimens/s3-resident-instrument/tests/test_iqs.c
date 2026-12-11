@@ -17,11 +17,12 @@ static size_t frame(uint8_t *p,uint32_t seq,uint64_t first,unsigned count,unsign
     for(unsigned i=0;i<count;i++) {p[24+2*i]=(uint8_t)(first+i);p[25+2*i]=(uint8_t)(255-(first+i));}
     put(p+24+2*count,crc(p,24+2*count),4);return 28+2*count;
 }
-typedef struct {unsigned refused,calls;uint64_t samples,first,last;uint32_t gaps;} observer;
+typedef struct {unsigned refused,calls;uint64_t samples,first,last;uint32_t gaps,last_epoch;} observer;
 static bool accept(void *ctx,const sri_sample_meta *m,const sri_iq8 *x,const sri_iqs_frame *f) {
     observer *o=ctx;o->calls++;
     if(o->refused) {o->refused--;return false;}
-    assert(m->generation==42&&m->epoch==7&&m->config_id==99&&m->sample_rate_hz==125000);
+    assert(m->generation==42&&m->config_id==99&&m->sample_rate_hz==125000);
+    assert(m->epoch==(o->samples?o->last_epoch+((m->flags&SRI_FLAG_GAP_BEFORE)?1u:0u):7u));
     assert(m->timestamp_us==0&&(m->flags&SRI_SOURCE_FLAGS)==SRI_FLAG_REPLAY);
     assert(f->first_index==m->first_index&&f->count==m->count&&f->bits==8);
     if(!o->samples)o->first=m->first_index;
@@ -30,7 +31,7 @@ static bool accept(void *ctx,const sri_sample_meta *m,const sri_iq8 *x,const sri
         assert(a==(uint8_t)(m->first_index+i)&&b==(uint8_t)(255-(m->first_index+i)));
     }
     if(m->flags&SRI_FLAG_GAP_BEFORE)o->gaps++;
-    o->samples+=m->count;o->last=m->first_index+m->count;return true;
+    o->samples+=m->count;o->last=m->first_index+m->count;o->last_epoch=m->epoch;return true;
 }
 static sri_iqs_config cfg(void) {return (sri_iqs_config){42,7,99,125000};}
 static void partitions(void) {
@@ -62,7 +63,7 @@ static void refusal_and_gaps(void) {
     assert(sri_iqs_finish(&r)==SRI_IQS_BACKPRESSURE&&r.stats.accepted_samples==0);
     size_t zero=123;assert(sri_iqs_feed(&r,NULL,0,&zero,accept,&o)==SRI_IQS_BACKPRESSURE&&zero==0);
     assert(sri_iqs_feed(&r,bytes+used,n-used,&zero,accept,&o)==SRI_IQS_OK);
-    assert(zero==n-used&&o.samples==7&&o.gaps==1&&o.first==55&&o.last==73);
+    assert(zero==n-used&&o.samples==7&&o.gaps==1&&o.first==55&&o.last==73&&o.last_epoch==8);
     assert(r.stats.missing_samples==11&&r.stats.missing_records==2);
     assert(r.stats.acquisition_gap_flags==1&&r.stats.raw_drop_flags==1&&r.stats.sink_refusals==2);
     assert(sri_iqs_finish(&r)==SRI_IQS_OK);
@@ -102,8 +103,26 @@ static void rejected(void) {
     sri_iqs_frame f;const uint8_t *p;size_t z;
     assert(sri_iqs_decode_frame(b,n,&f,&p,&z)==SRI_IQS_OK&&f.first_index==UINT64_MAX-8&&z==n);
 }
+static bool count_only(void *ctx,const sri_sample_meta *m,const sri_iq8 *x,const sri_iqs_frame *f) {
+    (void)x;(void)f;uint32_t *last=ctx;*last=m->epoch;return true;
+}
+static void epoch_boundaries(void) {
+    uint8_t b[128];sri_iqs_reader r;sri_iqs_config c=cfg();observer o={0};size_t used;
+    assert(sri_iqs_init(&r,&c));size_t n=frame(b,0,0,4,0);
+    assert(sri_iqs_feed(&r,b,n,&used,accept,&o)==SRI_IQS_OK&&r.current_epoch==7);
+    n=frame(b,1,9,4,0);o.refused=3;
+    assert(sri_iqs_feed(&r,b,n,&used,accept,&o)==SRI_IQS_BACKPRESSURE&&r.current_epoch==7);
+    assert(sri_iqs_feed(&r,NULL,0,&used,accept,&o)==SRI_IQS_BACKPRESSURE&&r.current_epoch==7);
+    assert(sri_iqs_feed(&r,NULL,0,&used,accept,&o)==SRI_IQS_BACKPRESSURE&&r.current_epoch==7);
+    assert(sri_iqs_feed(&r,NULL,0,&used,accept,&o)==SRI_IQS_OK&&r.current_epoch==8);
+    c.epoch=UINT32_MAX;uint32_t seen=0;assert(sri_iqs_init(&r,&c));n=frame(b,0,0,4,0);
+    assert(sri_iqs_feed(&r,b,n,&used,count_only,&seen)==SRI_IQS_OK&&seen==UINT32_MAX);
+    n=frame(b,1,5,4,0);
+    assert(sri_iqs_feed(&r,b,n,&used,count_only,&seen)==SRI_IQS_EPOCH_OVERFLOW);
+    assert(r.current_epoch==UINT32_MAX&&r.stats.accepted_frames==1&&r.stats.accepted_samples==4);
+}
 int main(void) {
-    partitions();refusal_and_gaps();rejected();
+    partitions();refusal_and_gaps();rejected();epoch_boundaries();
     puts("IQS replay PASS: partition, original identity, CRC, sequence wrap, explicit gaps, refusal, malformed and truncation");
     return 0;
 }

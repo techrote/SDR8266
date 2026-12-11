@@ -2,13 +2,14 @@
 #define SRI_GRAPH_H
 #include "sri_dsp.h"
 #include "sri_multistage.h"
+#include "sri_measurements.h"
 #include "sri_observer.h"
 #include "sri_wire.h"
 #include "sri_pipeline.h"
 
 #define SRI_GRAPH_CHANNELS 4u
 #define SRI_CHANNEL_BATCH 64u
-#define SRI_GRAPH_JSON_BYTES 3072u
+#define SRI_GRAPH_JSON_BYTES 4096u
 
 typedef enum {
     SRI_PROFILE_RAW=0, SRI_PROFILE_SPECTRAL_FAST, SRI_PROFILE_SPECTRAL_HIRES,
@@ -27,6 +28,8 @@ typedef struct {
     float centers_hz[SRI_GRAPH_CHANNELS];
     sri_channel_backend channel_backend;
     bool channel_float_export;
+    float band_low_hz, band_high_hz; /* both zero selects the full current sample-rate band */
+    float occupied_fraction;
     uint32_t stats_every_samples;
     sri_observer_config observer;
     sri_fft_backend fft_backend;
@@ -42,6 +45,7 @@ typedef struct {
     uint64_t first_index;
     unsigned count;
     bool first_fm_invalid;
+    uint64_t fm_valid_mask;
     uint8_t *payload; /* caller hot workspace, sized for selected wire format */
     float last_envelope, last_fm_hz;
     bool last_fm_valid;
@@ -66,6 +70,8 @@ struct sri_graph {
     sri_graph_channel_output *output;
     sri_observer observer;
     sri_spectral_features features;
+    sri_band_measurement band_measurement;
+    bool band_measurement_valid;
     sri_graph_stats stats;
     sri_sample_meta identity, current;
     uint64_t next_index, next_stats, exporting_event_id;

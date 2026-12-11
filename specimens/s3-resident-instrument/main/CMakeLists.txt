@@ -7,11 +7,12 @@ idf_build_get_property(link_dsp SRI_LINK_DSP)
 idf_build_get_property(rate SRI_RATE)
 idf_build_get_property(duration SRI_DURATION)
 idf_build_get_property(commit SRI_COMMIT)
+idf_build_get_property(dirty SRI_DIRTY)
 if(profile STREQUAL "" OR mode STREQUAL "" OR memory STREQUAL "")
   message(FATAL_ERROR "Missing validated SRI build properties")
 endif()
 set(sources "app_main.c" "../common/sri_pipeline.c" "../common/sri_wire.c"
-  "../common/sri_dsp.c" "../common/sri_multistage.c" "../common/sri_observer.c"
+  "../common/sri_dsp.c" "../common/sri_multistage.c" "../common/sri_measurements.c" "../common/sri_observer.c"
   "../common/sri_graph.c" "../common/sri_signal.c" "../idf/sri_tasks.c")
 set(deps esp_timer heap freertos esp_driver_usb_serial_jtag vfs esp_psram esp_system esp_hw_support)
 if(link_dsp)
@@ -24,5 +25,5 @@ endif()
 idf_component_register(SRCS ${sources} INCLUDE_DIRS "../common" "../idf" PRIV_REQUIRES ${deps})
 target_compile_definitions(${COMPONENT_LIB} PRIVATE SRI_PROFILE_ID=${mode} SRI_PROFILE_NAME="${profile}"
   SRI_MEMORY_ID=${memory} SRI_MEMORY_NAME="${memory_name}" SRI_USE_ESP_DSP=${use_dsp}
-  SRI_SAMPLE_RATE=${rate} SRI_DURATION_MS=${duration} SRI_SOURCE_COMMIT="${commit}")
+  SRI_SAMPLE_RATE=${rate} SRI_DURATION_MS=${duration} SRI_SOURCE_COMMIT="${commit}" SRI_SOURCE_DIRTY=${dirty})
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wall -Wextra -Werror)

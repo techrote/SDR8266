@@ -77,6 +77,8 @@ bool sri_record_header_valid(const sri_record_header *h) {
             if(SRI_CHANNEL_PREFIX_BYTES+(uint64_t)h->sample_count*16!=h->payload_bytes) return false;
         } else if(h->encoding==SRI_ENCODING_CHANNEL_IQ16) {
             if(SRI_CHANNEL_PREFIX_BYTES+(uint64_t)h->sample_count*4!=h->payload_bytes) return false;
+        } else if(h->encoding==SRI_ENCODING_CHANNEL_F32_VALID) {
+            if(h->sample_count>64u || SRI_CHANNEL_VALID_PREFIX_BYTES+(uint64_t)h->sample_count*16!=h->payload_bytes) return false;
         } else return false;
         break;
     case SRI_RECORD_EVENT:
@@ -98,6 +100,11 @@ bool sri_record_payload_valid(const sri_record_header *h, const uint8_t *payload
     if(h->kind==SRI_RECORD_EVENT) {
         uint32_t offset=sri_get_u32(payload+20),total=sri_get_u32(payload+16);
         if(!sri_get_u64(payload)||!total||(uint64_t)offset+h->sample_count>total) return false;
+    }
+    if(h->kind==SRI_RECORD_CHANNEL && h->encoding==SRI_ENCODING_CHANNEL_F32_VALID) {
+        uint64_t valid=sri_get_u64(payload+20);uint32_t flags=sri_get_u32(payload+16);
+        if((flags&~1u) || (h->sample_count<64u && (valid>>h->sample_count)) ||
+           ((flags&1u)==0u)!=((valid&1u)!=0u)) return false;
     }
     return true;
 }

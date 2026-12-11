@@ -4,7 +4,7 @@ The workbench runs finite generated or authorized replay populations through the
 
 ## Start on Windows
 
-Extract the complete evaluator archive and double-click **START-RESIDENT-SDR.cmd**. Python 3.10 or later is required; no pip install is needed for normal use. The launcher starts a loopback-only server and opens the default browser, including Firefox. Keep its console open while using the instrument; Ctrl+C stops the server.
+Extract the complete evaluator archive and double-click **START-RESIDENT-SDR.cmd**. The portable Windows archive bundles an official Python runtime and the native C engine; no Python installation or pip setup is needed. The source-only launcher also accepts an existing Python 3.10 or later installation. The launcher starts a loopback-only server and opens the default browser, including Firefox. Keep its console open while using the instrument; Ctrl+C stops the server.
 
 The compiled Windows engine belongs at **native/sri_host.exe** in the extracted archive. For a developer checkout, set SRI_HOST to the built executable or pass --engine:
 
@@ -16,16 +16,20 @@ The default demonstration generates deterministic transient tone bursts and proc
 
 ## Work with the instrument
 
-- **Source and workload:** select deterministic generated signals, authorized signed interleaved IQ8 replay, or saved SRI record replay. Generated and replayed data remain conspicuously labelled. A physical source flag in an imported record is shown as a flag, not authenticated physical provenance.
+- **Source and workload:** select deterministic generated signals, authorized signed interleaved IQ8 replay, archived IQS1 framed replay, or saved SRI record replay. Generated and replayed data remain conspicuously labelled. A physical source flag in an imported record is shown as a flag, not authenticated physical provenance.
+- **Archived IQS1:** import the exact framed file through the production C reader. Original 64-bit indices, sequence wraps, explicit gaps, gain, shift and raw-drop flags are retained. Select a frame directly to inspect its payload; the original download remains the complete IQS1 file. The workbench does not flatten discontinuities into a replacement IQ8 acquisition. The nominal sample rate remains a supplied label because IQS1 does not carry acquisition timestamps.
 - **Spectrum:** change FFT size, overlap and averaging, then run the finite experiment. Drag across the plot to inspect a frequency region. The reported band sum is calculated from quantized compact bins and is labelled accordingly.
 - **Waterfall:** scrub individual observations, play the recorded sequence, or click a row. The canvas is shifted to negative/positive frequency order; retained records preserve ordinary unshifted FFT bin order.
 - **Selected channels:** transfer a selected region's center to the channel control, choose decimation and the record format, then rerun CHANNEL or MULTICHANNEL. The filter executes in production C. The controls do not retune physical RF hardware.
+- **Filter architecture:** compare a single FIR stage with factors 16, 32 or 64 built from multiple resident stages. Set the final-stage tap count, float/Q15 arithmetic, and original-input-normalized cutoff. Symmetric FIR alternatives are separately selectable; their speed must be measured on the actual target. The channel view shows I/Q, envelope, or native FM discrimination when rich records are selected. Compact IQ16 envelope is explicitly derived for display. Encoding8 carries a validity bit for each FM output, so zero-power phase breaks and index discontinuities create plot gaps. Legacy encoding6 is retained and labelled with its more limited first-output validity flag.
+- **Exact replay identity:** use decimal strings for large origins, supply lifecycle/epoch/source-configuration values, and optionally load a SHA-256-matching provenance JSON. This matches supplied identity to bytes; it does not authenticate the recording device. Generated gaps create separate contiguous raw-inspection segments.
 - **Event retention:** inspect generated truth intervals and retained windows. Selecting a complete event opens its original IQ8 bytes in the time and I/Q views. Incomplete record delivery is explicit and cannot be downloaded as padded raw data.
+- **Activity and bandwidth:** select periodic resident feature snapshots, inspect16-region occupancy and persistent peak candidates, and compare native selected-band peak, centroid, RMS spread and occupied width. The measurement uses float FFT powers; a separate display-only band sum uses compressed bins. The configured interval determines JSON statistics traffic. A zero-excess result is shown as no detected excess; Nyquist seam intervals warn that a linear centroid/full-span width can misdescribe a wrapped narrow signal. Snapshot indices remain separate from the currently selected waterfall row.
 - **Comparison:** retain the current spectrum as an amber overlay, then change parameters and rerun. Each result retains its own source/configuration receipt.
 - **Resources and transport:** inspect native host timing, workspace requirements, lane capacities and refusal counters. Export service budgets and injected stalls are explicit models of servicing, not USB measurements.
 - **Save:** export the exact framed records, original IQ8 input, a complete selected event, and the receipt. The common decoder is used for fresh output and reimported records.
 
-The instrument preserves absolute sample indices as decimal strings in JSON and uses integer-relative arithmetic in the browser. Preview limits are labelled; they do not alter the original record counts.
+The instrument preserves absolute sample indices as decimal strings in JSON and uses integer-relative arithmetic in the browser. Preview limits are labelled; they do not alter the original record counts. IQS replay is bounded to32MiB,4,000,000 pairs and65,536 frames. The frame picker shows the first512 entries; the numeric frame control reaches every accepted frame without creating tens of thousands of DOM options. Unframed generated/IQ8 input remains bounded to262,144 pairs.
 
 ## Signal populations and limitations
 
@@ -47,10 +51,10 @@ The Python decoder/server fixture suite:
 Actual browser qualification is separate from syntax or helper tests. Development/CI uses the explicitly pinned Playwright version:
 
     python -m pip install -r specimens/s3-resident-instrument/browser-test-requirements.txt
-    python -m playwright install chromium
+    python -m playwright install chromium firefox
     python tools/s3_resident_browser_smoke.py --engine native/sri_host.exe --output browser-evidence
 
-On Linux CI, use python -m playwright install --with-deps chromium. --browser firefox supports the owner's preferred browser after installing that browser with Playwright. Browser evidence contains screenshots, executed interactions, source hashes, native engine hash and an explicit no-hardware statement.
+On Linux CI, use python -m playwright install --with-deps chromium. --browser firefox supports the owner's preferred browser after installing that browser with Playwright. Browser evidence contains screenshots, executed interactions, served-source hashes, native engine identity when directly launched, and an explicit no-hardware statement. The browser tests exercise an origin above 2^53, an explicit generated sample discontinuity, and a separately generated IQS1 wire fixture with sequence wrap, raw-drop flags and an original-byte download comparison. To test an already running extracted package, supply --server-url http://127.0.0.1:PORT/ instead of --engine. The runner leaves that external server running and records the engine-hash limitation explicitly.
 
 The finite detector laboratory locks one configuration before both development and holdout populations:
 

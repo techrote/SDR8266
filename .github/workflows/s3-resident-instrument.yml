@@ -37,6 +37,12 @@ jobs:
         run: python tools/s3_resident_native.py --output build/sri-native
       - run: python -m unittest tests.test_s3_sustained_pipeline tests.test_s3_resident_instrument -v
       - run: node tests/s3_resident_ui_test.cjs
+      - name: Original sample identity, IQS replay and FM validity checks
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
+          python tools/s3_resident_host_checks.py --engine "$engine" --output build/host-checks
+          if [ "$RUNNER_OS" = Linux ]; then python tools/s3_resident_host_checks.py --engine build/sri-native/sri_host_checked --output build/host-checks-sanitized; fi
       - name: Locked detector development and holdout lab
         shell: bash
         run: |
@@ -55,6 +61,8 @@ jobs:
             build/sri-native/
             build/detection-lab/
             build/comparative-lab/
+            build/host-checks/
+            build/host-checks-sanitized/
           if-no-files-found: error
   target:
     strategy:
@@ -144,4 +152,70 @@ jobs:
             build/delivery/WINDOWS-DELIVERY-RECEIPT.json
             build/delivery/windows-extraction-receipt.*
           if-no-files-found: error
+          retention-days: 30
+
+  receiver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: baseline
+            resident: 'OFF'
+            replay: 'OFF'
+          - name: cooperative
+            resident: 'ON'
+            replay: 'OFF'
+          - name: poststop
+            resident: 'OFF'
+            replay: 'ON'
+          - name: combined
+            resident: 'ON'
+            replay: 'ON'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Retrieve exact receiver and SDK sources
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/ESPARGOS/esp-sdr.git /tmp/sri-rx
+          git -C /tmp/sri-rx checkout --detach 3ab3b65bb62f2d9427ee33c2c3b627427e729294
+          git -C /tmp/sri-rx submodule update --init --recursive
+          test "$(git -C /tmp/sri-rx/components/esp-dsp rev-parse HEAD)" = a53a0756833c045311ea1d79a2badf495cdfde4c
+          git clone --filter=blob:none --no-checkout https://github.com/espressif/esp-idf.git /tmp/sri-idf
+          git -C /tmp/sri-idf checkout --detach b774170ff46c393eeb5e495ea37936038d3f4f4f
+          git -C /tmp/sri-idf submodule update --init --recursive
+          /tmp/sri-idf/install.sh esp32s3
+      - name: Prepare opt-in adaptation and qualify captured metadata
+        run: |
+          python specimens/s3-resident-instrument/receiver/prepare_receiver.py --firmware /tmp/sri-rx --manifest /tmp/sri-rx-preparation.json
+          python specimens/s3-resident-instrument/receiver/test_metadata.py /tmp/sri-rx
+          git -C /tmp/sri-rx diff --check
+      - name: Compile with original aperture and post-radio admission guards
+        env:
+          IDF_COMPONENT_MANAGER: '0'
+          RESIDENT: ${{ matrix.resident }}
+          REPLAY: ${{ matrix.replay }}
+        shell: bash
+        run: |
+          set -o pipefail
+          . /tmp/sri-idf/export.sh
+          defaults="/tmp/sri-rx/sdkconfig.defaults.esp32s3;$GITHUB_WORKSPACE/specimens/s3-rabbit-hole/sdkconfig.psram.defaults"
+          idf.py -C /tmp/sri-rx -B /tmp/sri-rx-build -D IDF_TARGET=esp32s3 -D SDKCONFIG=/tmp/sri-rx-build/sdkconfig -D SDKCONFIG_DEFAULTS="$defaults" -D ESP_SDR_STREAMING=OFF -D RING_PROBE=OFF -D SAMPLE_RATE_PROBE=OFF -D FILTER_REGISTER_PROBE=OFF -D S3_RF_PROBE=OFF -D S3_IQS_TELEMETRY=ON -D S3_IQS_SPOOL=ON -D S3_IQS_TXQ_BYTES=32768 -D S3_IQS_TXQ_HYBRID=ON -D SRI_RX_COOPERATIVE="$RESIDENT" -D SRI_RX_POSTSTOP="$REPLAY" build
+          idf.py -C /tmp/sri-rx -B /tmp/sri-rx-build size | tee /tmp/sri-rx-size.txt
+          extra=()
+          if [ "$RESIDENT" = ON ]; then extra+=(--cooperative); fi
+          if [ "$REPLAY" = ON ]; then extra+=(--poststop); fi
+          python specimens/s3-resident-instrument/receiver/receipt.py /tmp/sri-rx-build /tmp/sri-rx /tmp/sri-rx-preparation.json /tmp/sri-rx-receipt "${extra[@]}"
+          cp /tmp/sri-rx-size.txt /tmp/sri-rx-receipt/size.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-rx-${{ matrix.name }}-${{ github.event.pull_request.head.sha }}
+          path: |
+            /tmp/sri-rx-receipt
+            /tmp/sri-rx-preparation.json
+            /tmp/sri-rx-build/log
+          if-no-files-found: warn
           retention-days: 30

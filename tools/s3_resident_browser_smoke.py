@@ -9,30 +9,61 @@ import platform
 import queue
 import re
 import subprocess
+import struct
 import sys
 import tempfile
 import threading
 import time
+import zlib
+from urllib.parse import urlsplit
+from urllib.request import urlopen
+
+def generated_iqs_fixture():
+    """Independent framed integer fixture; no physical acquisition is implied."""
+    frames=[];origin=9007199254741999
+    for ordinal in range(32):
+        sequence=(0xfffffff8+ordinal)&0xffffffff
+        first=origin+ordinal*512+(123 if ordinal>=16 else 0)
+        flags=1 if ordinal==16 else 2 if ordinal==4 else 0
+        header=struct.pack("<4sIQHBBHBB",b"IQS1",sequence,first,512,8,flags,512,31,4)
+        payload=bytearray()
+        for j in range(512):
+            active=5<=ordinal<=7 or 21<=ordinal<=23
+            i,q=((64,0),(0,64),(-64,0),(0,-64))[j%4] if active else (0,0)
+            payload.extend((i&255,q&255))
+        body=header+payload
+        frames.append(body+struct.pack("<I",zlib.crc32(body)&0xffffffff))
+    return b"".join(frames)
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--engine",type=Path,required=True)
+    source=p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--engine",type=Path,help="Launch the source server with this native engine")
+    source.add_argument("--server-url",help="Inspect an already running extracted-package server; it remains running")
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--browser",choices=("chromium","firefox"),default="chromium")
     a=p.parse_args(argv);a.output.mkdir(parents=True,exist_ok=True)
     (a.output/"browser-start.json").write_text(json.dumps({"status":"STARTED","browser":a.browser,"hardware_executed":False})+"\n",encoding="utf-8")
     from playwright.sync_api import sync_playwright, expect
     root=Path(__file__).resolve().parents[1]
-    process=subprocess.Popen([sys.executable,str(root/"tools"/"s3_resident_workbench.py"),
-        "--engine",str(a.engine.resolve()),"--no-browser"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-        text=True,encoding="utf-8")
+    process=None
     lines=queue.Queue()
-    def drain():
-        for line in process.stdout:lines.put(line.rstrip())
-    threading.Thread(target=drain,daemon=True).start()
     observed=[];errors=[];requests=[];steps=[]
+    address=a.server_url
+    if address:
+        parsed=urlsplit(address)
+        if parsed.scheme!="http" or parsed.hostname!="127.0.0.1" or not parsed.port or parsed.path not in ("","/") or parsed.query or parsed.fragment or parsed.username:
+            p.error("--server-url must be the local http://127.0.0.1:PORT/ workbench address")
+        address=address.rstrip("/")+"/"
+    else:
+        process=subprocess.Popen([sys.executable,str(root/"tools"/"s3_resident_workbench.py"),
+            "--engine",str(a.engine.resolve()),"--no-browser"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+            text=True,encoding="utf-8")
+        def drain():
+            for line in process.stdout:lines.put(line.rstrip())
+        threading.Thread(target=drain,daemon=True).start()
     try:
-        deadline=time.monotonic()+30;address=None
+        deadline=time.monotonic()+30
         while time.monotonic()<deadline and address is None:
             try:line=lines.get(timeout=.5)
             except queue.Empty:
@@ -41,6 +72,10 @@ def main(argv=None):
             observed.append(line)
             if line.startswith("Resident SDR workbench: "):address=line.split(": ",1)[1]
         if not address:raise RuntimeError("server startup deadline")
+        served_hashes={}
+        for name,resource in (("index.html",""),("app.js","app.js"),("style.css","style.css")):
+            with urlopen(address+resource,timeout=10) as response:
+                served_hashes[name]=hashlib.sha256(response.read()).hexdigest()
         with sync_playwright() as pw:
             browser=getattr(pw,a.browser).launch()
             page=browser.new_page(viewport={"width":1440,"height":1000},accept_downloads=True)
@@ -54,6 +89,14 @@ def main(argv=None):
                 assert int(page.locator("#metricEvents").inner_text())>=1
                 page.screenshot(path=str(a.output/"01-hybrid-generated.png"),full_page=True)
                 steps.append("default generated hybrid C processing, spectrum, waterfall and retained events")
+                page.locator("[data-tab=activity]").click()
+                assert page.locator("#featureSnapshot option").count()>=4
+                page.locator("#featureSnapshot").select_option("0")
+                expect(page.locator("#activityDetail")).to_contain_text("Snapshot 1 /")
+                expect(page.locator("#activitySummary")).to_contain_text("Native occupied-bin fraction")
+                expect(page.locator("#bandMeasurement")).to_contain_text("Band power")
+                page.locator("#tab-activity").screenshot(path=str(a.output/"06-resident-activity.png"))
+                steps.append("periodic native spectral occupancy, peak tracks and selected-band measurements are inspectable")
                 page.locator("[data-tab=events]").click()
                 assert page.locator(".event-row").count()>=1
                 page.locator(".event-row").first.click()
@@ -69,17 +112,36 @@ def main(argv=None):
                 page.locator("#freeze").click()
                 page.locator("#signal").select_option("chirp")
                 page.locator("#fft").select_option("1024")
+                page.locator("summary").filter(has_text="Input identity").click()
+                page.locator("#firstIndex").fill("9007199254741999")
+                page.locator("#epoch").fill("9")
+                page.locator("#generation").fill("42")
+                page.locator("#gapAt").fill("12000")
+                page.locator("#gapSize").fill("1000")
                 page.locator("#run").click()
                 expect(page.locator("#run")).to_be_enabled(timeout=90000)
                 assert page.locator("#runStatus").inner_text().startswith("Experiment complete.")
                 assert "FFT 1024" in page.locator("#spectrumDetail").inner_text()
                 assert page.locator("#clearComparison").is_enabled()
                 steps.append("FFT and signal controls recompute production records; comparison remains")
+                page.locator("[data-tab=samples]").click()
+                assert page.locator("#inputSegment option").count()==2
+                page.locator("#inputSegment").select_option("0")
+                expect(page.locator("#sampleDetail")).to_contain_text("9007199254741999")
+                page.locator("#inputSegment").select_option("1")
+                expect(page.locator("#sampleDetail")).to_contain_text("9007199254754999")
+                steps.append("uint64 sample origin and explicit generated discontinuity remain exact in separate raw windows")
+
+                page.locator("#spectrum").scroll_into_view_if_needed()
                 box=page.locator("#spectrum").bounding_box()
                 page.mouse.move(box["x"]+box["width"]*.55,box["y"]+box["height"]*.4)
                 page.mouse.down()
                 page.mouse.move(box["x"]+box["width"]*.65,box["y"]+box["height"]*.4)
                 page.mouse.up()
+                page.locator("summary").filter(has_text="Native band measurements").click()
+                page.locator("#measureSelection").click()
+                expect(page.locator("#measurementFullBand")).not_to_be_checked()
+                assert float(page.locator("#bandHigh").input_value())>float(page.locator("#bandLow").input_value())
                 # Reveal selected-channel configuration through its actual summary.
                 page.locator("summary").filter(has_text="Selected channels").click()
                 page.locator("#useSelection").click()
@@ -91,6 +153,9 @@ def main(argv=None):
                 page.locator("[data-tab=channels]").click()
                 assert page.locator("#channelSelect option").count()>=1
                 assert "output pairs" in page.locator("#channelStats").inner_text()
+                page.locator("#channelView").select_option("envelope")
+                page.locator("#channelView").select_option("fm")
+
                 page.screenshot(path=str(a.output/"02-selected-channel.png"),full_page=True)
                 steps.append("spectrum region configures real translated channel; rich records decoded")
                 with page.expect_download() as download:
@@ -109,8 +174,33 @@ def main(argv=None):
                 receipt_text=page.locator("#reportText").inner_text()
                 page.screenshot(path=str(a.output/"03-record-replay-diagnostics.png"),full_page=True)
                 steps.append("exported binary records reimport through same strict decoder")
+                fixture_path=a.output/"synthetic-iqs-wire-fixture.iqs"
+                fixture=generated_iqs_fixture();fixture_path.write_bytes(fixture)
+                page.locator("#source").select_option("iqs")
+                page.locator("#recording").set_input_files(str(fixture_path))
+                page.locator("#authorized").check()
+                page.locator("#profile").select_option("hybrid")
+                page.locator("#run").click()
+                expect(page.locator("#run")).to_be_enabled(timeout=90000)
+                expect(page.locator("#runStatus")).to_have_text(re.compile(r"^Experiment complete\."))
+                expect(page.locator("#sourceBadge")).to_have_text("IQS1 REPLAY")
+                page.locator("[data-tab=samples]").click()
+                page.locator("[data-tab=events]").click()
+                assert page.locator("#eventEpoch option").count()==2
+                page.locator("#eventEpoch").select_option("42:10")
+                page.locator("[data-tab=samples]").click()
+                page.locator("#inputFrameNumber").fill("17")
+                page.locator("#inputFrameNumber").press("Tab")
+                expect(page.locator("#sampleDetail")).to_contain_text("9007199254750314")
+                expect(page.locator("#sampleTitle")).to_contain_text("epoch 10")
+                with page.expect_download() as download:
+                    page.locator("#saveInput").click()
+                restored=a.output/"roundtrip-original.iqs";download.value.save_as(str(restored))
+                assert restored.read_bytes()==fixture
+                page.screenshot(path=str(a.output/"04-iqs-original-frame.png"),full_page=True)
+                steps.append("generated IQS wire fixture replays through the native reader; original framed bytes and uint64 gap identities survive browser import/download")
                 page.set_viewport_size({"width":720,"height":960})
-                page.screenshot(path=str(a.output/"04-narrow-layout.png"),full_page=True)
+                page.screenshot(path=str(a.output/"05-narrow-layout.png"),full_page=True)
                 assert not errors,errors
                 assert all(url.startswith(address.rstrip("/")) or url.startswith("data:") for url in requests),requests
                 steps.append("no browser exceptions or external runtime requests")
@@ -127,17 +217,19 @@ def main(argv=None):
             finally:
                 browser.close()
         report={"classification":"ACTUAL_BROWSER_OFFLINE_NATIVE_ENGINE","status":"PASS","browser":a.browser,
-            "platform":platform.platform(),"python":sys.version,"engine_sha256":hashlib.sha256(a.engine.read_bytes()).hexdigest(),
+            "platform":platform.platform(),"python":sys.version,"engine_sha256":hashlib.sha256(a.engine.read_bytes()).hexdigest() if a.engine else None,
+            "external_server":bool(a.server_url),"engine_identity_note":"Executable hash recorded by this runner" if a.engine else "Native executable belongs to the external package server; consult its package and engine receipts",
             "steps":steps,"page_errors":errors,"server_startup":observed,"request_count":len(requests),
             "hardware_executed":False,"source_files":{},"screenshots":{}}
         for name in ("index.html","app.js","style.css"):
-            report["source_files"][name]=hashlib.sha256((root/"web"/"s3-resident"/name).read_bytes()).hexdigest()
+            report["source_files"][name]=served_hashes[name]
         for image in a.output.glob("*.png"):
             report["screenshots"][image.name]=hashlib.sha256(image.read_bytes()).hexdigest()
         (a.output/"browser-smoke.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
         print(json.dumps(report,indent=2))
     finally:
-        process.terminate()
-        try:process.wait(timeout=5)
-        except subprocess.TimeoutExpired:process.kill();process.wait()
+        if process:
+            process.terminate()
+            try:process.wait(timeout=5)
+            except subprocess.TimeoutExpired:process.kill();process.wait()
 if __name__=="__main__":main()

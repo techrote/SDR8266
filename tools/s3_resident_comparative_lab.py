@@ -73,7 +73,7 @@ def main():
                 "records": str(destination.relative_to(out)), "records_sha256": sha(destination),
                 "framed_bytes": destination.stat().st_size, "host_processing_us": report["processing_us"],
                 "graph": report["graph"], "memory": report["memory"],
-                "transport": report["transport"], "source_commit": report["source_commit"],
+                "transport": report["transport"], "source_commit": report["source_commit"], "source_dirty": report.get("source_dirty", True),
                 "config": config})
         costs = [trial["host_processing_us"]["total"] for trial in trials]
         sizes = {trial["framed_bytes"] for trial in trials}
@@ -106,7 +106,7 @@ def main():
         ("cascade-D16", ("--stages", "4,4", "--taps", "65")),
         ("cascade-D32", ("--stages", "4,8", "--taps", "129")),
         ("cascade-D64", ("--stages", "4,4,4", "--taps", "65"))):
-        for backend in ("float", "q15"):
+        for backend in ("float", "q15", "float-symmetric", "q15-symmetric"):
             run("channel-alternative", label + " " + backend, 125000, "channel",
                 options + ("--channel-backend", backend))
     for profile in ("raw-reference", "event", "hybrid"):
@@ -121,6 +121,7 @@ def main():
         case["same_input_raw_framed_over_framed_ratio"] = raw_sizes[case["nominal_workload_rate"]] / case["framed_bytes"]
     report = {"schema": "sri-comparative-host-lab/1", "classification": "HOST_EXECUTION",
         "platform": platform.platform(), "python": sys.version, "engine_sha256": sha(engine),
+        "source_dirty": any(t.get("source_dirty", True) for c in cases for t in c["trials"]),
         "source_commits": sorted({trial["source_commit"] for c in cases for trial in c["trials"]}),
         "repetitions_per_case": args.repeats, "case_count": len(cases), "cases": cases,
         "timing_scope": "production graph feed including CRC/queue enqueue; excludes source generation and file drain",

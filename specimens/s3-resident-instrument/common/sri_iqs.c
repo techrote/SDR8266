@@ -3,7 +3,7 @@
 #include <string.h>
 const char *sri_iqs_status_name(sri_iqs_status s) {
     static const char *const names[]={"OK","NEED_MORE","BACKPRESSURE","INVALID",
-        "CRC","UNSUPPORTED","REORDERED","CONFIG_CHANGE","TRUNCATED"};
+        "CRC","UNSUPPORTED","REORDERED","CONFIG_CHANGE","TRUNCATED","EPOCH_OVERFLOW"};
     return (unsigned)s<sizeof(names)/sizeof(names[0])?names[s]:"UNKNOWN";
 }
 static sri_iqs_status parse_header(const uint8_t *p,sri_iqs_frame *f,size_t *n) {
@@ -35,7 +35,8 @@ sri_iqs_status sri_iqs_decode_frame(const uint8_t *p,size_t n,sri_iqs_frame *f,
 bool sri_iqs_init(sri_iqs_reader *r,const sri_iqs_config *c) {
     if(!r||!c||!c->generation||!c->sample_rate_hz) return false;
     sri_iqs_config config=*c; /* permit resetting with &reader.config */
-    memset(r,0,sizeof(*r));r->config=config;r->wanted=SRI_IQS_HEADER_BYTES;
+    memset(r,0,sizeof(*r));r->config=config;r->current_epoch=config.epoch;
+    r->wanted=SRI_IQS_HEADER_BYTES;
     return true;
 }
 static sri_iqs_status deliver(sri_iqs_reader *r,sri_iqs_sink sink,void *ctx) {
@@ -52,8 +53,13 @@ static sri_iqs_status deliver(sri_iqs_reader *r,sri_iqs_sink sink,void *ctx) {
             return SRI_IQS_REORDERED;
         gap|=sequence_delta!=1||f.first_index!=r->next_index;
     }
+    uint32_t epoch=r->current_epoch;
+    if(r->started&&gap) {
+        if(epoch==UINT32_MAX)return SRI_IQS_EPOCH_OVERFLOW;
+        epoch++;
+    }
     sri_sample_meta m={.first_index=f.first_index,.timestamp_us=0,
-        .generation=r->config.generation,.epoch=r->config.epoch,
+        .generation=r->config.generation,.epoch=epoch,
         .config_id=r->config.config_id,.sample_rate_hz=r->config.sample_rate_hz,
         .count=f.count,.flags=(uint16_t)(SRI_FLAG_REPLAY|(gap?SRI_FLAG_GAP_BEFORE:0))};
     for(unsigned i=0;i<f.count;++i) {
@@ -75,7 +81,7 @@ static sri_iqs_status deliver(sri_iqs_reader *r,sri_iqs_sink sink,void *ctx) {
     if(f.flags&1u) r->stats.acquisition_gap_flags++;
     if(f.flags&2u) r->stats.raw_drop_flags++;
     r->stats.accepted_frames++;r->stats.accepted_samples+=f.count;
-    r->previous=f;r->next_index=f.first_index+f.count;r->started=true;
+    r->previous=f;r->next_index=f.first_index+f.count;r->started=true;r->current_epoch=epoch;
     r->fill=0;r->wanted=SRI_IQS_HEADER_BYTES;
     return SRI_IQS_OK;
 }

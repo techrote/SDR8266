@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 import threading
 import webbrowser
+import zlib
 try:
     from .s3_resident_decode import decode, MAX_FILE_BYTES
     from .s3_resident_signals import generate, SIGNALS, TRAIN_SEED, MAX_PAIRS
@@ -24,6 +25,8 @@ except ImportError:
 ROOT=Path(__file__).resolve().parents[1]
 PROFILES=("raw-reference","spectral-fast","spectral-hires","channel","multichannel","event","hybrid","diagnostic")
 MAX_REQUEST=48*1024*1024
+MAX_IQS_PAIRS=4000000
+MAX_IQS_FRAMES=65536
 
 class WorkbenchError(ValueError):
     pass
@@ -57,6 +60,15 @@ def decode_upload(request,limit):
     if not raw or len(raw)>limit:raise WorkbenchError("Empty or oversized input")
     return raw
 
+def decimal_index(value):
+    if isinstance(value,int) and not isinstance(value,bool):
+        value=str(value)
+    if not isinstance(value,str) or not value or len(value)>20 or any(c not in "0123456789" for c in value):
+        raise WorkbenchError("first_index must be an unsigned decimal integer string")
+    number=int(value)
+    if number>0xffffffffffffffff:raise WorkbenchError("first_index exceeds uint64")
+    return str(number)
+
 def validated_settings(settings):
     if not isinstance(settings,dict):raise WorkbenchError("Settings must be an object")
     profile=settings.get("profile","hybrid")
@@ -66,36 +78,180 @@ def validated_settings(settings):
     rate=integer(settings,"rate",125000,1000,1000000)
     factor=integer(settings,"factor",8,2,64)
     if factor not in (2,4,8,16,32,64):raise WorkbenchError("Unsupported decimation factor")
+    stages=settings.get("stages",[])
+    if not isinstance(stages,list) or len(stages)>3 or any(isinstance(x,bool) or x not in (2,4,8) for x in stages):
+        raise WorkbenchError("Stages must be up to three factors selected from2,4,8")
+    if stages:
+        factor=math.prod(stages)
+        if factor>64:raise WorkbenchError("Combined decimation exceeds64")
     channel_format=settings.get("channel_format","iq16")
     if channel_format not in ("iq16","f32"):raise WorkbenchError("Unknown channel format")
-    centers=settings.get("centers_hz",[rate*.113])
+    channel_backend=settings.get("channel_backend","float")
+    if channel_backend not in ("float","q15","float-symmetric","q15-symmetric"):raise WorkbenchError("Unknown channel backend")
+    window=settings.get("window","hann")
+    if window not in ("hann","rect"):raise WorkbenchError("Unknown spectral window")
+    retrigger=settings.get("retrigger","extend")
+    if retrigger not in ("extend","ignore"):raise WorkbenchError("Unknown retrigger policy")
+    defaults=[rate*.113,-rate*.16,rate*.24] if profile=="multichannel" else [rate*.113]
+    centers=settings.get("centers_hz",defaults)
     if not isinstance(centers,list) or not 1<=len(centers)<=4:raise WorkbenchError("One to four channel centers required")
+    if profile=="multichannel" and len(centers)<2:raise WorkbenchError("MULTICHANNEL requires at least two selected centers")
     centers=[real({"center":x},"center",0,-rate*.49,rate*.49) for x in centers]
-    return {"profile":profile,"fft":fft,"rate":rate,
+    result={"profile":profile,"fft":fft,"rate":rate,"window":window,
+        "band_low_hz":real(settings,"band_low_hz",-rate/2,-rate/2,rate/2),
+        "band_high_hz":real(settings,"band_high_hz",rate/2,-rate/2,rate/2),
+        "occupied_fraction":real(settings,"occupied_fraction",.99,.01,1),
+        "stats_every_samples":integer(settings,"stats_every_samples",rate,1,4000000),
         "hop":integer(settings,"hop",fft,1,fft),"average":integer(settings,"average",4,1,1024),
-        "factor":factor,"centers_hz":centers,"channel_format":channel_format,
+        "factor":factor,"stages":stages,"taps":integer(settings,"taps",129,3,129),
+        "channel_cutoff":real(settings,"channel_cutoff",0,0,.499/factor),
+        "centers_hz":centers,"channel_format":channel_format,"channel_backend":channel_backend,
         "pre":integer(settings,"pre",256,0,16384),"post":integer(settings,"post",512,0,16384),
+        "capture_capacity":integer(settings,"capture_capacity",2048,1,65536),
+        "capture_slots":integer(settings,"capture_slots",2,1,4),
         "trigger_ratio":real(settings,"trigger_ratio",8,1.001,10000),
         "trigger_floor":real(settings,"trigger_floor",64,.001,32768),
         "trigger_window":integer(settings,"trigger_window",32,1,4096),
+        "warmup_windows":integer(settings,"warmup_windows",8,1,64),
         "attack":integer(settings,"attack",2,1,4096),
+        "release_windows":integer(settings,"release_windows",2,1,4096),
+        "release_ratio":real(settings,"release_ratio",2,1,9999),
+        "noise_alpha":real(settings,"noise_alpha",.0625,.000001,1),
+        "retrigger":retrigger,"spectral_ratio":real(settings,"spectral_ratio",16,1.001,10000),
+        "peak_persistence":integer(settings,"peak_persistence",3,1,65535),
         "holdoff":integer(settings,"holdoff",256,0,1000000),
+        "first_index":decimal_index(settings.get("first_index","0")),
+        "epoch":integer(settings,"epoch",1,0,4294967295),
+        "generation":integer(settings,"generation",1,1,4294967295),
+        "source_config_id":integer(settings,"source_config_id",0,0,4294967295),
+        "gap_at":integer(settings,"gap_at",0,0,MAX_PAIRS),
+        "gap_size":integer(settings,"gap_size",0,0,4000000),
         "block":integer(settings,"block",256,1,512),
         "export_budget":integer(settings,"export_budget",4096,0,1048576),
         "stall_every":integer(settings,"stall_every",0,0,1000000),
         "stall_blocks":integer(settings,"stall_blocks",0,0,1000000)}
+    if not result["taps"]%2:raise WorkbenchError("FIR taps must be odd")
+    if result["band_low_hz"]>=result["band_high_hz"]:raise WorkbenchError("Measurement band must have positive width")
+    if result["release_ratio"]>=result["trigger_ratio"]:raise WorkbenchError("Release ratio must be lower than trigger ratio")
+    if result["pre"]+result["post"]+1>result["capture_capacity"]:
+        raise WorkbenchError("Capture capacity must cover pre-trigger, trigger and post-trigger samples")
+    if bool(result["gap_at"])!=bool(result["gap_size"]):raise WorkbenchError("Set both gap location and gap size, or both zero")
+    return result
 
-def command_for(engine,input_path,output_path,report_path,settings,generated):
-    args=[str(engine),"--input",str(input_path),"--output",str(output_path),"--report",str(report_path)]
-    flags={"profile":"--profile","rate":"--rate","fft":"--fft","hop":"--hop","average":"--average",
-        "factor":"--factor","pre":"--pre","post":"--post","trigger_ratio":"--trigger-ratio",
-        "trigger_floor":"--trigger-floor","trigger_window":"--trigger-window","attack":"--attack",
+def command_for(engine,input_path,output_path,report_path,settings,generated,iqs=False):
+    args=[str(engine),"--input-iqs" if iqs else "--input",str(input_path),"--output",str(output_path),"--report",str(report_path)]
+    flags={"profile":"--profile","rate":"--rate","fft":"--fft","hop":"--hop","average":"--average","window":"--window",
+        "band_low_hz":"--band-low-hz","band_high_hz":"--band-high-hz",
+        "occupied_fraction":"--occupied-fraction","stats_every_samples":"--stats-every",
+        "factor":"--factor","taps":"--taps","channel_cutoff":"--channel-cutoff","channel_backend":"--channel-backend",
+        "pre":"--pre","post":"--post","capture_capacity":"--capture-capacity","capture_slots":"--capture-slots",
+        "trigger_ratio":"--trigger-ratio","trigger_floor":"--trigger-floor","trigger_window":"--trigger-window",
+        "warmup_windows":"--warmup-windows","attack":"--attack","release_windows":"--release-windows",
+        "release_ratio":"--release-ratio","noise_alpha":"--noise-alpha","retrigger":"--retrigger",
+        "spectral_ratio":"--spectral-ratio","peak_persistence":"--peak-persistence",
         "holdoff":"--holdoff","block":"--block","channel_format":"--channel-format",
+        "first_index":"--first-index","epoch":"--epoch","generation":"--generation","source_config_id":"--source-config-id",
+        "gap_at":"--gap-at","gap_size":"--gap-size",
         "export_budget":"--export-budget","stall_every":"--stall-every","stall_blocks":"--stall-blocks"}
     for name,flag in flags.items():args.extend((flag,str(settings[name])))
+    if settings["stages"]:args.extend(("--stages",",".join(str(x) for x in settings["stages"])))
     for center in settings["centers_hz"]:args.extend(("--center-hz",str(center)))
     if generated:args.append("--generated-input")
     return args
+
+def attach_identity(identity,data,settings,manifest=None,generated=False):
+    count=len(data)//2;origin=int(settings["first_index"]);gap_at=settings["gap_at"];gap_size=settings["gap_size"]
+    if gap_at>=count or origin+count+gap_size>0xffffffffffffffff:
+        raise WorkbenchError("Sample span or injected gap is outside its finite uint64 range")
+    if gap_at and settings["epoch"]==4294967295:raise WorkbenchError("Injected gap would overflow the epoch")
+    if manifest is not None:
+        if not isinstance(manifest,dict) or len(json.dumps(manifest))>16384:
+            raise WorkbenchError("Provenance manifest must be a bounded JSON object")
+        digest=manifest.get("input_sha256")
+        if digest!=hashlib.sha256(data).hexdigest():raise WorkbenchError("Provenance manifest SHA-256 does not match these original bytes")
+        checks={"first_index":settings["first_index"],"epoch":settings["epoch"],
+                "generation":settings["generation"],"sample_rate_hz":settings["rate"],"source_config_id":settings["source_config_id"]}
+        for key,value in checks.items():
+            if key in manifest and str(manifest[key])!=str(value):
+                raise WorkbenchError("Provenance manifest disagrees with selected "+key)
+        identity["provided_manifest"]={k:manifest[k] for k in
+            ("input_sha256","first_index","epoch","generation","sample_rate_hz","original_source","source_config_id","recording_id","notes")
+            if k in manifest}
+    identity["first_index"]=settings["first_index"];identity["epoch"]=settings["epoch"]
+    identity["generation"]=settings["generation"];identity["source_config_id"]=settings["source_config_id"]
+    identity["index_semantics"]="GENERATED_SAMPLE_IDENTITY" if generated else (
+        "SHA256_MATCHED_SUPPLIED_ORIGIN" if manifest else
+        "SUPPLIED_ORIGIN_UNAUTHENTICATED" if origin else "FILE_RELATIVE_IQ8_ORIGIN")
+    identity["timestamp_semantics"]="nominal generated workload timing" if generated else "no observed acquisition timestamp supplied"
+    segments=[]
+    first_count=gap_at or count
+    segments.append({"file_first":0,"count":first_count,"first_index":str(origin),"epoch":settings["epoch"]})
+    if gap_at:segments.append({"file_first":gap_at,"count":count-gap_at,
+        "first_index":str(origin+gap_at+gap_size),"epoch":settings["epoch"]+1})
+    identity["segments"]=segments
+    original_truth=identity.get("truth_intervals",[])
+    identity["file_truth_intervals"]=original_truth
+    mapped=[]
+    for interval in original_truth:
+        for segment in segments:
+            a=max(int(interval["first"]),segment["file_first"])
+            b=min(int(interval["end_exclusive"]),segment["file_first"]+segment["count"])
+            if b>a:mapped.append({**interval,"first":str(int(segment["first_index"])+a-segment["file_first"]),
+                "end_exclusive":str(int(segment["first_index"])+b-segment["file_first"]),"epoch":segment["epoch"]})
+    identity["truth_intervals"]=mapped
+    return identity
+
+def iqs_identity(data,settings,report,filename,manifest=None):
+    """Cross-check native accepted frames against immutable uploaded IQS1 bytes.
+
+    Native C remains the processing reader. This independent structural check
+    supplies byte offsets for raw inspection, never a flattened replacement input.
+    """
+    if not isinstance(report,dict) or report.get("source_kind")!="ARCHIVED_IQS_REPLAY":
+        raise WorkbenchError("Native report does not identify strict IQS replay")
+    native=report.get("iqs_source",{});accepted=native.get("frames")
+    if not isinstance(accepted,list) or not 1<=len(accepted)<=MAX_IQS_FRAMES:
+        raise WorkbenchError("Native IQS frame provenance is absent or exceeds its bound")
+    frames=[];offset=0;total=0;previous=None;epoch=settings["epoch"]
+    header=struct.Struct("<4sIQHBBHBB")
+    for expected in accepted:
+        if len(data)-offset<header.size:raise WorkbenchError("IQS provenance reaches a truncated header")
+        magic,sequence,first,count,bits,flags,decimation,gain,shift=header.unpack_from(data,offset)
+        if magic!=b"IQS1" or bits!=8 or not 1<=count<=512 or flags&~3 or shift>24 or decimation not in (64,128,256,512,1024) or first+count>0xffffffffffffffff:
+            raise WorkbenchError("IQS raw-inspection header is invalid")
+        end=offset+24+2*count+4
+        if end>len(data) or zlib.crc32(data[offset:end-4])&0xffffffff!=struct.unpack_from("<I",data,end-4)[0]:
+            raise WorkbenchError("IQS raw-inspection CRC or payload is invalid")
+        if previous:
+            delta=(sequence-previous["sequence"])&0xffffffff
+            if not 1<=delta<=0x7fffffff or first<previous["first"]+previous["count"]:
+                raise WorkbenchError("IQS frames overlap or are reordered")
+            if decimation!=previous["decimation"] or shift!=previous["shift"]:
+                raise WorkbenchError("IQS acquisition configuration changes inside this recording")
+            if delta!=1 or first!=previous["first"]+previous["count"] or flags&1:epoch+=1
+        if epoch>0xffffffff:raise WorkbenchError("IQS mapped epoch overflows uint32")
+        metadata={"sequence":sequence,"first_index":str(first),"count":count,"bits":bits,"flags":flags,
+            "decimation":decimation,"gain":gain,"shift":shift,"mapped_epoch":epoch}
+        if not isinstance(expected,dict) or any(expected.get(key)!=value for key,value in metadata.items()):
+            raise WorkbenchError("Native IQS provenance disagrees with the original uploaded frame")
+        frames.append({**metadata,"epoch":epoch,"generation":settings["generation"],"payload_offset":offset+24})
+        previous={"sequence":sequence,"first":first,"count":count,"decimation":decimation,"shift":shift}
+        total+=count;offset=end
+        if total>MAX_IQS_PAIRS:raise WorkbenchError("IQS sample count exceeds the finite replay bound")
+    if offset!=len(data) or report.get("input_samples")!=total or native.get("crc32")!=zlib.crc32(data)&0xffffffff:
+        raise WorkbenchError("Native IQS report does not cover the complete original file")
+    digest=hashlib.sha256(data).hexdigest()
+    identity={"classification":"AUTHORIZED_IQS_REPLAY","filename":str(filename)[:256],
+        "pairs":total,"sample_rate_hz":settings["rate"],"input_sha256":digest,"original_file_bytes":len(data),
+        "first_index":frames[0]["first_index"],"generation":settings["generation"],"epoch":settings["epoch"],
+        "source_config_id":settings["source_config_id"],"index_semantics":"ORIGINAL_IQS1_FRAME_IDENTITIES",
+        "timestamp_semantics":"IQS1 has no acquisition timestamp; native replay uses unknown-zero",
+        "frames":frames,"truth_intervals":[],"note":"Authorized archived IQS1 replay through the production C reader. Original indices, flags, gain and frame identities are preserved; source provenance remains supplied, not authenticated."}
+    if manifest is not None:
+        if not isinstance(manifest,dict) or len(json.dumps(manifest))>16384 or manifest.get("input_sha256")!=digest:
+            raise WorkbenchError("IQS provenance must be bounded JSON matching the original file SHA-256")
+        identity["provided_manifest"]={k:manifest[k] for k in ("input_sha256","original_source","recording_id","notes") if k in manifest}
+    return identity
 
 def execute(request,engine):
     if not isinstance(request,dict):raise WorkbenchError("Request must be an object")
@@ -120,6 +276,12 @@ def execute(request,engine):
         amplitude=real(generator,"amplitude",70,0,256)
         noise=real(generator,"noise",2,0,64)
         data,identity=generate(signal,count,settings["rate"],seed,frequency,amplitude,noise)
+    elif source=="iqs":
+        if request.get("authorized") is not True:raise WorkbenchError("Confirm this archived IQS recording is authorized before importing")
+        if settings["first_index"]!="0" or settings["gap_at"] or settings["gap_size"]:
+            raise WorkbenchError("IQS preserves recorded origins and gaps; leave the override origin and injected gap controls at zero")
+        data=decode_upload(request,MAX_FILE_BYTES)
+        identity=None
     elif source=="iq8":
         if request.get("authorized") is not True:raise WorkbenchError("Confirm this IQ8 recording is authorized before importing")
         data=decode_upload(request,MAX_PAIRS*2)
@@ -128,12 +290,15 @@ def execute(request,engine):
             "pairs":len(data)//2,"sample_rate_hz":settings["rate"],"input_sha256":hashlib.sha256(data).hexdigest(),
             "truth_intervals":[],"note":"The rate is the supplied replay label. No hardware is accessed."}
     else:raise WorkbenchError("Unknown source")
+    if source!="iqs":identity=attach_identity(identity,data,settings,request.get("provenance"),source=="generated")
+    if source!="generated" and settings["gap_at"]:
+        raise WorkbenchError("Synthetic gap injection is available only for generated inputs; recorded gaps belong in SRI records")
     if not engine:
         raise WorkbenchError("The native sri_host engine is missing. Extract the complete evaluator archive, or set SRI_HOST to the built executable. Saved SRI records can still be inspected.")
     with tempfile.TemporaryDirectory(prefix="sri-workbench-") as temporary:
-        directory=Path(temporary);input_path=directory/"input.iq8";output_path=directory/"output.sri";report_path=directory/"report.json"
+        directory=Path(temporary);input_path=directory/("input.iqs" if source=="iqs" else "input.iq8");output_path=directory/"output.sri";report_path=directory/"report.json"
         input_path.write_bytes(data)
-        command=command_for(engine,input_path,output_path,report_path,settings,source=="generated")
+        command=command_for(engine,input_path,output_path,report_path,settings,source=="generated",source=="iqs")
         try:
             completed=subprocess.run(command,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=60,check=False)
         except subprocess.TimeoutExpired as exc:raise WorkbenchError("Finite native processing exceeded the60second bound") from exc
@@ -144,9 +309,11 @@ def execute(request,engine):
             raise WorkbenchError("Native output is absent or exceeds the finite record limit")
         recording=output_path.read_bytes();decoded=decode(recording)
         report=json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else None
-    return {"classification":"HOST_NATIVE_GENERATED_INPUT" if source=="generated" else "HOST_NATIVE_REPLAY",
+    if source=="iqs":identity=iqs_identity(data,settings,report,request.get("filename","input.iqs"),request.get("provenance"))
+    return {"classification":"HOST_NATIVE_GENERATED_INPUT" if source=="generated" else "HOST_NATIVE_IQS_REPLAY" if source=="iqs" else "HOST_NATIVE_REPLAY",
         "source":identity,"settings":settings,"decoded":decoded,"engine_report":report,
-        "input_iq8_b64":base64.b64encode(data).decode("ascii"),
+        "input_iq8_b64":base64.b64encode(data).decode("ascii") if source!="iqs" else None,
+        "input_iqs_b64":base64.b64encode(data).decode("ascii") if source=="iqs" else None,
         "recording_b64":base64.b64encode(recording).decode("ascii"),
         "note":"Native desktop execution measures host costs. ESP32-S3 runtime, memory peaks and RF behavior require separate local qualification."}
 

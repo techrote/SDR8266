@@ -73,7 +73,7 @@ static void report(run_state *r,uint32_t rate,uint32_t generation,size_t dsp_del
         t->finish_complete?"true":"false",t->finish_calls,t->finish_us,t->acquisition_pending_blocks,
         r->tasks.config.concurrent?"true":"false");
     distribution("queue_occupancy_per_offer",t->acquisition_producer.occupancy_histogram,10);printf(",");
-    histogram("generation",&t->generation_time);printf(",");
+    histogram("generation_time",&t->generation_time);printf(",");
     histogram("processing",&t->processing_time);printf(",");
     histogram("queue_residence",&t->queue_residence);printf(",");
     histogram("source_lateness",&t->source_lateness);
@@ -99,6 +99,11 @@ void app_main(void){
      * Pinned VFS caps absent-host waits; worker callbacks never print. */
     usb_serial_jtag_vfs_use_driver();
     usb_serial_jtag_vfs_set_tx_line_endings(ESP_LINE_ENDINGS_LF);
+    printf("SRI_TARGET {\"schema\":\"sri-target-application/1\",\"status\":\"APPLICATION_START\","
+        "\"source_commit\":\"%s\",\"source_dirty\":%s,\"profile\":\"%s\","
+        "\"memory\":\"%s\",\"source\":\"GENERATED\",\"radio\":\"off\","
+        "\"image_identity\":\"match_external_build_receipt\"}\n",
+        SRI_SOURCE_COMMIT,SRI_SOURCE_DIRTY?"true":"false",SRI_PROFILE_NAME,SRI_MEMORY_NAME);
 #if SRI_PROFILE_ID == 7
     if(!sri_dsp_benchmark_run()){
         printf("SRI_TARGET {\"status\":\"NUMERICAL_FAILURE\",\"radio\":\"off\"}\n");return;

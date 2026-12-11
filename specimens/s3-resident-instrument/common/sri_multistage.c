@@ -1,4 +1,5 @@
 #include "sri_multistage.h"
+#include "sri_fir_kernels.h"
 #include <math.h>
 #include <string.h>
 #define SRI_PI 3.14159265358979323846264338327950288
@@ -28,7 +29,7 @@ static bool valid(const sri_multistage_config *c) {
 }
 static size_t stage_bytes(unsigned taps, sri_channel_backend backend) {
     return align16(taps * sizeof(float)) + align16(2u * taps * sizeof(float)) +
-        (backend == SRI_CHANNEL_Q15 ? align16(taps * sizeof(int32_t)) : 0u);
+        (sri_channel_backend_fixed(backend) ? align16(taps * sizeof(int32_t)) : 0u);
 }
 size_t sri_multistage_workspace_size(const sri_multistage_config *c) {
     if (!valid(c)) return 0;
@@ -42,7 +43,7 @@ static void initialize_stage(sri_fir_stage *s, unsigned factor, unsigned taps,
                               unsigned char **workspace) {
     s->factor = factor; s->taps = taps;
     s->coefficients = take(workspace, taps * sizeof(float));
-    if (backend == SRI_CHANNEL_F32) s->history = take(workspace, 2u * taps * sizeof(float));
+    if (!sri_channel_backend_fixed(backend)) s->history = take(workspace, 2u * taps * sizeof(float));
     else {
         s->q_history = take(workspace, 2u * taps * sizeof(int32_t));
         s->q_coefficients = take(workspace, taps * sizeof(int32_t));
@@ -57,6 +58,8 @@ static void initialize_stage(sri_fir_stage *s, unsigned factor, unsigned taps,
     int64_t qsum = 0;
     for (unsigned k = 0; k < taps; ++k) {
         s->coefficients[k] = (float)(s->coefficients[k] / sum);
+        if (sri_channel_backend_symmetric(backend) && k > taps / 2u)
+            s->coefficients[k] = s->coefficients[taps - 1u - k];
         if (s->q_coefficients) {
             s->q_coefficients[k] = (int32_t)lround(s->coefficients[k] * 32768.0);
             qsum += s->q_coefficients[k];
@@ -84,6 +87,7 @@ bool sri_multistage_init(sri_multistage *s, const sri_multistage_config *c,
         s->group_delay += s->total_decimation * (c->taps[k] / 2u);
         s->total_decimation *= c->decimation[k];
     }
+    s->fm_scale = (float)(c->sample_rate_hz / (2.0 * SRI_PI * s->total_decimation));
     return true;
 }
 void sri_multistage_reset(sri_multistage *s) {
@@ -101,7 +105,7 @@ void sri_multistage_reset(sri_multistage *s) {
 static int32_t roundq(int64_t x) {
     return (int32_t)(x >= 0 ? (x + 16384) / 32768 : -((-x + 16384) / 32768));
 }
-static bool stage_sample(sri_fir_stage *s, float *i, float *q) {
+static bool stage_sample(sri_fir_stage *s, float *i, float *q, bool symmetric) {
     unsigned pos = s->position, taps = s->taps;
     if (s->history) { s->history[2u * pos] = *i; s->history[2u * pos + 1u] = *q; }
     else {
@@ -114,23 +118,16 @@ static bool stage_sample(sri_fir_stage *s, float *i, float *q) {
     bool output_phase = s->decimation_phase == 0;
     if (++s->decimation_phase == s->factor) s->decimation_phase = 0;
     if (s->filled < taps || !output_phase) return false;
-    unsigned j = s->position;
     if (s->history) {
-        float ai = 0, aq = 0;
-        for (unsigned k = 0; k < taps; ++k) {
-            ai += s->coefficients[k] * s->history[2u * j];
-            aq += s->coefficients[k] * s->history[2u * j + 1u];
-            if (++j == taps) j = 0;
-        }
-        *i = ai; *q = aq;
+        float out[2];
+        if (symmetric) sri_fir_f32_symmetric(s->coefficients,s->history,taps,s->position,out);
+        else sri_fir_f32_direct(s->coefficients,s->history,taps,s->position,out);
+        *i = out[0]; *q = out[1];
     } else {
-        int64_t ai = 0, aq = 0;
-        for (unsigned k = 0; k < taps; ++k) {
-            ai += (int64_t)s->q_coefficients[k] * s->q_history[2u * j];
-            aq += (int64_t)s->q_coefficients[k] * s->q_history[2u * j + 1u];
-            if (++j == taps) j = 0;
-        }
-        *i = (float)roundq(ai) / 32768.0f; *q = (float)roundq(aq) / 32768.0f;
+        int64_t out[2];
+        if (symmetric) sri_fir_q15_symmetric(s->q_coefficients,s->q_history,taps,s->position,out);
+        else sri_fir_q15_direct(s->q_coefficients,s->q_history,taps,s->position,out);
+        *i = (float)roundq(out[0]) / 32768.0f; *q = (float)roundq(out[1]) / 32768.0f;
     }
     return true;
 }
@@ -138,7 +135,8 @@ static bool pass_first(void *context, const sri_channel_result *first) {
     sri_multistage *s = context;
     float i = first->i, q = first->q;
     for (unsigned k = 1; k < s->config.stages; ++k) {
-        if (!stage_sample(&s->later[k - 1u], &i, &q)) return true;
+        if (!stage_sample(&s->later[k - 1u], &i, &q,
+                          sri_channel_backend_symmetric(s->config.backend))) return true;
     }
     sri_channel_result result = *first;
     result.i = i; result.q = q;
@@ -151,8 +149,7 @@ static bool pass_first(void *context, const sri_channel_result *first) {
         if (s->previous_valid && power > 1e-20f) {
             float re = i * s->previous_i + q * s->previous_q;
             float im = q * s->previous_i - i * s->previous_q;
-            result.fm_hz = atan2f(im, re) *
-                (float)(s->config.sample_rate_hz / (2.0 * SRI_PI * s->total_decimation));
+            result.fm_hz = atan2f(im, re) * s->fm_scale;
             result.fm_valid = true;
         }
         s->previous_i = i; s->previous_q = q; s->previous_valid = power > 1e-20f;

@@ -32,21 +32,87 @@ PR #21's later synthesis corrects the historical hybrid queue crossing count:
 result remains a single-board burst-tolerance observation; later queue growth
 does not support indefinitely sustainable raw USB delivery.
 
-## Intended selectable applications
+## Implemented selectable applications
 
-| Profile | Resident workload |
+| Profile | Default resident workload at nominal 125,000 complex pairs/s |
 | --- | --- |
-| RAW-REFERENCE | Unmodified IQ8 framed export and loss accounting |
-| SPECTRAL-FAST | Short FFT, cached coefficients and compact averaged spectra |
-| SPECTRAL-HIRES | Longer FFT with independently selectable hop/averaging |
-| CHANNEL | Complex frequency translation and filtered rate reduction |
-| MULTICHANNEL | Multiple independent selected channels |
-| EVENT | Adaptive observation and bounded pre/post-trigger retention |
-| HYBRID | Compact spectrum concurrent with selective raw retention |
-| DIAGNOSTIC | Independent numerical witness and finite target timing |
+| RAW-REFERENCE | Original IQ8 framed export, identity and loss accounting |
+| SPECTRAL-FAST | 128-point Hann FFT, hop128, 16-window average; 976.5625Hz bin spacing |
+| SPECTRAL-HIRES | 1,024-point Hann FFT, hop1024, 8-window average; 122.0703125Hz bin spacing |
+| CHANNEL | One NCO-selected D16 cascade (4×4), 33/65-tap filters, IQ16 output |
+| MULTICHANNEL | Three independently selected D32 cascades (4×8), 33/129-tap filters |
+| EVENT | Adaptive code-domain energy detection and bounded pre/post-trigger original IQ8 |
+| HYBRID | 256-point Hann FFT, hop128, 16-window average, concurrent event retention |
+| DIAGNOSTIC | Independent numerical witness; portable/ESP-DSP kernels and finite sequential/dual-core service sweeps |
 
-The final candidate report will distinguish implemented and qualified profiles
-from experiments. No throughput is inferred from desktop timing.
+FFT sizes64,128,256,512,1024,2048, rectangular/Hann windows, overlap, averaging,
+frequency regions and reporting interval are selectable. Channel profiles offer
+float/Q15 and symmetric coefficient-pairing kernels, single FIR or multistage
+decimation, IQ16 or rich float envelope/FM output. Rich records mark FM validity
+per output sample. Compact statistics include16 shifted occupancy regions,
+active peak tracks, selected-band power/centroid/spread and bin-resolved occupied
+intervals. These describe the windowed observation, not calibrated RF bandwidth.
+
+The existing qualified recovery checkpoint is `88bd1a9d4632`, whose complete
+workflow built14 actual target configurations and tested Linux/Windows native
+code, Chromium/Firefox interaction and clean extraction of the standalone
+Windows evaluator. Subsequent source must qualify independently; consult
+`RECOVERY-INDEX.json` and live CI rather than applying old results to a new head.
+No target throughput is inferred from desktop timing.
+
+## Run and build
+
+The portable Windows delivery contains an embedded interpreter. Extract all
+files and double-click `START-RESIDENT-SDR.cmd`. For a source checkout with a
+C11 compiler and Python3.10+:
+
+```sh
+python tools/s3_resident_native.py --output build/sri-native
+python tools/s3_resident_workbench.py --engine build/sri-native/sri_host
+```
+
+On Windows use the matching `sri_host.exe` in a Visual Studio developer prompt.
+The web workbench runs the shared production C graph through a loopback service;
+it is useful offline and does not open hardware. `WORKBENCH.md` describes controls,
+original IQS replay, exact indices, generated fixtures and saved SRI2 records.
+
+For actual target builds, activate the exact ESP-IDF checkout and use:
+
+```sh
+python tools/s3_resident_targets.py --group baseline --idf /path/to/pinned-idf --dsp /path/to/pinned-dsp
+python tools/s3_resident_targets.py --group memory --idf /path/to/pinned-idf --dsp /path/to/pinned-dsp
+```
+
+These require a clean committed source. Each independent configuration retains
+its ELF/bin/map, SDK configuration, compiler commands/version, disassembly,
+compiled Xtensa type sizes, upstream notices and SHA-256 receipt. SRAM-only is
+the default; explicit quad-PSRAM and hybrid configurations retain runtime memory
+admission. `compiled-types.json` is actual compiled ABI evidence, not a dynamic
+heap measurement. Do not sum `.dram0.dummy` into data/BSS usage: that reserved
+alias is separately represented by IRAM usage; the IDF size report is retained.
+
+The separately default-OFF `receiver/` candidate adapts the original guarded
+ESP-SDR source for bounded cooperative moments and post-stop spool processing.
+It is independently built in four gate combinations. Its interrupt-disabled
+capture environment is distinct from the generated-source FreeRTOS applications.
+See `receiver/README.md` and the root `CODEX-HANDOVER.md` for finite local steps.
+
+## Evidence and retained alternatives
+
+`reports/DSP-DESIGN.md` records the selected multistage filters, independent
+oracles and alternatives. The single-stage D16/129-tap filter is retained with
+its limited stopband; it is not silently described as the stronger cascade.
+Symmetric FIR backends remain selectable until target timing demonstrates their
+benefit. `reports/COMPILED-DSP-F926.md` is explicitly bound to its historical ELF;
+fresh compiled type/disassembly receipts supersede it for changed source.
+
+The native laboratory separates release host timing from sanitizer correctness.
+It retains per-case processing latency, framed export bytes, refusal accounting,
+source identities and memory requirements. The detector lab separates locked
+development/holdout populations and retains missed detections. Logical transport
+service is not measured USB throughput. Hardware execution, sustained RF DSP,
+heap/cache/concurrency behavior and calibrated RF performance remain unqualified
+until the authorized finite local sequence is performed.
 
 ## Dependencies
 

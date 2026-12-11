@@ -1,5 +1,6 @@
 #include "sri_observer.h"
 #include <assert.h>
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -144,8 +145,36 @@ static void spectral(void) {
  for(unsigned k=0;k<128;k++)power[k]=0;
  assert(sri_observer_spectrum(&s,power,128,64,192,2,1,&f)&&f.occupied_fraction==0);
 }
+static void source_and_numeric_boundaries(void) {
+ sri_observer s;sri_iq8 history[5],capture[48],x[4]={{1,2},{3,4},{5,6},{7,8}};
+ sri_observer_config cfg=small();collector c={0};c.accept=true;
+ assert(sri_observer_init(&s,&cfg,history,5,capture,48));
+ sri_sample_meta m=meta(100,1);m.generation=0;
+ assert(!sri_observer_feed(&s,&m,x,receive,&c)&&!s.started);
+ m=meta(100,1);assert(sri_observer_request(&s,SRI_EVENT_MANUAL));
+ assert(sri_observer_feed(&s,&m,x,receive,&c));
+ m=meta(101,1);m.flags=SRI_FLAG_REPLAY;
+ assert(!sri_observer_feed(&s,&m,x+1,receive,&c)&&s.stats.input_samples==1);
+ m.first_index=10;m.flags|=SRI_FLAG_GAP_BEFORE;
+ assert(sri_observer_feed(&s,&m,x+1,receive,&c));
+ assert(c.count==1&&c.events[0].source_flags==SRI_FLAG_SYNTHETIC);
+ assert(c.events[0].flags&SRI_EVENT_GAP_TRUNCATED);
+ assert(s.source_flags==SRI_FLAG_REPLAY&&s.next_index==11);
+ cfg.threshold_ratio=FLT_MAX;assert(!sri_observer_config_valid(&cfg));
+ cfg=small();assert(sri_observer_init(&s,&cfg,history,5,capture,48));
+ float power[64];for(unsigned k=0;k<64;k++)power[k]=FLT_MAX;
+ sri_spectral_features features;memset(&features,0x5a,sizeof(features));
+ sri_spectral_features original=features;
+ assert(!sri_observer_spectrum(&s,power,64,0,64,1,1,&features));
+ assert(s.stats.spectral_rows==0&&s.spectral_row==0&&!memcmp(&features,&original,sizeof(features)));
+ for(unsigned k=0;k<64;k++)power[k]=FLT_MAX/32.0f;
+ assert(sri_observer_spectrum(&s,power,64,0,64,1,1,&features));
+ assert(isfinite(features.noise_power)&&isfinite(features.threshold_power)&&features.occupied_fraction==0);
+ s.stats.spectral_rows=UINT64_MAX;
+ assert(!sri_observer_spectrum(&s,power,64,64,128,1,1,&features));
+}
 int main(void) {
- partitions();backpressure();manual_retrigger();gaps_and_end();bounds_and_wrap();holdoff_and_ignore();spectral();
- puts("{\"suite\":\"sri_observer\",\"status\":\"PASS\",\"groups\":7,\"hardware_executed\":false}");
+ partitions();backpressure();manual_retrigger();gaps_and_end();bounds_and_wrap();holdoff_and_ignore();spectral();source_and_numeric_boundaries();
+ puts("{\"suite\":\"sri_observer\",\"status\":\"PASS\",\"groups\":8,\"hardware_executed\":false}");
  return 0;
 }

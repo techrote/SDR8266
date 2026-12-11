@@ -1,6 +1,8 @@
 #include "sri_graph.h"
 #include <assert.h>
 #include <math.h>
+#include <float.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -51,8 +53,8 @@ static bool sink(void *context,const sri_record_header *h,const void *data) {
     } else if(h->kind==SRI_RECORD_CHANNEL) {
         uint32_t ch=sri_get_u32(p);assert(ch<4);
         assert(sri_get_u32(p+4)==s->expected_delay && h->stride==s->expected_stride);
-        assert(h->encoding==(s->channel_float?SRI_ENCODING_CHANNEL_F32:SRI_ENCODING_CHANNEL_IQ16));
-        assert(h->payload_bytes==SRI_CHANNEL_PREFIX_BYTES+h->sample_count*(s->channel_float?16u:4u));
+        assert(h->encoding==(s->channel_float?SRI_ENCODING_CHANNEL_F32_VALID:SRI_ENCODING_CHANNEL_IQ16));
+        assert(h->payload_bytes==(s->channel_float?SRI_CHANNEL_VALID_PREFIX_BYTES:SRI_CHANNEL_PREFIX_BYTES)+h->sample_count*(s->channel_float?16u:4u));
         if(s->channel_seen[ch])assert(h->first_index==s->channel_next[ch]);
         else assert(h->first_index>=s->expected_delay);
         s->channel_seen[ch]=true;s->channel_next[ch]=h->first_index+(uint64_t)h->sample_count*h->stride;
@@ -144,9 +146,35 @@ static void test_boundaries(void) {
     assert(!sri_graph_feed(&g,&m,x));
     free(a);free(b);
 }
+static void test_stats_bound(void) {
+    sri_graph g={0};g.config=sri_graph_defaults(SRI_PROFILE_HYBRID);
+    g.spectral_enabled=true;g.band_measurement_valid=true;
+    /* Maximum-width identities and eight simultaneous tracks must still fit
+     * one bounded record; truncation cannot masquerade as successful JSON. */
+    memset(&g.stats,255,sizeof(g.stats));
+    g.features.first_index=UINT64_MAX-2048u;g.features.end_index=UINT64_MAX;
+    g.features.generation=UINT32_MAX;g.features.epoch=UINT32_MAX;
+    g.features.fft_size=2048;g.features.noise_power=FLT_MAX;
+    for(unsigned i=0;i<SRI_OBSERVER_REGIONS;i++)g.features.region_occupancy[i]=0.1234567f;
+    for(unsigned i=0;i<SRI_OBSERVER_TRACKS;i++) {
+        sri_peak_track *t=&g.features.tracks[i];t->active=true;t->bin=2047u;
+        t->consecutive=UINT_MAX;t->age=UINT_MAX;t->power=FLT_MAX;
+        t->first_index=UINT64_MAX-4096u;t->last_index=UINT64_MAX;
+    }
+    g.band_measurement.selected_bins=2048;g.band_measurement.peak_bin=2047;
+    g.band_measurement.peak_shifted_bin=2047;g.band_measurement.occupied_first_shifted_bin=1024;
+    g.band_measurement.occupied_last_shifted_bin=2047;
+    g.band_measurement.band_power=FLT_MAX;g.band_measurement.excess_power=FLT_MAX;
+    g.band_measurement.peak_power=FLT_MAX;g.band_measurement.signal_present=true;
+    char json[SRI_GRAPH_JSON_BYTES];size_t n=sri_graph_stats_json(&g,json,sizeof(json));
+    assert(n>0 && n<SRI_WIRE_MAX_PAYLOAD && json[n]=='\0');
+    assert(strstr(json,"\"spectral_features\"") && strstr(json,"\"band_measurement\""));
+    assert(sri_graph_stats_json(&g,json,n)==0);
+    printf("PASS graph maximal stats payload %zu/%u bytes\n",n,SRI_GRAPH_JSON_BYTES);
+}
 int main(void) {
     for(unsigned p=0;p<SRI_PROFILE_COUNT;p++)test_profile(sri_graph_defaults((sri_profile)p));
-    for(unsigned q=0;q<2;q++)for(unsigned f=0;f<2;f++) {
+    for(unsigned q=0;q<4;q++)for(unsigned f=0;f<2;f++) {
         sri_graph_config c=sri_graph_defaults(SRI_PROFILE_MULTICHANNEL);
         c.stage_count=0;c.decimation=8;c.taps=129;c.channel_backend=(sri_channel_backend)q;
         c.channel_float_export=f!=0;test_profile(c);
@@ -154,6 +182,7 @@ int main(void) {
         c.decimation=64;c.taps=65;test_profile(c);
     }
     test_boundaries();
-    puts("PASS graph: eight workloads plus eight single/cascade/backend/format combinations, exact channel stride/delay, framed records, partitioning, raw/event identity, retries, gaps and admission");
+    test_stats_bound();
+    puts("PASS graph: eight workloads plus sixteen single/cascade/backend/format combinations, exact channel stride/delay, framed records, partitioning, raw/event identity, retries, gaps and admission");
     return 0;
 }

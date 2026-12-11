@@ -1,4 +1,5 @@
 #include "sri_dsp.h"
+#include "sri_fir_kernels.h"
 #include <limits.h>
 #include <math.h>
 #include <string.h>
@@ -208,14 +209,14 @@ static bool channel_config_valid(const sri_channel_config *c) {
         fabs((double)c->center_hz) > c->sample_rate_hz * 0.5 ||
         !c->decimation || c->decimation > 64u || c->taps < 3u ||
         c->taps > SRI_FIR_MAX_TAPS || !(c->taps & 1u) ||
-        (c->backend != SRI_CHANNEL_F32 && c->backend != SRI_CHANNEL_Q15)) return false;
+        !sri_channel_backend_valid(c->backend)) return false;
     return isfinite(c->cutoff) && c->cutoff >= 0.0f && c->cutoff < 0.5 / c->decimation;
 }
 size_t sri_channel_workspace_size(const sri_channel_config *c) {
     if (!channel_config_valid(c)) return 0;
     size_t n = c->taps;
     return aligned_size(n * sizeof(float)) + aligned_size(2u * n * sizeof(float)) +
-        (c->backend == SRI_CHANNEL_Q15 ? aligned_size(n * sizeof(int32_t)) : 0u);
+        (sri_channel_backend_fixed(c->backend) ? aligned_size(n * sizeof(int32_t)) : 0u);
 }
 bool sri_channel_init(sri_channel *s, const sri_channel_config *c, void *workspace, size_t bytes) {
     if (!s) return false;
@@ -227,7 +228,7 @@ bool sri_channel_init(sri_channel *s, const sri_channel_config *c, void *workspa
     memset(workspace, 0, need);
     unsigned char *p = workspace;
     s->coefficients = take_space(&p, c->taps * sizeof(float));
-    if (c->backend == SRI_CHANNEL_F32) s->history = take_space(&p, 2u * c->taps * sizeof(float));
+    if (!sri_channel_backend_fixed(c->backend)) s->history = take_space(&p, 2u * c->taps * sizeof(float));
     else {
         s->q_history = take_space(&p, 2u * c->taps * sizeof(int32_t));
         s->q_coefficients = take_space(&p, c->taps * sizeof(int32_t));
@@ -243,6 +244,8 @@ bool sri_channel_init(sri_channel *s, const sri_channel_config *c, void *workspa
     int64_t quantized_sum = 0;
     for (unsigned k = 0; k < c->taps; ++k) {
         s->coefficients[k] = (float)(s->coefficients[k] / sum);
+        if (sri_channel_backend_symmetric(c->backend) && k > c->taps / 2u)
+            s->coefficients[k] = s->coefficients[c->taps - 1u - k];
         if (s->q_coefficients) {
             s->q_coefficients[k] = (int32_t)lround((double)s->coefficients[k] * 32768.0);
             quantized_sum += s->q_coefficients[k];
@@ -254,6 +257,7 @@ bool sri_channel_init(sri_channel *s, const sri_channel_config *c, void *workspa
     s->phase_step = (uint32_t)signed_step;
     double radians = 2.0 * SRI_PI * (double)signed_step / SRI_TURN;
     s->step_i = (float)cos(radians); s->step_q = (float)sin(radians);
+    s->fm_scale = (float)(c->sample_rate_hz / (2.0 * SRI_PI * c->decimation));
     return true;
 }
 void sri_channel_reset(sri_channel *s) {
@@ -277,7 +281,7 @@ static void channel_sample(sri_channel *s, sri_iq8 input, uint64_t index,
                            sri_channel_sink sink, void *context) {
     unsigned p = s->history_pos, taps = s->config.taps;
     float oi = s->oscillator_i, oq = s->oscillator_q;
-    if (s->config.backend == SRI_CHANNEL_F32) {
+    if (!sri_channel_backend_fixed(s->config.backend)) {
         float i = input.i * (1.0f / 128.0f), q = input.q * (1.0f / 128.0f);
         s->history[2u * p] = i * oi - q * oq;
         s->history[2u * p + 1u] = q * oi + i * oq;
@@ -306,24 +310,18 @@ static void channel_sample(sri_channel *s, sri_iq8 input, uint64_t index,
     result.center_index = index - result.group_delay;
     result.stride = s->config.decimation;
     result.epoch = s->origin.epoch; result.generation = s->origin.generation;
-    unsigned j = s->history_pos;
-    if (s->config.backend == SRI_CHANNEL_F32) {
-        float ai = 0, aq = 0;
-        for (unsigned k = 0; k < taps; ++k) {
-            ai += s->coefficients[k] * s->history[2u * j];
-            aq += s->coefficients[k] * s->history[2u * j + 1u];
-            if (++j == taps) j = 0;
-        }
-        result.i = ai; result.q = aq;
+    bool symmetric = sri_channel_backend_symmetric(s->config.backend);
+    if (!sri_channel_backend_fixed(s->config.backend)) {
+        float out[2];
+        if (symmetric) sri_fir_f32_symmetric(s->coefficients,s->history,taps,s->history_pos,out);
+        else sri_fir_f32_direct(s->coefficients,s->history,taps,s->history_pos,out);
+        result.i = out[0]; result.q = out[1];
     } else {
-        int64_t ai = 0, aq = 0;
-        for (unsigned k = 0; k < taps; ++k) {
-            ai += (int64_t)s->q_coefficients[k] * s->q_history[2u * j];
-            aq += (int64_t)s->q_coefficients[k] * s->q_history[2u * j + 1u];
-            if (++j == taps) j = 0;
-        }
-        result.i = (float)round_q15(ai) * (1.0f / 32768.0f);
-        result.q = (float)round_q15(aq) * (1.0f / 32768.0f);
+        int64_t out[2];
+        if (symmetric) sri_fir_q15_symmetric(s->q_coefficients,s->q_history,taps,s->history_pos,out);
+        else sri_fir_q15_direct(s->q_coefficients,s->q_history,taps,s->history_pos,out);
+        result.i = (float)round_q15(out[0]) * (1.0f / 32768.0f);
+        result.q = (float)round_q15(out[1]) * (1.0f / 32768.0f);
     }
     if (s->config.demodulate) {
         float power = result.i * result.i + result.q * result.q;
@@ -331,7 +329,7 @@ static void channel_sample(sri_channel *s, sri_iq8 input, uint64_t index,
         if (s->previous_valid && power > 1e-20f) {
             float re = result.i * s->previous_i + result.q * s->previous_q;
             float im = result.q * s->previous_i - result.i * s->previous_q;
-            result.fm_hz = atan2f(im, re) * (float)(s->config.sample_rate_hz / (2.0 * SRI_PI * s->config.decimation));
+            result.fm_hz = atan2f(im, re) * s->fm_scale;
             result.fm_valid = true;
         }
         s->previous_i = result.i; s->previous_q = result.q;
