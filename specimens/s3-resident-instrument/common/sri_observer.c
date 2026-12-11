@@ -156,7 +156,7 @@ static bool energy_decision(sri_observer *s) {
 bool sri_observer_feed(sri_observer *s,const sri_sample_meta *m,
  const sri_iq8 *x,sri_event_sink sink,void *context) {
  if(!s)return false;
- if(!s->initialized||!m||!x||!m->count||!m->sample_rate_hz||
+ if(!s->initialized||!m||!x||!m->count||!m->sample_rate_hz||!sri_source_flag_valid(m->flags)||
  m->first_index>UINT64_MAX-m->count||s->stats.input_samples>UINT64_MAX-m->count) {
   s->stats.refused_feeds++;return false;
  }
@@ -173,9 +173,11 @@ bool sri_observer_feed(sri_observer *s,const sri_sample_meta *m,
     s->stats.missing_samples=add_clamped(s->stats.missing_samples,m->first_index-s->next_index);
   }
   reset_segment(s,m);
+  sri_observer_drain(s,sink,context);
  }
  s->stats.accepted_feeds++;
  for(uint32_t j=0;j<m->count;j++) {
+  uint64_t completed_before=s->stats.completed_events;
   uint64_t index=m->first_index+j;sri_iq8 sample=x[j];
   if(s->active_slot>=0) {
    sri_capture_slot *slot=&s->slots[s->active_slot];
@@ -199,6 +201,7 @@ bool sri_observer_feed(sri_observer *s,const sri_sample_meta *m,
    if(s->history_count<s->config.pre_samples)s->history_count++;
   }
   s->next_index=index+1;s->stats.input_samples++;
+  if(s->stats.completed_events!=completed_before)sri_observer_drain(s,sink,context);
  }
  if(m->flags&SRI_FLAG_END_EPOCH){complete_active(s,SRI_EVENT_END_TRUNCATED);s->segment_ended=true;}
  sri_observer_drain(s,sink,context);return true;
