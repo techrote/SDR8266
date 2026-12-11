@@ -8,6 +8,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import secrets
 import struct
 import subprocess
@@ -16,10 +17,10 @@ import threading
 import webbrowser
 import zlib
 try:
-    from .s3_resident_decode import decode, MAX_FILE_BYTES
+    from .s3_resident_decode import decode, json_safe, MAX_FILE_BYTES
     from .s3_resident_signals import generate, SIGNALS, TRAIN_SEED, MAX_PAIRS
 except ImportError:
-    from s3_resident_decode import decode, MAX_FILE_BYTES
+    from s3_resident_decode import decode, json_safe, MAX_FILE_BYTES
     from s3_resident_signals import generate, SIGNALS, TRAIN_SEED, MAX_PAIRS
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -27,19 +28,101 @@ PROFILES=("raw-reference","spectral-fast","spectral-hires","channel","multichann
 MAX_REQUEST=48*1024*1024
 MAX_IQS_PAIRS=4000000
 MAX_IQS_FRAMES=65536
+ARCHIVED_EXAMPLES=ROOT/"specimens"/"s3-resident-instrument"/"fixtures"/"archived"
 
 class WorkbenchError(ValueError):
     pass
 
+def checked_json(text):
+    def pairs(items):
+        result={}
+        for key,value in items:
+            if key in result:raise WorkbenchError("Duplicate JSON key: "+key)
+            result[key]=value
+        return result
+    def constant(value):raise WorkbenchError("Nonfinite JSON constant: "+value)
+    try:value=json.loads(text,object_pairs_hook=pairs,parse_constant=constant)
+    except (ValueError,RecursionError) as exc:raise WorkbenchError("Invalid bounded JSON: "+str(exc)) from exc
+    pending=[(value,0)];nodes=0
+    while pending:
+        item,depth=pending.pop();nodes+=1
+        if depth>32 or nodes>100000:raise WorkbenchError("JSON structure exceeds finite bounds")
+        if isinstance(item,float) and not math.isfinite(item):raise WorkbenchError("Nonfinite JSON number")
+        if isinstance(item,dict):pending.extend((v,depth+1) for v in item.values())
+        elif isinstance(item,list):pending.extend((v,depth+1) for v in item)
+    return value
+
+def example_path(directory,name,suffix):
+    if not isinstance(name,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}",name) or not name.endswith(suffix):
+        raise WorkbenchError("Invalid bundled example basename")
+    path=(directory/name).resolve()
+    if path.parent!=directory.resolve():raise WorkbenchError("Bundled example escapes its archive directory")
+    return path
+
+def archived_examples(directory=None):
+    """Inventory immutable packaged originals; no arbitrary file paths or RF."""
+    directory=Path(directory or ARCHIVED_EXAMPLES)
+    index=directory/"index.json"
+    if not index.is_file():return {"examples":[],"errors":[],"status":"NOT_PACKAGED"}
+    result={"examples":[],"errors":[],"status":"AVAILABLE"};ids=set()
+    try:
+        if index.stat().st_size>65536:raise WorkbenchError("Bundled example index exceeds 64 KiB")
+        entries=checked_json(index.read_text(encoding="utf-8"))
+        if not isinstance(entries,list) or len(entries)>16:raise WorkbenchError("Expected up to sixteen bundled example entries")
+    except (OSError,UnicodeError,WorkbenchError) as exc:
+        return {"examples":[],"errors":[str(exc)],"status":"INVALID_INDEX"}
+    for ordinal,entry in enumerate(entries):
+        try:
+            if not isinstance(entry,dict):raise WorkbenchError("Example entry must be an object")
+            identity=entry.get("id")
+            if not isinstance(identity,str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}",identity) or identity in ids:
+                raise WorkbenchError("Invalid or duplicate example ID")
+            ids.add(identity)
+            label=entry.get("label")
+            if not isinstance(label,str) or not 1<=len(label)<=256:raise WorkbenchError("Invalid example label")
+            sample=example_path(directory,entry.get("file"),".iqs")
+            manifest_path=example_path(directory,entry.get("manifest"),".json")
+            if not 0<sample.stat().st_size<=MAX_FILE_BYTES or not 0<manifest_path.stat().st_size<=16384:
+                raise WorkbenchError("Example or provenance exceeds its finite size bound")
+            manifest=checked_json(manifest_path.read_text(encoding="utf-8"))
+            if not isinstance(manifest,dict):raise WorkbenchError("Example provenance must be an object")
+            expected=manifest.get("input_sha256")
+            if not isinstance(expected,str) or not re.fullmatch(r"[a-f0-9]{64}",expected):raise WorkbenchError("Example provenance requires its original SHA-256")
+            data=sample.read_bytes()
+            if hashlib.sha256(data).hexdigest()!=expected:raise WorkbenchError("Original example SHA-256 differs from its provenance")
+            if manifest.get("id",identity)!=identity or manifest.get("input_file",sample.name)!=sample.name:
+                raise WorkbenchError("Example index and original-file provenance disagree")
+            if "git_blob" in manifest:
+                git_blob=hashlib.sha1(b"blob "+str(len(data)).encode("ascii")+b"\0"+data).hexdigest()
+                if manifest["git_blob"]!=git_blob:raise WorkbenchError("Original example Git blob differs from its provenance")
+            rate=integer(manifest,"sample_rate_hz",125000,1000,1000000)
+            result["examples"].append({"id":identity,"label":label,"file":sample.name,"manifest_file":manifest_path.name,
+                "bytes":len(data),"input_sha256":expected,"sample_rate_hz":rate,"provenance":manifest,
+                "manifest_sha256":hashlib.sha256(manifest_path.read_bytes()).hexdigest()})
+        except (OSError,UnicodeError,WorkbenchError) as exc:result["errors"].append("Example "+str(ordinal+1)+": "+str(exc))
+    if not result["examples"]:result["status"]="UNAVAILABLE"
+    elif result["errors"]:result["status"]="PARTIALLY_AVAILABLE"
+    return result
+
+def load_example(identity,directory=None):
+    directory=Path(directory or ARCHIVED_EXAMPLES)
+    if not isinstance(identity,str):raise WorkbenchError("Choose a bundled archive example")
+    catalog=archived_examples(directory)
+    selected=next((item for item in catalog["examples"] if item["id"]==identity),None)
+    if selected is None:raise WorkbenchError("Bundled archive example is absent or failed provenance checks")
+    data=example_path(directory,selected["file"],".iqs").read_bytes()
+    if hashlib.sha256(data).hexdigest()!=selected["input_sha256"]:raise WorkbenchError("Example changed after its provenance check")
+    return selected,data
+
 def integer(settings,name,default,low,high):
     value=settings.get(name,default)
-    if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or int(value)!=value or not low<=value<=high:
+    if isinstance(value,bool) or not isinstance(value,(int,float)) or not low<=value<=high or not math.isfinite(value) or int(value)!=value:
         raise WorkbenchError(name+" is outside its supported integer range")
     return int(value)
 
 def real(settings,name,default,low,high):
     value=settings.get(name,default)
-    if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or not low<=value<=high:
+    if isinstance(value,bool) or not isinstance(value,(int,float)) or not low<=value<=high or not math.isfinite(value):
         raise WorkbenchError(name+" is outside its supported range")
     return float(value)
 
@@ -249,15 +332,24 @@ def iqs_identity(data,settings,report,filename,manifest=None):
         "source_config_id":settings["source_config_id"],"index_semantics":"ORIGINAL_IQS1_FRAME_IDENTITIES",
         "timestamp_semantics":"IQS1 has no acquisition timestamp; native replay uses unknown-zero",
         "frames":frames,"truth_intervals":[],"note":"Authorized archived IQS1 replay through the production C reader. Original indices, flags, gain and frame identities are preserved; source provenance remains supplied, not authenticated."}
+    span=int(frames[-1]["first_index"])+frames[-1]["count"]-int(frames[0]["first_index"])
+    identity["index_span_pairs"]=str(span);identity["missing_index_pairs"]=str(span-total)
     if manifest is not None:
         if not isinstance(manifest,dict) or len(json.dumps(manifest))>16384 or manifest.get("input_sha256")!=digest:
             raise WorkbenchError("IQS provenance must be bounded JSON matching the original file SHA-256")
-        identity["provided_manifest"]={k:manifest[k] for k in ("input_sha256","original_source","recording_id","notes") if k in manifest}
+        identity["provided_manifest"]=checked_json(json.dumps(manifest,allow_nan=False))
     return identity
 
-def execute(request,engine):
+def execute(request,engine,examples_dir=None):
     if not isinstance(request,dict):raise WorkbenchError("Request must be an object")
     source=request.get("source","generated")
+    example=None;example_data=None
+    if source=="example":
+        example,example_data=load_example(request.get("example_id"),examples_dir)
+        # Bundled originals are selected explicitly by the local operator;
+        # only validated entries from the packaged index use this route.
+        request={**request,"source":"iqs","authorized":True,"filename":example["file"],"provenance":example["provenance"]}
+        source="iqs"
     if source=="records":
         data=decode_upload(request,MAX_FILE_BYTES)
         result=decode(data)
@@ -282,7 +374,7 @@ def execute(request,engine):
         if request.get("authorized") is not True:raise WorkbenchError("Confirm this archived IQS recording is authorized before importing")
         if settings["first_index"]!="0" or settings["gap_at"] or settings["gap_size"]:
             raise WorkbenchError("IQS preserves recorded origins and gaps; leave the override origin and injected gap controls at zero")
-        data=decode_upload(request,MAX_FILE_BYTES)
+        data=example_data if example_data is not None else decode_upload(request,MAX_FILE_BYTES)
         identity=None
     elif source=="iq8":
         if request.get("authorized") is not True:raise WorkbenchError("Confirm this IQ8 recording is authorized before importing")
@@ -312,6 +404,13 @@ def execute(request,engine):
         recording=output_path.read_bytes();decoded=decode(recording)
         report=json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else None
     if source=="iqs":identity=iqs_identity(data,settings,report,request.get("filename","input.iqs"),request.get("provenance"))
+    if example:
+        identity["example_id"]=example["id"];identity["example_label"]=example["label"]
+        identity["provided_manifest_sha256"]=example["manifest_sha256"]
+        identity["nominal_recorded_rate_hz"]=example["sample_rate_hz"]
+        identity["processing_rate_overridden"]=settings["rate"]!=example["sample_rate_hz"]
+        identity["note"]="Preserved repository campaign replay. Original IQS1 bytes match the bundled SHA-256 provenance. This is current host processing of an archived sample; no new physical acquisition or target timing is established."
+        if identity["processing_rate_overridden"]:identity["note"]+=" Processing uses a user-selected rate label different from the archive's nominal recorded request."
     return {"classification":"HOST_NATIVE_GENERATED_INPUT" if source=="generated" else "HOST_NATIVE_IQS_REPLAY" if source=="iqs" else "HOST_NATIVE_REPLAY",
         "source":identity,"settings":settings,"decoded":decoded,"engine_report":report,
         "input_iq8_b64":base64.b64encode(data).decode("ascii") if source!="iqs" else None,
@@ -319,7 +418,7 @@ def execute(request,engine):
         "recording_b64":base64.b64encode(recording).decode("ascii"),
         "note":"Native desktop execution measures host costs. ESP32-S3 runtime, memory peaks and RF behavior require separate local qualification."}
 
-def make_server(engine=None,port=0,assets=None):
+def make_server(engine=None,port=0,assets=None,examples_dir=None):
     assets=Path(assets or ROOT/"web"/"s3-resident")
     session=secrets.token_urlsafe(24)
     gate=threading.BoundedSemaphore(1)
@@ -333,11 +432,12 @@ def make_server(engine=None,port=0,assets=None):
             self.send_header("X-Content-Type-Options","nosniff")
             self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'")
             self.end_headers();self.wfile.write(body)
-        def json(self,status,value):self.send(status,json.dumps(value,allow_nan=False))
+        def json(self,status,value):self.send(status,json.dumps(json_safe(value),allow_nan=False))
         def do_GET(self):
             if self.path=="/api/info":
                 self.json(200,{"schema":"sri-workbench/v1","session":session,"engine_available":engine is not None,
-                    "profiles":PROFILES,"signals":SIGNALS,"maximum_pairs":MAX_PAIRS,"radio_access":False})
+                    "profiles":PROFILES,"signals":SIGNALS,"maximum_pairs":MAX_PAIRS,"radio_access":False,
+                    "archived_examples":archived_examples(examples_dir)})
                 return
             resources={"/":("index.html","text/html; charset=utf-8"),"/index.html":("index.html","text/html; charset=utf-8"),
                        "/app.js":("app.js","text/javascript; charset=utf-8"),"/style.css":("style.css","text/css; charset=utf-8")}
@@ -357,8 +457,8 @@ def make_server(engine=None,port=0,assets=None):
             if not 0<length<=MAX_REQUEST:self.json(413,{"error":"Request size outside finite bounds"});return
             if not gate.acquire(blocking=False):self.json(409,{"error":"A finite experiment is already running"});return
             try:
-                request=json.loads(self.rfile.read(length).decode("utf-8"))
-                self.json(200,execute(request,engine))
+                request=checked_json(self.rfile.read(length).decode("utf-8"))
+                self.json(200,execute(request,engine,examples_dir))
             except (WorkbenchError,ValueError,OSError,UnicodeDecodeError) as exc:
                 self.json(400,{"error":str(exc)})
             finally:gate.release()
