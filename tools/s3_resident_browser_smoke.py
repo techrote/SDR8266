@@ -103,8 +103,10 @@ def main(argv=None):
                 assert page.locator("#runStatus").inner_text().startswith("Experiment complete.")
                 assert page.locator("#classification").inner_text()=="SAVED RECORD REPLAY"
                 page.locator("[data-tab=resources]").click()
+                page.locator("#tab-resources details summary").click()
+                expect(page.locator("#reportText")).to_be_visible()
+                expect(page.locator("#reportText")).to_contain_text('"diagnostics"')
                 receipt_text=page.locator("#reportText").inner_text()
-                assert "diagnostics" in receipt_text
                 page.screenshot(path=str(a.output/"03-record-replay-diagnostics.png"),full_page=True)
                 steps.append("exported binary records reimport through same strict decoder")
                 page.set_viewport_size({"width":720,"height":960})
@@ -115,7 +117,9 @@ def main(argv=None):
             except Exception as exc:
                 try:
                     page.screenshot(path=str(a.output/"failure.png"),full_page=True)
-                    (a.output/"failure-page.txt").write_text(page.locator("body").inner_text(),encoding="utf-8")
+                    body_text=page.locator("body").inner_text()
+                    (a.output/"failure-page.txt").write_text(body_text,encoding="utf-8")
+                    print("BROWSER FAILURE BODY\n"+body_text[-8000:],flush=True)
                 except Exception:
                     pass
                 (a.output/"browser-failure.json").write_text(json.dumps({"status":"FAIL","error":str(exc),"steps":steps,"page_errors":errors,"requests":requests,"hardware_executed":False},indent=2)+"\n",encoding="utf-8")

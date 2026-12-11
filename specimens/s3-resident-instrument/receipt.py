@@ -14,6 +14,8 @@ def main(profile,memory,backend,build,idf,dsp,out):
     need(profile in PROFILES and memory in MEMORIES and backend in ("portable","esp-dsp"),"identity")
     need(git(idf)=="b774170ff46c393eeb5e495ea37936038d3f4f4f","IDF pin")
     need(git(dsp)=="a53a0756833c045311ea1d79a2badf495cdfde4c","DSP pin")
+    need(not subprocess.check_output(["git","status","--porcelain","--untracked-files=normal"],cwd=ROOT,text=True).strip(),
+        "target receipt requires a clean committed checkout")
     need(not out.exists(),"refuse overwrite");out.mkdir(parents=True)
     config=(build/"sdkconfig").read_text()
     need('CONFIG_IDF_TARGET="esp32s3"' in config,"target mismatch")

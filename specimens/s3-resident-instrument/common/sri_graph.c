@@ -7,6 +7,9 @@
 #ifndef SRI_SOURCE_COMMIT
 #define SRI_SOURCE_COMMIT "unrecorded"
 #endif
+#ifndef SRI_SOURCE_DIRTY
+#define SRI_SOURCE_DIRTY 0
+#endif
 
 static const char *const profile_names[SRI_PROFILE_COUNT] = {
     "raw-reference", "spectral-fast", "spectral-hires", "channel",
@@ -164,7 +167,7 @@ size_t sri_graph_cold_bytes(const sri_graph_config *c) {
 size_t sri_graph_config_json(const sri_graph_config *c,char *out,size_t size) {
     if(!sri_graph_config_valid(c) || !out || !size) return 0;
     int n=snprintf(out,size,
-        "{\"schema\":\"sri-config/2\",\"source_commit\":\"%s\","
+        "{\"schema\":\"sri-config/2\",\"source_commit\":\"%s\",\"source_dirty\":%s,"
         "\"profile\":\"%s\",\"config_id\":%" PRIu32 ",\"acquisition_config_id\":%" PRIu32 ","
         "\"sample_rate_hz\":%" PRIu32 ",\"sample_rate_class\":\"workload_nominal\","
         "\"fft\":%u,\"hop\":%u,\"averages\":%u,\"window\":\"%s\","
@@ -185,7 +188,7 @@ size_t sri_graph_config_json(const sri_graph_config *c,char *out,size_t size) {
         "\"holdoff\":%" PRIu32 ",\"stats_every_samples\":%" PRIu32 ","
         "\"hot_workspace_bytes\":%zu,\"cold_retention_bytes\":%zu,\"graph_state_bytes\":%zu,"
         "\"physical_execution\":\"NOT_ASSERTED_BY_RECORD\"}",
-        SRI_SOURCE_COMMIT,sri_profile_name(c->profile),c->config_id,c->acquisition_config_id,c->sample_rate_hz,
+        SRI_SOURCE_COMMIT,SRI_SOURCE_DIRTY?"true":"false",sri_profile_name(c->profile),c->config_id,c->acquisition_config_id,c->sample_rate_hz,
         c->fft_size,c->hop_size,c->averages,c->window==SRI_WINDOW_HANN?"periodic-hann":"rectangular",
         has_channels(c->profile)?c->channels:0u,c->decimation,c->taps,
         c->stage_count,c->stage_factors[0],c->stage_factors[1],c->stage_factors[2],
@@ -265,6 +268,14 @@ static bool channel_sink(void *context,const sri_channel_result *v) {
     if(!o->count) {
         o->origin=g->current; o->origin.generation=v->generation; o->origin.epoch=v->epoch;
         o->first_index=v->input_index; o->first_fm_invalid=!v->fm_valid;
+        /* Timestamp the latest contributing input sample. Replay time remains
+         * unknown when the source supplies zero; generated time is nominal. */
+        if(o->origin.timestamp_us || (o->origin.flags&SRI_FLAG_SYNTHETIC)) {
+            uint64_t delta=v->input_index-g->current.first_index;
+            uint64_t elapsed=delta*1000000u/g->config.sample_rate_hz;
+            o->origin.timestamp_us=UINT64_MAX-o->origin.timestamp_us<elapsed?
+                0:o->origin.timestamp_us+elapsed;
+        }
     }
     unsigned width=g->config.channel_float_export?16u:4u;
     uint8_t *p=o->payload+SRI_CHANNEL_PREFIX_BYTES+o->count*width;

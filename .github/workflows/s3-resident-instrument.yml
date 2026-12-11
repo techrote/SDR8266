@@ -7,6 +7,8 @@ on:
       - 'web/s3-resident/**'
       - 'tests/test_s3_resident*'
       - 'tests/s3_resident*'
+      - 'START-RESIDENT-SDR.cmd'
+      - 'CODEX-HANDOVER.md'
       - '.github/workflows/s3-resident-instrument.yml'
 permissions:
   contents: read
@@ -40,6 +42,11 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
           python tools/s3_resident_detection_lab.py --engine "$engine" --output build/detection-lab
+      - name: Comparative workload and framed traffic laboratory
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
+          python tools/s3_resident_comparative_lab.py --engine "$engine" --output build/comparative-lab
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -47,6 +54,7 @@ jobs:
           path: |
             build/sri-native/
             build/detection-lab/
+            build/comparative-lab/
           if-no-files-found: error
   target:
     strategy:
@@ -98,14 +106,42 @@ jobs:
       - name: Pinned test browser
         run: |
           python -m pip install playwright==1.66.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium firefox
       - name: Actual offline instrument interaction
         run: |
           chmod +x incoming/sri-native/sri_host
-          python tools/s3_resident_browser_smoke.py --engine incoming/sri-native/sri_host --output build/browser-smoke
+          python tools/s3_resident_browser_smoke.py --engine incoming/sri-native/sri_host --browser chromium --output build/browser-smoke/chromium
+          python tools/s3_resident_browser_smoke.py --engine incoming/sri-native/sri_host --browser firefox --output build/browser-smoke/firefox
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sri-browser-${{ github.event.pull_request.head.sha }}
           path: build/browser-smoke/
           if-no-files-found: error
+  portable_windows:
+    needs: [native, browser]
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: sri-native-windows-latest-${{ github.event.pull_request.head.sha }}
+          path: incoming
+      - name: Package pinned runtime and test clean Windows extraction
+        run: python tools/s3_resident_package.py --native incoming/sri-native --evidence incoming/detection-lab --comparative incoming/comparative-lab --output build/delivery
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-windows-evaluator-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/delivery/SDR8266-S3-Resident-002-Windows-*.zip
+            build/delivery/WINDOWS-DELIVERY-RECEIPT.json
+            build/delivery/windows-extraction-receipt.*
+          if-no-files-found: error
+          retention-days: 30
