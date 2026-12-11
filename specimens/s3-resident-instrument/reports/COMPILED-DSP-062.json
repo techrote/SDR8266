@@ -1,0 +1,3961 @@
+{
+  "schema": "sri-compiled-dsp-inspection/1",
+  "classification": "TARGET_BUILD_AND_COMPILED_INSPECTION_ONLY",
+  "source_commit": "062123a97105ba2ab1595f95bd68c6a6e115a0b9",
+  "source_tree": "3ef5ab0e647795ab92b6659d0c4d61e219a48ff7",
+  "workflow_run": 48709853096,
+  "workflow_overall": "PASS",
+  "target_jobs": "PASS",
+  "receiver_jobs": "PASS",
+  "target_configurations": 16,
+  "declared_files_rehashed": 415,
+  "source_files_rehashed_against_commit": 141,
+  "target_execution": false,
+  "target_timing": "NOT_MEASURED",
+  "heap_peak": "NOT_MEASURED",
+  "archives": [
+    {
+      "id": 16486265340,
+      "name": "baseline",
+      "sha256": "51cfb7c6348d03161e0161c1fa56d6dc04b13cb029b8cccab38e3ae92e025776"
+    },
+    {
+      "id": 16485502035,
+      "name": "memory",
+      "sha256": "af9eff15c8e3b0c03ed5bb7dc10f17558497bb1ba4f7fdc3fbbe8904c3fe9a6b"
+    }
+  ],
+  "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+  "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "esp_dsp_commit": "a53a0756833c045311ea1d79a2badf495cdfde4c",
+  "primary_profile": "diagnostic-sram-esp-dsp-lookup-log10",
+  "primary_files": {
+    "CMakeCache.txt": {
+      "bytes": 26835,
+      "sha256": "18bc3016bdc7f50c16fa408216712a1fed4c83cbe2716bf6339a208266147a5c"
+    },
+    "bootloader/bootloader.bin": {
+      "bytes": 20848,
+      "sha256": "23f1a079556fd675712128ce364cc5252d25bac7d48197af99936edcffc92f67"
+    },
+    "compile_commands.json": {
+      "bytes": 3066664,
+      "sha256": "3b521bb144b812df73aa27f584e0fd206af7997571f91cf578fcb4d205a3e897"
+    },
+    "compiler-version.txt": {
+      "bytes": 263,
+      "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+    },
+    "defined-symbols.txt": {
+      "bytes": 132988,
+      "sha256": "2396bd63bd338d98ea230b1c2878bd05985fcedf83dd21c7067c30011bf4ca66"
+    },
+    "flasher_args.json": {
+      "bytes": 935,
+      "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+    },
+    "notices/ESP-DSP/LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "notices/ESP-IDF/LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "partition_table/partition-table.bin": {
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "project_description.json": {
+      "bytes": 115939,
+      "sha256": "3752eb10ff7ce02e662ada54ab2771f26c83931606eb92754e18ff612ad606bd"
+    },
+    "s3_resident_instrument.bin": {
+      "bytes": 289648,
+      "sha256": "ba7f73b433674e87613bd4fb210452dfd0ee9e3f25001957e6d0fa71cf152d81"
+    },
+    "s3_resident_instrument.elf": {
+      "bytes": 4315220,
+      "sha256": "b7153da9d855002653c5cc9b27eb2f95deff1f4844f76cd3cc9d41487a484292"
+    },
+    "s3_resident_instrument.map": {
+      "bytes": 2840834,
+      "sha256": "7e40f26935023a10b78328402d6a90bab59b66fd63d8fdacf4995750d76550ba"
+    },
+    "sdkconfig": {
+      "bytes": 47520,
+      "sha256": "a4c90e78e77e5b1a8726527d02bcda3ec110c6e9bba21a6f31f22ebacf7cf895"
+    },
+    "sections.txt": {
+      "bytes": 3709,
+      "sha256": "7141d7e2573f85079cc942c033497254d7ddd28eda5d31f7a0dde260091bff38"
+    },
+    "size.txt": {
+      "bytes": 4350,
+      "sha256": "1f5f3e433d98c4b7e5f3c5409c21c84e96ea0c52b69ea193db8888edf93b3c7b"
+    },
+    "sri_dsp.c.disassembly.txt": {
+      "bytes": 137139,
+      "sha256": "39375fb4db096a44bb742f5222bd6bd4e19c4a4510806aafad42cf7230f9e647"
+    },
+    "sri_dsp_benchmark.c.disassembly.txt": {
+      "bytes": 193935,
+      "sha256": "f022b5efde16c7afe4c0d1ab53dad4a12a25883c7bc50495ab96727e06197d05"
+    },
+    "sri_dsp_esp.c.disassembly.txt": {
+      "bytes": 5227,
+      "sha256": "7ecb74843b5806215a25802089bdda793996aa3c15f8d7afafedd7a141f0e3cb"
+    },
+    "sri_graph.c.disassembly.txt": {
+      "bytes": 229671,
+      "sha256": "003fef30ef15fd6f1a441b3074365a96a465d189c8c347c162b5161ccad9247f"
+    },
+    "sri_measurements.c.disassembly.txt": {
+      "bytes": 31646,
+      "sha256": "b948016a7ef00b847b9b27c7fff6b78a18a491e79c6c087325573b5e524574ed"
+    },
+    "sri_multistage.c.disassembly.txt": {
+      "bytes": 57374,
+      "sha256": "e0716de01884808537831dc4e7c7ce0510607f6eef8cf22888b974982d8563b6"
+    },
+    "sri_signal_fast.c.disassembly.txt": {
+      "bytes": 29121,
+      "sha256": "682c5afebb9306f41bf2151bc7f8c0dccecb0e656766aa8bbacf3300ae3edf8b"
+    },
+    "sri_source_benchmark.c.disassembly.txt": {
+      "bytes": 19887,
+      "sha256": "89230d391cab8be941b899071bb17bc9e2b92d02640874092d604fce84c62c66"
+    },
+    "toolchain/cflags": {
+      "bytes": 71,
+      "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+    },
+    "toolchain/cxxflags": {
+      "bytes": 81,
+      "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+    },
+    "compiled-types.json": {
+      "bytes": 3409,
+      "sha256": "8888dd8171ac0be0f348dbccffbf7e7e06e31907271882fec3ef59fa586b1246"
+    },
+    "task-resources.json": {
+      "bytes": 5463,
+      "sha256": "af568c03c5c88b08f5f67ceb5abc7569334b2cb1ad72c15654244b9692253aed"
+    }
+  },
+  "functions": {
+    "sri_power_code": {
+      "linked_symbol": {
+        "address": "42010d40",
+        "bytes": 133,
+        "kind": "FUNC",
+        "binding": "GLOBAL",
+        "section_index": "12"
+      },
+      "object_source": "sri_dsp.c",
+      "object_disassembly_sha256": "39375fb4db096a44bb742f5222bd6bd4e19c4a4510806aafad42cf7230f9e647",
+      "object_individual_entry_frame_bytes": 48,
+      "object_external_call_relocations": [
+        {
+          "offset": "30",
+          "symbol": "log10f"
+        },
+        {
+          "offset": "76",
+          "symbol": "floorf"
+        }
+      ]
+    },
+    "sri_power_code_threshold": {
+      "linked_symbol": {
+        "address": "42010dc8",
+        "bytes": 68,
+        "kind": "FUNC",
+        "binding": "GLOBAL",
+        "section_index": "12"
+      },
+      "object_source": "sri_dsp.c",
+      "object_disassembly_sha256": "39375fb4db096a44bb742f5222bd6bd4e19c4a4510806aafad42cf7230f9e647",
+      "object_individual_entry_frame_bytes": 48,
+      "object_external_call_relocations": []
+    },
+    "sri_band_measure": {
+      "linked_symbol": {
+        "address": "42012db0",
+        "bytes": 1062,
+        "kind": "FUNC",
+        "binding": "GLOBAL",
+        "section_index": "12"
+      },
+      "object_source": "sri_measurements.c",
+      "object_disassembly_sha256": "b948016a7ef00b847b9b27c7fff6b78a18a491e79c6c087325573b5e524574ed",
+      "object_individual_entry_frame_bytes": 144,
+      "object_external_call_relocations": [
+        {
+          "offset": "c",
+          "symbol": "memset"
+        },
+        {
+          "offset": "27",
+          "symbol": "sri_fft_valid_size"
+        },
+        {
+          "offset": "a6",
+          "symbol": "memset"
+        },
+        {
+          "offset": "c2",
+          "symbol": "__divsf3"
+        },
+        {
+          "offset": "226",
+          "symbol": "memcpy"
+        },
+        {
+          "offset": "255",
+          "symbol": "__divsf3"
+        },
+        {
+          "offset": "3aa",
+          "symbol": "__divsf3"
+        },
+        {
+          "offset": "3b0",
+          "symbol": "sqrtf"
+        }
+      ]
+    },
+    "sri_band_region_hz": {
+      "linked_symbol": {
+        "address": "42012c28",
+        "bytes": 390,
+        "kind": "FUNC",
+        "binding": "GLOBAL",
+        "section_index": "12"
+      },
+      "object_source": "sri_measurements.c",
+      "object_disassembly_sha256": "b948016a7ef00b847b9b27c7fff6b78a18a491e79c6c087325573b5e524574ed",
+      "object_individual_entry_frame_bytes": 64,
+      "object_external_call_relocations": [
+        {
+          "offset": "17",
+          "symbol": "sri_fft_valid_size"
+        },
+        {
+          "offset": "60",
+          "symbol": "__extendsfdf2"
+        },
+        {
+          "offset": "70",
+          "symbol": "__floatunsidf"
+        },
+        {
+          "offset": "88",
+          "symbol": "__muldf3"
+        },
+        {
+          "offset": "9b",
+          "symbol": "__ltdf2"
+        },
+        {
+          "offset": "aa",
+          "symbol": "__extendsfdf2"
+        },
+        {
+          "offset": "bb",
+          "symbol": "__gtdf2"
+        },
+        {
+          "offset": "ca",
+          "symbol": "__floatunsidf"
+        },
+        {
+          "offset": "da",
+          "symbol": "__muldf3"
+        },
+        {
+          "offset": "ee",
+          "symbol": "__muldf3"
+        },
+        {
+          "offset": "f8",
+          "symbol": "__divdf3"
+        },
+        {
+          "offset": "102",
+          "symbol": "__adddf3"
+        },
+        {
+          "offset": "108",
+          "symbol": "ceil"
+        },
+        {
+          "offset": "116",
+          "symbol": "__ltdf2"
+        },
+        {
+          "offset": "128",
+          "symbol": "__muldf3"
+        },
+        {
+          "offset": "134",
+          "symbol": "__divdf3"
+        },
+        {
+          "offset": "13e",
+          "symbol": "__adddf3"
+        },
+        {
+          "offset": "144",
+          "symbol": "ceil"
+        },
+        {
+          "offset": "156",
+          "symbol": "__ltdf2"
+        },
+        {
+          "offset": "167",
+          "symbol": "__gedf2"
+        },
+        {
+          "offset": "174",
+          "symbol": "__fixunsdfsi"
+        },
+        {
+          "offset": "186",
+          "symbol": "__subdf3"
+        },
+        {
+          "offset": "18c",
+          "symbol": "__fixunsdfsi"
+        }
+      ]
+    },
+    "spectrum_sink": {
+      "linked_symbol": {
+        "address": "42009840",
+        "bytes": 402,
+        "kind": "FUNC",
+        "binding": "LOCAL",
+        "section_index": "12"
+      },
+      "object_source": "sri_graph.c",
+      "object_disassembly_sha256": "003fef30ef15fd6f1a441b3074365a96a465d189c8c347c162b5161ccad9247f",
+      "object_individual_entry_frame_bytes": 160,
+      "object_external_call_relocations": [
+        {
+          "offset": "4a",
+          "symbol": "sri_observer_spectrum"
+        },
+        {
+          "offset": "93",
+          "symbol": "__udivdi3"
+        },
+        {
+          "offset": "160",
+          "symbol": "sri_band_measure"
+        },
+        {
+          "offset": "176",
+          "symbol": ".text.header"
+        },
+        {
+          "offset": "194",
+          "symbol": ".text.emit"
+        }
+      ]
+    },
+    "sri_channel_feed": {
+      "linked_symbol": {
+        "address": "4201183c",
+        "bytes": 2125,
+        "kind": "FUNC",
+        "binding": "GLOBAL",
+        "section_index": "12"
+      },
+      "object_source": "sri_dsp.c",
+      "object_disassembly_sha256": "39375fb4db096a44bb742f5222bd6bd4e19c4a4510806aafad42cf7230f9e647",
+      "object_individual_entry_frame_bytes": 160,
+      "object_external_call_relocations": [
+        {
+          "offset": "1c",
+          "symbol": ".text.feed_valid"
+        },
+        {
+          "offset": "f4",
+          "symbol": "memcpy"
+        },
+        {
+          "offset": "113",
+          "symbol": "__floatunsidf"
+        },
+        {
+          "offset": "11f",
+          "symbol": "__muldf3"
+        },
+        {
+          "offset": "12b",
+          "symbol": "__muldf3"
+        },
+        {
+          "offset": "137",
+          "symbol": "cos"
+        },
+        {
+          "offset": "13d",
+          "symbol": "__truncdfsf2"
+        },
+        {
+          "offset": "14a",
+          "symbol": "sin"
+        },
+        {
+          "offset": "150",
+          "symbol": "__truncdfsf2"
+        },
+        {
+          "offset": "20c",
+          "symbol": "lroundf"
+        },
+        {
+          "offset": "223",
+          "symbol": "lroundf"
+        },
+        {
+          "offset": "34c",
+          "symbol": "__floatunsidf"
+        },
+        {
+          "offset": "358",
+          "symbol": "__muldf3"
+        },
+        {
+          "offset": "364",
+          "symbol": "__muldf3"
+        },
+        {
+          "offset": "36f",
+          "symbol": "cos"
+        },
+        {
+          "offset": "375",
+          "symbol": "__truncdfsf2"
+        },
+        {
+          "offset": "382",
+          "symbol": "sin"
+        },
+        {
+          "offset": "388",
+          "symbol": "__truncdfsf2"
+        },
+        {
+          "offset": "3ce",
+          "symbol": "memset"
+        },
+        {
+          "offset": "792",
+          "symbol": "sqrtf"
+        },
+        {
+          "offset": "7d3",
+          "symbol": "atan2f"
+        }
+      ]
+    },
+    "pass_first": {
+      "linked_symbol": {
+        "address": "42012164",
+        "bytes": 1386,
+        "kind": "FUNC",
+        "binding": "LOCAL",
+        "section_index": "12"
+      },
+      "object_source": "sri_multistage.c",
+      "object_disassembly_sha256": "e0716de01884808537831dc4e7c7ce0510607f6eef8cf22888b974982d8563b6",
+      "object_individual_entry_frame_bytes": 160,
+      "object_external_call_relocations": [
+        {
+          "offset": "6b",
+          "symbol": "lroundf"
+        },
+        {
+          "offset": "86",
+          "symbol": "lroundf"
+        },
+        {
+          "offset": "44e",
+          "symbol": "memcpy"
+        },
+        {
+          "offset": "49e",
+          "symbol": "sqrtf"
+        },
+        {
+          "offset": "4df",
+          "symbol": "atan2f"
+        }
+      ]
+    },
+    "sri_signal_fast_generate": {
+      "linked_symbol": {
+        "address": "4200c87c",
+        "bytes": 412,
+        "kind": "FUNC",
+        "binding": "GLOBAL",
+        "section_index": "12"
+      },
+      "object_source": "sri_signal_fast.c",
+      "object_disassembly_sha256": "682c5afebb9306f41bf2151bc7f8c0dccecb0e656766aa8bbacf3300ae3edf8b",
+      "object_individual_entry_frame_bytes": 64,
+      "object_external_call_relocations": [
+        {
+          "offset": "83",
+          "symbol": "__umoddi3"
+        }
+      ]
+    },
+    "sri_fft_esp": {
+      "linked_symbol": {
+        "address": "4200e390",
+        "bytes": 63,
+        "kind": "FUNC",
+        "binding": "GLOBAL",
+        "section_index": "12"
+      },
+      "object_source": "sri_dsp_esp.c",
+      "object_disassembly_sha256": "7ecb74843b5806215a25802089bdda793996aa3c15f8d7afafedd7a141f0e3cb",
+      "object_individual_entry_frame_bytes": 32,
+      "object_external_call_relocations": [
+        {
+          "offset": "14",
+          "symbol": "sri_fft_valid_size"
+        },
+        {
+          "offset": "2e",
+          "symbol": "dsps_fft2r_fc32_aes3_"
+        },
+        {
+          "offset": "3a",
+          "symbol": "dsps_bit_rev2r_fc32"
+        }
+      ]
+    },
+    "sri_spectrum_feed": {
+      "linked_symbol": {
+        "address": "42010e0c",
+        "bytes": 1432,
+        "kind": "FUNC",
+        "binding": "GLOBAL",
+        "section_index": "12"
+      },
+      "object_source": "sri_dsp.c",
+      "object_disassembly_sha256": "39375fb4db096a44bb742f5222bd6bd4e19c4a4510806aafad42cf7230f9e647",
+      "object_individual_entry_frame_bytes": 176,
+      "object_external_call_relocations": [
+        {
+          "offset": "1e",
+          "symbol": ".text.feed_valid"
+        },
+        {
+          "offset": "d2",
+          "symbol": "memcpy"
+        },
+        {
+          "offset": "1fa",
+          "symbol": "sri_fft_portable_inplace"
+        },
+        {
+          "offset": "223",
+          "symbol": "memset"
+        },
+        {
+          "offset": "22f",
+          "symbol": "__divsf3"
+        },
+        {
+          "offset": "2b3",
+          "symbol": "memset"
+        },
+        {
+          "offset": "2c0",
+          "symbol": "memcpy"
+        },
+        {
+          "offset": "317",
+          "symbol": "__umoddi3"
+        },
+        {
+          "offset": "32e",
+          "symbol": "__udivdi3"
+        },
+        {
+          "offset": "36a",
+          "symbol": "__udivdi3"
+        },
+        {
+          "offset": "3a7",
+          "symbol": "__udivdi3"
+        },
+        {
+          "offset": "46e",
+          "symbol": "__divsf3"
+        },
+        {
+          "offset": "4e3",
+          "symbol": "sri_power_code"
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "source_commit": "8216a5c1d771fc68346f3503a2026cbde978558a",
+    "elf_sha256": "07b9845a7ea27508efba532923e0c5ee97520b353a97b4f256b950fde7e7acb8",
+    "functions": {
+      "sri_power_code": {
+        "linked_symbol": {
+          "address": "42010d40",
+          "bytes": 133,
+          "kind": "FUNC",
+          "binding": "GLOBAL",
+          "section_index": "12"
+        },
+        "object_source": "sri_dsp.c",
+        "object_disassembly_sha256": "1cee5483df03338d37722aaee017cf91b7b283135a47422f9671f7202b374f1e",
+        "object_individual_entry_frame_bytes": 48,
+        "object_external_call_relocations": [
+          {
+            "offset": "30",
+            "symbol": "log10f"
+          },
+          {
+            "offset": "76",
+            "symbol": "floorf"
+          }
+        ]
+      },
+      "sri_power_code_threshold": {
+        "linked_symbol": {
+          "address": "42010dc8",
+          "bytes": 84,
+          "kind": "FUNC",
+          "binding": "GLOBAL",
+          "section_index": "12"
+        },
+        "object_source": "sri_dsp.c",
+        "object_disassembly_sha256": "1cee5483df03338d37722aaee017cf91b7b283135a47422f9671f7202b374f1e",
+        "object_individual_entry_frame_bytes": 64,
+        "object_external_call_relocations": [
+          {
+            "offset": "1c",
+            "symbol": "memcpy"
+          }
+        ]
+      },
+      "sri_band_measure": {
+        "linked_symbol": {
+          "address": "42012ddc",
+          "bytes": 1062,
+          "kind": "FUNC",
+          "binding": "GLOBAL",
+          "section_index": "12"
+        },
+        "object_source": "sri_measurements.c",
+        "object_disassembly_sha256": "b948016a7ef00b847b9b27c7fff6b78a18a491e79c6c087325573b5e524574ed",
+        "object_individual_entry_frame_bytes": 144,
+        "object_external_call_relocations": [
+          {
+            "offset": "c",
+            "symbol": "memset"
+          },
+          {
+            "offset": "27",
+            "symbol": "sri_fft_valid_size"
+          },
+          {
+            "offset": "a6",
+            "symbol": "memset"
+          },
+          {
+            "offset": "c2",
+            "symbol": "__divsf3"
+          },
+          {
+            "offset": "226",
+            "symbol": "memcpy"
+          },
+          {
+            "offset": "255",
+            "symbol": "__divsf3"
+          },
+          {
+            "offset": "3aa",
+            "symbol": "__divsf3"
+          },
+          {
+            "offset": "3b0",
+            "symbol": "sqrtf"
+          }
+        ]
+      },
+      "sri_band_region_hz": {
+        "linked_symbol": {
+          "address": "42012c54",
+          "bytes": 390,
+          "kind": "FUNC",
+          "binding": "GLOBAL",
+          "section_index": "12"
+        },
+        "object_source": "sri_measurements.c",
+        "object_disassembly_sha256": "b948016a7ef00b847b9b27c7fff6b78a18a491e79c6c087325573b5e524574ed",
+        "object_individual_entry_frame_bytes": 64,
+        "object_external_call_relocations": [
+          {
+            "offset": "17",
+            "symbol": "sri_fft_valid_size"
+          },
+          {
+            "offset": "60",
+            "symbol": "__extendsfdf2"
+          },
+          {
+            "offset": "70",
+            "symbol": "__floatunsidf"
+          },
+          {
+            "offset": "88",
+            "symbol": "__muldf3"
+          },
+          {
+            "offset": "9b",
+            "symbol": "__ltdf2"
+          },
+          {
+            "offset": "aa",
+            "symbol": "__extendsfdf2"
+          },
+          {
+            "offset": "bb",
+            "symbol": "__gtdf2"
+          },
+          {
+            "offset": "ca",
+            "symbol": "__floatunsidf"
+          },
+          {
+            "offset": "da",
+            "symbol": "__muldf3"
+          },
+          {
+            "offset": "ee",
+            "symbol": "__muldf3"
+          },
+          {
+            "offset": "f8",
+            "symbol": "__divdf3"
+          },
+          {
+            "offset": "102",
+            "symbol": "__adddf3"
+          },
+          {
+            "offset": "108",
+            "symbol": "ceil"
+          },
+          {
+            "offset": "116",
+            "symbol": "__ltdf2"
+          },
+          {
+            "offset": "128",
+            "symbol": "__muldf3"
+          },
+          {
+            "offset": "134",
+            "symbol": "__divdf3"
+          },
+          {
+            "offset": "13e",
+            "symbol": "__adddf3"
+          },
+          {
+            "offset": "144",
+            "symbol": "ceil"
+          },
+          {
+            "offset": "156",
+            "symbol": "__ltdf2"
+          },
+          {
+            "offset": "167",
+            "symbol": "__gedf2"
+          },
+          {
+            "offset": "174",
+            "symbol": "__fixunsdfsi"
+          },
+          {
+            "offset": "186",
+            "symbol": "__subdf3"
+          },
+          {
+            "offset": "18c",
+            "symbol": "__fixunsdfsi"
+          }
+        ]
+      },
+      "spectrum_sink": {
+        "linked_symbol": {
+          "address": "42009840",
+          "bytes": 402,
+          "kind": "FUNC",
+          "binding": "LOCAL",
+          "section_index": "12"
+        },
+        "object_source": "sri_graph.c",
+        "object_disassembly_sha256": "003fef30ef15fd6f1a441b3074365a96a465d189c8c347c162b5161ccad9247f",
+        "object_individual_entry_frame_bytes": 160,
+        "object_external_call_relocations": [
+          {
+            "offset": "4a",
+            "symbol": "sri_observer_spectrum"
+          },
+          {
+            "offset": "93",
+            "symbol": "__udivdi3"
+          },
+          {
+            "offset": "160",
+            "symbol": "sri_band_measure"
+          },
+          {
+            "offset": "176",
+            "symbol": ".text.header"
+          },
+          {
+            "offset": "194",
+            "symbol": ".text.emit"
+          }
+        ]
+      },
+      "sri_channel_feed": {
+        "linked_symbol": {
+          "address": "42011868",
+          "bytes": 2125,
+          "kind": "FUNC",
+          "binding": "GLOBAL",
+          "section_index": "12"
+        },
+        "object_source": "sri_dsp.c",
+        "object_disassembly_sha256": "1cee5483df03338d37722aaee017cf91b7b283135a47422f9671f7202b374f1e",
+        "object_individual_entry_frame_bytes": 160,
+        "object_external_call_relocations": [
+          {
+            "offset": "1c",
+            "symbol": ".text.feed_valid"
+          },
+          {
+            "offset": "f4",
+            "symbol": "memcpy"
+          },
+          {
+            "offset": "113",
+            "symbol": "__floatunsidf"
+          },
+          {
+            "offset": "11f",
+            "symbol": "__muldf3"
+          },
+          {
+            "offset": "12b",
+            "symbol": "__muldf3"
+          },
+          {
+            "offset": "137",
+            "symbol": "cos"
+          },
+          {
+            "offset": "13d",
+            "symbol": "__truncdfsf2"
+          },
+          {
+            "offset": "14a",
+            "symbol": "sin"
+          },
+          {
+            "offset": "150",
+            "symbol": "__truncdfsf2"
+          },
+          {
+            "offset": "20c",
+            "symbol": "lroundf"
+          },
+          {
+            "offset": "223",
+            "symbol": "lroundf"
+          },
+          {
+            "offset": "34c",
+            "symbol": "__floatunsidf"
+          },
+          {
+            "offset": "358",
+            "symbol": "__muldf3"
+          },
+          {
+            "offset": "364",
+            "symbol": "__muldf3"
+          },
+          {
+            "offset": "36f",
+            "symbol": "cos"
+          },
+          {
+            "offset": "375",
+            "symbol": "__truncdfsf2"
+          },
+          {
+            "offset": "382",
+            "symbol": "sin"
+          },
+          {
+            "offset": "388",
+            "symbol": "__truncdfsf2"
+          },
+          {
+            "offset": "3ce",
+            "symbol": "memset"
+          },
+          {
+            "offset": "792",
+            "symbol": "sqrtf"
+          },
+          {
+            "offset": "7d3",
+            "symbol": "atan2f"
+          }
+        ]
+      },
+      "pass_first": {
+        "linked_symbol": {
+          "address": "42012190",
+          "bytes": 1386,
+          "kind": "FUNC",
+          "binding": "LOCAL",
+          "section_index": "12"
+        },
+        "object_source": "sri_multistage.c",
+        "object_disassembly_sha256": "e0716de01884808537831dc4e7c7ce0510607f6eef8cf22888b974982d8563b6",
+        "object_individual_entry_frame_bytes": 160,
+        "object_external_call_relocations": [
+          {
+            "offset": "6b",
+            "symbol": "lroundf"
+          },
+          {
+            "offset": "86",
+            "symbol": "lroundf"
+          },
+          {
+            "offset": "44e",
+            "symbol": "memcpy"
+          },
+          {
+            "offset": "49e",
+            "symbol": "sqrtf"
+          },
+          {
+            "offset": "4df",
+            "symbol": "atan2f"
+          }
+        ]
+      },
+      "sri_signal_fast_generate": {
+        "linked_symbol": {
+          "address": "4200c87c",
+          "bytes": 412,
+          "kind": "FUNC",
+          "binding": "GLOBAL",
+          "section_index": "12"
+        },
+        "object_source": "sri_signal_fast.c",
+        "object_disassembly_sha256": "682c5afebb9306f41bf2151bc7f8c0dccecb0e656766aa8bbacf3300ae3edf8b",
+        "object_individual_entry_frame_bytes": 64,
+        "object_external_call_relocations": [
+          {
+            "offset": "83",
+            "symbol": "__umoddi3"
+          }
+        ]
+      },
+      "sri_spectrum_feed": {
+        "linked_symbol": {
+          "address": "42010e1c",
+          "bytes": 1460,
+          "kind": "FUNC",
+          "binding": "GLOBAL",
+          "section_index": "12"
+        },
+        "object_source": "sri_dsp.c",
+        "object_disassembly_sha256": "1cee5483df03338d37722aaee017cf91b7b283135a47422f9671f7202b374f1e",
+        "object_individual_entry_frame_bytes": 192,
+        "object_external_call_relocations": [
+          {
+            "offset": "1e",
+            "symbol": ".text.feed_valid"
+          },
+          {
+            "offset": "d2",
+            "symbol": "memcpy"
+          },
+          {
+            "offset": "1fa",
+            "symbol": "sri_fft_portable_inplace"
+          },
+          {
+            "offset": "223",
+            "symbol": "memset"
+          },
+          {
+            "offset": "22f",
+            "symbol": "__divsf3"
+          },
+          {
+            "offset": "2b3",
+            "symbol": "memset"
+          },
+          {
+            "offset": "2c0",
+            "symbol": "memcpy"
+          },
+          {
+            "offset": "317",
+            "symbol": "__umoddi3"
+          },
+          {
+            "offset": "32e",
+            "symbol": "__udivdi3"
+          },
+          {
+            "offset": "36a",
+            "symbol": "__udivdi3"
+          },
+          {
+            "offset": "3a7",
+            "symbol": "__udivdi3"
+          },
+          {
+            "offset": "46e",
+            "symbol": "__divsf3"
+          },
+          {
+            "offset": "4be",
+            "symbol": "memcpy"
+          },
+          {
+            "offset": "507",
+            "symbol": "sri_power_code"
+          }
+        ]
+      }
+    }
+  },
+  "verified_sources": {
+    "specimens/s3-resident-instrument/CANDIDATE-SELECTION.md": "1476c35e0fd4cdf91dab8d6551f144abed9a0f5d8bad076a1e970da3fedefcb5",
+    "specimens/s3-resident-instrument/CMakeLists.txt": "e393c68ea9682b84c21af85452841d7c33a3aa1552ac53b3805ddbf93bce8b69",
+    "specimens/s3-resident-instrument/DETECTOR-CANDIDATES.md": "b933a1808a66d772905f0efc18531ae48f471cbc48432e559eafedca4fd641a7",
+    "specimens/s3-resident-instrument/INTAKE.json": "05f8bc8cc7890ca37a266308769bd2e82dc0b972a336706aa125d7779f583308",
+    "specimens/s3-resident-instrument/README.md": "5e9dda8c813cb921f19c3755c74da8e3f1a0ae8fbefde818548a8bbafd304311",
+    "specimens/s3-resident-instrument/RECOVERY-INDEX.json": "33bba178ac11c8845f4e4d5db07e220db98ef658aad2d1ae7b24b284d28afd5a",
+    "specimens/s3-resident-instrument/WINDOWS-RUNTIME.json": "456e8bb0de621c8e2721327a50b47404f858d5fe404641a54508a01de9fbacb5",
+    "specimens/s3-resident-instrument/WORKBENCH.md": "4d2677289dd6a211a9dc5a8035cc993d767047aec9c4eba31ebf04f18be8bcb7",
+    "specimens/s3-resident-instrument/browser-test-requirements.txt": "df6e3d8f3570401694b0dccc3e4bc67a5cdc29d0e873aee953827f868df12fc0",
+    "specimens/s3-resident-instrument/common/sri_atomic.h": "512c61c96ec2f0eaa149190efcf8fdcbc37c13e8850996949944a595cb34a47f",
+    "specimens/s3-resident-instrument/common/sri_cooperative.c": "6cdf2a57dcc15f91dba5be3ba9fb15707dbc9705a587dbab9b556e9e7f9ad8ac",
+    "specimens/s3-resident-instrument/common/sri_cooperative.h": "c7a8200cc937687dbff94a80fcba005674429a84c7d7c325575f5cb0ae9686a6",
+    "specimens/s3-resident-instrument/common/sri_dsp.c": "81341291ed0183ff9896efb495dab4fa87a169839aadd2620921fe02d0f6142a",
+    "specimens/s3-resident-instrument/common/sri_dsp.h": "61da3e18a705b0f2759b4ec0165217f8665e25e3e06f7a5912c33d23dff946fc",
+    "specimens/s3-resident-instrument/common/sri_dsp_esp.c": "b99015acf8d1b8d5b220c546401fc7c9f91510c6850d4b4543876e46c3745b52",
+    "specimens/s3-resident-instrument/common/sri_fir_kernels.h": "4836bc4c515da72d2686b657c1e63c730ace93668ff080eb485c24a1036d2db4",
+    "specimens/s3-resident-instrument/common/sri_graph.c": "15c6691379e1ff6d23e5771b187e71e8899c849e515760dd5339888422ad45be",
+    "specimens/s3-resident-instrument/common/sri_graph.h": "3602c46050560e0831d8e7cc8bb131e575eadfdb5fe86c5161bc761d9f9e9933",
+    "specimens/s3-resident-instrument/common/sri_iqs.c": "ece7f5522a98ed11faf8dfe4e56f59d7fcc21c98b916ef1511cb9a46c2d94d47",
+    "specimens/s3-resident-instrument/common/sri_iqs.h": "d039046353c7495c2b327671af9fd007905b5295962557fe0778b78e66ae1bee",
+    "specimens/s3-resident-instrument/common/sri_measurements.c": "6760499d00b11c7a74eb7041347523d557492752d23c994c558746905020dfbe",
+    "specimens/s3-resident-instrument/common/sri_measurements.h": "ca55728e74250679e549cfce874fbbeadca810ebb40b14fb49f12b38b0004fdd",
+    "specimens/s3-resident-instrument/common/sri_multistage.c": "9669415dc4f344fe9d3c3f08fd7f2dec220392434bcc273ee16392cbcc75b32a",
+    "specimens/s3-resident-instrument/common/sri_multistage.h": "5dfdab064b1a83cf68aeefd940118ac4a2e61eb56d845525621d74ae378a8fee",
+    "specimens/s3-resident-instrument/common/sri_observer.c": "0b0634abd013585ab67a4ff48b675f94557ffcb4bf6bef9c2d9984a6c6f2b79d",
+    "specimens/s3-resident-instrument/common/sri_observer.h": "706abfe1572e536068dba84f110912d3b982abf881defb854696558a1ce56397",
+    "specimens/s3-resident-instrument/common/sri_pipeline.c": "96a8c8cce36fa727653a6578abc4e81b9b3304ca47962efe433255873d9d5f89",
+    "specimens/s3-resident-instrument/common/sri_pipeline.h": "9964e753a44964a1ff3bca7fe61da57689c2ea46b3d5fd50da611b54f5394d99",
+    "specimens/s3-resident-instrument/common/sri_power_thresholds.h": "966f0621d43c4778b467da40345eea59635fbfd00668921a26db25497127c16d",
+    "specimens/s3-resident-instrument/common/sri_signal.c": "f442827909053e9206245248623a2c107e2203feedb6c355fab9c872232ca711",
+    "specimens/s3-resident-instrument/common/sri_signal.h": "6ec7953b194f52ad2b0495f3c6d405293e9b49997101f493c096c9402f819fd8",
+    "specimens/s3-resident-instrument/common/sri_signal_fast.c": "ffb83f8597cb7a8d403a36504a1d3d0722c4167ab71ae232f904d98980196e56",
+    "specimens/s3-resident-instrument/common/sri_signal_fast.h": "7962683ac2d1d5de146d5ba2746aef5707a4fd22492b9326bfb18ad855675699",
+    "specimens/s3-resident-instrument/common/sri_types.h": "638112ed170be62d10917ca5f424fe1cc49933d8dd07ceab78cbe8b001c3ba32",
+    "specimens/s3-resident-instrument/common/sri_wire.c": "6afe20e905d38ad7467fed658ad0705a11df0c85d2d631418e3b652bfc7bb1cd",
+    "specimens/s3-resident-instrument/common/sri_wire.h": "3372a46453d9fc1363fab797b5008d60854951b13309562bcf12fbc491f3099a",
+    "specimens/s3-resident-instrument/filter-report-requirements.txt": "f7fea0fbf2ad6dc6458496557f36a33da9bb84d73e8f81b0793f3f2b6de31ecd",
+    "specimens/s3-resident-instrument/fixtures/archived/index.json": "f2fe5fcc73adffadb6245511b6d644d5261c87ebe4a131171a2147cb565b3e87",
+    "specimens/s3-resident-instrument/fixtures/archived/s3-hybrid-zero-drop.json": "236e2a28b4df232a7159e0bb6ccc75399ad34dfacab99ff6806d13a6f5559a51",
+    "specimens/s3-resident-instrument/fixtures/archived/s3-internal-with-gaps.json": "1166b2e973f72afff40132b90a585bb016ec1caae57ec34c18316ab2151a07ef",
+    "specimens/s3-resident-instrument/host/sri_host.c": "d3d9418f4af2242cf8b6967e06e898d7567adf26e9f5d40020e54e22a9ad6b1a",
+    "specimens/s3-resident-instrument/idf/sri_dsp_benchmark.c": "6ceae16f972a894204d2392f4bb3b03d43e8dfcc5b806f5d9c38aa8dc861ac3b",
+    "specimens/s3-resident-instrument/idf/sri_dsp_benchmark.h": "48fa06c4fef06fe9115311ebfbe0383860fc89ad72f1a10823682ef367290088",
+    "specimens/s3-resident-instrument/idf/sri_source_benchmark.c": "d2620e51cd95b96e695b0198bd295cca8254733dceb710cfbf0fac110dd84e37",
+    "specimens/s3-resident-instrument/idf/sri_source_benchmark.h": "05522e1a6404cc479f630d9e43ecfe636319fef4cc70699fac95eda5db5210bd",
+    "specimens/s3-resident-instrument/idf/sri_tasks.c": "58fa628f457bb316ba6b1e4a7ea7c011e71ca2301eab5ff7ffed9c25b8bee34f",
+    "specimens/s3-resident-instrument/idf/sri_tasks.h": "0486e3e44b20e5059c3173740519e701f39f454906b516df3d03bbda11f89574",
+    "specimens/s3-resident-instrument/labs/README.md": "f6f651e9bbb053e3ac51b2d52c249ba86e1525f12c9a4c89fa922135ec667db4",
+    "specimens/s3-resident-instrument/labs/audit_foundation.py": "ca89b2bbae3e7b0a80496acb1627410c3bb731f2b589055797eedde8737c1d3a",
+    "specimens/s3-resident-instrument/labs/audit_physical.py": "bbf4f935fd8761fe96c36296f6a6deb22f9b3a47eef56b4c1f32fbab32298175",
+    "specimens/s3-resident-instrument/labs/audit_target_memory.py": "4ba5245136dd6e22f5a6adbbb7611b52dc3b2be1b7f919960081ee74c8382d8e",
+    "specimens/s3-resident-instrument/labs/replay_archived.py": "6f3e4fc94412b33a98f7aa0fed56cb195922fd693b1610b76bd07d6c6602046a",
+    "specimens/s3-resident-instrument/labs/run_transport_lab.py": "f7b60b7508bf4f3d9d2a479419636ea172403af9d46f8a42363301f11c076891",
+    "specimens/s3-resident-instrument/labs/sri_transport_lab.c": "bb6f2ec2f92f636e89d51513cd60c07c015de196aa3b276c30666fb25a698590",
+    "specimens/s3-resident-instrument/labs/task_resources.py": "6620e8cb3fe2de0338ba743a9a1f3e7647a0d6e4f32c9e82c8cfb9cdfe4481d8",
+    "specimens/s3-resident-instrument/main/CMakeLists.txt": "16e0fbefe8e885f29d00198af2de744db724c7bb489202a622fdbe6eaf7983cf",
+    "specimens/s3-resident-instrument/main/app_main.c": "69d75a10645f08198daf34f16ea68f02595b3749b62928dd0ab080849d4a05ca",
+    "specimens/s3-resident-instrument/receipt.py": "096f0bb98ad00798d85fdfb0a98f1ca9b8ce3984cfd794c675e4dcfb506884c3",
+    "specimens/s3-resident-instrument/receiver/README.md": "49a2a39b335e247140226c58b3bdac62ed1c27fb1d4ea65bcd94fe430fdfa0bf",
+    "specimens/s3-resident-instrument/receiver/prepare_receiver.py": "66fdb0e649ce9be9f73c3743aa1fe14e5a939667c98bfb79f663e484ce587e47",
+    "specimens/s3-resident-instrument/receiver/receipt.py": "06a739ec7f575d865144773949d7b779b8bab6502d20997f5146da56d590562d",
+    "specimens/s3-resident-instrument/receiver/shims/esp_heap_caps.h": "db84e954b3c75bf46eb5969ed1dd2e0182bba99397343b0980606e85dc89ea99",
+    "specimens/s3-resident-instrument/receiver/shims/esp_psram.h": "df3caedace8a194b57c901ec53048c17dcb2d44eb1a1815ad30d5f76cf7f3118",
+    "specimens/s3-resident-instrument/receiver/shims/esp_timer.h": "77539eec139bbeab6471cbe03114aeccd295eccf06b1f083aa26c7db5c0bca71",
+    "specimens/s3-resident-instrument/receiver/shims/freertos/FreeRTOS.h": "a32cad9413e40f189380f590fe7a2c79df62a847072252703944c8c01be6beed",
+    "specimens/s3-resident-instrument/receiver/shims/freertos/task.h": "96736a43695504f3e0a4583276041e74dd5cec70edb08cc7d147562cd8ce33f2",
+    "specimens/s3-resident-instrument/receiver/sri_rx_cooperative.c": "e86d666bdd401216a49a6a9a451c6d61f090b557a5dfe858ee903e42db6ae5a6",
+    "specimens/s3-resident-instrument/receiver/sri_rx_cooperative.h": "ce4c6a3d6a75f9054f263e9edb9d15703669bd1cafc900c7d9d82f70135d824b",
+    "specimens/s3-resident-instrument/receiver/sri_rx_replay.c": "df6d98225380031a121c09e8a60e42517a2eebb4b4b806583e0736fa81d3fb0f",
+    "specimens/s3-resident-instrument/receiver/sri_rx_replay.h": "6f97d20db431f542ebf76d3c0c45520f7b639fc205b209b66265158ae3be1dc9",
+    "specimens/s3-resident-instrument/receiver/test_metadata.py": "2f2a0cfb35b875cd86422ee856cbccd106085b36ff49b7b80c1f4eebbf083589",
+    "specimens/s3-resident-instrument/receiver/test_replay.c": "f33a0e8e7bb02295d4bf36ddd322dbc1727e2b57c741a6288df13e52165835e1",
+    "specimens/s3-resident-instrument/reports/COMPILED-DSP-8216.json": "a8cc4806f03c1b3239fb38e3014d03f58b0b51f7f2449675c8548e47427031b4",
+    "specimens/s3-resident-instrument/reports/COMPILED-DSP-8216.md": "dbb533eac99c2bb5c5e6b5c25697f3c52eea66031f8a18aaf708165092572f05",
+    "specimens/s3-resident-instrument/reports/COMPILED-DSP-A04.json": "07c066c048661b099cc61f0285ada21286d35a961e2d9591f894b849e808665c",
+    "specimens/s3-resident-instrument/reports/COMPILED-DSP-A04.md": "cc5b7b8838ecf31073139a38369ee7e7ab64e2a744dd2adf2c725ff527fac5d5",
+    "specimens/s3-resident-instrument/reports/COMPILED-DSP-F34.json": "f01f655f3486623961f9e0be1890f0b0467f4a7b4708782495380971ff63a13f",
+    "specimens/s3-resident-instrument/reports/COMPILED-DSP-F34.md": "b832b9cac480a04a628c17f753316089a255db0e053028978116d02fb4011d62",
+    "specimens/s3-resident-instrument/reports/COMPILED-DSP-F926.md": "75a393c26129c24fc05d7f47b9cb87638c179d177c5ce02d6af7f770d64a4421",
+    "specimens/s3-resident-instrument/reports/COMPILED-TYPES-F926.json": "9a34e498aef2e28539802d7c004b616978277c45c7faca499725f32a1644a9f4",
+    "specimens/s3-resident-instrument/reports/DSP-DESIGN.md": "2836f17dabad8ac1cc12a368dad4194045e7b532425426ea8febf6ffa6b731e4",
+    "specimens/s3-resident-instrument/reports/acquisition/FOUNDATION-AUDIT.md": "a341f1b6f99e077da5b99f563c2d088548f9201fc08f1a08ae670c43569e53b7",
+    "specimens/s3-resident-instrument/reports/acquisition/FREERTOS-SOURCE-AUDIT.md": "5a034b6efa2f6bdefb49eb87d65e28e147c5213e73ad60ac946b43a8cc0143bc",
+    "specimens/s3-resident-instrument/reports/acquisition/HOST-THREAD-BUDGET-CORRECTION.md": "4a6ad17b705c6838241874f3208eb10fb2b709d8c4c9a451df0f76ab2977e70e",
+    "specimens/s3-resident-instrument/reports/acquisition/REPORT.md": "5e3c9c7740dd53d0d1ef574435ad1959fb3fd2ddc4696d99fc7484c7becf6496",
+    "specimens/s3-resident-instrument/reports/acquisition/foundation-audit.json": "2be4e8f85ecb6622fabd76253636d6bd8f8553b9ea2cb2604e063a96cc00c1f5",
+    "specimens/s3-resident-instrument/reports/acquisition/host-thread-budget-qualification.json": "6c228ed474787153739cfb591ea7c20458f11aeb85a92153a60e86c112f07f37",
+    "specimens/s3-resident-instrument/reports/acquisition/physical-audit.json": "dc0cde48363cbbd3ae783b7730c9419e5d7a7ceb1582acc4a49eed06d96c1205",
+    "specimens/s3-resident-instrument/reports/archive-replay/REPORT.md": "fd2c43d74e129d9da47d788e67f49cf542573eb83786a2520f5407e658d529a8",
+    "specimens/s3-resident-instrument/reports/archive-replay/engine-artifact.json": "7ebff291812cb2291778158b868fc55000a6b1571f2c9dbc57706e6e7942a45d",
+    "specimens/s3-resident-instrument/reports/archive-replay/manifest.json": "6df27f39f61f4e74b7d146d1b5428efd8e5091542044956eeab0c5d9a302d8bd",
+    "specimens/s3-resident-instrument/reports/archive-replay/repeatability.json": "10146d1f057e584fa2fdf923fb185ecc349507ba0f061cefecad329ce0757a18",
+    "specimens/s3-resident-instrument/reports/detector-candidates-a04-replication.json": "2f51ff9339bd133b8019b85339cf2a77e0142437ee469ebce9e5203dabac7f71",
+    "specimens/s3-resident-instrument/reports/detector-candidates-development.json": "85dc778a857068f352adccd581c96f6881765b45060c39efc6cf5813011229d3",
+    "specimens/s3-resident-instrument/reports/filter-response-f15/CROSS-PLATFORM.json": "82a5a9f7ba636c77accace55d9b11aaca1cddb81f54ffe8d99fde9bc07282d23",
+    "specimens/s3-resident-instrument/reports/filter-response-f15/README.md": "d22412f44c1754e7ae0462975d15aa026faa7774ada839d58ca8517b1ee9fb4c",
+    "specimens/s3-resident-instrument/reports/filter-response-f15/coefficients.json": "f68ae4f296990ee27b6ec2d11ea033362201a93d15c1665739da2ef7fc686447",
+    "specimens/s3-resident-instrument/reports/filter-response-f15/report.json": "73aac41c3df5b0972b40727dd9812fe52d6f24589a47b723447beb8e075cc05e",
+    "specimens/s3-resident-instrument/reports/filter-response-f15/source_identity.h": "6929ddf89a193d4a3ed42179677ff1b2be4ba46aaceee140852553c522755751",
+    "specimens/s3-resident-instrument/reports/memory/COMPILED-MEMORY-8216.md": "f3d50b6a745a15d05ac83adffff81d98937da36f95fb30888208e01f51780a8d",
+    "specimens/s3-resident-instrument/reports/memory/compiled-memory-8216.json": "18d48904ad939f82e0c989c74cbddb9e0df89292d4b4a6d71abaa8a839dc78e6",
+    "specimens/s3-resident-instrument/reports/transport/REPORT.md": "8ce413b40911746e0609c5d60f1bcf5dadff419fdc525f23ccf47d5cb4ca5469",
+    "specimens/s3-resident-instrument/reports/transport/manifest.json": "53b86e256954e9741c587df61db771072e11b70bd99b6598051c263b8dba57fb",
+    "specimens/s3-resident-instrument/sdkconfig.defaults": "a6d8c64086b18a43529baec8d709572c1826a03f472e1ea7275f20ca8be11065",
+    "specimens/s3-resident-instrument/sdkconfig.psram.defaults": "35a7e96aaece9eb7871489e8de265eaacdcb6bc9095aad7b0025d901d33ab60e",
+    "specimens/s3-resident-instrument/tests/bench_dsp.c": "0f6e224840535fa5b0917ff021510680bf00c6af140fd4d8f32b6c4b69d49295",
+    "specimens/s3-resident-instrument/tests/export_filter_coefficients.c": "cceb59685dc7533d3c15632afe5ae7c7b571ea4788d63a8c3187c139b60ec7f8",
+    "specimens/s3-resident-instrument/tests/generate_power_thresholds.py": "20de2a3debfd56fd71909d66306cfa435dbd6789420c10e0f64a1aa07194e4c2",
+    "specimens/s3-resident-instrument/tests/graph_test.c": "a9ed5b8f215e0f5d0b74aacc98736967ac0668f34f0147cda0992293c90256c0",
+    "specimens/s3-resident-instrument/tests/observer_test.c": "819e7b45299f4c10aaf827dc9fd85fda27e905e95f0573ae77051b2890414f54",
+    "specimens/s3-resident-instrument/tests/task-shims/README.md": "2269ab6abe2a1b12854da26337a60bc18c1b72bb540f5e8b10a82852137b3d8b",
+    "specimens/s3-resident-instrument/tests/task-shims/esp_heap_caps.h": "e4a58131a7e0501ac5229d8a78fbb703c7f5babdf5eb14dea01b922e58c29d64",
+    "specimens/s3-resident-instrument/tests/task-shims/esp_psram.h": "c4f78ef8e1dc8884fd86e26dbcecd5e7510c92ca33fa31e4459007830ecf7470",
+    "specimens/s3-resident-instrument/tests/task-shims/esp_timer.h": "81e21e6671752ad758a9d7c42acf0eef6b83f753de15e7e36f2ed5d1a16520f5",
+    "specimens/s3-resident-instrument/tests/task-shims/freertos/FreeRTOS.h": "05cb01146a4a422506ef162c3455b873af84da2046dcc9bf8c49633fd7603d24",
+    "specimens/s3-resident-instrument/tests/task-shims/freertos/event_groups.h": "54defe066ed84200a66ea829afa219e8c362b3f8dc19a9b2c1eaf29d5b984e9b",
+    "specimens/s3-resident-instrument/tests/task-shims/freertos/task.h": "3f5f651ae5b1cc259169114e1b3ca7d513394f45da35d46b54529f01f797f467",
+    "specimens/s3-resident-instrument/tests/task-shims/sdkconfig.h": "6c4c9ea32e5a31e544a2e864bc4bb6275ed0269536e46ff015d2c903052faf23",
+    "specimens/s3-resident-instrument/tests/task-thread-shims/README.md": "f24664215d9c7aa945b4c4e7abd6362c1365136c332933d5fc5e53314c449438",
+    "specimens/s3-resident-instrument/tests/task-thread-shims/esp_heap_caps.h": "8d7f8fc3ca08188ec656d2ded449eaab45785f35b882335358e29e943ffc8d6f",
+    "specimens/s3-resident-instrument/tests/task-thread-shims/esp_psram.h": "6b26aa6329682ad86ee5ab12101a8e9a315572e5f9a4ae94863cd963ba15605e",
+    "specimens/s3-resident-instrument/tests/task-thread-shims/esp_timer.h": "0707876e6e0e57c2cbec0f16fafc2ce67e3a0c258a5610659294be0999f3f0dd",
+    "specimens/s3-resident-instrument/tests/task-thread-shims/freertos/FreeRTOS.h": "324c5b727d9df02090ed75f1198b9b3de3919cdc981777dd60f9e2412d74c9b2",
+    "specimens/s3-resident-instrument/tests/task-thread-shims/freertos/event_groups.h": "a972d66775c85de1ee85fe0d051e84f926db5e357289a84fc7affa1ef2a5da18",
+    "specimens/s3-resident-instrument/tests/task-thread-shims/freertos/task.h": "98ccd788e45596710a602e84b3f57fc716683a91790464805edb8e1b68d981ae",
+    "specimens/s3-resident-instrument/tests/task-thread-shims/native_threads.h": "5ad664a67bc0f5e3945ce55aba7b4c671184b6b8d6873f96e2e1e5f91cbf17eb",
+    "specimens/s3-resident-instrument/tests/task-thread-shims/sdkconfig.h": "ba4773359699dad0f03e4e86ee31982ce3ad0727305dc84839f38924676b129f",
+    "specimens/s3-resident-instrument/tests/test_alias_holdout.c": "3edc803b99d4ca5f481e5fef3599ca4023a8e6181ff4611a5da1919cdcf5534d",
+    "specimens/s3-resident-instrument/tests/test_cooperative.c": "d0949ac7d6b5e8fbbef4b8e1340c05f6c1e1f1faaf05113dc4d9ccf34ba0fa4f",
+    "specimens/s3-resident-instrument/tests/test_cooperative_threads.c": "8e2aa1f01edd7b9dd938561cf5bb2fdb12deb4c415ec6c78dbc38c8206e7a385",
+    "specimens/s3-resident-instrument/tests/test_demod.c": "717bde437e49a08f31cf8afa08009a2474fcef003eb637c8f3aac5d8d971d435",
+    "specimens/s3-resident-instrument/tests/test_dsp.c": "e16ae7aeeeba1166ba3d177aa649aec998449eee470a0d90a7820d818af632d9",
+    "specimens/s3-resident-instrument/tests/test_fir_symmetry.c": "59ad57bdb67694063d7b5ab1bcfed118edb9847bd7d8e3904695f9022f93b183",
+    "specimens/s3-resident-instrument/tests/test_iqs.c": "87f1856f3d43093104dbf1d379afdd948af922b4fc1ac951dbd6d679c9b17ad3",
+    "specimens/s3-resident-instrument/tests/test_measurements.c": "d30b877a670a5b7e0cdb1b0f8230ebe6ac1fcf608518acdfc80760aab82763ff",
+    "specimens/s3-resident-instrument/tests/test_multistage.c": "565919506c6259a3fdd3f34573201b5be7175d1e27a862075f96ca83fb151b0e",
+    "specimens/s3-resident-instrument/tests/test_pipeline.c": "f2ff6e3b6f5aeb886ead804921adbcd8e23709f6bfbf3c8cba7c3de56f066c21",
+    "specimens/s3-resident-instrument/tests/test_power_compression.c": "e0139795a121632215ed97bc6857cb6c5c01d8f0bf49c4c25c835bee8f51dca5",
+    "specimens/s3-resident-instrument/tests/test_signal_fast.c": "9ebd02a8a910247985c30b700f79f9e4f2513d380c3233aee31128f9f742506a",
+    "specimens/s3-resident-instrument/tests/test_tasks_policy.c": "163527bcbddb35c9d9fbe2ab7f2589f4ebf86547d03dddb00556acdc885bf0be",
+    "specimens/s3-resident-instrument/tests/test_tasks_threads.c": "3e6e9fb701a6b23c70806382b78c6f18349a92bbc4ffe04f3dd1ab8fa4eda643"
+  },
+  "profiles": [
+    {
+      "profile": "channel-sram-esp-dsp-lookup-log10",
+      "receipt_sha256": "dca6019b34a3f1ff85bf3af5d99165534a738c3eab7436f5709c60e886fe8c34",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26796,
+          "sha256": "ed5f7aedc471b4c2be8aae459f2ae74ab91f19b5751989fa7b97bbe98b70f6af"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "a0faa31ff18a023bbde9a1c1c388acf03a3e65f5cddfb7c2baebaa07f620d58b"
+        },
+        "compile_commands.json": {
+          "bytes": 2125169,
+          "sha256": "a5c3a25477608e2215f5d257afb9f50a7de62aa50ce11a9942d1542a8a79619a"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 130473,
+          "sha256": "56434fcbf34e72524ca4b98dab3f0353347a4681d8d8a7506b9c0f1d17804909"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 102131,
+          "sha256": "fe2fc63914c938187817069dba4d34212d1607f31401c1dd4841b58b127b8feb"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 249104,
+          "sha256": "fee4d557e10abb43cace12b54808bf73e6bf36008fc91b38adcabf9b348d368b"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4138740,
+          "sha256": "7dc77080f45dd2e3ceb99d4c349cdfb0eb30dff35db5455e2d6e659b4801ef3e"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2685765,
+          "sha256": "3ff2184a795de372f015091692e259d1edcbada3b68557d52de5599e83b6ba9e"
+        },
+        "sdkconfig": {
+          "bytes": 47052,
+          "sha256": "4efa01f5d4779cda40b977521010da4eed1b9d31c771166d2ab0dd11c6576492"
+        },
+        "sections.txt": {
+          "bytes": 3706,
+          "sha256": "833b3d419f7dde59060d620136e7cddba9b65dbca4cbb151657b3d39343a9594"
+        },
+        "size.txt": {
+          "bytes": 4323,
+          "sha256": "81469e47186234e8098f8e65de4928cb55ec4f32f1b51ca0de469843e9c6eb90"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137136,
+          "sha256": "0e0e36a401774b6866bdcb18bfe8612a46e9ec2311f6429d106f301dbdb117f3"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229668,
+          "sha256": "32782336beef2648e2d20b47cda87e631eb4168a32097bc1904fb4d708ad854e"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31643,
+          "sha256": "dbe8a7cb6ce537b090bdd362d09aaa45c265c1456d48f34614ed46261c3f102a"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57371,
+          "sha256": "a0a58ec88a393d9385ed47517f8c2109e5de0f302cd1fc6c740ef37c72fb1c1d"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29118,
+          "sha256": "27d134eecd5dc4311225d727544bba2ec06a2a148d44a88f854007c0e317423d"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "d78aa572a68a3762bf45b5ca6682ee7cf16ca50368cf8ed7d4db272fbc410d05"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "f2de29beb3c8101397e6f0b9195b0c69951b006eaffbed9e8ad2da64dbae530a"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11396,
+        ".dram0.bss": 2200,
+        ".dram0.dummy": 43520,
+        ".flash.text": 134820,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 42804
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c0383c4",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": false,
+      "esp_dsp_linked": false,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 0,
+      "fft_wrapper_calls": [],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "diagnostic-sram-esp-dsp-lookup-log10",
+      "receipt_sha256": "00803878a4f61208cc4a43866809bd342482d228e82faf9d0f801f6c0718bec0",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26835,
+          "sha256": "18bc3016bdc7f50c16fa408216712a1fed4c83cbe2716bf6339a208266147a5c"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "23f1a079556fd675712128ce364cc5252d25bac7d48197af99936edcffc92f67"
+        },
+        "compile_commands.json": {
+          "bytes": 3066664,
+          "sha256": "3b521bb144b812df73aa27f584e0fd206af7997571f91cf578fcb4d205a3e897"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 132988,
+          "sha256": "2396bd63bd338d98ea230b1c2878bd05985fcedf83dd21c7067c30011bf4ca66"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 115939,
+          "sha256": "3752eb10ff7ce02e662ada54ab2771f26c83931606eb92754e18ff612ad606bd"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 289648,
+          "sha256": "ba7f73b433674e87613bd4fb210452dfd0ee9e3f25001957e6d0fa71cf152d81"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4315220,
+          "sha256": "b7153da9d855002653c5cc9b27eb2f95deff1f4844f76cd3cc9d41487a484292"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2840834,
+          "sha256": "7e40f26935023a10b78328402d6a90bab59b66fd63d8fdacf4995750d76550ba"
+        },
+        "sdkconfig": {
+          "bytes": 47520,
+          "sha256": "a4c90e78e77e5b1a8726527d02bcda3ec110c6e9bba21a6f31f22ebacf7cf895"
+        },
+        "sections.txt": {
+          "bytes": 3709,
+          "sha256": "7141d7e2573f85079cc942c033497254d7ddd28eda5d31f7a0dde260091bff38"
+        },
+        "size.txt": {
+          "bytes": 4350,
+          "sha256": "1f5f3e433d98c4b7e5f3c5409c21c84e96ea0c52b69ea193db8888edf93b3c7b"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137139,
+          "sha256": "39375fb4db096a44bb742f5222bd6bd4e19c4a4510806aafad42cf7230f9e647"
+        },
+        "sri_dsp_benchmark.c.disassembly.txt": {
+          "bytes": 193935,
+          "sha256": "f022b5efde16c7afe4c0d1ab53dad4a12a25883c7bc50495ab96727e06197d05"
+        },
+        "sri_dsp_esp.c.disassembly.txt": {
+          "bytes": 5227,
+          "sha256": "7ecb74843b5806215a25802089bdda793996aa3c15f8d7afafedd7a141f0e3cb"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229671,
+          "sha256": "003fef30ef15fd6f1a441b3074365a96a465d189c8c347c162b5161ccad9247f"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31646,
+          "sha256": "b948016a7ef00b847b9b27c7fff6b78a18a491e79c6c087325573b5e524574ed"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57374,
+          "sha256": "e0716de01884808537831dc4e7c7ce0510607f6eef8cf22888b974982d8563b6"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29121,
+          "sha256": "682c5afebb9306f41bf2151bc7f8c0dccecb0e656766aa8bbacf3300ae3edf8b"
+        },
+        "sri_source_benchmark.c.disassembly.txt": {
+          "bytes": 19887,
+          "sha256": "89230d391cab8be941b899071bb17bc9e2b92d02640874092d604fce84c62c66"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3409,
+          "sha256": "8888dd8171ac0be0f348dbccffbf7e7e06e31907271882fec3ef59fa586b1246"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "af568c03c5c88b08f5f67ceb5abc7569334b2cb1ad72c15654244b9692253aed"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11460,
+        ".dram0.bss": 2232,
+        ".dram0.dummy": 43520,
+        ".flash.text": 154360,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 63572
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c0392bc",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": true,
+      "esp_dsp_linked": true,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 1,
+      "fft_wrapper_calls": [
+        "sri_fft_valid_size",
+        "dsps_fft2r_fc32_aes3_",
+        "dsps_bit_rev2r_fc32"
+      ],
+      "standalone_threshold_symbol_retained": true,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_dsp_benchmark.c.disassembly.txt",
+        "sri_dsp_esp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt",
+        "sri_source_benchmark.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "event-sram-esp-dsp-lookup-log10",
+      "receipt_sha256": "5165c70a14bbed4a3decebbf4031b555d5d824ce6d154458ffed87921b02c90b",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26770,
+          "sha256": "982a20169e715976f022fe62367b7f6b66f0faba52683acf55eac9e6777ab5ef"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "dfab92d7eb9d5aacac87ec49a0888bfc2958f523dd509423a88e834951cc0d62"
+        },
+        "compile_commands.json": {
+          "bytes": 2121855,
+          "sha256": "bccf186d424597c58e9c8bb5a02ac36109600c1178cea79a0b9eacc346c49b41"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 130473,
+          "sha256": "56434fcbf34e72524ca4b98dab3f0353347a4681d8d8a7506b9c0f1d17804909"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 102045,
+          "sha256": "b12ed53f63556cf8859ef2abbabbd507c483f177b893bf97a82d6a6237498e19"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 249104,
+          "sha256": "4c2e14a5745cea9e9033be73105b7610b97571a384188a987944bb24f9dda547"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4138716,
+          "sha256": "79b9ed2e25f5b037538cb9d2102aaa7d5fbf4e7d3a727620b5a5db37054c84ae"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2685765,
+          "sha256": "f78f6ffeaea0622aeaefde7f146033afce5d15b071e138479025ef1a798f6872"
+        },
+        "sdkconfig": {
+          "bytes": 47052,
+          "sha256": "4efa01f5d4779cda40b977521010da4eed1b9d31c771166d2ab0dd11c6576492"
+        },
+        "sections.txt": {
+          "bytes": 3704,
+          "sha256": "476596790d371d06b1d1aa1ae392318ad5093f300b91214e4d11d78e344acd88"
+        },
+        "size.txt": {
+          "bytes": 4305,
+          "sha256": "0e6f1a8bd706059a3cf1cd390a608ff83959a53b19187ef74487be58845a32dc"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137134,
+          "sha256": "4919c23604f4e4747189ef984e5fe1dd84b885208e51a4fb491339852afc2985"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229666,
+          "sha256": "994a489729265dc80de0e34c16536c17b9b8db4dcbccfd483af95be5abe48f1d"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31641,
+          "sha256": "2690d0f3105e8160e682ebb0219c2e8bb2052d9508c304fa0316f291f13938c0"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57369,
+          "sha256": "56790a951bacc29f03ea61d764218907d97d39a236d9bf3bf039741fadb3969e"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29116,
+          "sha256": "96b32afcf8c36e7e5541bf0824562fdb66cd9d749ef3b3d08921704d08c11294"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "6ed4d10af03665659437e53e7d5acf5216cbe353168068c62764413781c6a6c6"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "5dd0479af13b8eeaecb4766db5a41a7f8bca2b0ee12422c64eddc46d80142b4f"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11396,
+        ".dram0.bss": 2200,
+        ".dram0.dummy": 43520,
+        ".flash.text": 134820,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 42804
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c0383c4",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": false,
+      "esp_dsp_linked": false,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 0,
+      "fft_wrapper_calls": [],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "hybrid-sram-esp-dsp-lookup-log10",
+      "receipt_sha256": "d7e7ff67bea85af6d97a53ad7110413aebe7be8f4b9a2f76ed9c2faad250cd67",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26783,
+          "sha256": "4770bb3c15d1c54537a9e5c5e4819cce7685dca8ff277f76eebd78cee29acafe"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "ae6c372b2408fe7a677fb3cbc8ee850a71820acd483269c2d9b163df7df43f1b"
+        },
+        "compile_commands.json": {
+          "bytes": 3045958,
+          "sha256": "18d2ec9cabadbbffc5604c5bd6e218d692a3e54a29d418448ac747a9db00fdd9"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 131925,
+          "sha256": "469ba062ddf727e86f3335b1796ca58482f22f506f5981654365d83835cc6d29"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 115572,
+          "sha256": "9c9f30121f3527912027303f5017c43358a0d920f4597487dec5536afa95a5a7"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 270208,
+          "sha256": "a093e77a0764479510730f8090a4eea1b08d76be6ba067fdb3d34932a5941026"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4204332,
+          "sha256": "704d3f491a223057af1ffda3fcd17fc7a8fe270264e6c28e1e9c52220822b873"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2751444,
+          "sha256": "e074c72cfc3ee4f24de5339e807ac4287a2d2654c7be9baae0a89d21d65d47fd"
+        },
+        "sdkconfig": {
+          "bytes": 47520,
+          "sha256": "a4c90e78e77e5b1a8726527d02bcda3ec110c6e9bba21a6f31f22ebacf7cf895"
+        },
+        "sections.txt": {
+          "bytes": 3705,
+          "sha256": "3b7300136d8d80e2f2950604adffb6976405c903f0616f556b3ef5199c775317"
+        },
+        "size.txt": {
+          "bytes": 4314,
+          "sha256": "5203da3d58035c3df943c123b18b2cac3829bf1e2e498daebd86028f8310c0c5"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137135,
+          "sha256": "afcb59f674cb74811e72cf6c7cd5b090e4171498ce8fd3e1977203403d3d2455"
+        },
+        "sri_dsp_esp.c.disassembly.txt": {
+          "bytes": 5223,
+          "sha256": "ed0d7047a6885faf04771a6acbf9f9bfed7def18b25e77f661372149bd5d9972"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229667,
+          "sha256": "a0ecf5ad47826ba73e161ee491a8afd42c1c9b1f09cd5272e0b22793e72baf88"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31642,
+          "sha256": "ab16b7791f2584ff2c11714cf245969bb55f96a46c217da18dca92a1f8ed773c"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57370,
+          "sha256": "5df1bf8cb51bbcd0bf6305d00af491c5d3e41796bc8b520c017091300e92a5a5"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29117,
+          "sha256": "687b28b0a675637f21c183d685f41f01bbaf67ae3b7a997758c200b6df7601be"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "198147e3f66a6fba12f8e2a1840f54598def7c95d04b93bbbcebd6a2d1593435"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "027313e2fda62201205cb63f207b195b2c992feb6daee78e85b3947d3a6f771b"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11444,
+        ".dram0.bss": 2224,
+        ".dram0.dummy": 43520,
+        ".flash.text": 138764,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 59748
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c038410",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": true,
+      "esp_dsp_linked": true,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 1,
+      "fft_wrapper_calls": [
+        "sri_fft_valid_size",
+        "dsps_fft2r_fc32_aes3_",
+        "dsps_bit_rev2r_fc32"
+      ],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_dsp_esp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "multichannel-sram-esp-dsp-lookup-log10",
+      "receipt_sha256": "7706bda000cb4e3dd6e97fe65bab78b9311543b3b9702572ea6566d395b5db47",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26861,
+          "sha256": "f0ff4a422092bfc16bd1f3db76a3b325783e9244c0c3909cec2932d5e4eb3535"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "42fc36b35ef48a7e33ec7522f5b68245de12c55cb590518c4174c93735fa0e13"
+        },
+        "compile_commands.json": {
+          "bytes": 2133454,
+          "sha256": "b180a3703bc1eb934afad7c49d352bb52f90d5db9560c4a7c1894e5400bdb71b"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 130473,
+          "sha256": "56434fcbf34e72524ca4b98dab3f0353347a4681d8d8a7506b9c0f1d17804909"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 102346,
+          "sha256": "0091c487cc0b50c1c0c6c96845e44fb0c27e1f9fdc9cad0c0d12521c9b073ab2"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 249104,
+          "sha256": "3fea618ddada9f950a8808b07df5985b3e287b118165de2131288507184ce729"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4138748,
+          "sha256": "e5fb5bdb893f0f598bf7de00f9ceae4911cb2433cca3467c064a3febb44718b5"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2685765,
+          "sha256": "ec192fbec3fcae43e5fafb1949a925670a1e164378b885592a6e919cb3f7413a"
+        },
+        "sdkconfig": {
+          "bytes": 47052,
+          "sha256": "4efa01f5d4779cda40b977521010da4eed1b9d31c771166d2ab0dd11c6576492"
+        },
+        "sections.txt": {
+          "bytes": 3711,
+          "sha256": "f31fffcc12f6dfb4119b75f6f442c3cb819a11fcc3e0c41e68426418e1b9ee30"
+        },
+        "size.txt": {
+          "bytes": 4368,
+          "sha256": "4123282829843d047db0ba01b6ac005c14670be0daafe91ab415ba0cea34d8f6"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137141,
+          "sha256": "f0fec7348a78619c47c9e6c78439cc115b42c3d1daf79d5677184345d60f0f79"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229673,
+          "sha256": "779161a1f7dae7f439ba32741efb4fc1ebfe1dd9ae65d226f85a777721034f8a"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31648,
+          "sha256": "e8030b84bf945074061eb609b921cd59abebfb576b535adbf20656158b5a6e9c"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57376,
+          "sha256": "8f4284210f7f34b986b81c25385bc6775bc010f9ef3cfd6de5a811ed430e4354"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29123,
+          "sha256": "b3fd771130af7f29a29419c63cf63184d9c8874d94f119e518be02413345d528"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "238056b712a1c53a8f7f52d80389f1d0b3f147df5804adc9f5fdeca0f6f36800"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "13770514656d4a2a186b9b60d4c340a423ecfd548cf5ff264fdafbf01c31a70b"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11396,
+        ".dram0.bss": 2200,
+        ".dram0.dummy": 43520,
+        ".flash.text": 134820,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 42804
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c0383c4",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": false,
+      "esp_dsp_linked": false,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 0,
+      "fft_wrapper_calls": [],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "raw-reference-sram-esp-dsp-lookup-log10",
+      "receipt_sha256": "ff32b9d6ead52721187fdfb98f675f0e3b3b3cc9afc9ed4598dd3958f198a21e",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26874,
+          "sha256": "986aea2e41b7a6439bf72269873e782fd0875cfaeda2d72bca2dea8c4edd1661"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "04568919ca67ad9caddd3e94462913ad7899bb9691d92c7a9d1ac30432b013c5"
+        },
+        "compile_commands.json": {
+          "bytes": 2135111,
+          "sha256": "98b19c2a8dd4a3a07a0908f48e9e42926f4e115ce7daaf759375c87a22a6287b"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 130473,
+          "sha256": "56434fcbf34e72524ca4b98dab3f0353347a4681d8d8a7506b9c0f1d17804909"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 102389,
+          "sha256": "b5587a4bc58a0a924c9c2a7227fb16c6554a2d79907294413770e9e184752000"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 249104,
+          "sha256": "352b344268e21b9a0fd16f43cd29e61f04965eb437f5728a2e03958d31e77f97"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4138724,
+          "sha256": "c007882215ac45898b5a2e44648781475fc3b1586d5ac61142436b49864dd87a"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2685765,
+          "sha256": "c85bc864ba4039d83569ecfaec12fc8e1927c622ac45b2c68def4538ffe60df3"
+        },
+        "sdkconfig": {
+          "bytes": 47052,
+          "sha256": "4efa01f5d4779cda40b977521010da4eed1b9d31c771166d2ab0dd11c6576492"
+        },
+        "sections.txt": {
+          "bytes": 3712,
+          "sha256": "537158e1d30a900599930a09efa6f7877349ddb246cb0c22c9e4af230aaf1911"
+        },
+        "size.txt": {
+          "bytes": 4377,
+          "sha256": "3bace9f3c4c7b5fecfaecf06e674e721f8b1be2d968a0c0b6438d07c25c01060"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137142,
+          "sha256": "e85d69bdf7f53b3c3a8d0a35933cb4cea80ae6b83cec96c5c78339c97aecd6bf"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229674,
+          "sha256": "fbb825d29779a5f795e29b585fb8efeded4242614d045eadb2b2a486c765260b"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31649,
+          "sha256": "819d8e66c1a4b08893828e274f34f80ee23adfd236e76014b078fb135871d4fd"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57377,
+          "sha256": "6c2864b2a2266081bfac5931493466a7b1f8cc9a832e03a013749ec0b6dd528c"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29124,
+          "sha256": "aa37a16137ce6fdf813108db4a491202588fe50f17df28ccd0d9d4c08c4b8d86"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "ee637e90d152e20707ace3e30ee2605c60c48bacdb43102bed42707dfdb9d22f"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "ecacd4c67dfc2865835865e41d26389c29c09b28004bd57846f28a473eff5e64"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11396,
+        ".dram0.bss": 2200,
+        ".dram0.dummy": 43520,
+        ".flash.text": 134820,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 42804
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c0383c4",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": false,
+      "esp_dsp_linked": false,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 0,
+      "fft_wrapper_calls": [],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "spectral-fast-sram-esp-dsp-lookup-log10",
+      "receipt_sha256": "782a90801039547cd84570dcd37860eab97d4c36489b974f9bee8b52f8864e09",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26874,
+          "sha256": "ddf12a90c7ef7118eea51e95467a273de61e5a5eaad72fd13db49f2fe8ad40af"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "78a057bd96cbdf507c1f38d59b78b92d972f1a6756e525f5cdc96a069a9354ce"
+        },
+        "compile_commands.json": {
+          "bytes": 3061239,
+          "sha256": "801b4b25262da3a3b2cae4708325d46a8a6bf52294cfa114ba837b4e05f128a1"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 131925,
+          "sha256": "469ba062ddf727e86f3335b1796ca58482f22f506f5981654365d83835cc6d29"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 115880,
+          "sha256": "87d50be27cf26c34f61d8b10bc7591473a9499dc64a0b15b7bf90b337eb22f0c"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 270208,
+          "sha256": "2e10bae8bb95be0324032c57181c026fb7f0fa5a8c85f1beaec8aea7333f18a9"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4204340,
+          "sha256": "888ba2c8b09e89d210da31456358590e64ad4ae9de5207f3fc38f8e477f282e2"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2751444,
+          "sha256": "43c1a2d61975b120cd2e4cc0e416c4c11a5f6acbe1ee245905909cc3836ab55d"
+        },
+        "sdkconfig": {
+          "bytes": 47520,
+          "sha256": "a4c90e78e77e5b1a8726527d02bcda3ec110c6e9bba21a6f31f22ebacf7cf895"
+        },
+        "sections.txt": {
+          "bytes": 3712,
+          "sha256": "9194e44cf336582d311c6b9692e3d3aaa48f89c57e810b1ea68a1405e03f4b38"
+        },
+        "size.txt": {
+          "bytes": 4377,
+          "sha256": "8c62efc9292ee38da0cb90ae7ac45882e4f1ee4cab0515172b0c9eddbab1cea3"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137142,
+          "sha256": "950bb553942d1415b52f1eac2b36af5bfc975a18bf4958dcadd0fcd177929e8f"
+        },
+        "sri_dsp_esp.c.disassembly.txt": {
+          "bytes": 5230,
+          "sha256": "273b3a2fdad11360405bba59199aef5921412313107ea64fd5f66a8d456a58d6"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229674,
+          "sha256": "1cdcf976b89b827dcb5c765d8bb7a36ca416cab9a27b818341181da4738ef558"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31649,
+          "sha256": "9665c1f510173c99ac007474e7a5660fea215f2d9efbcc9e01689903a723a9fa"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57377,
+          "sha256": "a91f6afd01ac22072bde7383e2dfa389e32ca39b90805f56e9ebdf6f127caba5"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29124,
+          "sha256": "760beb33027bae260b2b0ba97ace76c3e8bf7f41bfd8f106bee936a603acf978"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "f9763194ab070bae7ed2215284ccb9a956a33ec35c6f2f6110faae0f259aebe3"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "09c8b226f785f623a885dec57843353aa3e49484c8c5b960e68b5ba2c72b1c0a"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11444,
+        ".dram0.bss": 2224,
+        ".dram0.dummy": 43520,
+        ".flash.text": 138764,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 59748
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c038410",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": true,
+      "esp_dsp_linked": true,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 1,
+      "fft_wrapper_calls": [
+        "sri_fft_valid_size",
+        "dsps_fft2r_fc32_aes3_",
+        "dsps_bit_rev2r_fc32"
+      ],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_dsp_esp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "spectral-hires-sram-esp-dsp-lookup-log10",
+      "receipt_sha256": "a1a8a1a12cf0bfc453eeeb0264745475edf62c5e3883785429811a32cdf799b0",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26887,
+          "sha256": "58a78e9cbce558d9189244da83e63d272f28cc99d094b43d76a3930b4ffdf3d8"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "a0100b50c64e93e8862208749cb097c165b2742a7323bc2d66dc514cc09d66a5"
+        },
+        "compile_commands.json": {
+          "bytes": 3063422,
+          "sha256": "e7db7f4a340eb9d1303fe8281368d0d7819e9c002c60c7f4c3f8d99c662a1525"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 131925,
+          "sha256": "469ba062ddf727e86f3335b1796ca58482f22f506f5981654365d83835cc6d29"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 115924,
+          "sha256": "74e9e30e7be34d594a4844869f46cff1b1b7e197b80d232e40fa38688be7b28f"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 270208,
+          "sha256": "be3dfbf94d6aa749902d64b54dbd8fe77acda9df48fc6d0c92949a2afa3acab0"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4204340,
+          "sha256": "f7bb51fa0a376de63240e0f3208b7d7034f76d115d96d784d3cfdd2895811b88"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2751444,
+          "sha256": "4b4c3dc8a8f517e3bb7ec3f5036c34081a9ee959c8bef5068acb29daef9a839d"
+        },
+        "sdkconfig": {
+          "bytes": 47520,
+          "sha256": "a4c90e78e77e5b1a8726527d02bcda3ec110c6e9bba21a6f31f22ebacf7cf895"
+        },
+        "sections.txt": {
+          "bytes": 3713,
+          "sha256": "74e3c96ed4473f24aef1cb458b377668989c320257538ab3843b7f7b4134ba8b"
+        },
+        "size.txt": {
+          "bytes": 4386,
+          "sha256": "bfef9f55fca21069b85e98692b6a856fa56a5ebcb3c9df86a53041c087a2e862"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137143,
+          "sha256": "2e7f8d36320882bf68636d5e0060d6357267823d19f26ef6d45fad362ce5bc9b"
+        },
+        "sri_dsp_esp.c.disassembly.txt": {
+          "bytes": 5231,
+          "sha256": "a54cd5b2dd5d424e8f7180626c694fd87cc4ff819f41f5e26c7fbdcbf18fbedb"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229675,
+          "sha256": "fde09f8e0e448ff65f1b999106cf834ccff98854f7e36517fbf89b9030478799"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31650,
+          "sha256": "ae15cf90ccef524ea7516774e003b6b515bb7c5089409731c024d84a5336f79f"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57378,
+          "sha256": "fc255002888b33ca29d192dbca6219c81ff6c8814986223c128bff73da098344"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29125,
+          "sha256": "8c959c0a833a73ff3fa1ce6b82f4e74e387e6b713e7e8fb8635c613e94b342c6"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "c3f2f7731b061239e7443b9ed8835acb777eee8d365588c281c929863c3ccddb"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "3ac123dd25aeee4cbe4070ea13d26d8f135eb99536d4dd6de61f4c6e79c2399a"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11444,
+        ".dram0.bss": 2224,
+        ".dram0.dummy": 43520,
+        ".flash.text": 138764,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 59748
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c038410",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": true,
+      "esp_dsp_linked": true,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 1,
+      "fft_wrapper_calls": [
+        "sri_fft_valid_size",
+        "dsps_fft2r_fc32_aes3_",
+        "dsps_bit_rev2r_fc32"
+      ],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_dsp_esp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "diagnostic-sram-portable-analytic-log10",
+      "receipt_sha256": "cbd629ce0e348b5e21c305311ed0a39344013700457f4c4a11167d11bc9dde4c",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26874,
+          "sha256": "b3389dec63b105f6a332a3dfac06cfa212730ff95ee403d708ebccaf2a3a3f23"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "42721f4c667d8bda4c2c658ae80c19c8eee7149eee0482bfb55193fc3a136ecd"
+        },
+        "compile_commands.json": {
+          "bytes": 3073223,
+          "sha256": "0b798cbbf7e389378220e046f069abfa05006c0e70066f025ecdee0a9b955509"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 132988,
+          "sha256": "f1531f5b388a803edd3f663bddddd9fc8c6df8c2d197eac0b1e8132e0d449404"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 116071,
+          "sha256": "e0a7999e08f635bb404ee3f605514bcf035f581e8fc18355f258cd08e2f61dfc"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 289568,
+          "sha256": "495a1b72e0f4007da1fb051eeb666c314eb11da635313fd92569809fc0781b4c"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4315068,
+          "sha256": "3df5f51e7b41c86d99c63933422a71ee3ec2b711ad15beaecba2e2da61638d9a"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2840583,
+          "sha256": "f00627e32ad623ddf0ad1614d98a78e4b1bbbed559a1737243c79bd31a97eaa3"
+        },
+        "sdkconfig": {
+          "bytes": 47520,
+          "sha256": "a4c90e78e77e5b1a8726527d02bcda3ec110c6e9bba21a6f31f22ebacf7cf895"
+        },
+        "sections.txt": {
+          "bytes": 3712,
+          "sha256": "c6fd75e262be19395e535a06509f9b705bbb1261bf77178c0eba5e1d22ffbd61"
+        },
+        "size.txt": {
+          "bytes": 4377,
+          "sha256": "73bcf7fd279b34b6646b4d23665966a3a9a6917c2f12002af45535566714bb9e"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137142,
+          "sha256": "2c5f4eeb46e3bf879b7a2b02845a5fae71bfb3d901582d66e4c635ad01bfee86"
+        },
+        "sri_dsp_benchmark.c.disassembly.txt": {
+          "bytes": 193938,
+          "sha256": "9e530ce78d6c59fd7e99961ec0cc21433ac78b88467a5f719546d76007cf16e4"
+        },
+        "sri_dsp_esp.c.disassembly.txt": {
+          "bytes": 5230,
+          "sha256": "061fd371e24cc02fa624c96d1d49a2234b50ca193e23953806d34b5ba83403d3"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229674,
+          "sha256": "2a65eb1bd4e21d115f111f49296c0ebac1e28daa12c1968b329803a8ac5f694e"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31649,
+          "sha256": "ba61af7b00bd9e2e0f7bf2aa6b6400d67fed51b550168db72bcd7750b5fc257f"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57377,
+          "sha256": "72a38a2a704ff3f529fa12db264c43ec12e1cf5afe93134524ee28915db64f2b"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29124,
+          "sha256": "772d41bb76e0d2a6d353ab4c9f4eab0da1d9b4b1b2aa8443278e2adddc73de00"
+        },
+        "sri_source_benchmark.c.disassembly.txt": {
+          "bytes": 19890,
+          "sha256": "773245c20ec70f82540dff5803ea742ca359dfd103c3fb65885eef9d9efe3831"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3409,
+          "sha256": "2bf2ac3bac57c5e1d9b7a26ec07dbb750c92a26480c350bc983238ad33d2b8a4"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "2740a2a065c263414cf011069d963b0d54a4554065d6e5ebf2d30d6bc32fd567"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11460,
+        ".dram0.bss": 2232,
+        ".dram0.dummy": 43520,
+        ".flash.text": 154328,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 63524
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c039290",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": false,
+      "esp_dsp_linked": true,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 0,
+      "fft_wrapper_calls": [
+        "sri_fft_valid_size",
+        "dsps_fft2r_fc32_aes3_",
+        "dsps_bit_rev2r_fc32"
+      ],
+      "standalone_threshold_symbol_retained": true,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_dsp_benchmark.c.disassembly.txt",
+        "sri_dsp_esp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt",
+        "sri_source_benchmark.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "diagnostic-sram-portable-lookup-log10",
+      "receipt_sha256": "e247184d84ca88748382412f930fcbe94c250ae8782dd97c616461df321e12ba",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26848,
+          "sha256": "1ce2481a26c5540279f0c485eb0594f5e5ac0b1d5615a06cb742ef6ff2b262b2"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "5725146d61706a2caf3615814cface1203fd206b50a885d95abf30696fbd2740"
+        },
+        "compile_commands.json": {
+          "bytes": 3068841,
+          "sha256": "958ec633fb3d88344a8264ff30a8aa9bda3df1728a17016c10d328844a4c9962"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 132988,
+          "sha256": "f1531f5b388a803edd3f663bddddd9fc8c6df8c2d197eac0b1e8132e0d449404"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 115983,
+          "sha256": "288969efe7f994c6e3da321937fcd839d18cc34800fccb41430c44e8e4e2111e"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 289568,
+          "sha256": "61babd71d74bbfccbda76019511f870dcd65f56a8f0ffe685f8651d9ae2438a5"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4315028,
+          "sha256": "722abb981667851a751710381a501846c5cd1095f455c9eadf53f9f707a607f6"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2840583,
+          "sha256": "26b319f75d2163b47ac0a9b6741b3140db1e0638fa321dfe5aa0404cfb6d477b"
+        },
+        "sdkconfig": {
+          "bytes": 47520,
+          "sha256": "a4c90e78e77e5b1a8726527d02bcda3ec110c6e9bba21a6f31f22ebacf7cf895"
+        },
+        "sections.txt": {
+          "bytes": 3710,
+          "sha256": "54f4059e52644e9e2807f02272715b9a1d568ba21074d9f93276f24a5b2553b3"
+        },
+        "size.txt": {
+          "bytes": 4359,
+          "sha256": "5959d1668390a9e2eca4845f046d8b8726677079b75d0523aa209be1c9432dc3"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137140,
+          "sha256": "f25d66ea862d11449dd5516bb06beffe73bd202eb5a5775fefc08a48b84c52f2"
+        },
+        "sri_dsp_benchmark.c.disassembly.txt": {
+          "bytes": 193936,
+          "sha256": "da35af0ab3227041bb05f7c592750593108833daa8cb97a43410dd67245b26cb"
+        },
+        "sri_dsp_esp.c.disassembly.txt": {
+          "bytes": 5228,
+          "sha256": "974461ff3048020b77f98ca1b912014a7dfb1134aff16ca44a07f42476a0c4f8"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229672,
+          "sha256": "4e94c730c7e9c98cca33bda8020e221fa859588282a0809bd1859868de535c61"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31647,
+          "sha256": "575213190cbd134b125cb7abbf24b73dbe98f7ceca7f60b0bb0c9d7474cff9ac"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57375,
+          "sha256": "23dd8fcdc47ba8f68c925785c337a091af2fff0d1ba1dcc360e3cc7e29119341"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29122,
+          "sha256": "59aae201ae1890abfc913f28d9097e2bb394edcdfebbf135784fcdbb375791b7"
+        },
+        "sri_source_benchmark.c.disassembly.txt": {
+          "bytes": 19888,
+          "sha256": "a3979e52580f8d6271acecae2e1f06ca382217a5b342d6372d71aee95020f701"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3409,
+          "sha256": "13c7035e31a56abe6474d521ec6c27fcc6aed915a1340fc43bcca5b8624805d0"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "3982ad766166c7bae44cffb13089c252bcc4470d48f14540e719fe3309cda9e7"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11460,
+        ".dram0.bss": 2232,
+        ".dram0.dummy": 43520,
+        ".flash.text": 154328,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 63524
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c039290",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": false,
+      "esp_dsp_linked": true,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 0,
+      "fft_wrapper_calls": [
+        "sri_fft_valid_size",
+        "dsps_fft2r_fc32_aes3_",
+        "dsps_bit_rev2r_fc32"
+      ],
+      "standalone_threshold_symbol_retained": true,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_dsp_benchmark.c.disassembly.txt",
+        "sri_dsp_esp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt",
+        "sri_source_benchmark.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "event-hybrid-esp-dsp-lookup-log10",
+      "receipt_sha256": "bf96506f279b0488a5646a2ca12e5b83d2cc1a09ce7611d549003a292033562c",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26796,
+          "sha256": "a695d2792e9cc12e56049b7fd3ca2f3e334813f251a885153826c70ad7171590"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "8c4ab4e080297a49fa316e7e6698843cb553b0da7244b90ba3ac51ad32311c62"
+        },
+        "compile_commands.json": {
+          "bytes": 2160050,
+          "sha256": "587e2980175ecaa914be0e262ad3917fef448e729f9fcd6f08c03126941d782e"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 132030,
+          "sha256": "9ce38ce4d408c890151081cee866136059ca20a7c2b6588d11770272dac586d2"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 102487,
+          "sha256": "47961ff39f0422513a0ad372c19445c47de0456f67498671b8ef05fdeafbe922"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 253952,
+          "sha256": "7ef7400c5a06c680e676de535669511c5c1f265bc33c94f6aa03adb75b57ac0e"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4288480,
+          "sha256": "9c3ed1d4930db213f210e838641f48ae1b5a5b643e892073c3d1b6249e160be7"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2769240,
+          "sha256": "7b0120fe6cb9b9f8797b93ac7a6df0e37de2bee540a471d2e2752897f4fa3a3d"
+        },
+        "sdkconfig": {
+          "bytes": 48320,
+          "sha256": "a385bdd18d5571b805ef0f42897c7f461b78653ffed153b2023b29ca21999615"
+        },
+        "sections.txt": {
+          "bytes": 3706,
+          "sha256": "b7762c34b26b0db8481049e98a7d27d75912b765f6b8fe4ef51a621ef6ab8a8f"
+        },
+        "size.txt": {
+          "bytes": 4323,
+          "sha256": "9b695bc25e1ecabb378c854254389bb1d473a51f11607c25b3d8899dc696b471"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137136,
+          "sha256": "38deae85648a9995c4105bbce945b4d4b0e0371621bac5bc62e3c51db923c22e"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229668,
+          "sha256": "76da978f8e86a800743c5bcfb509bbc79bf8069224db392d4b825b040de0cb75"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31643,
+          "sha256": "19b8a5a4ab0de5e5d804dd86df3425ef03b75d43bfa031ffec98edba2f970f64"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57371,
+          "sha256": "739600392419c9e20734e7c9aea8e3acad09d69acb00e167881e858698090a74"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29118,
+          "sha256": "6494b9873937aff0268d04413de214a6f57478754940d884427b29ef2325d78c"
+        },
+        "toolchain/cflags": {
+          "bytes": 98,
+          "sha256": "8d77b3e2357b4da3073a354dc18e17e3790259eb28ea4d188a14c8c97beb0043"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 108,
+          "sha256": "50190b4d3a273c3a2ccc13a3a908cda254f065b34ea9949f9fedc2477ef4f889"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "88ee8f5aaacc5ba3a9b4abb86a2475e88587688fea3672bc679762971e93552c"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "f9491954f160ba90a7d84da1b6d17aea3ef714a1d91124c547ba2a20bc745d68"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11636,
+        ".dram0.bss": 2256,
+        ".dram0.dummy": 45312,
+        ".flash.text": 136588,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 43756
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c03870c",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": false,
+      "esp_dsp_linked": false,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-mdisable-hardware-atomics\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-mdisable-hardware-atomics\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 0,
+      "fft_wrapper_calls": [],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "event-psram-esp-dsp-lookup-log10",
+      "receipt_sha256": "1772be24b00939facbe3cd28a036ff16f64ea1844a16ecee824c62cf20fff2ba",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26783,
+          "sha256": "927db96c2c0158480359ac3858afceed061598ac60ad3a185e69f324e1f29ada"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "eb25db6cb7c09cc880951fa6849238118696c3046374495324418762ba605c5e"
+        },
+        "compile_commands.json": {
+          "bytes": 2158381,
+          "sha256": "abb3eaf8e86204f6529b179f3f3aeed99e27a3ee7f6592e45a4d63a48a9e0a6f"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 132030,
+          "sha256": "939994b343e246f396c71a1c9955ed4a124a46dfff32b955a085d5cd4f2bb2b7"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 102444,
+          "sha256": "878dcaba6c330bcf232d350d4e1490375e129b4ff8289ff888da4f842bac6f7a"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 253936,
+          "sha256": "44b35c668c78db671589f1203cb46019bd009db677ad39b69fc795ba275b1ffa"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4288464,
+          "sha256": "a962da4271a564fc0f783f135ddb1d4048fc980cbe8919718cc19f886e3acfc8"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2769201,
+          "sha256": "b7ff9d02ba575b8e2ce76812a1d39bdd9ad2be4118b28d9607143f04d28692f5"
+        },
+        "sdkconfig": {
+          "bytes": 48320,
+          "sha256": "a385bdd18d5571b805ef0f42897c7f461b78653ffed153b2023b29ca21999615"
+        },
+        "sections.txt": {
+          "bytes": 3705,
+          "sha256": "ed57bba1416afd6ba8b7e1f81adef7afddabd08179131de2c206f66a4d7b287f"
+        },
+        "size.txt": {
+          "bytes": 4314,
+          "sha256": "b3fe0baa31b6a637d0ab44ac0aa4d2dc3a7580c5f56496ced04a451757495338"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137135,
+          "sha256": "8e0f274951ea423645be1e0585ccff25a9a648f9697994baea55c488ce4e0d7c"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229667,
+          "sha256": "ceaaa11b595632265c244a1a28fd787dd8aa6954331c3062c29c9b46f546e05c"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31642,
+          "sha256": "d4bcca4f8e2220628f7051523177d7a175004cc40265a0e7cbb2574a6d740a36"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57370,
+          "sha256": "4c628be4f81164a4647978dd5079202562aa3bd62c6e52b62a2efb91af84e447"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29117,
+          "sha256": "bc896cb1990df2b4faf7594a2af583140d60e8c106d2512bbd4d2709bf976ced"
+        },
+        "toolchain/cflags": {
+          "bytes": 98,
+          "sha256": "8d77b3e2357b4da3073a354dc18e17e3790259eb28ea4d188a14c8c97beb0043"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 108,
+          "sha256": "50190b4d3a273c3a2ccc13a3a908cda254f065b34ea9949f9fedc2477ef4f889"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "5d4129c0f4d74d7159a8820843b9acee165d49f6dfa222c8b1860ade46a046df"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "2902d54701050edc7f38f21e6ff0f5f25ad0ee581a38140d3ce93b05212f6038"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11636,
+        ".dram0.bss": 2256,
+        ".dram0.dummy": 45312,
+        ".flash.text": 136584,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 43756
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c038714",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": false,
+      "esp_dsp_linked": false,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-mdisable-hardware-atomics\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-mdisable-hardware-atomics\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 0,
+      "fft_wrapper_calls": [],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "hybrid-hybrid-esp-dsp-lookup-log10",
+      "receipt_sha256": "614dc61521ac5933afbdcc28ab8881773d51001e64b61dace2dcff15abf6284c",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26809,
+          "sha256": "68e29f0115080bef57c1243b132a8fe81a2a29ce7638e5053cb7175eb5502a77"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "180256ba8b22e355593195f661c5b20224231e8ce7727313a2383257e7da4d96"
+        },
+        "compile_commands.json": {
+          "bytes": 3085217,
+          "sha256": "51cb64fcc0df11ea146ed5ae947c54dba1bce313d74cf3dd87c6bffa2f56cc09"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 133482,
+          "sha256": "1de89b460e589e3179fa11d62157f5d07e2cd82ca82a337fc1256224ff50404e"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 116016,
+          "sha256": "3f056f6dc83865d9fc0d1ccc79a4d5ef21e95ee15bb5fea496fc660dc9b4cf92"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 275008,
+          "sha256": "70489356185e69d199ffa01ed85c42079f3730b61e66ee2e2ade74e6db7e21bd"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4354112,
+          "sha256": "1d7b03ee85c943e2a8fb0cceb8ac1a56d99e9d0dbb382fb885a9f73c6ff91a48"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2834724,
+          "sha256": "4aff54f58f8a83a5e7d91445a1bcdc2ea94540a3792049173de6a2b30f5a7fcd"
+        },
+        "sdkconfig": {
+          "bytes": 48788,
+          "sha256": "62d281350f93e16118e723566f1d5681680be05249b755edd86826043a542a1b"
+        },
+        "sections.txt": {
+          "bytes": 3707,
+          "sha256": "98bea6bc9168ae4588e9320153fe853024331d30da892e20613666a9489b7cb2"
+        },
+        "size.txt": {
+          "bytes": 4332,
+          "sha256": "29087bf1a5b4bc9e5bb0a2ecabe37ba5d7f644f40d31089f63d43d070b663458"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137137,
+          "sha256": "a48f96510da0dd1304fd0ae3810d0b6f040f5c1dd03768e98e733d2a0b14c3ab"
+        },
+        "sri_dsp_esp.c.disassembly.txt": {
+          "bytes": 5225,
+          "sha256": "7d1bf195ecaebe65b70e81d5f76dd93d1b7fa42223beb2833a80c48bc92c9876"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229669,
+          "sha256": "ab83c7f412752427f7b6b0c3cc60d83af0cbe92b00bda4ddb8c92997599a1f50"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31644,
+          "sha256": "4560f7bd7bf3d4668975fc1c1ac7419a2835a57ce83ca2c29e883f823208d0e4"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57372,
+          "sha256": "d62dd4998f70e788308939b2ab73ced6f488c3eb40880618048d9def52ed7cd5"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29119,
+          "sha256": "f20887c1dfa16fdfae231a32e582d0f7b85d06e6a2990f0fbd9f2efe6bebc48a"
+        },
+        "toolchain/cflags": {
+          "bytes": 98,
+          "sha256": "8d77b3e2357b4da3073a354dc18e17e3790259eb28ea4d188a14c8c97beb0043"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 108,
+          "sha256": "50190b4d3a273c3a2ccc13a3a908cda254f065b34ea9949f9fedc2477ef4f889"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "4376238b5615daae02ecd504a8605697a7f5511a735404f397ba05fe8bf5d570"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "5378472cfe53175b72ac229fc04fd81a11e1570a21c38fd028d9dc1baa2dc67c"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11668,
+        ".dram0.bss": 2280,
+        ".dram0.dummy": 45568,
+        ".flash.text": 140528,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 60684
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c038758",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": true,
+      "esp_dsp_linked": true,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-mdisable-hardware-atomics\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-mdisable-hardware-atomics\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 1,
+      "fft_wrapper_calls": [
+        "sri_fft_valid_size",
+        "dsps_fft2r_fc32_aes3_",
+        "dsps_bit_rev2r_fc32"
+      ],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_dsp_esp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "hybrid-psram-esp-dsp-lookup-log10",
+      "receipt_sha256": "b123dd6ec702e8daada97c4875beebe2e956b4dda12967d5c1de3bba20cbb42c",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26796,
+          "sha256": "70fbe9559761ae06d1a2cc3d583006a9ac2e8b26b2b3bcd84169e578a14896fa"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "0ec8fccde23c8cad0497e0eaa1390ead51dd2eaa688d7a75cc9f9730cd238cf5"
+        },
+        "compile_commands.json": {
+          "bytes": 3083022,
+          "sha256": "6f1e6b7e61abe25d6f1492a047bb29009872f3cf046678ceafc103b64796a96b"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 133482,
+          "sha256": "a4923881e726edb7587d0a5ee72b8e0b5665948975d01cdb1c80cc36b117b435"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 115972,
+          "sha256": "02848bc8ef49b1013dac488b65f9480b93b3f10d90c4849216a3817fe68894cb"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 275024,
+          "sha256": "39c478f9c84f72b19525d8e033a42c2289e700b312560c64b01af737e5f4a2c7"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4354096,
+          "sha256": "81348bd35ca8c03bbb0057a862c4f2f42054ee65044b649b9f9be5ce54eaf96e"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2834763,
+          "sha256": "54fc52573a0212e5a5014807c3ab74a533c7696ead951ea79f892a2446db3661"
+        },
+        "sdkconfig": {
+          "bytes": 48788,
+          "sha256": "62d281350f93e16118e723566f1d5681680be05249b755edd86826043a542a1b"
+        },
+        "sections.txt": {
+          "bytes": 3706,
+          "sha256": "5fb3b9c70d463bf11ef2afc1961734131f08d8188ebc35cfed6e7a6bf7c8a373"
+        },
+        "size.txt": {
+          "bytes": 4323,
+          "sha256": "6422ca23aa0d1833071d014e66381a559b4af8f339a9f6d3e0a7ddbf5f021304"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137136,
+          "sha256": "4fe94bd9456977f82374c03537fe910248e1a31e9c03783f31e965a9e889fe66"
+        },
+        "sri_dsp_esp.c.disassembly.txt": {
+          "bytes": 5224,
+          "sha256": "59b51bd44db3a78f87f53b037d301b3f3292fb8b1da811db1849ca49b99b53ba"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229668,
+          "sha256": "93717458ab40f3e5a9c9507927c9b093acf28e9dac1e75c867d639b1735d0421"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31643,
+          "sha256": "5fc5186b17aeb163a5a6a5a5fe9f0c9489684d5a4093004c0aaaff7ec93f9463"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57371,
+          "sha256": "802c9550bab7c77e394571c8d884c61bea6a4420479161f33022686f71c1f1a8"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29118,
+          "sha256": "a7e8975a77b8bccd2f99390ff35b3a72b08b95c0cdc9f298566e5be943d834c8"
+        },
+        "toolchain/cflags": {
+          "bytes": 98,
+          "sha256": "8d77b3e2357b4da3073a354dc18e17e3790259eb28ea4d188a14c8c97beb0043"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 108,
+          "sha256": "50190b4d3a273c3a2ccc13a3a908cda254f065b34ea9949f9fedc2477ef4f889"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "3e1dcd55d40d86eecbd3305623d9e7230f4e0f84de91eb77b9f695e3296ab7d2"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "1d0e99aca914f4caf8998f376093ff0b97cf2fc86a2ece243e713700f8b8f3c7"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11668,
+        ".dram0.bss": 2280,
+        ".dram0.dummy": 45568,
+        ".flash.text": 140528,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 60700
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c038760",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": true,
+      "esp_dsp_linked": true,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-mdisable-hardware-atomics\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-mdisable-hardware-atomics\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 1,
+      "fft_wrapper_calls": [
+        "sri_fft_valid_size",
+        "dsps_fft2r_fc32_aes3_",
+        "dsps_bit_rev2r_fc32"
+      ],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_dsp_esp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "spectral-fast-sram-esp-dsp-lookup-threshold",
+      "receipt_sha256": "e1027bfa50373490b42ed1ea31f524097c94e0dff20506ea1349c92572ce13c1",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26926,
+          "sha256": "747a8f075cea55fc097a31a44eabcd0ace9f6323bf5dffecbb3b1c2deaa4a1b8"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "c69148cbf898713c07a115c10dc1ed732786173547d0b89fa80804a806850697"
+        },
+        "compile_commands.json": {
+          "bytes": 3069971,
+          "sha256": "1480ea8bf3bab3034b062c4288320cb68c94c3ba50133bb9446e7d27c23637ed"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 131925,
+          "sha256": "08841176b8a71936f32fa2ce6d7f2b44daf51de627b849d3def66d810b1e9eec"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 116056,
+          "sha256": "ed1d65e0db63ee54a6e95d0897bc08924b70b612e2ce5565708aa0ffc05f054a"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 270208,
+          "sha256": "95962c5b7c445dbb85637aff6d69ec4a888d3ea3b70fda69591f6cadc6214585"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4204348,
+          "sha256": "5f3f76f94d67a7fcebd9621f07f85e278cc974b28155054b96d286c806726f69"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2751444,
+          "sha256": "8deb0e93749eb46b8f940787cd66ec592b943d6ce6272153c8a983636545a8ff"
+        },
+        "sdkconfig": {
+          "bytes": 47520,
+          "sha256": "a4c90e78e77e5b1a8726527d02bcda3ec110c6e9bba21a6f31f22ebacf7cf895"
+        },
+        "sections.txt": {
+          "bytes": 3716,
+          "sha256": "87a2a055483d02525558282be76e919fd67e3f2326a38221145326e5608946ca"
+        },
+        "size.txt": {
+          "bytes": 4413,
+          "sha256": "0914efbf6e5016c9a4847c07a7512aa82cb0e0465fbdb691dfc33dd6114d30d6"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137146,
+          "sha256": "19fa0a023b6458859a8313353e2a034ac731afc4583e2146a98d13f9d5bb301b"
+        },
+        "sri_dsp_esp.c.disassembly.txt": {
+          "bytes": 5234,
+          "sha256": "7b32b5e569ffdc147753bc62a1475984ff9532335a669b402d6ced3f767357f2"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229678,
+          "sha256": "cca4b5173059c646bd2c159536a4454d16b7e5a60f66e4438bbd717b04bd2587"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31653,
+          "sha256": "2ff2d40c659dadba75faf3cf5c468a41abd57efba2e13c8d791766b1c6b34968"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57381,
+          "sha256": "a42de470af86c57e2f0826940f780708aeb6789d64998f34506bfe915c50278a"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29128,
+          "sha256": "4331c39187cd0f10e776fabdf15aa9984c0c5c4aa8a94a2f8bc3894b6623f29e"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "574ecfa9de42acf6f62daf14a231c5d335f483a923317469e677e4337df7df7a"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "81dbe33463fdf67d3bd1683ab2e03363cc5006cf1618781d89611913faf9fd47"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11444,
+        ".dram0.bss": 2224,
+        ".dram0.dummy": 43520,
+        ".flash.text": 138752,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 59748
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c038410",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": true,
+      "esp_dsp_linked": true,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 1,
+      "fft_wrapper_calls": [
+        "sri_fft_valid_size",
+        "dsps_fft2r_fc32_aes3_",
+        "dsps_bit_rev2r_fc32"
+      ],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_dsp_esp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    },
+    {
+      "profile": "spectral-hires-sram-portable-lookup-log10",
+      "receipt_sha256": "7436fba789381e7667f91c4efec168aa809126c0d38d5c41ef1d293de2a70141",
+      "artifact_files": {
+        "CMakeCache.txt": {
+          "bytes": 26900,
+          "sha256": "922dd9aaa0b1600f7369838128afe7b16f85a75f39695d6ce4845fed2e3e2c65"
+        },
+        "bootloader/bootloader.bin": {
+          "bytes": 20848,
+          "sha256": "dfab92d7eb9d5aacac87ec49a0888bfc2958f523dd509423a88e834951cc0d62"
+        },
+        "compile_commands.json": {
+          "bytes": 2138414,
+          "sha256": "69a7ef3c75976410f950ed011d568c15c5a194f8ba3131e5b73c39e3fb6dd116"
+        },
+        "compiler-version.txt": {
+          "bytes": 263,
+          "sha256": "f72d0b580338933c29f3219f93d272c225d384ac94bdea7fc737344e09ba62a3"
+        },
+        "defined-symbols.txt": {
+          "bytes": 130473,
+          "sha256": "56434fcbf34e72524ca4b98dab3f0353347a4681d8d8a7506b9c0f1d17804909"
+        },
+        "flasher_args.json": {
+          "bytes": 935,
+          "sha256": "f7e306be63b0d50da372dc264730875768f8de6ce7e2c5ade835c4c8c5589387"
+        },
+        "notices/ESP-DSP/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "notices/ESP-IDF/LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "partition_table/partition-table.bin": {
+          "bytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        "project_description.json": {
+          "bytes": 102475,
+          "sha256": "337b5e03ff9057c0c4684bebf3dd5dc48dd6f8a82c8798eb2f7e02e7cb4dc668"
+        },
+        "s3_resident_instrument.bin": {
+          "bytes": 249104,
+          "sha256": "41d799d6876d9a95525ea293b0e06ee81bda9e0ba7562b835a322811e34771f3"
+        },
+        "s3_resident_instrument.elf": {
+          "bytes": 4138732,
+          "sha256": "469bd567cf3801a7002726024634f62d7ecc3213f9ea644e7dc541b86a3cda8a"
+        },
+        "s3_resident_instrument.map": {
+          "bytes": 2685765,
+          "sha256": "2fff63ab9c86d0cea193a85be0d446e687ccbd17a8a8708a82a7d72f3b48ac6b"
+        },
+        "sdkconfig": {
+          "bytes": 47052,
+          "sha256": "4efa01f5d4779cda40b977521010da4eed1b9d31c771166d2ab0dd11c6576492"
+        },
+        "sections.txt": {
+          "bytes": 3714,
+          "sha256": "a11c95d8cc19fa517aac86ed2b6d00f30d93d2b9312ffcfb16bc3fa3631bc5fa"
+        },
+        "size.txt": {
+          "bytes": 4395,
+          "sha256": "2e82e0af3bfb130a14dcf893418aa925dc5b7176d4bf2fc73ad8fadee364d878"
+        },
+        "sri_dsp.c.disassembly.txt": {
+          "bytes": 137144,
+          "sha256": "7c7fef9dcb02ec4308ae8baa41f0712c334dd27155c9234ef1623393cff7ffc6"
+        },
+        "sri_graph.c.disassembly.txt": {
+          "bytes": 229676,
+          "sha256": "2c71e41a26911992d9a3b2a99ed9a7e0053900fa1bf0493085e4f4921d3b22d6"
+        },
+        "sri_measurements.c.disassembly.txt": {
+          "bytes": 31651,
+          "sha256": "e80851a46c33b316a81e066449fb6c2e79cae62ded4b970a34754afe70d88fbd"
+        },
+        "sri_multistage.c.disassembly.txt": {
+          "bytes": 57379,
+          "sha256": "07c4bcc3317064d2308e9ef572a0b0583a01129bed387d7e69b1721af43cd9a8"
+        },
+        "sri_signal_fast.c.disassembly.txt": {
+          "bytes": 29126,
+          "sha256": "2b33689d60bfd959e70bce304b6afc4544692f9a70cf05a5f83a093b6ef53639"
+        },
+        "toolchain/cflags": {
+          "bytes": 71,
+          "sha256": "21b4c8d43b0d85f90f37512b6a9b85a4cc7e93f93133886dba9593e2eee10a70"
+        },
+        "toolchain/cxxflags": {
+          "bytes": 81,
+          "sha256": "d2cb1b25e1da83fffb033feb70d34f9ac51fbe242fc7b029415987e7e9cff443"
+        },
+        "compiled-types.json": {
+          "bytes": 3408,
+          "sha256": "3bc871980a3cd85161766004ba3ee714ceb915799cd8e061d82840fb18d297f2"
+        },
+        "task-resources.json": {
+          "bytes": 5463,
+          "sha256": "1dcc62920c35d1766e46a7e7f2dade553a77bbf8fc5a03c5cd0b029e743ca766"
+        }
+      },
+      "section_bytes": {
+        ".dram0.data": 11396,
+        ".dram0.bss": 2200,
+        ".dram0.dummy": 43520,
+        ".flash.text": 134820,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 42804
+      },
+      "compiled_types": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8064,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16,
+        "sri_tasks_context": 3376,
+        "sri_tasks_report": 2064,
+        "sri_sample_slot": 48,
+        "StaticTask_t": 340,
+        "StaticEventGroup_t": 36,
+        "StackType_t": 1,
+        "run_state": 15136
+      },
+      "power_threshold_symbol": {
+        "address": "3c0383c4",
+        "bytes": 1020,
+        "kind": "OBJECT",
+        "binding": "LOCAL",
+        "section_index": "15"
+      },
+      "esp_dsp_selected": false,
+      "esp_dsp_linked": false,
+      "toolchain_response_flags": {
+        "cflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n",
+        "cxxflags": "-mlongcalls\n-fno-builtin-memcpy\n-fno-builtin-memset\n-fno-builtin-bzero\n-fno-rtti\n"
+      },
+      "effective_SRI_USE_ESP_DSP": 0,
+      "fft_wrapper_calls": [],
+      "standalone_threshold_symbol_retained": false,
+      "disassembly_files_identical_to_fabc": [
+        "sri_dsp.c.disassembly.txt",
+        "sri_graph.c.disassembly.txt",
+        "sri_measurements.c.disassembly.txt",
+        "sri_multistage.c.disassembly.txt",
+        "sri_signal_fast.c.disassembly.txt"
+      ],
+      "compiled_type_sizes_identical_to_fabc": true,
+      "bin_size_identical_to_fabc": true,
+      "compiled_main_source_marker_verified": true
+    }
+  ],
+  "limits": [
+    "Function text sizes are linked ELF symbols, not pre-link object section extents; linker relaxation changes them.",
+    "Entry frames are individual function frames, not maximum task stack use or cumulative call-chain depth.",
+    "All 16 images link the immutable 1020-byte table in .flash.rodata, even under log10 default.",
+    "The threshold encoder has no external call relocation and is inlined into production spectrum feed; standalone diagnostic microbench has a different call boundary.",
+    "Compile commands and retained response flags jointly describe compiler options; default compressor remains log10."
+  ],
+  "summary": {
+    "wrapper_paths_checked": 9,
+    "optimized_graph_selected": 7,
+    "diagnostic_standalone_threshold_symbols": 3,
+    "all_profiles_keep_threshold_table_bytes": 1020,
+    "c_response_flags_verified": 16,
+    "cxx_response_flags_verified": 16,
+    "disassembly_files_identical_to_fabc": 95,
+    "compiled_type_layouts_identical_to_fabc": 16,
+    "bin_sizes_identical_to_fabc": 16,
+    "compiled_main_source_markers_verified": 16
+  },
+  "production_files_changed_since_fabc": [],
+  "workflow_jobs": [
+    {
+      "id": 149730123502,
+      "name": "target (memory)",
+      "conclusion": "success"
+    },
+    {
+      "id": 149730123767,
+      "name": "receiver (baseline, OFF, OFF)",
+      "conclusion": "success"
+    },
+    {
+      "id": 149730123777,
+      "name": "concurrency_sanitizer",
+      "conclusion": "success"
+    },
+    {
+      "id": 149730123778,
+      "name": "receiver (cooperative, ON, OFF)",
+      "conclusion": "success"
+    },
+    {
+      "id": 149730123803,
+      "name": "receiver (poststop, OFF, ON)",
+      "conclusion": "success"
+    },
+    {
+      "id": 149730123823,
+      "name": "native (windows-latest)",
+      "conclusion": "success"
+    },
+    {
+      "id": 149730123828,
+      "name": "target (baseline)",
+      "conclusion": "success"
+    },
+    {
+      "id": 149730123853,
+      "name": "native (ubuntu-24.04)",
+      "conclusion": "success"
+    },
+    {
+      "id": 149730123928,
+      "name": "receiver (combined, ON, ON)",
+      "conclusion": "success"
+    },
+    {
+      "id": 149731215434,
+      "name": "browser",
+      "conclusion": "success"
+    },
+    {
+      "id": 149731817575,
+      "name": "portable_windows",
+      "conclusion": "success"
+    },
+    {
+      "id": 149732974529,
+      "name": "firmware_delivery",
+      "conclusion": "success"
+    }
+  ]
+}
