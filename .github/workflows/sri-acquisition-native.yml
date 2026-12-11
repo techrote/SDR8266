@@ -13,6 +13,7 @@ on:
       - 'specimens/s3-resident-instrument/receiver/**'
       - 'specimens/s3-resident-instrument/idf/**'
       - 'specimens/s3-resident-instrument/tests/task-shims/**'
+      - 'specimens/s3-resident-instrument/tests/task-thread-shims/**'
       - '.github/workflows/sri-acquisition-native.yml'
   workflow_dispatch:
 permissions:
@@ -36,6 +37,7 @@ jobs:
           "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_cooperative.c specimens/s3-resident-instrument/tests/test_cooperative.c -o /tmp/sri-cooperative-test
           "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_cooperative.c specimens/s3-resident-instrument/tests/test_cooperative_threads.c -pthread -o /tmp/sri-cooperative-threads
           "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-pie -no-pie -I specimens/s3-resident-instrument/tests/task-shims specimens/s3-resident-instrument/idf/sri_tasks.c specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/tests/test_tasks_policy.c -o /tmp/sri-tasks-policy-test
+          "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-pie -no-pie -I specimens/s3-resident-instrument/tests/task-thread-shims specimens/s3-resident-instrument/idf/sri_tasks.c specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/tests/test_tasks_threads.c -pthread -o /tmp/sri-tasks-threads
           "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-pie -no-pie -I specimens/s3-resident-instrument/receiver/shims -I specimens/s3-resident-instrument/receiver -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/receiver/sri_rx_replay.c specimens/s3-resident-instrument/receiver/test_replay.c specimens/s3-resident-instrument/common/sri_iqs.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/common/sri_graph.c specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-resident-instrument/common/sri_observer.c -lm -o /tmp/sri-rx-replay-test
       - name: Run bounded ownership, concurrency and framing campaign
         shell: bash
@@ -46,6 +48,7 @@ jobs:
           /tmp/sri-cooperative-test | tee -a acquisition-native.txt
           /tmp/sri-cooperative-threads | tee -a acquisition-native.txt
           /tmp/sri-tasks-policy-test | tee -a acquisition-native.txt
+          /tmp/sri-tasks-threads | tee -a acquisition-native.txt
           /tmp/sri-rx-replay-test | tee -a acquisition-native.txt
           git rev-parse HEAD > acquisition-source.txt
           sha256sum specimens/s3-resident-instrument/common/sri_types.h specimens/s3-resident-instrument/common/sri_atomic.h specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_pipeline.h specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/common/sri_wire.h specimens/s3-resident-instrument/tests/test_pipeline.c > acquisition-sha256.txt
@@ -74,6 +77,8 @@ jobs:
           if errorlevel 1 exit /b 1
           cl /nologo /std:c11 /O2 /MT /W4 /WX /I specimens\s3-resident-instrument\tests\task-shims /Fe:sri-tasks-policy-test.exe specimens\s3-resident-instrument\idf\sri_tasks.c specimens\s3-resident-instrument\common\sri_pipeline.c specimens\s3-resident-instrument\common\sri_wire.c specimens\s3-resident-instrument\tests\test_tasks_policy.c
           if errorlevel 1 exit /b 1
+          cl /nologo /std:c11 /O2 /MT /W4 /WX /I specimens\s3-resident-instrument\tests\task-thread-shims /Fe:sri-tasks-threads.exe specimens\s3-resident-instrument\idf\sri_tasks.c specimens\s3-resident-instrument\common\sri_pipeline.c specimens\s3-resident-instrument\common\sri_wire.c specimens\s3-resident-instrument\tests\test_tasks_threads.c
+          if errorlevel 1 exit /b 1
       - name: Run Windows threads and adversarial records
         shell: pwsh
         run: |
@@ -86,6 +91,8 @@ jobs:
           .\sri-cooperative-threads.exe | Tee-Object -Append -FilePath acquisition-native.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\sri-tasks-policy-test.exe | Tee-Object -Append -FilePath acquisition-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\sri-tasks-threads.exe | Tee-Object -Append -FilePath acquisition-native.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git rev-parse HEAD | Out-File acquisition-source.txt
           Get-FileHash sri-pipeline-test.exe -Algorithm SHA256 | Format-List | Out-File acquisition-sha256.txt
@@ -106,12 +113,14 @@ jobs:
         run: |
           gcc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/tests/test_pipeline.c -pthread -o /tmp/sri-pipeline-tsan
           gcc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_cooperative.c specimens/s3-resident-instrument/tests/test_cooperative_threads.c -pthread -o /tmp/sri-cooperative-tsan
+          gcc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/tests/task-thread-shims specimens/s3-resident-instrument/idf/sri_tasks.c specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/tests/test_tasks_threads.c -pthread -o /tmp/sri-tasks-threads-tsan
       - name: Check generated native ownership stress for data races
         shell: bash
         run: |
           set -o pipefail
           /tmp/sri-pipeline-tsan | tee acquisition-tsan.txt
           /tmp/sri-cooperative-tsan | tee -a acquisition-tsan.txt
+          /tmp/sri-tasks-threads-tsan | tee -a acquisition-tsan.txt
           git rev-parse HEAD > acquisition-source.txt
       - uses: actions/upload-artifact@v4
         if: always()
