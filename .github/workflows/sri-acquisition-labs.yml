@@ -1,0 +1,56 @@
+name: Resident acquisition comparative laboratories
+on:
+  push:
+    branches: ['mission/sri002-acquisition-cloud']
+    paths:
+      - 'specimens/s3-resident-instrument/labs/**'
+      - '.github/workflows/sri-acquisition-labs.yml'
+permissions:
+  contents: read
+jobs:
+  production-export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run actual production graph and bounded exporter with declared logical service
+        env:
+          CC: ${{ matrix.cc }}
+        run: python specimens/s3-resident-instrument/labs/run_transport_lab.py --cc "$CC" --seconds 30 --sanitize --output /tmp/sri-transport-lab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transport-model-${{ matrix.cc }}-${{ github.sha }}
+          path: /tmp/sri-transport-lab
+          retention-days: 30
+  windows-export:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Build and execute the portable production-export laboratory
+        run: python specimens/s3-resident-instrument/labs/run_transport_lab.py --cc cl --seconds 30 --output transport-lab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transport-model-windows-${{ github.sha }}
+          path: transport-lab
+          retention-days: 30
+  archived-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: 'blob:none'
+      - name: Re-decode exact historical IQS, IQTEL2 and gzip host trace objects
+        run: python specimens/s3-resident-instrument/labs/audit_physical.py --output /tmp/sri-physical-audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archived-acquisition-audit-${{ github.sha }}
+          path: /tmp/sri-physical-audit
+          retention-days: 30
