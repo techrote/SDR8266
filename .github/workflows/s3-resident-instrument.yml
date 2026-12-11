@@ -6,6 +6,7 @@ on:
       - 'tools/s3_resident*'
       - 'web/s3-resident/**'
       - 'tests/test_s3_resident*'
+      - 'tests/s3_resident*'
       - '.github/workflows/s3-resident-instrument.yml'
 permissions:
   contents: read
@@ -26,16 +27,85 @@ jobs:
           python-version: '3.12'
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
-      - name: Shared production native checks (Linux)
+      - name: Production native and oracle checks (Linux)
         if: runner.os == 'Linux'
         run: python tools/s3_resident_native.py --sanitize --output build/sri-native
-      - name: Shared production native checks (Windows)
+      - name: Production native and oracle checks (Windows)
         if: runner.os == 'Windows'
         run: python tools/s3_resident_native.py --output build/sri-native
-      - name: Preserve predecessor numerical and offline gates
-        run: python -m unittest tests.test_s3_sustained_pipeline -v
+      - run: python -m unittest tests.test_s3_sustained_pipeline tests.test_s3_resident_instrument -v
+      - run: node tests/s3_resident_ui_test.cjs
+      - name: Locked detector development and holdout lab
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
+          python tools/s3_resident_detection_lab.py --engine "$engine" --output build/detection-lab
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: sri-native-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
-          path: build/sri-native/
+          path: |
+            build/sri-native/
+            build/detection-lab/
+          if-no-files-found: error
+  target:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [baseline, memory]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Exact predecessor SDK and component pins
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/espressif/esp-idf.git /tmp/sri-idf
+          git -C /tmp/sri-idf checkout --detach b774170ff46c393eeb5e495ea37936038d3f4f4f
+          git -C /tmp/sri-idf submodule update --init --recursive
+          git clone --filter=blob:none --no-checkout https://github.com/espressif/esp-dsp.git /tmp/esp-dsp
+          git -C /tmp/esp-dsp checkout --detach a53a0756833c045311ea1d79a2badf495cdfde4c
+          /tmp/sri-idf/install.sh esp32s3
+      - name: Independent actual target builds and receipts
+        env:
+          IDF_COMPONENT_MANAGER: '0'
+        run: |
+          . /tmp/sri-idf/export.sh
+          python tools/s3_resident_targets.py --group ${{ matrix.group }} --idf /tmp/sri-idf --dsp /tmp/esp-dsp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-targets-${{ matrix.group }}-${{ github.event.pull_request.head.sha }}
+          path: build/sri-targets/
+          if-no-files-found: error
+          retention-days: 30
+  browser:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: sri-native-ubuntu-24.04-${{ github.event.pull_request.head.sha }}
+          path: incoming
+      - name: Pinned test browser
+        run: |
+          python -m pip install playwright==1.66.0
+          python -m playwright install --with-deps chromium
+      - name: Actual offline instrument interaction
+        run: |
+          chmod +x incoming/sri-native/sri_host
+          python tools/s3_resident_browser_smoke.py --engine incoming/sri-native/sri_host --output build/browser-smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-browser-${{ github.event.pull_request.head.sha }}
+          path: build/browser-smoke/
           if-no-files-found: error
