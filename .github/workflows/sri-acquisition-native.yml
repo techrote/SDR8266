@@ -7,7 +7,9 @@ on:
       - 'specimens/s3-resident-instrument/common/sri_atomic.h'
       - 'specimens/s3-resident-instrument/common/sri_pipeline.*'
       - 'specimens/s3-resident-instrument/common/sri_wire.*'
-      - 'specimens/s3-resident-instrument/tests/test_pipeline.c'
+      - 'specimens/s3-resident-instrument/tests/test_*.c'
+      - 'specimens/s3-resident-instrument/common/sri_iqs.*'
+      - 'specimens/s3-resident-instrument/common/sri_cooperative.*'
       - '.github/workflows/sri-acquisition-native.yml'
   workflow_dispatch:
 permissions:
@@ -27,11 +29,15 @@ jobs:
           CC: ${{ matrix.compiler }}
         run: |
           "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/tests/test_pipeline.c -pthread -o /tmp/sri-pipeline-test
+          "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/common/sri_iqs.c specimens/s3-resident-instrument/tests/test_iqs.c -o /tmp/sri-iqs-test
+          "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_cooperative.c specimens/s3-resident-instrument/tests/test_cooperative.c -o /tmp/sri-cooperative-test
       - name: Run bounded ownership, concurrency and framing campaign
         shell: bash
         run: |
           set -o pipefail
           /tmp/sri-pipeline-test | tee acquisition-native.txt
+          /tmp/sri-iqs-test | tee -a acquisition-native.txt
+          /tmp/sri-cooperative-test | tee -a acquisition-native.txt
           git rev-parse HEAD > acquisition-source.txt
           sha256sum specimens/s3-resident-instrument/common/sri_types.h specimens/s3-resident-instrument/common/sri_atomic.h specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_pipeline.h specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/common/sri_wire.h specimens/s3-resident-instrument/tests/test_pipeline.c > acquisition-sha256.txt
       - uses: actions/upload-artifact@v4
@@ -51,10 +57,18 @@ jobs:
         run: |
           cl /nologo /std:c11 /O2 /MT /W4 /Fe:sri-pipeline-test.exe specimens\s3-resident-instrument\common\sri_pipeline.c specimens\s3-resident-instrument\common\sri_wire.c specimens\s3-resident-instrument\tests\test_pipeline.c
           if errorlevel 1 exit /b 1
+          cl /nologo /std:c11 /O2 /MT /W4 /Fe:sri-iqs-test.exe specimens\s3-resident-instrument\common\sri_wire.c specimens\s3-resident-instrument\common\sri_iqs.c specimens\s3-resident-instrument\tests\test_iqs.c
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c11 /O2 /MT /W4 /Fe:sri-cooperative-test.exe specimens\s3-resident-instrument\common\sri_cooperative.c specimens\s3-resident-instrument\tests\test_cooperative.c
+          if errorlevel 1 exit /b 1
       - name: Run Windows threads and adversarial records
         shell: pwsh
         run: |
           .\sri-pipeline-test.exe | Tee-Object -FilePath acquisition-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\sri-iqs-test.exe | Tee-Object -Append -FilePath acquisition-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\sri-cooperative-test.exe | Tee-Object -Append -FilePath acquisition-native.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git rev-parse HEAD | Out-File acquisition-source.txt
           Get-FileHash sri-pipeline-test.exe -Algorithm SHA256 | Format-List | Out-File acquisition-sha256.txt
