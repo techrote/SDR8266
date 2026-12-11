@@ -2,10 +2,37 @@ name: SRI002 DSP independent numerical qualification
 on:
   push:
     branches: ['mission/sri002-dsp-cloud']
-    paths: ['specimens/s3-resident-instrument/**', '.github/workflows/sri002-dsp.yml']
+    paths: ['specimens/s3-resident-instrument/**', 'tools/s3_resident_filter_report.py', '.github/workflows/sri002-dsp.yml']
 permissions:
   contents: read
 jobs:
+  filter_response:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Install optional figure laboratory dependencies
+        run: python -m pip install -r specimens/s3-resident-instrument/filter-report-requirements.txt
+      - name: Independent production coefficient responses
+        run: python tools/s3_resident_filter_report.py --require-clean --output "${{ runner.temp }}/sri-filter-report"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri002-filter-response-${{ matrix.os }}-${{ github.sha }}
+          path: ${{ runner.temp }}/sri-filter-report
+          if-no-files-found: error
+          retention-days: 30
   native:
     strategy:
       fail-fast: false
