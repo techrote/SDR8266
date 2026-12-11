@@ -88,7 +88,10 @@ uint8_t sri_power_code(float power) {
 }
 uint8_t sri_power_code_threshold(float power) {
     if(!(power>0.0f))return 0;
-    uint32_t bits;memcpy(&bits,&power,sizeof(bits));
+    /* C union representation access avoids a target out-of-line memcpy.
+     * Keep the access through the union, never an aliasing pointer cast. */
+    const union { float power; uint32_t bits; } representation={power};
+    uint32_t bits=representation.bits;
     unsigned lower=0,upper=255;
     while(lower<upper) {
         unsigned middle=lower+(upper-lower)/2u;
