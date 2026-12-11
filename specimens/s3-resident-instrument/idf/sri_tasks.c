@@ -24,7 +24,7 @@ void sri_tasks_defaults(sri_tasks_config *c) {
         .acquisition_core=0,.processing_core=1,.export_core=0,
         .acquisition_priority=8,.processing_priority=7,.export_priority=5,
         .acquisition_stack_bytes=4096,.processing_stack_bytes=8192,.export_stack_bytes=4096,
-        .source_yield_every=8,.export_budget_bytes=4096,.drain_timeout_ms=2000,.max_wall_ms=15000,
+        .source_yield_every=8,.processing_yield_every=16,.export_budget_bytes=4096,.drain_timeout_ms=2000,.max_wall_ms=15000,
         .event_capacity=8192,.summary_capacity=8192,.raw_capacity=8192,
         .min_internal_free=16384,.min_largest_internal=4096};
 }
@@ -229,9 +229,15 @@ static void source_task(void *arg) {
     park_worker(c,0,&c->source_done);
 }
 static void processing_task(void *arg) {
-    sri_tasks_context *c=arg;wait_start(c);
+        sri_tasks_context *c=arg;wait_start(c);
+    uint64_t serviced=0;
     for(;;) {
-        if(process_one(c)) continue;
+        if(process_one(c)) {
+            serviced++;
+            if(c->config.processing_yield_every&&serviced%c->config.processing_yield_every==0)
+                vTaskDelay(1);
+            continue;
+        }
         if(sri_atomic_load(&c->source_done)&&!sri_acq_occupancy(&c->acquisition)) break;
         (void)xEventGroupWaitBits(c->events,EVENT_DATA,pdTRUE,pdFALSE,1);
     }
@@ -361,7 +367,10 @@ bool sri_tasks_run(sri_tasks_context *c,const sri_tasks_config *config,
         if(c&&c->running) {r->status=SRI_RUN_STUCK_HELD;r->cleanup_safe=false;}
         return false;
     }
-    memset(c,0,sizeof(*c));c->config=*config;c->ops=*ops;c->running=true;
+        sri_tasks_config requested=*config;
+    sri_tasks_ops requested_ops=*ops;
+    memset(c,0,sizeof(*c));c->config=requested;c->ops=requested_ops;c->running=true;
+    config=&c->config;
     r->initial_internal_free=heap_caps_get_free_size(INTERNAL_CAPS);
     r->initial_psram_free=heap_caps_get_free_size(EXTERNAL_CAPS);
     r->initial_internal_largest=heap_caps_get_largest_free_block(INTERNAL_CAPS);

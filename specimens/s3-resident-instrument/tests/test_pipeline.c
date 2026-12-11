@@ -174,6 +174,10 @@ static unsigned decode_collected(const collector *c,uint8_t *order,uint32_t *seq
 static void wire_and_backpressure(void){
     assert(sri_crc32(0,"123456789",9)==0xcbf43926u);
     assert(sri_crc32(sri_crc32(0,"1234",4),"56789",5)==0xcbf43926u);
+    uint8_t population[4096];
+    for(unsigned i=0;i<sizeof(population);++i)population[i]=(uint8_t)(i*31u+(i>>3));
+    for(unsigned n=0;n<=sizeof(population);++n)
+        assert(sri_crc32(0,population,n)==sri_crc32_reference(0,population,n));
     uint8_t payload[64];for(unsigned i=0;i<64;++i)payload[i]=(uint8_t)i;
     sri_record_header h=raw_header(32),decoded;uint8_t encoded[128];const uint8_t *p;
     assert(sri_wire_encode(encoded,sizeof(encoded),&h,payload)==128);
@@ -236,8 +240,112 @@ static void export_wrap(void){
     h.kind=SRI_RECORD_STATS;h.encoding=SRI_ENCODING_JSON_UTF8;h.payload_bytes=2;h.sample_count=0;
     assert(sri_export_emit(&e,&h,"{}")==SRI_EXPORT_FULL&&sri_export_accounting_valid(&e));
 }
+
+typedef struct {
+    uint8_t record[SRI_WIRE_HEADER_BYTES+SRI_WIRE_MAX_PAYLOAD];
+    size_t filled,expected;
+    uint64_t records[SRI_LANE_COUNT],bytes;
+    uint32_t last_sequence[SRI_LANE_COUNT];
+    unsigned calls;
+} stream_verifier;
+static size_t verify_write(void *context,const uint8_t *bytes,size_t count) {
+    stream_verifier *v=context;v->calls++;
+    if(v->calls%11u==0) return 0;
+    if(count>37) count=37;
+    for(size_t i=0;i<count;++i) {
+        assert(v->filled<sizeof(v->record));
+        v->record[v->filled++]=bytes[i];
+        if(v->filled==SRI_WIRE_HEADER_BYTES) {
+            sri_record_header h;
+            assert(sri_wire_header_decode(v->record,v->filled,&h));
+            v->expected=SRI_WIRE_HEADER_BYTES+h.payload_bytes;
+        }
+        if(v->expected&&v->filled==v->expected) {
+            sri_record_header h;const uint8_t *payload;
+            assert(sri_wire_decode(v->record,v->filled,&h,&payload));
+            sri_lane lane=sri_record_lane(h.kind);
+            if(v->records[lane]) {
+                uint32_t delta=h.sequence-v->last_sequence[lane];
+                assert(delta>0&&delta<0x80000000u);
+            }
+            v->last_sequence[lane]=h.sequence;v->records[lane]++;
+            if(h.kind==SRI_RECORD_RAW) {
+                for(unsigned k=0;k<h.sample_count;++k) {
+                    sri_iq8 want=pattern(h.first_index+k);
+                    assert(payload[2*k]==(uint8_t)want.i&&payload[2*k+1]==(uint8_t)want.q);
+                }
+            }
+            v->filled=v->expected=0;
+        }
+    }
+    v->bytes+=count;
+    if(v->calls%3==0) yield_thread();
+    return count;
+}
+typedef struct {
+    sri_export queue;uint8_t events[512],summary[512],raw[2048];
+    sri_atomic_u32 done;stream_verifier verifier;
+} export_campaign;
+static THREAD_RETURN export_producer(void *arg) {
+    export_campaign *t=arg;sri_iq8 iq[32];
+    for(uint32_t i=0;i<20000;++i) {
+        sri_record_header h=raw_header(32);
+        h.first_index=(uint64_t)i*32;fill(iq,h.first_index,32);
+        sri_export_result status=sri_export_emit(&t->queue,&h,iq);
+        assert(status==SRI_EXPORT_OK||status==SRI_EXPORT_FULL);
+        if(i%17==0) {
+            h.kind=SRI_RECORD_STATS;h.encoding=SRI_ENCODING_JSON_UTF8;h.payload_bytes=2;h.sample_count=0;
+            status=sri_export_emit(&t->queue,&h,"{}");
+            assert(status==SRI_EXPORT_OK||status==SRI_EXPORT_FULL);
+        }
+        if(i%113==0) {
+            uint8_t payload[SRI_EVENT_PREFIX_BYTES+4]={0};
+            sri_put_u64(payload,(uint64_t)i+1);sri_put_u64(payload+8,h.first_index);
+            sri_put_u32(payload+16,2);
+            h.kind=SRI_RECORD_EVENT;h.encoding=SRI_ENCODING_EVENT_IQ8;h.payload_bytes=sizeof(payload);h.sample_count=2;
+            status=sri_export_emit(&t->queue,&h,payload);
+            assert(status==SRI_EXPORT_OK||status==SRI_EXPORT_FULL);
+        }
+        if(i%97==0) yield_thread();
+    }
+    sri_atomic_store(&t->done,1);THREAD_DONE;
+}
+static THREAD_RETURN export_consumer(void *arg) {
+    export_campaign *t=arg;
+    for(;;) {
+        sri_export_pump(&t->queue,271,verify_write,&t->verifier);
+        assert(!t->queue.faulted);
+        if(sri_atomic_load(&t->done)&&sri_export_empty(&t->queue)) break;
+        yield_thread();
+    }
+    THREAD_DONE;
+}
+static void concurrent_export(void) {
+    export_campaign t={0};
+    assert(sri_export_init(&t.queue,1,t.events,sizeof(t.events),t.summary,sizeof(t.summary),t.raw,sizeof(t.raw)));
+#ifdef _WIN32
+    HANDLE p=CreateThread(NULL,0,export_producer,&t,0,NULL),c=CreateThread(NULL,0,export_consumer,&t,0,NULL);
+    assert(p&&c);assert(WaitForSingleObject(p,INFINITE)==WAIT_OBJECT_0);
+    assert(WaitForSingleObject(c,INFINITE)==WAIT_OBJECT_0);CloseHandle(p);CloseHandle(c);
+#else
+    pthread_t p,c;
+    assert(!pthread_create(&p,NULL,export_producer,&t));assert(!pthread_create(&c,NULL,export_consumer,&t));
+    assert(!pthread_join(p,NULL));assert(!pthread_join(c,NULL));
+#endif
+    assert(!t.verifier.filled&&sri_export_accounting_valid(&t.queue));
+    uint64_t accepted=0,refused=0;
+    for(unsigned i=0;i<SRI_LANE_COUNT;++i) {
+        assert(t.verifier.records[i]==t.queue.lanes[i].consumer.accepted_records);
+        accepted+=t.queue.lanes[i].consumer.accepted_records;
+        refused+=t.queue.lanes[i].producer.refused_records;
+    }
+    assert(t.verifier.records[SRI_LANE_RAW]>0&&t.verifier.records[SRI_LANE_EVENT]>0);
+    printf("SRI_EXPORT_CONCURRENCY {\"accepted_records\":%llu,\"refused_records\":%llu,\"crc_and_samples_valid\":true}\n",
+        (unsigned long long)accepted,(unsigned long long)refused);
+}
+
 int main(void){
-    queue_boundaries();queue_wrap();concurrent_queue();wire_and_backpressure();export_wrap();
+    queue_boundaries();queue_wrap();concurrent_queue();wire_and_backpressure();export_wrap();concurrent_export();
     puts("SRI_PIPELINE_PASS: ownership, lifecycle, 32-bit wrap, host SPSC concurrency, CRC, priority reserve, partial writes, backpressure");
     return 0;
 }

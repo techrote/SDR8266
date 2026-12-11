@@ -23,7 +23,7 @@ typedef struct {
     uint8_t acquisition_core, processing_core, export_core;
     uint8_t acquisition_priority, processing_priority, export_priority;
     uint32_t acquisition_stack_bytes, processing_stack_bytes, export_stack_bytes;
-    uint32_t source_yield_every, export_budget_bytes, drain_timeout_ms, max_wall_ms;
+    uint32_t source_yield_every, processing_yield_every, export_budget_bytes, drain_timeout_ms, max_wall_ms;
     uint32_t event_capacity, summary_capacity, raw_capacity;
     uint32_t min_internal_free, min_largest_internal;
     uint32_t fail_allocation_number; /* 0 disables injection, otherwise one-based */
