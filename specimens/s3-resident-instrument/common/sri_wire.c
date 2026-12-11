@@ -21,7 +21,7 @@ uint64_t sri_get_u64(const uint8_t *p) {
     uint64_t v=0; for(unsigned i=0;i<8;++i) v|=(uint64_t)p[i]<<(8*i);
     return v;
 }
-uint32_t sri_crc32(uint32_t previous, const void *bytes, size_t count) {
+uint32_t sri_crc32_reference(uint32_t previous, const void *bytes, size_t count) {
     const uint8_t *p=(const uint8_t *)bytes; uint32_t crc=~previous;
     for(size_t i=0;i<count;++i) {
         crc^=p[i];
@@ -29,6 +29,27 @@ uint32_t sri_crc32(uint32_t previous, const void *bytes, size_t count) {
             crc=(crc>>1)^(0xedb88320u&(0u-(crc&1u)));
     }
     return ~crc;
+}
+uint32_t sri_crc32(uint32_t previous,const void *bytes,size_t count) {
+    /* 64-byte table: two nibble steps per byte; retain bitwise reference for
+     * target/host diagnostics. No target speedup is asserted without timing. */
+    static const uint32_t table[16]={
+        0x00000000u,0x1db71064u,0x3b6e20c8u,0x26d930acu,
+        0x76dc4190u,0x6b6b51f4u,0x4db26158u,0x5005713cu,
+        0xedb88320u,0xf00f9344u,0xd6d6a3e8u,0xcb61b38cu,
+        0x9b64c2b0u,0x86d3d2d4u,0xa00ae278u,0xbdbdf21cu};
+    const uint8_t *p=(const uint8_t *)bytes;uint32_t crc=~previous;
+    for(size_t i=0;i<count;++i) {
+        crc^=p[i];
+        crc=(crc>>4)^table[crc&15u];
+        crc=(crc>>4)^table[crc&15u];
+    }
+    return ~crc;
+}
+static void export_occupancy_record(sri_export_ring *r,uint32_t used) {
+    unsigned bin=0;
+    if(used) {bin=1;while(bin<31&&used>(1u<<(bin-1u)))++bin;}
+    r->producer.occupancy_histogram[bin]++;
 }
 sri_lane sri_record_lane(uint8_t kind) {
     if(kind==SRI_RECORD_EVENT||kind==SRI_RECORD_EVENT_META) return SRI_LANE_EVENT;
@@ -172,6 +193,7 @@ sri_export_result sri_export_emit(sri_export *e, const sri_record_header *h,
     uint32_t head=sri_atomic_load(&r->head),tail=sri_atomic_load(&r->tail);
     if(n>r->capacity||head-tail>r->capacity-n) {
         r->producer.refused_records++; r->producer.refused_bytes+=n;
+        export_occupancy_record(r,head-tail);
         return SRI_EXPORT_FULL;
     }
     uint8_t header[SRI_WIRE_HEADER_BYTES];
@@ -182,6 +204,7 @@ sri_export_result sri_export_emit(sri_export *e, const sri_record_header *h,
     ring_copy_in(r,head+SRI_WIRE_HEADER_BYTES,(const uint8_t *)payload,h->payload_bytes);
     uint32_t used=(head+n)-sri_atomic_load(&r->tail);
     if(used>r->producer.high_water_bytes) r->producer.high_water_bytes=used;
+    export_occupancy_record(r,used);
     r->producer.enqueued_records++; r->producer.enqueued_bytes+=n;
     sri_atomic_store(&r->head,head+n);
     return SRI_EXPORT_OK;
@@ -236,7 +259,9 @@ bool sri_export_accounting_valid(const sri_export *e) {
     for(unsigned i=0;i<SRI_LANE_COUNT;++i) {
         const sri_export_ring *r=&e->lanes[i];
         uint32_t used=sri_atomic_load(&r->head)-sri_atomic_load(&r->tail);
-        if(used>r->capacity||
+        uint64_t occupancy_count=0;
+        for(unsigned j=0;j<32;++j) occupancy_count+=r->producer.occupancy_histogram[j];
+        if(occupancy_count!=r->producer.offered_records||used>r->capacity||
            r->producer.offered_records!=r->producer.enqueued_records+r->producer.refused_records||
            r->producer.offered_bytes!=r->producer.enqueued_bytes+r->producer.refused_bytes||
            r->producer.enqueued_bytes!=r->consumer.accepted_bytes+used) return false;

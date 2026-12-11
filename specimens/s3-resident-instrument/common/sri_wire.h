@@ -32,6 +32,7 @@ uint16_t sri_get_u16(const uint8_t *p);
 uint32_t sri_get_u32(const uint8_t *p);
 uint64_t sri_get_u64(const uint8_t *p);
 uint32_t sri_crc32(uint32_t previous, const void *bytes, size_t count);
+uint32_t sri_crc32_reference(uint32_t previous, const void *bytes, size_t count);
 bool sri_record_header_valid(const sri_record_header *h);
 bool sri_record_payload_valid(const sri_record_header *h, const uint8_t *payload);
 bool sri_wire_header_encode(uint8_t out[SRI_WIRE_HEADER_BYTES], const sri_record_header *h,
@@ -47,6 +48,7 @@ typedef struct {
     uint64_t offered_records, enqueued_records, refused_records, refused_bytes;
     uint64_t offered_bytes, enqueued_bytes;
     uint32_t high_water_bytes, next_sequence;
+    uint64_t occupancy_histogram[32]; /* 0,1,2,3..4,...2^30 bytes */
 } sri_export_producer_stats;
 typedef struct {
     uint64_t accepted_records, accepted_bytes, zero_writes, invalid_writes;

@@ -1,0 +1,16 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),path=require("node:path");
+const helper=require(path.resolve(__dirname,"../web/s3-resident/app.js"));
+assert.deepEqual(helper.shiftedCodes([0,1,2,3]),[2,3,0,1]);
+assert.equal(helper.dbFromCode(0),-100);assert.equal(helper.dbFromCode(255),4);
+assert.equal(helper.indexDifference("18446744073709551614","18446744073709551600"),14);
+assert.ok(Number.isNaN(helper.indexDifference("18446744073709551614","0")));
+assert.equal(helper.frequencyAt(0,125000),-62500);
+assert.equal(helper.frequencyAt(.5,125000),0);
+assert.ok(Math.abs(helper.bandPower([255,0,0,0],4,-.1,.1).db-4)<1e-12);
+const html=fs.readFileSync(path.resolve(__dirname,"../web/s3-resident/index.html"),"utf8");
+const js=fs.readFileSync(path.resolve(__dirname,"../web/s3-resident/app.js"),"utf8");
+const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]));
+for(const match of js.matchAll(/\$\("([^"]+)"\)/g))assert.ok(ids.has(match[1]),"Missing DOM id "+match[1]);
+console.log(JSON.stringify({suite:"resident-ui-helpers",status:"PASS",browser_executed:false}));

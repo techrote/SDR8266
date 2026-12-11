@@ -13,6 +13,7 @@ typedef struct {
     uint64_t offered_samples, published_samples, dropped_samples, copied_bytes;
     uint64_t explicit_discontinuities, producer_cancels;
     uint32_t high_water_blocks;
+    uint64_t occupancy_histogram[10]; /* 0,1,2,3..4,5..8,...129..256 blocks */
 } sri_acq_producer_stats;
 typedef struct {
     uint64_t consumed_blocks, consumed_samples, stale_releases;

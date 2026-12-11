@@ -2,6 +2,11 @@
 #include <string.h>
 
 static bool power_two(uint32_t n) { return n && !(n & (n - 1u)); }
+static void occupancy_record(sri_acq_queue *q,uint32_t used) {
+    unsigned bin=0;
+    if(used) {bin=1;while(bin<9&&used>(1u<<(bin-1u)))++bin;}
+    q->producer.occupancy_histogram[bin]++;
+}
 static bool metadata_valid(const sri_acq_queue *q, const sri_sample_meta *m) {
     if (!m || !m->count || m->count > q->block_pairs || m->generation != q->generation ||
         !m->sample_rate_hz || !sri_source_flag_valid(m->flags) ||
@@ -69,6 +74,7 @@ bool sri_acq_commit(sri_acq_queue *q, sri_lease lease, const sri_sample_meta *me
     q->producer.published_blocks++; q->producer.published_samples+=meta->count;
     uint32_t used=(lease.cursor+1u)-sri_atomic_load(&q->tail);
     if (used>q->producer.high_water_blocks) q->producer.high_water_blocks=used;
+    occupancy_record(q,used);
     q->producer_borrowed=false;
     sri_atomic_store(&q->head,lease.cursor+1u);
     return true;
@@ -85,6 +91,7 @@ bool sri_acq_note_drop(sri_acq_queue *q, const sri_sample_meta *meta) {
     }
     q->producer.offered_blocks++; q->producer.offered_samples+=meta->count;
     q->producer.refused_full++; q->producer.dropped_samples+=meta->count;
+    occupancy_record(q,sri_acq_occupancy(q));
     source_advance(q,meta); q->gap_pending=true; return true;
 }
 bool sri_acq_offer(sri_acq_queue *q, const sri_sample_meta *meta, const sri_iq8 *x) {
@@ -120,11 +127,13 @@ bool sri_acq_release(sri_acq_queue *q, sri_lease lease) {
 bool sri_acq_accounting_valid(const sri_acq_queue *q) {
     if (!q || !q->capacity) return false;
     uint32_t used=sri_atomic_load(&q->head)-sri_atomic_load(&q->tail);
-    uint64_t pending_samples=0;
+    uint64_t pending_samples=0,occupancy_count=0;
+    for(unsigned i=0;i<10;++i) occupancy_count+=q->producer.occupancy_histogram[i];
     if (used>q->capacity) return false;
     uint32_t tail=sri_atomic_load(&q->tail);
     for(uint32_t i=0;i<used;++i) pending_samples+=q->slots[(tail+i)&(q->capacity-1u)].meta.count;
-    return q->producer.offered_blocks==q->producer.published_blocks+q->producer.refused_full &&
+    return occupancy_count==q->producer.offered_blocks &&
+           q->producer.offered_blocks==q->producer.published_blocks+q->producer.refused_full &&
            q->producer.published_blocks==q->consumer.consumed_blocks+used &&
            q->producer.offered_samples==q->producer.published_samples+q->producer.dropped_samples &&
            q->producer.published_samples==q->consumer.consumed_samples+pending_samples;

@@ -1,0 +1,170 @@
+import base64
+import json
+import math
+from pathlib import Path
+import struct
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+import zlib
+from tools.s3_resident_decode import decode, HEADER
+from tools.s3_resident_signals import generate, SIGNALS, TRAIN_SEED, HOLDOUT_SEED, quantise
+from tools.s3_resident_workbench import validated_settings, command_for, execute, make_server, WorkbenchError
+
+def frame(kind,encoding,payload,*,sequence=0,first=0,count=1,flags=4,generation=1,epoch=1,stride=1,rate=125000):
+    prefix=struct.pack("<4sBBHHHIIIIIQQIII",b"SRI2",1,kind,flags,64,encoding,len(payload),sequence,generation,epoch,7,first,123,rate,stride,count)
+    checksum=zlib.crc32(payload,zlib.crc32(prefix))&0xffffffff
+    return prefix+struct.pack("<I",checksum)+payload
+
+def event(part,count,total=8,event_id=1,first=100,flags=0,sequence=0,values=None):
+    values=values or bytes((j&255 for j in range(2*part,2*(part+count))))
+    payload=struct.pack("<QQIII",event_id,103,total,part,flags)+values
+    return frame(4,5,payload,sequence=sequence,first=first+part,count=count)
+
+class DecoderTests(unittest.TestCase):
+    def test_independent_header_and_crc(self):
+        self.assertEqual(HEADER.size,64)
+        raw=struct.pack("bbbb",12,-3,-128,127)
+        result=decode(frame(1,1,raw,count=2,first=9007199254741000))
+        self.assertEqual(result["raw_preview"],[[12,-3],[-128,127]])
+        self.assertEqual(result["raw_windows"][0]["first_index"],"9007199254741000")
+        corrupt=bytearray(frame(1,1,raw,count=2));corrupt[-1]^=1
+        result=decode(bytes(corrupt)+frame(1,1,raw,count=2,sequence=1))
+        self.assertEqual(result["diagnostics"]["crc_errors"],1)
+        self.assertEqual(result["diagnostics"]["raw_pairs"],2)
+
+    def test_lane_sequences_wrap_and_gap(self):
+        spectrum=bytes([1]*64)
+        stream=frame(1,1,b"\x01\x02",sequence=0xffffffff)
+        stream+=frame(2,2,spectrum,sequence=50,count=64)
+        stream+=frame(1,1,b"\x03\x04",sequence=0,first=1)
+        stream+=frame(2,2,spectrum,sequence=52,count=64,first=64)
+        result=decode(stream)
+        self.assertEqual(result["diagnostics"]["missing_export_records"],1)
+        self.assertNotIn("raw_index_discontinuities",result["diagnostics"])
+        self.assertEqual(result["sequence_issues"][0]["lane"],"summary")
+        reverse=decode(frame(1,1,b"\x01\x02",sequence=2,first=2)+frame(1,1,b"\x01\x02",sequence=1,first=1))
+        self.assertEqual(reverse["diagnostics"]["reordered_or_duplicate_export"],1)
+
+    def test_event_chunks_reorder_missing_and_conflict(self):
+        result=decode(event(4,4,sequence=1)+event(0,4,sequence=0))
+        e=result["events"][0]
+        self.assertTrue(e["complete"])
+        self.assertEqual(base64.b64decode(e["iq8_b64"]),bytes(range(16)))
+        self.assertEqual(e["first_index"],"100")
+        missing=decode(event(0,4))["events"][0]
+        self.assertFalse(missing["complete"]);self.assertIsNone(missing["iq8_b64"])
+        self.assertEqual(missing["missing_ranges"],[[4,8]])
+        conflict=decode(event(0,4)+event(0,4,sequence=1,values=b"\xff"*8))
+        self.assertTrue(conflict["events"][0]["corrupt"])
+        self.assertEqual(conflict["diagnostics"]["invalid_payloads"],1)
+
+    def test_event_bounds_and_truncated_retention(self):
+        result=decode(event(0,4,total=4,flags=0x100))["events"][0]
+        self.assertTrue(result["complete"]);self.assertTrue(result["retention_truncated"])
+        bad=struct.pack("<QQIII",1,103,8,7,0)+b"\0"*4
+        result=decode(frame(4,5,bad,count=2,first=107))
+        self.assertEqual(result["diagnostics"]["invalid_payloads"],1)
+        huge=struct.pack("<QQIII",1,103,300000,0,0)+b"\0"*2
+        result=decode(frame(4,5,huge,count=1,first=100))
+        self.assertEqual(result["diagnostics"]["event_storage_refusals"],1)
+
+    def test_channel_encodings_and_finite_validation(self):
+        prefix=struct.pack("<IIffI",2,64,15000.0,15625.0,1)
+        iq16=frame(3,7,prefix+struct.pack("<hhhh",-32768,32767,16384,-16384),count=2,stride=8,first=128)
+        rich=frame(3,6,struct.pack("<IIffI",3,64,-15000,15625,1)+struct.pack("<ffff",.2,.3,.36,99),count=1,stride=8)
+        result=decode(iq16+rich)
+        self.assertEqual(result["channels"][0]["samples"][0],[-1.0,32767/32768])
+        self.assertEqual(result["channels"][0]["input_indices"],["128","136"])
+        self.assertEqual(result["channels"][1]["samples"][0][3],99)
+        bad=frame(3,3,struct.pack("<ff",math.nan,0))
+        self.assertEqual(decode(bad)["diagnostics"]["invalid_payloads"],1)
+        partial=frame(3,3,struct.pack("<ffff",.1,.2,math.nan,0),count=2)
+        rejected=decode(partial)
+        self.assertEqual(rejected["channels"],[])
+
+    def test_source_json_and_presentation_bounds(self):
+        self.assertEqual(decode(frame(1,1,b"\0\0",flags=12))["diagnostics"]["invalid_records"],1)
+        result=decode(frame(5,4,b'{"index":18446744073709551614}'))
+        self.assertEqual(result["stats"][0]["value"]["index"],"18446744073709551614")
+        bad=decode(frame(5,4,b'{"power":NaN}'))
+        self.assertEqual(bad["diagnostics"]["invalid_payloads"],1)
+        stream=b"".join(frame(2,2,bytes([j])*64,sequence=j,count=64,first=j*64) for j in range(10))
+        result=decode(stream,max_rows=3)
+        self.assertEqual(len(result["spectra"]),3)
+        self.assertEqual(result["diagnostics"]["spectrum_frames"],10)
+        self.assertEqual(result["diagnostics"]["omitted_spectral_rows"],7)
+        self.assertEqual(result["spectra"][0]["codes"][0],7)
+
+    def test_truncation_and_uint64_span(self):
+        self.assertEqual(decode(frame(1,1,b"\0\0")[:-1])["diagnostics"]["truncated_payloads"],1)
+        overflow=decode(frame(1,1,b"\0\0"*2,count=2,first=0xffffffffffffffff))
+        self.assertEqual(overflow["diagnostics"]["invalid_payloads"],1)
+
+class SignalTests(unittest.TestCase):
+    def test_all_fixtures_repeat_and_have_identity(self):
+        hashes=[]
+        for signal in SIGNALS:
+            data,identity=generate(signal,2048,125000,TRAIN_SEED)
+            again,other=generate(signal,2048,125000,TRAIN_SEED)
+            self.assertEqual(data,again);self.assertEqual(identity,other)
+            self.assertEqual(len(data),4096);self.assertFalse(identity["rf_calibrated"])
+            hashes.append(identity["input_sha256"])
+        self.assertEqual(len(set(hashes)),len(SIGNALS))
+
+    def test_holdout_and_truth(self):
+        development,dev=generate("bursts",4096,seed=TRAIN_SEED)
+        holdout,held=generate("bursts",4096,seed=HOLDOUT_SEED)
+        self.assertNotEqual(development,holdout)
+        self.assertEqual(len(dev["truth_intervals"]),2)
+        no_noise,identity=generate("bursts",4096,seed=HOLDOUT_SEED,noise=0)
+        samples=list(struct.iter_unpack("bb",no_noise))
+        first=int(identity["truth_intervals"][0]["first"])
+        self.assertEqual(samples[first-1],(0,0))
+        self.assertGreater(sum(x*x for x in samples[first]),4000)
+        self.assertEqual([quantise(x) for x in (-200,-.5,.5,200)],[-128,-1,1,127])
+
+class WorkbenchTests(unittest.TestCase):
+    def test_configuration_and_argument_boundaries(self):
+        settings=validated_settings({})
+        command=command_for(Path("engine"),Path("input"),Path("output"),Path("report"),settings,True)
+        self.assertIn("--generated-input",command)
+        self.assertEqual(command[command.index("--block")+1],"256")
+        self.assertEqual(command.count("--center-hz"),1)
+        for bad in ({"fft":65},{"rate":True},{"centers_hz":[float("nan")]},{"profile":"other"},{"pre":-1}):
+            with self.assertRaises(WorkbenchError):validated_settings(bad)
+
+    def test_saved_records_available_without_engine(self):
+        data=frame(1,1,b"\x01\xff")
+        result=execute({"source":"records","data_b64":base64.b64encode(data).decode()},None)
+        self.assertEqual(result["classification"],"SAVED_RECORD_REPLAY")
+        self.assertEqual(result["decoded"]["raw_preview"],[[1,-1]])
+        with self.assertRaises(WorkbenchError):
+            execute({"source":"iq8","authorized":False,"data_b64":base64.b64encode(b"\0"*128).decode()},None)
+        with self.assertRaises(WorkbenchError):
+            execute({"source":"generated","generator":{"pairs":64}},None)
+
+    def test_local_api_auth_and_no_cors(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory,"index.html").write_text("fixture",encoding="utf-8")
+            server=make_server(None,0,Path(directory))
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            address="http://127.0.0.1:"+str(server.server_port)
+            try:
+                with urllib.request.urlopen(address+"/api/info") as response:
+                    info=json.load(response)
+                    self.assertIsNone(response.headers.get("Access-Control-Allow-Origin"))
+                data=frame(1,1,b"\x01\xff")
+                body=json.dumps({"source":"records","data_b64":base64.b64encode(data).decode()}).encode()
+                req=urllib.request.Request(address+"/api/run",data=body,headers={"Content-Type":"application/json"})
+                with self.assertRaises(urllib.error.HTTPError) as error:urllib.request.urlopen(req)
+                self.assertEqual(error.exception.code,403)
+                req.add_header("X-SRI-Session",info["session"])
+                with urllib.request.urlopen(req) as response:self.assertEqual(json.load(response)["classification"],"SAVED_RECORD_REPLAY")
+                req.add_header("Origin","https://example.invalid")
+                with self.assertRaises(urllib.error.HTTPError) as error:urllib.request.urlopen(req)
+                self.assertEqual(error.exception.code,403)
+            finally:server.shutdown();server.server_close();thread.join(timeout=2)
+if __name__=="__main__":unittest.main()
