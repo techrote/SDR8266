@@ -87,12 +87,15 @@ def main(argv=None):
                 assert page.locator("#sourceBadge").inner_text()=="GENERATED"
                 assert "HYBRID" in page.locator("#experimentTitle").inner_text()
                 assert int(page.locator("#metricEvents").inner_text())>=1
+                page.locator("#source").scroll_into_view_if_needed()
+                page.locator("#experimentTitle").scroll_into_view_if_needed()
                 page.screenshot(path=str(a.output/"01-hybrid-generated.png"),full_page=True)
                 steps.append("default generated hybrid C processing, spectrum, waterfall and retained events")
                 page.locator("[data-tab=activity]").click()
                 assert page.locator("#featureSnapshot option").count()>=4
                 page.locator("#featureSnapshot").select_option("0")
                 expect(page.locator("#activityDetail")).to_contain_text("Statistics 1 /")
+                expect(page.locator("#activityDetail")).to_contain_text("averaged spectral rows")
                 expect(page.locator("#activitySummary")).to_contain_text("Native occupied-bin fraction")
                 expect(page.locator("#bandMeasurement")).to_contain_text("Band power")
                 page.locator("#tab-activity").screenshot(path=str(a.output/"06-resident-activity.png"))
@@ -112,6 +115,8 @@ def main(argv=None):
                 page.locator("#freeze").click()
                 page.locator("#signal").select_option("chirp")
                 page.locator("#fft").select_option("1024")
+                page.locator("summary").filter(has_text="Filter architecture and arithmetic").click()
+                page.locator("#powerBackend").select_option("threshold")
                 page.locator("summary").filter(has_text="Input identity").click()
                 page.locator("#firstIndex").fill("9007199254741999")
                 page.locator("#epoch").fill("9")
@@ -156,6 +161,8 @@ def main(argv=None):
                 page.locator("#channelView").select_option("envelope")
                 page.locator("#channelView").select_option("fm")
 
+                page.locator("#source").scroll_into_view_if_needed()
+                page.locator("#experimentTitle").scroll_into_view_if_needed()
                 page.screenshot(path=str(a.output/"02-selected-channel.png"),full_page=True)
                 steps.append("spectrum region configures real translated channel; rich records decoded")
                 with page.expect_download() as download:
@@ -172,6 +179,11 @@ def main(argv=None):
                 expect(page.locator("#reportText")).to_be_visible()
                 expect(page.locator("#reportText")).to_contain_text('"diagnostics"')
                 receipt_text=page.locator("#reportText").inner_text()
+                receipt=json.loads(receipt_text)
+                assert any(item["value"].get("power_backend")=="threshold" for item in receipt["configs"])
+                steps.append("experimental threshold spectrum encoding is selected through the actual native CONFIG record")
+                page.locator("#source").scroll_into_view_if_needed()
+                page.locator("#experimentTitle").scroll_into_view_if_needed()
                 page.screenshot(path=str(a.output/"03-record-replay-diagnostics.png"),full_page=True)
                 steps.append("exported binary records reimport through same strict decoder")
                 fixture_path=a.output/"synthetic-iqs-wire-fixture.iqs"
@@ -197,9 +209,35 @@ def main(argv=None):
                     page.locator("#saveInput").click()
                 restored=a.output/"roundtrip-original.iqs";download.value.save_as(str(restored))
                 assert restored.read_bytes()==fixture
+                page.locator("#source").scroll_into_view_if_needed()
+                page.locator("#experimentTitle").scroll_into_view_if_needed()
                 page.screenshot(path=str(a.output/"04-iqs-original-frame.png"),full_page=True)
                 steps.append("generated IQS wire fixture replays through the native reader; original framed bytes and uint64 gap identities survive browser import/download")
+                page.locator("#source").select_option("example")
+                assert page.locator("#archivedExample option").count()>=2
+                page.locator("#archivedExample").select_option("internal-with-gaps")
+                expect(page.locator("#exampleDetail")).to_contain_text("2 recorded sample gaps")
+                expect(page.locator("#exampleDetail")).to_contain_text("1024 missing pairs")
+                page.locator("#run").click()
+                expect(page.locator("#run")).to_be_enabled(timeout=90000)
+                expect(page.locator("#runStatus")).to_have_text(re.compile(r"^Experiment complete\."))
+                expect(page.locator("#sourceBadge")).to_have_text("ARCHIVED IQS REPLAY")
+                expect(page.locator("#metricDuration")).to_contain_text("1024 missing pairs")
+                page.locator("[data-tab=samples]").click()
+                page.locator("#inputFrameNumber").fill("974")
+                page.locator("#inputFrameNumber").press("Tab")
+                expect(page.locator("#sampleDetail")).to_contain_text("498688")
+                expect(page.locator("#sampleTitle")).to_contain_text("epoch 2")
+                with page.expect_download() as download:page.locator("#saveInput").click()
+                archived=a.output/"roundtrip-archived-original.iqs";download.value.save_as(str(archived))
+                assert hashlib.sha256(archived.read_bytes()).hexdigest()=="976f3535f16553e1e3b690e8a6dfc1ae9f6c02f3edecd5093a186bf06aedce7a"
+                page.locator("#source").scroll_into_view_if_needed()
+                page.locator("#experimentTitle").scroll_into_view_if_needed()
+                page.screenshot(path=str(a.output/"07-archived-gap-replay.png"),full_page=True)
+                steps.append("preserved physical-campaign IQS archive replays offline with two original gaps; frame974 and original-file SHA survive UI selection/download")
                 page.set_viewport_size({"width":720,"height":960})
+                page.locator("#source").scroll_into_view_if_needed()
+                page.locator("#experimentTitle").scroll_into_view_if_needed()
                 page.screenshot(path=str(a.output/"05-narrow-layout.png"),full_page=True)
                 assert not errors,errors
                 assert all(url.startswith(address.rstrip("/")) or url.startswith("data:") for url in requests),requests

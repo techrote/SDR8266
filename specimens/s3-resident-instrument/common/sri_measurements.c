@@ -44,7 +44,9 @@ bool sri_band_measure(const float *power,unsigned n,uint32_t rate,
         if(!isfinite(p)||p<0)return false;
         accumulate(&raw,p);
         if(p>value.peak_power){value.peak_power=p;value.peak_bin=k;value.peak_shifted_bin=j;}
-        float w=fmaxf(p-c->noise_floor_power,0);
+        /* Both operands are finite/nonnegative here. This conditional retains
+         * positive excess exactly without a per-bin libm maximum call. */
+        float w=p>c->noise_floor_power?p-c->noise_floor_power:0.0f;
         accumulate(&excess,w);accumulate(&moment,w*((float)j-anchor));
     }
     if(!isfinite(raw.sum)||!isfinite(excess.sum)||!isfinite(moment.sum))return false;
@@ -60,7 +62,8 @@ bool sri_band_measure(const float *power,unsigned n,uint32_t rate,
     bool have_low=false,have_high=false;
     compensated_sum cumulative={0,0},variance={0,0};
     for(unsigned j=c->first_shifted_bin;j<end;++j) {
-        float w=fmaxf(power[j^(n/2u)]-c->noise_floor_power,0);
+        float p=power[j^(n/2u)];
+        float w=p>c->noise_floor_power?p-c->noise_floor_power:0.0f;
         if(w<=0)continue;
         float delta=(float)j-centroid;
         accumulate(&variance,w*delta*delta);accumulate(&cumulative,w);

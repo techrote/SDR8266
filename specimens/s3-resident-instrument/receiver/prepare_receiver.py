@@ -187,7 +187,7 @@ idf_component_register(SRCS''')
     for name in ["sri_types.h", "sri_atomic.h", "sri_cooperative.h", "sri_cooperative.c",
                  "sri_iqs.h", "sri_iqs.c", "sri_wire.h", "sri_wire.c", "sri_pipeline.h",
                  "sri_graph.h", "sri_graph.c", "sri_dsp.h", "sri_dsp.c",
-                 "sri_fir_kernels.h", "sri_measurements.h", "sri_measurements.c",
+                 "sri_fir_kernels.h", "sri_power_thresholds.h", "sri_measurements.h", "sri_measurements.c",
                  "sri_multistage.h", "sri_multistage.c", "sri_observer.h", "sri_observer.c"]:
         dst = firmware / "main/common" / name
         shutil.copyfile(here.parent / "common" / name, dst)

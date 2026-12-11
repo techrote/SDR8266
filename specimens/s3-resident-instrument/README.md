@@ -68,12 +68,19 @@ images compare both generators with alternating timing order. Source generation
 cost is reported separately from graph processing. Native exhaustive comparisons
 do not replace the target preflight or measured target throughput.
 
-The existing qualified recovery checkpoint is `88bd1a9d4632`, whose complete
-workflow built14 actual target configurations and tested Linux/Windows native
+The existing qualified recovery checkpoint is `a04e4bef5903`, whose complete
+workflow built15 actual ordinary target configurations and four receiver gate
+combinations, and tested Linux/Windows native
 code, Chromium/Firefox interaction and clean extraction of the standalone
 Windows evaluator. Subsequent source must qualify independently; consult
 `RECOVERY-INDEX.json` and live CI rather than applying old results to a new head.
 No target throughput is inferred from desktop timing.
+
+The subsequent matrix adds a sixteenth ordinary image for explicitly selected
+threshold power compression. The reference `log10` compressor remains default.
+The experimental immutable table changes no FFT powers and can differ by one
+8-bit logarithmic code near a rounding boundary; its own numerical and timing
+rows remain separate from the Q15 amplitude-error comparisons.
 
 ## Run and build
 
@@ -90,6 +97,10 @@ On Windows use the matching `sri_host.exe` in a Visual Studio developer prompt.
 The web workbench runs the shared production C graph through a loopback service;
 it is useful offline and does not open hardware. `WORKBENCH.md` describes controls,
 original IQS replay, exact indices, generated fixtures and saved SRI2 records.
+Two bundled original IQS examples include a contiguous hybrid-queue capture and
+an internal-queue capture with two sample gaps. Their Git blob and SHA-256
+identities are checked before native replay. The default remains generated;
+recorded examples are conspicuously labelled replay of archived physical input.
 
 For actual target builds, activate the exact ESP-IDF checkout and use:
 

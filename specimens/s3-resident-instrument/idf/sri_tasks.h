@@ -53,6 +53,9 @@ typedef struct {
 typedef struct {
     sri_run_status status;
     bool completed, accounting_valid, cleanup_safe, finish_complete;
+    /* processed counts fully successful feeds. A failing feed's entire block
+     * is discarded here even if an earlier graph stage already emitted data;
+     * these are disjoint block outcomes, not a claim of untouched samples. */
     uint64_t wall_us, generated_samples, processed_samples, discarded_samples;
     uint64_t generated_blocks, source_calls, source_callback_failures, source_invalid_replies;
     uint64_t source_rejected_blocks, source_rejected_samples;

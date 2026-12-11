@@ -62,3 +62,16 @@ The retained same-board finite results support burst-capacity comparison, not
 population reliability, increased sustained USB throughput, calibrated RF
 amplitude, or new target execution. Historical port labels identify archived
 files only and must never be reused as current device identities.
+
+
+## Compiled task resource planning
+
+`task_resources.py` consumes the actual target `compiled-types.json`, requires an explicit expected source commit, and calculates the declared bounded pool/lane/stack payload requirements for SRAM, PSRAM and hybrid layouts. Its defaults describe the ordinary application: 16 slots of 256 IQ8 pairs; 16/8/16 KiB event/summary/raw lanes; 4/8/4 KiB worker stacks. Override the arguments when the application configuration changes.
+
+```
+python specimens/s3-resident-instrument/labs/task_resources.py <receipt-directory>/compiled-types.json --expected-source <exact-40-character-source> --output task-resources.json
+```
+
+The target type extractor must include `sri_iq8`, `sri_sample_slot`, `StackType_t`, `sri_tasks_context`, and `sri_tasks_report`. Optional `run_state`, `StaticTask_t` and `StaticEventGroup_t` sizes make enclosing ownership explicit. Older receipts can be re-inspected using `tools/s3_resident_elf_types.py --types ...` against their hash-matched ELF; missing types are not silently replaced by desktop `sizeof` estimates.
+
+The calculator excludes graph workspaces, source/graph owner state, ESP-DSP initialization, USB driver objects, allocator headers/alignment and fragmentation. Embedded task/event controls are already included in context size and must not be counted twice. The requested payload plus free-heap reserve is a lower accounting bound, not measured peak use or proof that the post-allocation admission gate passes. All three memory layouts preserve the same configured sample capacity; hybrid placement does not itself increase that capacity.

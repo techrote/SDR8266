@@ -20,6 +20,7 @@ typedef enum {
     SRI_DSP_INDEX_OVERFLOW, SRI_DSP_BACKEND_FAILURE
 } sri_dsp_status;
 typedef enum { SRI_WINDOW_HANN = 0, SRI_WINDOW_RECT = 1 } sri_window;
+typedef enum { SRI_POWER_LOG10 = 0, SRI_POWER_THRESHOLDS = 1 } sri_power_backend;
 
 /* In-place, forward, unnormalized complex FFT. Output must be in natural bin
  * order. A production spectrum executes only the selected implementation. */
@@ -60,6 +61,7 @@ typedef struct {
     uint64_t next_index, average_first, windows, observations;
     uint64_t accepted, rejected, refused_feeds, backend_failures;
     bool started, faulted, ended;
+    sri_power_backend power_backend;
 } sri_spectrum;
 
 bool sri_fft_valid_size(unsigned n);
@@ -71,6 +73,10 @@ size_t sri_spectrum_workspace_size(const sri_spectrum_config *config);
  * Initialization performs all coefficient generation. No feed allocates. */
 bool sri_spectrum_init(sri_spectrum *state, const sri_spectrum_config *config,
                        void *workspace, size_t bytes);
+/* Optional experimental compressor, selected before the first feed or after
+ * explicit reset. Init selects LOG10. Reset preserves this selection. Caller
+ * must include it in the instrument's reproducible configuration identity. */
+bool sri_spectrum_set_power_backend(sri_spectrum *state,sri_power_backend backend);
 /* Reset drops an unfinished window/average, preserving configuration and
  * lifetime counters. Call explicitly at an acquisition epoch discontinuity. */
 void sri_spectrum_reset(sri_spectrum *state);
@@ -79,6 +85,11 @@ sri_dsp_status sri_spectrum_feed(sri_spectrum *state,
                                   const sri_iq8 *samples,
                                   sri_spectrum_sink sink, void *context);
 uint8_t sri_power_code(float power);
+/* Bounded eight-comparison binary32 threshold search, no log or allocation.
+ * Same -100..+4 dB units. Transitions follow the ideal mathematical quantizer;
+ * platform log10f rounding can differ by one code at boundary-adjacent powers.
+ * NaN/nonpositive -> 0; positive infinity -> 255. 1020 immutable table bytes. */
+uint8_t sri_power_code_threshold(float power);
 
 typedef enum {
     SRI_CHANNEL_F32 = 0, SRI_CHANNEL_Q15 = 1,

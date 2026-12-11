@@ -8,7 +8,8 @@
 <main class="shell">
 <aside class="controls" aria-label="Experiment configuration">
 <div class="section-heading"><h2>Experiment</h2><span class="small-label">Finite · radio disabled</span></div>
-<label>Source<select id="source"><option value="generated">Deterministic generated signals</option><option value="iq8">Authorized IQ8 replay</option><option value="iqs">Authorized archived IQS1 replay</option><option value="records">Saved SRI records</option></select></label>
+<label>Source<select id="source"><option value="generated">Deterministic generated signals</option><option value="example" disabled>Included archived campaign examples</option><option value="iq8">Authorized IQ8 replay</option><option value="iqs">Authorized archived IQS1 replay</option><option value="records">Saved SRI records</option></select></label>
+<div id="exampleControls" hidden><label>Preserved original recording<select id="archivedExample"></select></label><p id="exampleDetail" class="hint"></p><p class="hint">These files come from earlier finite acquisition campaigns. This experiment replays their original IQS1 bytes on the host; it does not operate hardware.</p></div>
 <div id="fileControls" hidden><label>Local recording<input id="recording" type="file" accept=".iq8,.sri,.bin"></label><label id="authorizationLine" class="check"><input id="authorized" type="checkbox">I confirm this recording is authorized</label></div>
 <div id="generatorControls">
 <label>Signal population<select id="signal"><option value="bursts">Transient tone bursts</option><option value="tone">Single tone</option><option value="multitone">Multiple tones</option><option value="chirp">Linear chirp</option><option value="am">Amplitude modulation</option><option value="fm">Frequency modulation</option><option value="bandnoise">Band-limited noise</option><option value="weak-adjacent">Weak signal beside strong tone</option><option value="intermittent">Intermittent narrowband activity</option><option value="clipping">Clipping</option><option value="offset">Varying frequency offset</option><option value="quantised">Coarse quantisation</option></select></label>
@@ -44,7 +45,10 @@
 <label>Rate-reduction stages<select id="stages"><option value="">Single FIR stage</option><option value="4,4" selected>4 × 4 · factor16</option><option value="4,8">4 × 8 · factor32</option><option value="4,4,4">4 × 4 × 4 · factor64</option></select></label>
 <div class="two"><label>Final-stage taps<select id="taps"><option>33</option><option selected>65</option><option>129</option></select></label><label>Arithmetic<select id="channelBackend"><option value="float">Float32</option><option value="q15">Q15 coefficients</option><option value="float-symmetric">Float symmetric FIR</option><option value="q15-symmetric">Q15 symmetric FIR</option></select></label></div>
 <label>Cutoff · cycles/original input sample<input id="channelCutoff" type="number" min="0" max=".249" step=".001" value="0"></label>
-<label>Spectral window<select id="window"><option value="hann">Periodic Hann</option><option value="rect">Rectangular reference</option></select></label><p id="channelBudget" class="hint">Zero cutoff selects the filter default.</p>
+<label>Spectral window<select id="window"><option value="hann">Periodic Hann</option><option value="rect">Rectangular reference</option></select></label>
+<label>Compact spectrum encoding<select id="powerBackend"><option value="log10">Reference log10</option><option value="threshold">Threshold lookup · experimental</option></select></label>
+<p class="hint">Encoding changes compressed spectral bins; native float powers remain available for measurements. Compare target timing before selecting for performance.</p>
+<p id="channelBudget" class="hint">Zero cutoff selects the filter default.</p>
 </details>
 <details><summary>Detector policy and capture capacity</summary>
 <div class="two"><label>Quiet warmup windows<input id="warmupWindows" type="number" min="1" max="64" value="8"></label><label>Release windows<input id="releaseWindows" type="number" min="1" max="4096" value="2"></label></div>

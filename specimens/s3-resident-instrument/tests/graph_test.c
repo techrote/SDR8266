@@ -195,9 +195,11 @@ static bool interval_sink(void *context,const sri_record_header *h,const void *p
 static void test_interval_retention(void) {
     sri_graph_config c=sri_graph_defaults(SRI_PROFILE_SPECTRAL_FAST);
     c.fft_size=c.hop_size=64;c.averages=1;c.window=SRI_WINDOW_RECT;c.stats_every_samples=256;
+    c.sample_rate_hz=64;c.band_low_hz=-10;c.band_high_hz=10;
     sri_graph g;void *a,*b;size_t hn=sri_graph_hot_bytes(&c),cn=sri_graph_cold_bytes(&c);
     void *hot=allocate(hn,&a),*cold=allocate(cn,&b);interval_sink_state state={0};state.refusals=3;
     assert(sri_graph_init(&g,&c,hot,hn,cold,cn,interval_sink,&state));
+    assert(g.band_first_shifted_bin==22 && g.band_bin_count==20);
     sri_sample_meta m={0};m.generation=1;m.epoch=1;m.config_id=g.config.config_id;
     m.sample_rate_hz=c.sample_rate_hz;m.count=256;m.flags=SRI_FLAG_SYNTHETIC;
     sri_iq8 x[256]={{0}};for(unsigned i=0;i<64;i++)x[i].i=85;
@@ -210,6 +212,7 @@ static void test_interval_retention(void) {
     m.first_index=1024;m.epoch=2;m.count=64;m.flags|=SRI_FLAG_GAP_BEFORE;
     assert(sri_graph_feed(&g,&m,x));
     assert(g.stats.spectral_interval_rows_discarded_at_gap==8 && !g.interval.rows);
+    assert(g.band_first_shifted_bin==22 && g.band_bin_count==20 && g.band_measurement.selected_bins==20);
     assert(state.accepted==1 && state.epoch==2);
     assert(strstr(state.latest,"\"spectral_rows_discarded_at_gap\":8"));
     assert(strstr(state.latest,"\"rows\":1") && strstr(state.latest,"\"first_index\":\"1024\""));
@@ -218,6 +221,9 @@ static void test_interval_retention(void) {
 }
 int main(void) {
     for(unsigned p=0;p<SRI_PROFILE_COUNT;p++)test_profile(sri_graph_defaults((sri_profile)p));
+    sri_graph_config compressed=sri_graph_defaults(SRI_PROFILE_HYBRID);
+    compressed.power_backend=SRI_POWER_THRESHOLDS;test_profile(compressed);
+    compressed.power_backend=(sri_power_backend)2;assert(!sri_graph_config_valid(&compressed));
     for(unsigned q=0;q<4;q++)for(unsigned f=0;f<2;f++) {
         sri_graph_config c=sri_graph_defaults(SRI_PROFILE_MULTICHANNEL);
         c.stage_count=0;c.decimation=8;c.taps=129;c.channel_backend=(sri_channel_backend)q;

@@ -4,7 +4,7 @@
   "predecessor": "5c583e74bfbd2381949a2be40b580195bcdc2028",
   "branch": "renaissance/s3-resident-signal-processing-002",
   "disposition": "EXPERIMENTAL_DRAFT_HOLD",
-  "checkpoint": "third-substantive-integration",
+  "checkpoint": "fourth-substantive-integration",
   "integrated": [
     "Eight shared production graph workloads, generated/archived acquisition, bounded SPSC ownership and prioritized export",
     "Fourteen exact-pin target configurations and finite sequential/dual-core benchmark instrument",
@@ -18,37 +18,44 @@
     "Interval occupancy survives summary refusal and reports discarded intervals at gaps; stats/2 stays inside the 4KiB payload bound",
     "Explicit rejected/pending acquisition accounting and production task-adapter failure/admission policy tests",
     "Independent original IQS/IQTEL2/host-trace audit of twenty archived finite runs and thirty-second logical transport sweeps",
-    "Mixed binary target-log report ingestion with preserved source byte offsets and external build-receipt comparison"
+    "Mixed binary target-log report ingestion with preserved source byte offsets and external build-receipt comparison",
+    "Explicitly selected threshold power compression with independent Decimal table, two-million-value oracle and unchanged power arrays",
+    "Cached selected-band geometry and removal of redundant per-bin library calls",
+    "Target source/cycle/latency instrument, compiled ABI allocation calculator and exact per-domain declared resource reports",
+    "Preregistered detector operating-point comparison with all220 outcomes and independent clean-source replication",
+    "Untouched archived IQS examples with original Git/SHA identity and an actual native replay path"
   ],
   "in_progress": [
-    "Cumulative native/browser/Windows and fifteen ordinary plus four gated target-build qualification",
-    "Optional bounded power-compression investigation; LOG10 remains default",
-    "Fresh compiled resource audit, final candidate selection and source-bound delivery archives"
+    "Sixteen ordinary plus four receiver cumulative target-build qualification for the fourth source checkpoint",
+    "Archived20-input/eight-profile processing campaign and independent first-spectrum observations",
+    "Final compiled hot-path/resource verification, scientific figures, delivery reports and recovery archives"
   ],
   "physical_execution": "NOT_RUN",
   "resume": "Refresh the live principal branch and PR; inspect exact-head CI and artifact receipts. Read CODEX-HANDOVER.md and reports. Preserve latest specialist work and qualified88bd delivery. Continue pending engineering and correct failing gates; retain Draft/HOLD. No cloud hardware operations or merge.",
-  "updated_utc": "2026-12-11T03:00:00Z",
+  "updated_utc": "2026-12-11T03:23:36Z",
   "principal_pr": "https://github.com/techrote/SDR8266/pull/33",
   "qualified_checkpoint": {
-    "source": "88bd1a9d4632205b4cfa6eca0e308d36ae3d9ab5",
-    "tree": "dd0e9afd7a8c76969b4bb5536662264f26028f17",
-    "workflow_run": 48694405437,
+    "source": "a04e4bef5903013c17abbd4ac6b548008c07891c",
+    "tree": "a99b9078ec7f5b4109e4a72b8b79651bd61b4b65",
+    "workflow_run": 48702059032,
     "status": "PASS",
-    "target_configurations": 14,
-    "windows_artifact_id": 16477113931,
-    "windows_archive_sha256": "7d24989baa1ee05db10799ed14eb945dbff8eb3e233770b8d693cc4ddaca9d96"
+    "target_configurations": 15,
+    "receiver_gate_configurations": 4,
+    "windows_artifact_id": 16481029329,
+    "windows_archive_sha256": "22a1f860dd18b787f1bf8726966cf3cb9932c4c87f9b80738fe2200a324ab13a",
+    "windows_library_file_id": "libfile_7582b503842c819180f0ad26b17a48cd"
   },
   "specialists": {
-    "acquisition": "8e74c928327400ee15c09674844c4d18b7ad3b2e",
-    "dsp": "762d75e0ceed98b1eda400c0debd2e74da8ce515",
-    "instrumentation": "54523245f940b23d6d91ac49c523f18cd6b0f362"
+    "acquisition": "1a2a275f263230c9dd6c9dadfaf10a726abb54d7",
+    "dsp": "6446e8795c4c44b5108204a753c543f929f05c07",
+    "instrumentation": "40f529b4fcc819d0a4a9c413b8957cbc1d6be732"
   },
   "known_limitations": [
     "No on-device execution or observed target throughput/heap peaks",
     "Original physical capture disables interrupts; FreeRTOS generated concurrency does not prove live receiver concurrency",
     "Cooperative moments retain original raw export and do not establish continuous spectral RF acquisition",
-    "Locked detector holdout retains six missed events; no RF sensitivity claim",
-    "Host timing and deterministic transport service are not target timing or measured USB capacity"
+    "Host timing and deterministic transport service are not target timing or measured USB capacity",
+    "Both legacy and independent detector populations retain misses; rapid candidate trades earlier onset retention against shorter long-burst coverage. No RF truth labels or sensitivity claim."
   ],
   "second_checkpoint": {
     "source": "f34f5531ca0e94090acb590028c9fbe6e44a3800",

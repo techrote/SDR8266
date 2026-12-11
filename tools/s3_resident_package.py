@@ -42,6 +42,10 @@ def main():
     p.add_argument("--native", type=Path, required=True)
     p.add_argument("--evidence", type=Path)
     p.add_argument("--comparative", type=Path)
+    p.add_argument("--detectors", type=Path)
+    p.add_argument("--transport", type=Path)
+    p.add_argument("--integration", type=Path)
+    p.add_argument("--archived", type=Path)
     p.add_argument("--output", type=Path, default=ROOT / "build/delivery")
     a = p.parse_args()
     head, tree = git(), git("HEAD^{tree}")
@@ -72,6 +76,8 @@ def main():
         shutil.copy2(path, stage / "specimens/s3-resident-instrument" / path.name)
     if (SPEC / "reports").is_dir():
         shutil.copytree(SPEC / "reports",stage / "specimens/s3-resident-instrument/reports",dirs_exist_ok=True)
+    if (SPEC / "fixtures/archived").is_dir():
+        shutil.copytree(SPEC / "fixtures/archived",stage / "specimens/s3-resident-instrument/fixtures/archived",dirs_exist_ok=True)
     for name in ("START-RESIDENT-SDR.cmd", "CODEX-HANDOVER.md"):
         if (ROOT / name).is_file():
             shutil.copy2(ROOT / name, stage / name)
@@ -82,6 +88,11 @@ def main():
         shutil.copytree(a.evidence, stage / "reports/native-evidence", dirs_exist_ok=True)
     if a.comparative and a.comparative.exists():
         shutil.copytree(a.comparative, stage / "reports/comparative-lab", dirs_exist_ok=True)
+    for source,name in ((a.detectors,"detector-candidates"),(a.transport,"transport-lab"),
+                        (a.integration,"host-integration"),(a.archived,"archive-replay")):
+        if source:
+            need(source.is_dir(),"missing evidence directory: "+str(source))
+            shutil.copytree(source,stage/"reports"/name,dirs_exist_ok=True)
     pin = json.loads((SPEC / "WINDOWS-RUNTIME.json").read_text())
     need(pin["url"].startswith("https://www.python.org/ftp/python/"), "runtime source policy")
     runtime_zip = output / "python-runtime-pinned.zip"

@@ -68,7 +68,7 @@ static void report(run_state *r,uint32_t rate,uint32_t generation,size_t dsp_del
     sri_tasks_report *t=&r->report;
     printf("\nSRI_TARGET {\"schema\":\"sri-target-service/2\",\"source\":\"GENERATED\","
         "\"source_commit\":\"%s\",\"profile\":\"%s\",\"memory\":\"%s\","
-        "\"source_generator\":\"%s\",\"owner_state_bytes\":%zu,\"source_state_bytes\":%zu,"
+        "\"source_generator\":\"%s\",\"power_backend\":\"%s\",\"owner_state_bytes\":%zu,\"source_state_bytes\":%zu,"
         "\"rate_workload_hz\":%" PRIu32 ",\"generation\":%" PRIu32 ",\"status\":\"%s\","
         "\"accounting_valid\":%s,\"cleanup_safe\":%s,\"wall_us\":%" PRIu64
         ",\"generated_samples\":%" PRIu64 ",\"processed_samples\":%" PRIu64
@@ -80,7 +80,7 @@ static void report(run_state *r,uint32_t rate,uint32_t generation,size_t dsp_del
         ",\"initial_internal_free\":%zu,\"admitted_internal_free\":%zu,"
         "\"min_internal_free_since_boot\":%zu,\"min_psram_free_since_boot\":%zu,"
         "\"stack_min_free_bytes\":[%" PRIu32 ",%" PRIu32 ",%" PRIu32 "],",
-        SRI_SOURCE_COMMIT,SRI_PROFILE_NAME,SRI_MEMORY_NAME,SRI_GENERATOR_NAME,sizeof(*r),sizeof(r->source),
+        SRI_SOURCE_COMMIT,SRI_PROFILE_NAME,SRI_MEMORY_NAME,SRI_GENERATOR_NAME,SRI_POWER_NAME,sizeof(*r),sizeof(r->source),
         rate,generation,sri_run_status_name(t->status),
         t->accounting_valid?"true":"false",t->cleanup_safe?"true":"false",t->wall_us,
         t->generated_samples,t->processed_samples,t->discarded_samples,
@@ -136,9 +136,9 @@ void app_main(void){
     printf("SRI_TARGET {\"schema\":\"sri-target-application/1\",\"status\":\"APPLICATION_START\","
         "\"source_commit\":\"%s\",\"source_dirty\":%s,\"profile\":\"%s\","
         "\"memory\":\"%s\",\"source\":\"GENERATED\",\"radio\":\"off\","
-        "\"source_generator\":\"%s\","
+        "\"source_generator\":\"%s\",\"power_backend\":\"%s\","
         "\"image_identity\":\"match_external_build_receipt\"}\n",
-        SRI_SOURCE_COMMIT,SRI_SOURCE_DIRTY?"true":"false",SRI_PROFILE_NAME,SRI_MEMORY_NAME,SRI_GENERATOR_NAME);
+        SRI_SOURCE_COMMIT,SRI_SOURCE_DIRTY?"true":"false",SRI_PROFILE_NAME,SRI_MEMORY_NAME,SRI_GENERATOR_NAME,SRI_POWER_NAME);
 #if SRI_PROFILE_ID == 7
     if(!sri_source_benchmark_run() || !sri_dsp_benchmark_run()){
         printf("SRI_TARGET {\"status\":\"NUMERICAL_FAILURE\",\"radio\":\"off\"}\n");return;
@@ -151,7 +151,7 @@ void app_main(void){
     for(unsigned mode=0;mode<modes;mode++)
     for(unsigned k=0;k<sizeof(rates)/sizeof(rates[0]);k++){
         uint32_t rate=rates[k];sri_graph_config gc=sri_graph_defaults((sri_profile)SRI_PROFILE_ID);
-        gc.sample_rate_hz=rate;gc.stats_every_samples=rate;
+        gc.sample_rate_hz=rate;gc.stats_every_samples=rate;gc.power_backend=(sri_power_backend)SRI_POWER_ID;
         for(unsigned c=0;c<SRI_GRAPH_CHANNELS;c++)gc.centers_hz[c]*=(float)rate/125000.0f;
         size_t before=heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
 #if SRI_USE_ESP_DSP

@@ -17,6 +17,7 @@ def build(output, sanitize=False, host=False):
     units={
         "pipeline_test":(["sri_pipeline.c","sri_wire.c"],"test_pipeline.c"),
         "dsp_test":(["sri_dsp.c"],"test_dsp.c"),
+        "power_compression_test":(["sri_dsp.c"],"test_power_compression.c"),
         "multistage_test":(["sri_dsp.c","sri_multistage.c"],"test_multistage.c"),
         "alias_holdout_test":(["sri_dsp.c","sri_multistage.c"],"test_alias_holdout.c"),
         "fir_symmetry_test":(["sri_dsp.c","sri_multistage.c"],"test_fir_symmetry.c"),
@@ -37,6 +38,7 @@ def build(output, sanitize=False, host=False):
     if sanitize:
         units["sri_host_checked"]=units["sri_host"]
     results=[]
+    subprocess.run([sys.executable,str(SPEC/"tests/generate_power_thresholds.py"),"--check"],check=True,cwd=ROOT)
     for name,(sources,test) in units.items():
         if not (SPEC/"tests"/test).exists(): raise RuntimeError("Missing required source: "+test)
         executable=output/(name+(".exe" if win else ""))

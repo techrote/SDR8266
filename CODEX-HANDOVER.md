@@ -50,14 +50,14 @@ it. Do not apply a historical board profile to every ESP32-S3 module.
 ## Stage A: radio-disabled finite benchmarks
 
 Select an ordinary generated-source image using its `receipt.json`, source/tree,
-profile, memory, backend, ELF and image hashes. These images contain no Wi-Fi or
+profile, memory, FFT backend, source generator, power-compression backend, ELF and image hashes. These images contain no Wi-Fi or
 radio initialization. The receipts verify the absence of the relevant linked
 initializers. Build evidence alone does not prove runtime success.
 
 Start with SRAM DIAGNOSTIC. Its finite kernel programme compares selected
 ESP-DSP and portable FFT implementations on identical generated populations and
 an independent DFT reference, then measures single/cascade channel kernels and
-selected-band observation costs. The service programme runs nominal workloads
+selected-band observation costs. It also compares byte-identical analytic/lookup IQ8 generation and the optional bounded power-compression experiment. Generator order and compression timing order alternate; inspect the numerical rows before treating timings as qualified. The service programme runs nominal workloads
 at 32, 64, 125, 250 and 500 thousand complex pairs/second, first sequentially and
 then with the actual FreeRTOS acquisition/processing/export tasks. These rates
 are processing demands, not established RF acquisition rates. Default finite
@@ -75,6 +75,10 @@ Compare kernel latency distributions, throughput, service lateness, queue
 residence/high-water distributions, exact refused/lost counts and final pending
 state. Histogram quantiles are explicitly upper bounds, with maxima retained
 separately. Separate processing time from fixture generation and export time.
+`processed_samples` counts fully successful graph feeds. `discarded_samples`
+classifies whole blocks that were not fully completed; a stage may already have
+emitted observations before a later backend failed. Preserve those outputs and
+their failure status. Conservation does not make a partial graph failure a pass.
 Report task stack minima, admitted SRAM/largest block, per-domain allocations,
 ESP-DSP initialization cost and minimum free heap since boot. Minimum-since-boot
 is cumulative: reset or establish a baseline before comparing candidates.
@@ -84,7 +88,7 @@ is cumulative: reset or establish a baseline before comparing candidates.
 Run RAW-REFERENCE, SPECTRAL-FAST, SPECTRAL-HIRES, CHANNEL, MULTICHANNEL, EVENT and
 HYBRID on the same generated inputs and nominal sample rate. Change one setting
 at a time and retain at least three finite repetitions for useful variability.
-For timing comparisons select one production FFT backend; the diagnostic image
+Every ordinary profile also performs the matched sequential/concurrent pair with separate generations. For timing comparisons select one production FFT backend; the diagnostic image
 deliberately runs additional reference work and is not the fast production path.
 
 Use the ordinary SRAM profile first. On the authenticated 2 MiB quad specimen,
@@ -102,6 +106,10 @@ events explicitly. A finite run can correctly complete with accounted loss;
 `PASS` and `ACCOUNTED_LOSS` are different outcomes. Confirm original bytes and
 indices for accepted raw/event records, and that FM validity masks suppress
 undefined phase through zero-amplitude intervals.
+
+The default power compressor remains `log10`. A separate `threshold` image and workbench option use a 1,020-byte immutable mathematical table with at most eight comparisons. Its power values remain identical, while compressed codes can differ by one near a rounding boundary. Compare identical saved inputs and use the backend named in the configuration and build receipts; do not select a winner from desktop timing.
+
+For a saved mixed binary console stream, run `python tools/s3_resident_target_report.py capture.bin --output parsed-target --receipt path/to/receipt.json`. Preserve the original file. The parser reports byte offsets, CRC-valid SRI records, explicit service/2 conservation and receiver replay BEGIN/END envelopes. An external image receipt is a comparison input, not proof that a board actually executed the image. Legacy or incomplete counters remain unprovable, and driver enqueue remains distinct from host delivery.
 
 ## Stage C: separately approved receive-only candidates
 

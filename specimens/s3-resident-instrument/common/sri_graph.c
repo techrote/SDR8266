@@ -129,6 +129,7 @@ bool sri_graph_config_valid(const sri_graph_config *c) {
     if(!c || (unsigned)c->profile>=SRI_PROFILE_COUNT ||
        !c->sample_rate_hz || c->sample_rate_hz>1000000u ||
        !c->stats_every_samples || !sri_observer_config_valid(&c->observer) ||
+       (c->power_backend!=SRI_POWER_LOG10 && c->power_backend!=SRI_POWER_THRESHOLDS) ||
        !isfinite(c->occupied_fraction) || c->occupied_fraction<=0.0f ||
        c->occupied_fraction>1.0f || !isfinite(c->band_low_hz) ||
        !isfinite(c->band_high_hz)) return false;
@@ -198,7 +199,7 @@ size_t sri_graph_config_json(const sri_graph_config *c,char *out,size_t size) {
         "\"profile\":\"%s\",\"config_id\":%" PRIu32 ",\"acquisition_config_id\":%" PRIu32 ","
         "\"sample_rate_hz\":%" PRIu32 ",\"sample_rate_class\":\"workload_nominal\","
         "\"fft\":%u,\"hop\":%u,\"averages\":%u,\"window\":\"%s\","
-        "\"power\":\"code-normalized-coherent-amplitude-squared\","
+        "\"power\":\"code-normalized-coherent-amplitude-squared\",\"power_backend\":\"%s\","
         "\"bin_order\":\"unshifted-complex\",\"spectrum_code_db_min\":-100,"
         "\"spectrum_code_db_max\":4,\"channels\":%u,\"decimation\":%u,\"taps\":%u,"
         "\"stage_count\":%u,\"stage_factors\":[%u,%u,%u],"
@@ -218,6 +219,7 @@ size_t sri_graph_config_json(const sri_graph_config *c,char *out,size_t size) {
         "\"physical_execution\":\"NOT_ASSERTED_BY_RECORD\"}",
         SRI_SOURCE_COMMIT,SRI_SOURCE_DIRTY?"true":"false",sri_profile_name(c->profile),c->config_id,c->acquisition_config_id,c->sample_rate_hz,
         c->fft_size,c->hop_size,c->averages,c->window==SRI_WINDOW_HANN?"periodic-hann":"rectangular",
+        c->power_backend==SRI_POWER_THRESHOLDS?"threshold":"log10",
         has_channels(c->profile)?c->channels:0u,c->decimation,c->taps,
         c->stage_count,c->stage_factors[0],c->stage_factors[1],c->stage_factors[2],
         (double)c->channel_cutoff,has_channels(c->profile)?channel_delay(c):0u,
@@ -349,11 +351,10 @@ static bool spectrum_sink(void *context,const sri_spectrum_result *r) {
     sri_band_config measurement={0};
     measurement.noise_floor_power=g->features.noise_power;
     measurement.occupied_fraction=g->config.occupied_fraction;
-    g->band_measurement_valid=sri_band_region_hz(r->fft_size,g->config.sample_rate_hz,
-        band_low(&g->config),band_high(&g->config),
-        &measurement.first_shifted_bin,&measurement.bin_count) &&
-        sri_band_measure(r->power,r->fft_size,g->config.sample_rate_hz,
-            &measurement,&g->band_measurement);
+    measurement.first_shifted_bin=g->band_first_shifted_bin;
+    measurement.bin_count=g->band_bin_count;
+    g->band_measurement_valid=sri_band_measure(r->power,r->fft_size,g->config.sample_rate_hz,
+        &measurement,&g->band_measurement);
     sri_record_header h=header(&r->meta,SRI_RECORD_SPECTRUM,SRI_ENCODING_DB_U8,r->fft_size,r->fft_size);
     h.flags&=SRI_SOURCE_FLAGS; h.stride=r->hop_size;
     return emit(g,&h,r->codes);
@@ -405,7 +406,10 @@ bool sri_graph_init(sri_graph *g,const sri_graph_config *c,void *hot,size_t hot_
     if(g->spectral_enabled) {
         sri_spectrum_config s=spectral_config(c);
         size_t bytes=sri_spectrum_workspace_size(&s);
-        if(!sri_spectrum_init(&g->spectrum,&s,p,bytes)) return false;
+        if(!sri_band_region_hz(c->fft_size,c->sample_rate_hz,band_low(c),band_high(c),
+            &g->band_first_shifted_bin,&g->band_bin_count)) return false;
+        if(!sri_spectrum_init(&g->spectrum,&s,p,bytes) ||
+            !sri_spectrum_set_power_backend(&g->spectrum,c->power_backend)) return false;
         p+=align16(bytes);
     }
     if(g->channel_enabled) {

@@ -35,7 +35,7 @@ jobs:
       - name: Production native and oracle checks (Windows)
         if: runner.os == 'Windows'
         run: python tools/s3_resident_native.py --output build/sri-native
-      - run: python -m unittest tests.test_s3_sustained_pipeline tests.test_s3_resident_instrument tests.test_s3_resident_target_report -v
+      - run: python -m unittest tests.test_s3_sustained_pipeline tests.test_s3_resident_instrument tests.test_s3_resident_target_report tests.test_s3_resident_detector_compare -v
       - run: node tests/s3_resident_ui_test.cjs
       - name: Original sample identity, IQS replay and FM validity checks
         shell: bash
@@ -48,6 +48,13 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
           python tools/s3_resident_detection_lab.py --engine "$engine" --output build/detection-lab
+          python tools/s3_resident_detector_compare.py --engine "$engine" --output build/detector-candidates
+      - name: Twenty original archived inputs through all eight native workloads
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin c3bc9bcd3965abac5e473c1eeee44645ece54b03
+          if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
+          python specimens/s3-resident-instrument/labs/replay_archived.py --engine "$engine" --expected-source "${{ github.event.pull_request.head.sha }}" --direct-dft --output build/archive-replay
       - name: Comparative workload and framed traffic laboratory
         shell: bash
         run: |
@@ -62,6 +69,8 @@ jobs:
           path: |
             build/sri-native/
             build/detection-lab/
+            build/detector-candidates/
+            build/archive-replay/
             build/comparative-lab/
             build/host-checks/
             build/host-checks-sanitized/
@@ -145,7 +154,7 @@ jobs:
           name: sri-native-windows-latest-${{ github.event.pull_request.head.sha }}
           path: incoming
       - name: Package pinned runtime and test clean Windows extraction
-        run: python tools/s3_resident_package.py --native incoming/sri-native --evidence incoming/detection-lab --comparative incoming/comparative-lab --output build/delivery
+        run: python tools/s3_resident_package.py --native incoming/sri-native --evidence incoming/detection-lab --comparative incoming/comparative-lab --detectors incoming/detector-candidates --transport incoming/transport-lab --integration incoming/host-checks --archived incoming/archive-replay --output build/delivery
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -22,6 +22,7 @@ typedef struct {
     uint32_t sample_rate_hz, config_id, acquisition_config_id;
     unsigned fft_size, hop_size, averages;
     sri_window window;
+    sri_power_backend power_backend;
     unsigned channels, decimation, taps, stage_count;
     unsigned stage_factors[SRI_MULTISTAGE_MAX];
     float channel_cutoff; /* normalized to original input rate; 0 selects default */
@@ -82,6 +83,7 @@ struct sri_graph {
     sri_spectral_features features;
     sri_spectral_interval interval;
     sri_band_measurement band_measurement;
+    unsigned band_first_shifted_bin,band_bin_count; /* immutable configuration geometry */
     bool band_measurement_valid;
     sri_graph_stats stats;
     sri_sample_meta identity, current;

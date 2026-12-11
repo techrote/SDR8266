@@ -6,6 +6,7 @@ remain explicit. Imported self-reported telemetry does not authenticate a board.
 """
 from __future__ import annotations
 import argparse
+from bisect import bisect_left
 from collections import Counter
 import csv
 import hashlib
@@ -14,6 +15,7 @@ import io
 import json
 import math
 from pathlib import Path
+import re
 try:
     from .s3_resident_decode import decode, MAX_FILE_BYTES
 except ImportError:
@@ -22,8 +24,8 @@ except ImportError:
 MAX_LINE_BYTES=65536
 MAX_TELEMETRY_RECORDS=10000
 MAX_RECEIPT_BYTES=2*1024*1024
-PREFIXES=(b"SRI_BENCH ",b"SRI_TARGET ")
-IDENTITY_FIELDS=("source_commit","source_dirty","profile","memory","source_generator","generation","rate_workload_hz")
+PREFIXES=(b"SRI_BENCH ",b"SRI_TARGET ",b"SRI_REPLAY_BEGIN ",b"SRI_REPLAY_END ",b"SRIRESULT ")
+IDENTITY_FIELDS=("source_commit","source_dirty","profile","memory","source_generator","power_backend","generation","rate_workload_hz")
 COUNTER_FIELDS=("generated_samples","processed_samples","discarded_samples","queue_refused_blocks",
     "queue_high_water_blocks","acquisition_pending_blocks","graph_state_bytes","hot_workspace_bytes",
     "cold_retention_bytes","task_internal_bytes","task_psram_bytes","psram_physical_bytes",
@@ -75,6 +77,31 @@ def outside_ranges(length,ranges):
         cursor=max(cursor,last)
     if cursor<length:yield cursor,length
 
+def replay_begin(raw):
+    """Parse the bounded key/value envelope emitted by prepare_receiver.py."""
+    try:tokens=raw.decode("ascii").split()
+    except UnicodeDecodeError as exc:raise TargetReportError("replay-begin envelope is not ASCII") from exc
+    result={}
+    for token in tokens:
+        if "=" not in token:raise TargetReportError("replay-begin token is not key=value")
+        key,value=token.split("=",1)
+        if not re.fullmatch(r"[a-z_][a-z0-9_]{0,63}",key) or not value or len(value)>256:
+            raise TargetReportError("invalid replay-begin key or value")
+        if key in result:raise TargetReportError("duplicate replay-begin key: "+key)
+        result[key]=value
+    required=("id","profile","generation","source_config_id","original_iqs_bytes","radio_off")
+    if any(key not in result for key in required):raise TargetReportError("incomplete replay-begin envelope")
+    if not re.fullmatch(r"[0-9a-fA-F]{32}",result["id"]):raise TargetReportError("capture id must contain 32 hexadecimal digits")
+    if not re.fullmatch(r"[a-z][a-z0-9-]{0,63}",result["profile"]):raise TargetReportError("invalid replay profile label")
+    for key in ("generation","source_config_id","original_iqs_bytes","radio_off"):
+        text=result[key]
+        if not re.fullmatch(r"0|[1-9][0-9]{0,9}",text) or int(text)>0xffffffff:
+            raise TargetReportError("replay-begin integer outside uint32: "+key)
+        result[key]=int(text)
+    if not result["generation"] or result["radio_off"] not in (0,1):raise TargetReportError("invalid replay lifecycle or radio-off claim")
+    result["capture_id"]=result["id"]
+    return result
+
 def parse_console(data,binary_ranges):
     records=[];errors=[];counts=Counter()
     def error(offset,code,message,raw):
@@ -94,11 +121,12 @@ def parse_console(data,binary_ranges):
                 elif len(raw)>MAX_LINE_BYTES:error(cursor,"oversized_json_lines","telemetry line exceeds64KiB",raw)
                 elif len(records)>=MAX_TELEMETRY_RECORDS:error(cursor,"telemetry_record_limit","finite10000-record limit reached",raw)
                 else:
-                    try:value=strict_json(line[len(prefix):])
+                    try:value=replay_begin(line[len(prefix):]) if prefix==b"SRI_REPLAY_BEGIN " else strict_json(line[len(prefix):])
                     except (TargetReportError,ValueError,OverflowError) as exc:error(cursor,"malformed_json_lines",str(exc),raw)
                     else:
                         records.append({"offset":cursor,"end_offset":end,"prefix":prefix.decode().strip(),
-                            "line_sha256":digest(raw),"value":value});counts["accepted_json_lines"]+=1
+                            "line_sha256":digest(raw),"value":value})
+                        counts["accepted_key_value_lines" if prefix==b"SRI_REPLAY_BEGIN " else "accepted_json_lines"]+=1
             else:
                 counts["other_console_bytes"]+=len(raw)
                 if raw.strip():counts["other_console_lines"]+=1
@@ -107,6 +135,9 @@ def parse_console(data,binary_ranges):
     return records,errors,dict(counts)
 
 def category(prefix,value):
+    if prefix=="SRI_REPLAY_BEGIN":return "RECEIVER_REPLAY_BEGIN"
+    if prefix=="SRI_REPLAY_END":return "RECEIVER_REPLAY_END"
+    if prefix=="SRIRESULT":return "RECEIVER_MOMENTS"
     status=str(value.get("status","UNREPORTED"))
     if "REFUSED" in status:return "REFUSAL"
     if prefix=="SRI_BENCH":
@@ -119,13 +150,20 @@ def category(prefix,value):
 def unsigned(value):
     return isinstance(value,int) and not isinstance(value,bool) and 0<=value<=0xffffffffffffffff
 
+def unsigned_or_decimal(value):
+    if unsigned(value):return value
+    if isinstance(value,str) and re.fullmatch(r"0|[1-9][0-9]{0,19}",value):
+        number=int(value)
+        if number<=0xffffffffffffffff:return number
+    return None
+
 def service_accounting(value):
     names=("generated_samples","processed_samples","discarded_samples","source_rejected_samples",
         "acquisition_offered_samples","acquisition_published_samples","acquisition_dropped_samples",
         "acquisition_consumed_samples","acquisition_pending_samples")
     missing=[key for key in names if not unsigned(value.get(key))]
     result={"status":"UNPROVABLE","consistent":None,"missing_or_noninteger_fields":missing,"checks":[],
-        "scope":"Arithmetic on an explicitly completed, cleanup-safe saved snapshot; this does not authenticate hardware execution."}
+        "scope":"Whole-block outcome arithmetic on an explicitly completed, cleanup-safe saved snapshot. Discarded samples belong to blocks not fully completed by the graph; earlier processing stages may already have emitted partial outputs. This does not authenticate hardware execution."}
     if value.get("schema")!="sri-target-service/2":
         result["reason"]="Legacy or unknown service schema does not declare the complete disjoint sample accounting contract";return result
     if value.get("completed") is not True or value.get("cleanup_safe") is not True or value.get("status") in ("STUCK_HELD","STUCK_CONTEXT_RETAINED_UNTIL_RESET"):
@@ -152,10 +190,14 @@ def observation(record,context):
     value=record["value"];identity={};basis={}
     for key in IDENTITY_FIELDS:
         if key in value:identity[key]=value[key];basis[key]="record"
-        elif key in context:identity[key]=context[key];basis[key]="application_start"
+        elif key in context:identity[key]=context[key];basis[key]=context.get("identity_basis","application_start")
         else:identity[key]=None;basis[key]="unreported"
-    result={"offset":record["offset"],"prefix":record["prefix"],"category":category(record["prefix"],value),
-        "reported_status":str(value.get("status","UNREPORTED")),"kind":value.get("kind"),"kernel":value.get("kernel"),
+    prefix=record["prefix"]
+    status=value.get("status",value.get("state","UNREPORTED"))
+    if prefix=="SRI_REPLAY_BEGIN":status="BEGIN_REPORTED"
+    elif prefix=="SRI_REPLAY_END":status="COMPLETE_REPORTED" if value.get("complete") is True else "INCOMPLETE_REPORTED" if value.get("complete") is False else "COMPLETION_UNREPORTED"
+    result={"offset":record["offset"],"prefix":prefix,"category":category(prefix,value),
+        "reported_status":str(status),"kind":value.get("kind"),"kernel":value.get("kernel"),
         "identity":identity,"identity_basis":basis,"reported_source":value.get("source",context.get("source")),
         "record_sha256":record["line_sha256"],"reported_counters":{key:value[key] for key in COUNTER_FIELDS if key in value},
         "reported_value":exact_json(value)}
@@ -177,12 +219,79 @@ def observation(record,context):
             "sum_us","p50_us","p95_us","p99_us","max_us","p50_cycles","p95_cycles","max_cycles",
             "cycle_valid_repetitions","cycle_core_migrations","cycle_long_delays","warmup_repetitions") if key in value}
         result["latency_semantics"]="Reported finite repetition quantiles; timer/cycle scope is the named kernel."
+    elif result["category"]=="RECEIVER_MOMENTS":
+        result["reported_accounting_valid"]=value.get("accounting_valid")
+        if value.get("schema")=="sri-rx-moments/1" and result["reported_status"]=="UNREPORTED":result["reported_status"]="MOMENTS_REPORTED"
+        for key in ("offered_samples","processed_samples","refused_samples","source_missing_samples","resident_missing_samples",
+                    "raw_drop_flag_frames","sum_i","sum_q","sum_power_codes","peak_power_codes","clipped_components",
+                    "capture_status","capture_us","allocated_internal_bytes","offer_max_cycles","service_max_cycles"):
+            if key in value:result["reported_counters"][key]=value[key]
+        result["units_note"]="Cached moments in uncalibrated signed IQ8 code units. A physical source label is a retained claim, not authentication."
     return result
+
+def receiver_replays(data,records,frame_ranges):
+    """Retain separate receiver replay envelopes, never a generated service run."""
+    sessions=[];errors=[];pending=None;starts=[first for first,last in frame_ranges]
+    def finish(begin,end,reason=None,limit=None):
+        first=begin["end_offset"] if begin else (end["offset"] if end else 0)
+        last=end["offset"] if end else len(data) if limit is None else limit
+        ranges=[[a,b] for a,b in frame_ranges[bisect_left(starts,first):bisect_left(starts,last)] if b<=last]
+        framed=b"".join(data[a:b] for a,b in ranges)
+        frame_count=0
+        for a,b in ranges:
+            cursor=a
+            while cursor<b:
+                cursor+=64+int.from_bytes(data[cursor+12:cursor+16],"little")
+                frame_count+=1
+        bvalue=begin["value"] if begin else {};evalue=end["value"] if end else {}
+        capture=bvalue.get("capture_id",evalue.get("capture_id"))
+        problems=[]
+        if reason:problems.append(reason)
+        if not begin:problems.append("MISSING_BEGIN")
+        if not end:problems.append("MISSING_END")
+        if begin and end and bvalue.get("capture_id")!=evalue.get("capture_id"):problems.append("CAPTURE_ID_MISMATCH")
+        if begin and bvalue.get("radio_off")!=1:problems.append("RADIO_OFF_NOT_REPORTED")
+        declared=evalue.get("complete")
+        if end and declared is not True:problems.append("REPLAY_NOT_REPORTED_COMPLETE")
+        for key in ("allocation_refused","transport_incomplete","deadline_exceeded","process_failed"):
+            if evalue.get(key) is True:problems.append(key.upper())
+        if end and evalue.get("input_status")!="OK":problems.append("INPUT_STATUS_NOT_OK_OR_UNREPORTED")
+        driver=unsigned_or_decimal(evalue.get("driver_accepted_bytes"))
+        if end and driver is None:problems.append("DRIVER_BYTE_COUNT_UNREPORTED_OR_INVALID")
+        refused=unsigned_or_decimal(evalue.get("refused_records"))
+        if refused:problems.append("EXPORT_REFUSALS_REPORTED")
+        accepted=unsigned_or_decimal(evalue.get("accepted_records"))
+        if end and accepted is None:problems.append("ACCEPTED_RECORD_COUNT_UNREPORTED_OR_INVALID")
+        elif accepted is not None and accepted!=frame_count:problems.append("ACCEPTED_CAPTURE_RECORD_COUNT_MISMATCH")
+        if driver is not None and driver!=len(framed):problems.append("DRIVER_CAPTURE_BYTE_MISMATCH")
+        session={"replay_index":len(sessions)+1,"capture_id":capture,"profile":bvalue.get("profile"),
+            "generation":bvalue.get("generation"),"source_config_id":bvalue.get("source_config_id"),
+            "original_iqs_bytes_reported":bvalue.get("original_iqs_bytes"),"reported_radio_off":bvalue.get("radio_off"),
+            "begin_offset":begin["offset"] if begin else None,"end_offset":end["end_offset"] if end else None,
+            "envelope_status":"MATCHED_REPORTED_ENVELOPE" if not problems else "ADVERSE_OR_INCOMPLETE_ENVELOPE",
+            "issues":problems,"reported_end":exact_json(evalue),"reported_complete":declared,
+            "captured_crc_valid_bytes":len(framed),"captured_crc_valid_records":frame_count,"captured_crc_valid_sha256":digest(framed),"source_ranges":ranges,
+            "recording_filename":"receiver-replay-%04d.sri"%(len(sessions)+1),
+            "reported_driver_accepted_bytes":driver,"reported_accepted_records":accepted,"driver_minus_captured_bytes":driver-len(framed) if driver is not None else None,
+            "scope":"Saved post-stop replay envelope and CRC-valid framed bytes. Original spool identity and radio state are reported claims; no physical execution is authenticated."}
+        sessions.append(session)
+        for problem in problems:errors.append({"replay_index":session["replay_index"],"code":problem,"capture_id":capture})
+    for record in records:
+        if record["prefix"]=="SRI_REPLAY_BEGIN":
+            if pending:
+                # Cut the incomplete earlier session before the new begin so
+                # no later recording is silently attached to the earlier ID.
+                finish(pending,None,"BEGIN_BEFORE_PREVIOUS_END",record["offset"])
+            pending=record
+        elif record["prefix"]=="SRI_REPLAY_END":
+            finish(pending,record);pending=None
+    if pending:finish(pending,None)
+    return sessions,errors
 
 def receipt_comparison(receipt,observations,image_sha256=None,image_key="s3_resident_instrument.bin"):
     if receipt is None:return {"status":"NOT_SUPPLIED","hardware_image_authenticated":False}
     checks=[]
-    for field in ("source_commit","profile","memory"):
+    for field in ("source_commit","profile","memory","source_generator","power_backend"):
         expected=receipt.get(field)
         observed=sorted({str(row["identity"][field]) for row in observations if row["identity"].get(field) is not None})
         if expected is not None:
@@ -213,7 +322,15 @@ def build_report(data,*,filename="saved-target-log.bin",receipt=None,image_sha25
         if record["prefix"]=="SRI_TARGET" and value.get("status")=="APPLICATION_START":
             context={key:value[key] for key in IDENTITY_FIELDS+("source",) if key in value}
             application_index+=1;context["application_index"]=application_index
-        row=observation(record,context);observations.append(row)
+        elif record["prefix"]=="SRI_REPLAY_BEGIN":
+            application_index+=1
+            context={"application_index":application_index,"profile":value.get("profile"),"generation":value.get("generation"),
+                "source":"receiver_spool_replay_reported","identity_basis":"receiver_replay_begin"}
+        effective=context
+        if record["prefix"]=="SRIRESULT":effective={"application_index":application_index}
+        if record["prefix"]=="SRI_REPLAY_END" and context.get("identity_basis")!="receiver_replay_begin":effective={"application_index":application_index}
+        row=observation(record,effective);observations.append(row)
+        if record["prefix"]=="SRI_REPLAY_END":context={"application_index":application_index}
         identity=row["identity"]
         key=(application_index,)+tuple(str(identity.get(field)) for field in IDENTITY_FIELDS)
         if key not in groups:groups[key]={"application_index":application_index,"identity":identity,"observations":0,"categories":Counter(),"reported_statuses":Counter(),"offsets":[]}
@@ -221,6 +338,7 @@ def build_report(data,*,filename="saved-target-log.bin",receipt=None,image_sha25
     comparison=receipt_comparison(receipt,observations,image_sha256,image_key)
     ranges=decoded["byte_ranges"]["crc_valid_frames"]
     framed=b"".join(data[first:last] for first,last in ranges)
+    replays,replay_errors=receiver_replays(data,records,ranges)
     driver_bytes=0;driver_reports=0
     for record in records:
         value=record["value"]
@@ -230,7 +348,7 @@ def build_report(data,*,filename="saved-target-log.bin",receipt=None,image_sha25
                 driver_bytes+=sum(lane["driver_accepted_bytes"] for lane in lanes);driver_reports+=1
     faults={key:decoded["diagnostics"].get(key,0) for key in ("crc_errors","invalid_headers","invalid_records","invalid_payloads","truncated_headers","truncated_payloads","missing_export_records","reordered_or_duplicate_export")}
     faults={key:value for key,value in faults.items() if value}
-    adverse=errors or faults or comparison["status"]=="MISMATCH" or any(
+    adverse=errors or faults or replay_errors or comparison["status"]=="MISMATCH" or any(
         "FAIL" in row["reported_status"] or "REFUSED" in row["reported_status"] or
         row["reported_status"] in ("ACCOUNTED_LOSS","EXPORT_INCOMPLETE","DEADLINE","STUCK_HELD","STUCK_CONTEXT_RETAINED_UNTIL_RESET") or
         row.get("sample_accounting_consistent") is False or row.get("reported_accounting_valid") is False or
@@ -242,6 +360,7 @@ def build_report(data,*,filename="saved-target-log.bin",receipt=None,image_sha25
         "source_log":{"filename":str(filename),"bytes":len(data),"sha256":digest(data)},
         "physical_hardware_execution":"NOT_AUTHENTICATED_BY_IMPORT","radio_activity":"NOT_ESTABLISHED_BY_IMPORT",
         "console_counts":counts,"console_errors":errors,"frame_faults":faults,
+        "receiver_replays":replays,"receiver_replay_errors":replay_errors,
         "framed_output":{"bytes":len(framed),"sha256":digest(framed),"source_ranges":ranges},
         "observations":observations,"groups":[{**group,"categories":dict(group["categories"]),"reported_statuses":dict(group["reported_statuses"])} for group in groups.values()],
         "receipt_comparison":comparison,"record_diagnostics":decoded["diagnostics"],"record_errors":decoded["errors"],
@@ -256,17 +375,17 @@ def build_report(data,*,filename="saved-target-log.bin",receipt=None,image_sha25
             "The raw log is the primary artifact; parsed views and CRC-valid frame extraction do not replace it."]}
     return exact_json(report),framed
 
-CSV_FIELDS=("application_index","category","status","source_commit","source_dirty","profile","memory","source_generator","rate_workload_hz","generation",
+CSV_FIELDS=("application_index","category","status","source_commit","source_dirty","profile","memory","source_generator","power_backend","rate_workload_hz","generation",
     "kernel","fft_size","channels","decimation","repetitions","p50_us","p95_us","p99_us","max_us",
     "processing_p50_upper_us","processing_p95_upper_us","processing_p99_upper_us","processing_max_us",
-    "generated_samples","processed_samples","discarded_samples","queue_refused_blocks","queue_high_water_blocks",
+    "sample_accounting_status","generated_samples","processed_samples","discarded_samples","acquisition_dropped_samples","source_rejected_samples","acquisition_pending_samples","queue_refused_blocks","queue_high_water_blocks",
     "reported_wall_completion_rate_pairs_s","offset")
 
 def csv_text(report):
     stream=io.StringIO(newline="");writer=csv.DictWriter(stream,fieldnames=CSV_FIELDS);writer.writeheader()
     for row in report["observations"]:
         value={"application_index":row["application_index"],"category":row["category"],"status":row["reported_status"],"kernel":row.get("kernel"),"offset":row["offset"],
-            **row["identity"],**row["reported_counters"],**row.get("reported_timing",{})}
+            "sample_accounting_status":row.get("sample_accounting_status"),**row["identity"],**row["reported_counters"],**row.get("reported_timing",{})}
         for key,item in row.get("reported_processing_histogram",{}).items():value["processing_"+key]=item
         value["reported_wall_completion_rate_pairs_s"]=row.get("reported_wall_completion_rate_pairs_s")
         safe={key:value.get(key) for key in CSV_FIELDS}
@@ -280,16 +399,24 @@ def html_text(report):
     for row in report["observations"]:
         identity=row["identity"];timing=row.get("reported_timing",{});service=row.get("reported_processing_histogram",{})
         latency=str(timing.get("p50_us","")) if timing else ("≤"+str(service["p50_upper_us"]) if "p50_upper_us" in service else "")
-        cells=(row["application_index"],row["category"],row["reported_status"],identity.get("source_commit"),identity.get("profile"),identity.get("rate_workload_hz"),identity.get("generation"),row.get("kernel"),latency,row["reported_counters"].get("discarded_samples"),row["offset"])
+        cells=(row["application_index"],row["category"],row["reported_status"],identity.get("source_commit"),identity.get("profile"),identity.get("source_generator"),identity.get("power_backend"),identity.get("rate_workload_hz"),identity.get("generation"),row.get("kernel"),latency,row.get("sample_accounting_status"),row["reported_counters"].get("discarded_samples"),row["offset"])
         rows.append("<tr>"+"".join("<td>"+html.escape("unreported" if x is None else str(x))+"</td>" for x in cells)+"</tr>")
     summary={key:report[key] for key in ("status","source_log","physical_hardware_execution","console_counts","frame_faults","receipt_comparison","delivery_comparison")}
+    replay_rows=[]
+    for replay in report["receiver_replays"]:
+        link='<a href="'+html.escape(replay["recording_filename"],quote=True)+'">'+html.escape(replay["recording_filename"])+"</a>"
+        replay_rows.append("<tr><td>"+str(replay["replay_index"])+"</td><td>"+html.escape(str(replay["capture_id"]))+"</td><td>"+html.escape(str(replay["profile"]))+"</td><td>"+html.escape(replay["envelope_status"])+"</td><td>"+str(replay["captured_crc_valid_bytes"])+"</td><td>"+link+"</td></tr>")
     return """<!doctype html><meta charset="utf-8"><title>Saved resident target telemetry</title>
 <style>body{font:15px/1.5 system-ui;background:#0b1420;color:#dce8f5;max-width:1350px;margin:32px auto;padding:0 24px}h1,h2{font-weight:600}table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px solid #2b3b50;text-align:left;overflow-wrap:anywhere}th{color:#8fa8c2}pre{white-space:pre-wrap;background:#142137;padding:18px}.table{overflow:auto}.note{color:#ffca74}</style>
 <h1>Saved resident target telemetry</h1><p class="note">Imported statements and counters from a saved binary log. This report does not authenticate physical execution or activate hardware.</p>
 <p>The original log, byte offsets and SHA-256 identity are retained. CRC-valid binary records use the common decoder; binary payloads are excluded from console interpretation.</p>
 <h2>Import and artifact identity</h2><pre>"""+html.escape(json.dumps(summary,indent=2))+"""</pre>
 <h2>Numerical, service and refusal observations</h2><p>Service latency cells prefixed by≤are histogram upper bounds. Kernel timing rows retain their finite repetition quantiles. A reported PASS does not become a physical qualification through import.</p>
-<div class="table"><table><thead><tr><th>Application</th><th>Category</th><th>Reported status</th><th>Source commit</th><th>Profile</th><th>Rate workload</th><th>Generation</th><th>Kernel</th><th>p50 µs</th><th>Discarded</th><th>Byte offset</th></tr></thead><tbody>"""+"".join(rows)+"""</tbody></table></div>
+<p>Discarded samples count blocks that the graph did not fully complete. Earlier stages may have produced partial outputs before a later failure. Arithmetic consistency does not erase faults, refusions or partial processing; the failed block is not assumed untouched or safe to retry.</p>
+<div class="table"><table><thead><tr><th>Application</th><th>Category</th><th>Reported status</th><th>Source commit</th><th>Profile</th><th>Generator</th><th>Power encoding</th><th>Rate workload</th><th>Generation</th><th>Kernel</th><th>p50 µs</th><th>Sample accounting</th><th>Discarded</th><th>Byte offset</th></tr></thead><tbody>"""+"".join(rows)+"""</tbody></table></div>
+<h2>Saved receiver replay sessions</h2><p>Load an extracted SRI file in the workbench's saved-record mode. These are retained receiver replay claims, separate from generated target service observations. Original-log.bin remains the complete primary artifact.</p>
+<div class="table"><table><tr><th>Replay</th><th>Reported capture ID</th><th>Profile</th><th>Envelope</th><th>CRC-valid bytes</th><th>Recording</th></tr>"""+"".join(replay_rows)+"""</table></div>
+<pre>"""+html.escape(json.dumps(report["receiver_replay_errors"],indent=2))+"""</pre>
 <h2>Malformed or incomplete console telemetry</h2><pre>"""+html.escape(json.dumps(report["console_errors"],indent=2))+"""</pre>
 <h2>Interpretation boundaries</h2><ul>"""+"".join("<li>"+html.escape(text)+"</li>" for text in report["limitations"])+"</ul>"
 
@@ -314,6 +441,8 @@ def main(argv=None):
     args.output.mkdir(parents=True)
     (args.output/"original-log.bin").write_bytes(data)
     (args.output/"crc-valid-records.sri").write_bytes(framed)
+    for replay in report["receiver_replays"]:
+        (args.output/replay["recording_filename"]).write_bytes(b"".join(data[first:last] for first,last in replay["source_ranges"]))
     if receipt_bytes is not None:(args.output/"supplied-build-receipt.json").write_bytes(receipt_bytes)
     if image_bytes is not None:(args.output/"supplied-image.bin").write_bytes(image_bytes)
     (args.output/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n",encoding="utf-8")

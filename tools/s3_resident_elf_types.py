@@ -18,6 +18,8 @@ DEFAULT_TYPES = (
     "sri_multistage", "sri_graph_channel_output", "sri_observer", "sri_graph",
     "sri_band_measurement",
     "sri_signal_fast", "sri_signal_quantizer",
+    "sri_tasks_context", "sri_tasks_report", "sri_sample_slot",
+    "StaticTask_t", "StaticEventGroup_t", "StackType_t", "run_state",
 )
 
 

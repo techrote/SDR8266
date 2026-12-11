@@ -98,6 +98,40 @@ static void print_timing(const char *kernel,unsigned n,unsigned channels,unsigne
         t->cycle_count,t->migrations,t->long_delays,t->cycle_count?t->cycles[t->cycle_count/2]:0,
         t->cycle_count?t->cycles[t->cycle_count*95/100]:0,t->cycle_count?t->cycles[t->cycle_count-1]:0);
 }
+static bool compression_boundaries(void) {
+    unsigned comparisons=0,differences=0,maximum_delta=0,ideal_mismatches=0;
+    const uint32_t special[]={0,UINT32_C(0x80000000),1,UINT32_C(0x007fffff),
+        UINT32_C(0x00800000),UINT32_C(0x7f7fffff),UINT32_C(0x7f800000),
+        UINT32_C(0xff800000),UINT32_C(0x7fc00001),UINT32_C(0xffc00001),UINT32_C(0xbf800000)};
+    for(unsigned transition=0;transition<=255;++transition) {
+        uint32_t center=0;
+        if(transition) {
+            double db=((double)transition-0.5)*104.0/255.0-100.0;
+            float value=(float)pow(10.0,db/10.0);memcpy(&center,&value,sizeof(center));
+        }
+        unsigned count=transition?33u:(unsigned)(sizeof(special)/sizeof(special[0]));
+        for(unsigned j=0;j<count;++j) {
+            uint32_t bits=transition?center-16u+j:special[j];float value;memcpy(&value,&bits,sizeof(value));
+            unsigned a=sri_power_code(value),b=sri_power_code_threshold(value),ideal=0;
+            unsigned delta=a>b?a-b:b-a;if(delta>maximum_delta)maximum_delta=delta;
+            if(delta)++differences;
+            if(value>0) {
+                if(isinf(value))ideal=255;
+                else {
+                    double code=(10.0*log10((double)value)+100.0)*(255.0/104.0);
+                    ideal=code<=0?0u:code>=255?255u:(unsigned)floor(code+0.5);
+                }
+            }
+            if(b!=ideal)++ideal_mismatches;
+            ++comparisons;
+        }
+        if((transition&15u)==15u)vTaskDelay(1);
+    }
+    bool okay=maximum_delta<=1 && ideal_mismatches==0;
+    printf("SRI_BENCH {\"kind\":\"power_compression_numerical\",\"status\":\"%s\",\"source\":\"generated-scalar-boundary-powers\",\"comparisons\":%u,\"reference_code_differences\":%u,\"maximum_reference_delta_codes\":%u,\"max_allowed_reference_delta_codes\":1,\"independent_quantizer_mismatches\":%u,\"threshold_table_bytes\":1020}\n",
+        okay?"PASS":"FAIL",comparisons,differences,maximum_delta,ideal_mismatches);
+    return okay;
+}
 static bool fft_size(unsigned n,sri_iq8 *input) {
     sri_spectrum_config portable={n,n,1,SRI_WINDOW_HANN,NULL,NULL};
     sri_spectrum_config optimized=portable;optimized.backend=sri_fft_esp;
@@ -160,6 +194,30 @@ static bool fft_size(unsigned n,sri_iq8 *input) {
             witness_checksum^=measured.peak_bin;if((rep&7u)==7u)vTaskDelay(1);
         }
         if(okay)print_timing("band-measurement-full-range",n,0,0,0,&t);
+    }
+    if(okay) {
+        /* Both encoders see the same actual two-tone spectrum. Preparation,
+         * FFT and the witness checksum are outside the compression interval. */
+        portable.window=SRI_WINDOW_HANN;fixture(input,n,1);
+        sri_sample_meta m=metadata(0,n);
+        if(!sri_spectrum_init(ps,&portable,pw,portable_bytes)||
+           sri_spectrum_feed(ps,&m,input,spectrum_sink,NULL)!=SRI_DSP_OK)okay=false;
+    }
+    if(okay) {
+        timing t[2];memset(t,0,sizeof(t));
+        for(unsigned rep=0;rep<REPETITIONS;++rep) {
+            for(unsigned order=0;order<2;++order) {
+                unsigned backend=(order+rep)&1u;uint8_t *codes=backend?es->codes:ps->codes;
+                int core=esp_cpu_get_core_id();int64_t start=esp_timer_get_time();uint32_t cycles=esp_cpu_get_cycle_count();
+                if(backend)for(unsigned k=0;k<n;++k)codes[k]=sri_power_code_threshold(ps->sum[k]);
+                else for(unsigned k=0;k<n;++k)codes[k]=sri_power_code(ps->sum[k]);
+                add_timing(&t[backend],start,cycles,core);
+                for(unsigned k=0;k<n;++k)witness_checksum=(witness_checksum^codes[k])*16777619u;
+            }
+            if((rep&7u)==7u)vTaskDelay(1);
+        }
+        print_timing("power-compression-log10f-two-tone",n,0,0,n,&t[0]);
+        print_timing("power-compression-threshold-binary32-two-tone",n,0,0,n,&t[1]);
     }
     free(pw);free(ew);free(ps);free(es);return okay;
 }
@@ -226,6 +284,7 @@ bool sri_dsp_benchmark_run(void) {
     sri_iq8 *input=heap_caps_aligned_alloc(16,SRI_FFT_MAX*sizeof(sri_iq8),HOT_CAPS);
     if(!okay||!input)printf("SRI_BENCH {\"kind\":\"admission\",\"status\":\"%s\",\"initial_internal_free\":%zu,\"initial_psram_free\":%zu}\n",!okay?"ESP_DSP_INIT_REFUSED":"INPUT_ALLOCATION_REFUSED",initial_internal,initial_psram);
     if(okay&&input) {
+        if(!compression_boundaries())okay=false;
         for(unsigned n=SRI_FFT_MIN;n<=SRI_FFT_MAX;n*=2)if(!fft_size(n,input))okay=false;
         for(unsigned factor=8;factor<=64;factor*=2)for(unsigned backend=0;backend<4;++backend) {
             if(!channels(input,1,(sri_channel_backend)backend,factor,false))okay=false;

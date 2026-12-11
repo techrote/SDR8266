@@ -145,6 +145,7 @@ static void usage(void){
     puts("  --input-iqs authorized.iqs (strict IQS1 records; preserves original indices, frames and gaps)");
     puts("  --rate 125000 --samples 125000 --block 256 --signal event --seed 8266");
     puts("  --fft 128 --hop 128 --average 16 --factor 8 --taps 129 --center-hz 10000");
+    puts("  --power-backend log10|threshold (threshold is an explicit <=1-code compression experiment)");
     puts("  --channel-format iq16|f32 --channel-backend float|q15|float-symmetric|q15-symmetric --stages 4,4 --channel-cutoff 0");
     puts("  --factor selects single FIR; --stages selects a cascade (last selector wins); --taps is final-stage taps.");
     puts("  --first-index 0 --epoch 1 --generation 1 --source-config-id 0 (preserved replay identity)");
@@ -190,6 +191,11 @@ int main(int argc,char **argv){
         else if(strcmp(key,"--fft")==0)cfg.fft_size=(unsigned)number(v,2048,&ok);
         else if(strcmp(key,"--hop")==0){cfg.hop_size=(unsigned)number(v,2048,&ok);hop_explicit=true;}
         else if(strcmp(key,"--average")==0)cfg.averages=(unsigned)number(v,65536,&ok);
+        else if(strcmp(key,"--power-backend")==0){
+            if(strcmp(v,"log10")==0)cfg.power_backend=SRI_POWER_LOG10;
+            else if(strcmp(v,"threshold")==0)cfg.power_backend=SRI_POWER_THRESHOLDS;
+            else ok=false;
+        }
         else if(strcmp(key,"--band-low-hz")==0)cfg.band_low_hz=real(v,&ok);
         else if(strcmp(key,"--band-high-hz")==0)cfg.band_high_hz=real(v,&ok);
         else if(strcmp(key,"--occupied-fraction")==0)cfg.occupied_fraction=real(v,&ok);

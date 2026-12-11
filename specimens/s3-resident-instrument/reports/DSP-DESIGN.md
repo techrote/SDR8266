@@ -84,6 +84,10 @@ positions with extreme int32 input history. Direct evaluation remains the
 default until measured S3 costs justify a change. A later cache moves FM's
 radians-to-hertz scale into initialization; its motivation and original
 compiled evidence are in [COMPILED-DSP-F926.md](COMPILED-DSP-F926.md).
+The later [f34 compiled inspection](COMPILED-DSP-F34.md) confirms removal of
+per-output double division, but finds no reduction in integer multiply
+instruction count for the general wide Q15 symmetric pair. Algebraic
+coefficient counts must not be confused with compiled instruction counts.
 
 ## Bin-resolved spectral measurements
 
@@ -145,3 +149,45 @@ reports its measured errors. Target timing names explicitly include
 `checked-sink`: the IQ16 conversion, witness checksum and numerical summary
 callback are included in those intervals. This prevents interpreting the
 checked demodulation interval as a pure FIR or pure discriminator cost.
+
+## Optional bounded power compression
+
+`SRI_POWER_LOG10` remains the default compact-display encoder. An explicitly
+selected `SRI_POWER_THRESHOLDS` experiment replaces each `log10f` with eight
+bounded integer comparisons against an immutable 1,020-byte table. It performs
+no allocation and uses the existing output-code buffer. Selection is permitted
+only before the first feed or after explicit reset, through
+`sri_spectrum_set_power_backend`; reset preserves the selected compressor.
+Instrument configuration identity must include the choice.
+
+The kth transition is the least IEEE binary32 value greater than or equal to
+`10 ** (((k - 0.5) * 104 / 255 - 100) / 10)`, for k=1..255. The independent
+`tests/generate_power_thresholds.py --check` reconstructs each transition with
+80-digit Decimal arithmetic and verifies upward rounding. Positive binary32
+bit patterns have monotone integer order, allowing a fixed-depth search. The
+table follows the ideal mathematical quantizer, not one machine's particular
+float-log implementation.
+
+The two encoders have identical -100..+4 dB display units and clipping range,
+but byte equality is not promised at boundary-adjacent powers. The numerical
+gate permits at most one code of difference against the original `log10f`
+implementation, approximately 0.407843 dB in the displayed code scale. It also
+compares against an independent double-log mathematical quantizer. NaN and
+nonpositive input encode as zero; positive infinity encodes as 255. No FFT,
+window, average, power value, sample index or spectral measurement is changed.
+
+The native test uses 2,105,579 scalar comparisons: neighborhoods around every
+transition, exceptional float values, random bit patterns and a monotone
+positive-finite sweep. It additionally compares 246 streamed observations
+and 45,120 bins with identical power arrays, metadata spans and partitioning.
+The boundary-heavy population intentionally finds one-code differences; it
+is not a probability estimate for ordinary spectral observations.
+
+The finite target diagnostic has 8,426 scalar boundary/exceptional cases and
+matched 33-repetition compression timings at every FFT size. Both encoders
+consume the same generated two-tone power array; preparation, FFT and witness
+checksums are outside the timed compression interval. Call order alternates
+by repetition. The reported workspace is the N-byte output-code array; the
+immutable table is separately identified. Native full-spectrum benchmarks
+also compare both encoders, with and without band measurements. These remain
+host timing; no lower S3 cost is inferred from the removal of logarithms.

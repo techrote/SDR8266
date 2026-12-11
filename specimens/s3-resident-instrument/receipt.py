@@ -9,9 +9,10 @@ def need(ok,msg):
     if not ok:raise ValueError(msg)
 def git(root,ref="HEAD"):return subprocess.check_output(["git","-C",str(root),"rev-parse",ref],text=True).strip()
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-def main(profile,memory,backend,generator,build,idf,dsp,out):
+def main(profile,memory,backend,generator,power,build,idf,dsp,out):
     build,idf,dsp,out=map(Path,(build,idf,dsp,out))
-    need(profile in PROFILES and memory in MEMORIES and backend in ("portable","esp-dsp") and generator in ("lookup","analytic"),"identity")
+    need(profile in PROFILES and memory in MEMORIES and backend in ("portable","esp-dsp") and
+         generator in ("lookup","analytic") and power in ("log10","threshold"),"identity")
     need(git(idf)=="b774170ff46c393eeb5e495ea37936038d3f4f4f","IDF pin")
     need(git(dsp)=="a53a0756833c045311ea1d79a2badf495cdfde4c","DSP pin")
     need(not subprocess.check_output(["git","status","--porcelain","--untracked-files=normal"],cwd=ROOT,text=True).strip(),
@@ -32,7 +33,8 @@ def main(profile,memory,backend,generator,build,idf,dsp,out):
     for setting in (f"-DSRI_PROFILE_ID={PROFILES.index(profile)}",f'-DSRI_PROFILE_NAME="{profile}"',
         f"-DSRI_MEMORY_ID={MEMORIES.index(memory)}",f'-DSRI_MEMORY_NAME="{memory}"',
         f"-DSRI_USE_ESP_DSP={int(selected)}",f'-DSRI_SOURCE_COMMIT="{git(ROOT)}"',"-DSRI_SOURCE_DIRTY=0",
-        f"-DSRI_USE_LOOKUP={int(generator=='lookup')}",f'-DSRI_GENERATOR_NAME="{generator}"'):
+        f"-DSRI_USE_LOOKUP={int(generator=='lookup')}",f'-DSRI_GENERATOR_NAME="{generator}"',
+        f"-DSRI_POWER_ID={int(power=='threshold')}",f'-DSRI_POWER_NAME="{power}"'):
         need(setting in args,"compiler mismatch: "+setting)
     need(any("modules/fft/include" in x.replace("\\","/") for x in args)==linked,"DSP includes")
     compiler=next((Path(x) for x in args if x.endswith("gcc") and not x.startswith("-")),None)
@@ -76,7 +78,8 @@ def main(profile,memory,backend,generator,build,idf,dsp,out):
     payloads={str(p.relative_to(out)).replace("\\","/"):{"bytes":p.stat().st_size,"sha256":sha(p)}
         for p in sorted(out.rglob("*")) if p.is_file()}
     record={"schema":"sri-target-build/1","source_commit":git(ROOT),"source_tree":git(ROOT,"HEAD^{tree}"),
-        "profile":profile,"memory":memory,"backend":backend,"generator":generator,"esp_dsp_selected":selected,"esp_dsp_linked":linked,
+        "profile":profile,"memory":memory,"backend":backend,"generator":generator,"power_backend":power,
+        "esp_dsp_selected":selected,"esp_dsp_linked":linked,
         "s3_optimized_fft_symbol":optimized,"ordinary_radio_initializers_absent":True,
         "idf_commit":git(idf),"esp_dsp_commit":git(dsp),"idf_tools_json_sha256":sha(idf/"tools/tools.json"),
         "section_bytes":section_bytes,"files":payloads,"sources":sources,"classification":"TARGET_BUILD_ONLY",
@@ -90,6 +93,10 @@ def main(profile,memory,backend,generator,build,idf,dsp,out):
         "--output",str(out/"compiled-types.json")],check=True)
     types=out/"compiled-types.json"
     record["files"][types.name]={"bytes":types.stat().st_size,"sha256":sha(types)}
+    resource=out/"task-resources.json"
+    subprocess.run([sys.executable,str(SPEC/"labs/task_resources.py"),str(types),
+        "--expected-source",git(ROOT),"--output",str(resource)],check=True)
+    record["files"][resource.name]={"bytes":resource.stat().st_size,"sha256":sha(resource)}
     (out/"receipt.json").write_text(json.dumps(record,indent=2)+"\n")
     print(json.dumps({"status":"PASS","profile":profile,"memory":memory,"backend":backend,
         "source_commit":record["source_commit"],"section_bytes":section_bytes}))

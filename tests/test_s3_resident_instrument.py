@@ -11,7 +11,7 @@ import urllib.request
 import zlib
 from tools.s3_resident_decode import decode, HEADER
 from tools.s3_resident_signals import generate, SIGNALS, TRAIN_SEED, HOLDOUT_SEED, quantise
-from tools.s3_resident_workbench import validated_settings, command_for, execute, make_server, WorkbenchError, attach_identity, iqs_identity
+from tools.s3_resident_workbench import validated_settings, command_for, execute, make_server, WorkbenchError, attach_identity, iqs_identity, archived_examples, load_example, checked_json
 
 def frame(kind,encoding,payload,*,sequence=0,first=0,count=1,flags=4,generation=1,epoch=1,stride=1,rate=125000):
     prefix=struct.pack("<4sBBHHHIIIIIQQIII",b"SRI2",1,kind,flags,64,encoding,len(payload),sequence,generation,epoch,7,first,123,rate,stride,count)
@@ -24,6 +24,29 @@ def event(part,count,total=8,event_id=1,first=100,flags=0,sequence=0,values=None
     return frame(4,5,payload,sequence=sequence,first=first+part,count=count)
 
 class DecoderTests(unittest.TestCase):
+    def test_long_statistics_follow_latest_spectra_across_epochs(self):
+        origin=9007199254741999
+        pieces=[frame(7,4,b'{"schema":"sri-config/2"}',sequence=0,first=origin)]
+        for ordinal in range(300):
+            epoch=7 if ordinal<256 else 8
+            first=origin+ordinal*64
+            pieces.append(frame(2,2,bytes([ordinal%256])*64,sequence=ordinal*2+1,first=first,count=64,epoch=epoch))
+            payload=json.dumps({"schema":"sri-graph-stats/2","ordinal":ordinal,"first_index":str(first)}).encode()
+            pieces.append(frame(5,4,payload,sequence=ordinal*2+2,first=first,epoch=epoch))
+        data=b"".join(pieces);result=decode(data)
+        self.assertEqual(len(result["stats"]),256)
+        self.assertEqual(result["stats"][0]["value"]["ordinal"],44)
+        self.assertEqual(result["stats"][-1]["value"]["ordinal"],299)
+        self.assertEqual(result["stats"][-1]["record"]["epoch"],8)
+        self.assertEqual(result["stats"][-1]["record"]["first_index"],result["spectra"][-1]["first_index"])
+        self.assertEqual(result["diagnostics"]["omitted_stats_records"],44)
+        self.assertEqual(result["diagnostics"]["omitted_json_records"],44)
+        self.assertEqual(result["diagnostics"]["omitted_spectral_rows"],44)
+        self.assertEqual(result["diagnostics"]["valid_frames"],601)
+        self.assertEqual(len(result["configs"]),1)
+        self.assertEqual(result["errors"],[])
+        self.assertEqual(result["file_bytes"],len(data))
+
     def test_independent_header_and_crc(self):
         self.assertEqual(HEADER.size,64)
         raw=struct.pack("bbbb",12,-3,-128,127)
@@ -189,6 +212,8 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual([f["epoch"] for f in identity["frames"]],[7,7,8])
         self.assertEqual([f["payload_offset"] for f in identity["frames"]],[24,60,96])
         self.assertEqual(identity["index_semantics"],"ORIGINAL_IQS1_FRAME_IDENTITIES")
+        self.assertEqual(identity["index_span_pairs"],"14")
+        self.assertEqual(identity["missing_index_pairs"],"2")
         self.assertNotIn("segments",identity)
         bad=bytearray(data);bad[25]^=1
         with self.assertRaises(WorkbenchError):iqs_identity(bytes(bad),settings,report,"bad.iqs")
@@ -206,7 +231,11 @@ class WorkbenchTests(unittest.TestCase):
         self.assertIn("--generated-input",command)
         self.assertEqual(command[command.index("--block")+1],"256")
         self.assertEqual(command.count("--center-hz"),1)
-        for bad in ({"fft":65},{"rate":True},{"centers_hz":[float("nan")]},{"profile":"other"},{"pre":-1}):
+        self.assertEqual(command[command.index("--power-backend")+1],"log10")
+        threshold=validated_settings({"power_backend":"threshold"})
+        args=command_for(Path("engine"),Path("in"),Path("out"),Path("report"),threshold,True)
+        self.assertEqual(args[args.index("--power-backend")+1],"threshold")
+        for bad in ({"fft":65},{"rate":True},{"rate":2**2000},{"trigger_ratio":2**2000},{"centers_hz":[float("nan")]},{"profile":"other"},{"pre":-1},{"power_backend":"fast"}):
             with self.assertRaises(WorkbenchError):validated_settings(bad)
 
 
@@ -247,6 +276,42 @@ class WorkbenchTests(unittest.TestCase):
             execute({"source":"iq8","authorized":False,"data_b64":base64.b64encode(b"\0"*128).decode()},None)
         with self.assertRaises(WorkbenchError):
             execute({"source":"generated","generator":{"pairs":64}},None)
+
+    def test_bundled_archive_identity_and_tamper_refusal(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);data=b"immutable original IQS fixture bytes"
+            (root/"example.iqs").write_bytes(data)
+            metadata={"id":"archive-a","input_file":"example.iqs","input_sha256":hashlib.sha256(data).hexdigest(),
+                "sample_rate_hz":125000,"source_commit":"b"*40,
+                "git_blob":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()}
+            (root/"example.json").write_text(json.dumps(metadata))
+            entry={"id":"archive-a","label":"Preserved example","file":"example.iqs","manifest":"example.json"}
+            (root/"index.json").write_text(json.dumps([entry]))
+            catalog=archived_examples(root)
+            self.assertEqual(catalog["status"],"AVAILABLE");self.assertEqual(catalog["errors"],[])
+            chosen,original=load_example("archive-a",root)
+            self.assertEqual(original,data);self.assertEqual(chosen["provenance"],metadata)
+            with self.assertRaisesRegex(WorkbenchError,"native sri_host engine is missing"):
+                execute({"source":"example","example_id":"archive-a"},None,root)
+            with self.assertRaises(WorkbenchError):load_example("../archive-a",root)
+            (root/"example.iqs").write_bytes(data+b"changed")
+            self.assertEqual(archived_examples(root)["status"],"UNAVAILABLE")
+            with self.assertRaises(WorkbenchError):load_example("archive-a",root)
+
+    def test_bundled_archive_paths_schema_and_json_are_bounded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            self.assertEqual(archived_examples(root)["status"],"NOT_PACKAGED")
+            (root/"index.json").write_text(json.dumps([{"id":"a","label":"x","file":"../secret.iqs","manifest":"x.json"}]))
+            catalog=archived_examples(root)
+            self.assertEqual(catalog["status"],"UNAVAILABLE")
+            self.assertIn("basename",catalog["errors"][0])
+            (root/"index.json").write_text(json.dumps([{}]*17))
+            self.assertEqual(archived_examples(root)["status"],"INVALID_INDEX")
+        for invalid in ('{"a":1,"a":2}','{"a":NaN}','{"a":1e999}','['*34+'0'+']'*34):
+            with self.assertRaises(WorkbenchError):checked_json(invalid)
+        self.assertEqual(checked_json('{"first_index":"18446744073709551615"}')["first_index"],"18446744073709551615")
 
     def test_local_api_auth_and_no_cors(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -100,6 +100,31 @@ def main():
                 125000, "spectral-fast", ("--fft", str(n), "--hop", str(hop), "--average", str(average)))
             case.update({"bin_spacing_hz": 125000 / n, "hann_enbw_hz": 1.5 * 125000 / n,
                 "nominal_observation_cadence_hz": 125000 / hop / average})
+    for n in (64, 128, 256, 512, 1024, 2048):
+        alternatives=[]
+        for backend in ("log10", "threshold"):
+            alternatives.append(run("power-compression", "FFT %d average16 %s" % (n,backend),
+                125000,"spectral-fast",("--fft",str(n),"--hop",str(n),"--average","16",
+                                        "--power-backend",backend)))
+        observed=[]
+        for candidate in alternatives:
+            recording=out/candidate["trials"][0]["records"]
+            decoded=decode(recording.read_bytes(),max_rows=2048)
+            if decoded["diagnostics"].get("omitted_spectral_rows",0):
+                raise RuntimeError("compression comparison must retain all rows")
+            observed.append(decoded["spectra"])
+        if len(observed[0])!=len(observed[1]):raise RuntimeError("compression row count changed")
+        maximum=compared=0
+        fields=("first_index","timestamp_us","generation","epoch","sample_rate_hz","stride","sample_count","source")
+        for reference,candidate in zip(*observed):
+            if any(reference[k]!=candidate[k] for k in fields):raise RuntimeError("compression source span changed")
+            if len(reference["codes"])!=len(candidate["codes"]):raise RuntimeError("compression bin count changed")
+            for a,b in zip(reference["codes"],candidate["codes"]):maximum=max(maximum,abs(a-b));compared+=1
+        if maximum>1:raise RuntimeError("compression exceeds independent one-code comparison contract")
+        if alternatives[0]["trials"][0]["config"]["config_id"]==alternatives[1]["trials"][0]["config"]["config_id"]:
+            raise RuntimeError("compression backend absent from configuration identity")
+        witness={"rows":len(observed[0]),"bins":compared,"maximum_delta_codes":maximum,"source_spans_identical":True}
+        for candidate in alternatives:candidate["compression_comparison"]=witness
     for label, options in (
         ("single-D8", ("--factor", "8", "--taps", "129")),
         ("single-D16-retained-limited-rejection", ("--factor", "16", "--taps", "129")),

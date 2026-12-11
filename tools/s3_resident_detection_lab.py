@@ -19,7 +19,8 @@ except ImportError:
     from s3_resident_signals import generate, TRAIN_SEED, HOLDOUT_SEED
 
 DETECTOR={"window":32,"warmup_windows":8,"attack":2,"ratio":8.0,"floor":64.0,
-          "pre":256,"post":512,"holdoff":256}
+          "pre":256,"post":512,"holdoff":256,"release_windows":2,"release_ratio":2.0,
+          "noise_alpha":.0625,"capture_capacity":2048,"capture_slots":2,"retrigger":"extend"}
 RECIPES=(
  ("quiet-noise","bursts",0.0,4.0),
  ("clear-bursts","bursts",70.0,2.0),
@@ -54,14 +55,19 @@ def score(events,truth,rate):
         "complete_deliveries":sum(bool(e["complete"]) for e in events),
         "incomplete_deliveries":sum(not e["complete"] for e in events)}
 
-def process(engine,input_path,folder,profile,rate,block=256):
+def process(engine,input_path,folder,profile,rate,block=256,detector=None):
+    detector={**DETECTOR,**(detector or {})}
     folder.mkdir(parents=True,exist_ok=True)
     output=folder/"records.sri";receipt=folder/"native.json"
     command=[str(engine),"--profile",profile,"--input",str(input_path),"--generated-input",
         "--output",str(output),"--report",str(receipt),"--rate",str(rate),"--block",str(block),
-        "--trigger-window",str(DETECTOR["window"]),"--attack",str(DETECTOR["attack"]),
-        "--trigger-ratio",str(DETECTOR["ratio"]),"--trigger-floor",str(DETECTOR["floor"]),
-        "--pre",str(DETECTOR["pre"]),"--post",str(DETECTOR["post"]),"--holdoff",str(DETECTOR["holdoff"]),
+        "--trigger-window",str(detector["window"]),"--attack",str(detector["attack"]),
+        "--trigger-ratio",str(detector["ratio"]),"--trigger-floor",str(detector["floor"]),
+        "--pre",str(detector["pre"]),"--post",str(detector["post"]),"--holdoff",str(detector["holdoff"]),
+        "--warmup-windows",str(detector["warmup_windows"]),"--release-windows",str(detector["release_windows"]),
+        "--release-ratio",str(detector["release_ratio"]),"--noise-alpha",str(detector["noise_alpha"]),
+        "--capture-capacity",str(detector["capture_capacity"]),"--capture-slots",str(detector["capture_slots"]),
+        "--retrigger",detector["retrigger"],
         "--fft","128","--hop","128","--average","16","--export-budget","65536"]
     result=subprocess.run(command,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=60,check=False)
     (folder/"console.txt").write_text(result.stdout+"\n"+result.stderr,encoding="utf-8")
@@ -120,7 +126,7 @@ def main(argv=None):
             metric=score(decoded["events"],identity["truth_intervals"],args.rate)
             cases.append({"population":population,"name":name,"input_sha256":identity["input_sha256"],
                 "input_bytes":len(data),"framed_bytes":decoded["file_bytes"],"raw_to_framed_ratio":len(data)/max(1,decoded["file_bytes"]),
-                "detection":metric,"native_status":native.get("status"),"source_commit":native.get("source_commit"),
+                "detection":metric,"native_status":native.get("status"),"source_commit":native.get("source_commit"),"source_dirty":native.get("source_dirty"),
                 "host_processing_us":native.get("processing_us"),"command":command})
     # Select a declared development fixture, not the best holdout result.
     representative=out/"development-clear-bursts"/"input.iq8";input_bytes=representative.stat().st_size

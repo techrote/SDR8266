@@ -32,6 +32,10 @@ def _safe_json(value):
         raise ValueError("non-finite JSON number")
     return value
 
+def json_safe(value):
+    """Preserve integers beyond browser precision as decimal strings."""
+    return _safe_json(value)
+
 def _unique_object(pairs):
     value={}
     for key,item in pairs:
@@ -67,7 +71,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192, include_ranges=False):
     if not 1<=max_rows<=2048 or not 1<=max_samples<=262144:
         raise ValueError("presentation bounds")
     counters=Counter(); spectra=deque(maxlen=max_rows); channels={}
-    raw_preview=[]; raw_windows=[]; configs=[]; stats=[]; gaps=[]; event_meta=[]
+    raw_preview=[]; raw_windows=[]; configs=[]; stats=deque(maxlen=256); gaps=[]; event_meta=[]
     events={}; source_labels=set(); lane_next={}; event_bytes=0
     raw_next={}; sequence_issues=[]; errors=[]; offset=0
     frame_ranges=[];binary_ranges=[]
@@ -133,8 +137,14 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192, include_ranges=False):
                 if kind==5:value=_normalise_statistics(value)
                 item={"record":common,"value":value}
                 destination={5:stats,6:event_meta,7:configs,8:gaps}[kind]
-                if len(destination)<256:destination.append(item)
-                else:counters["omitted_json_records"]+=1
+                if kind==5:
+                    if len(stats)==256:
+                        counters["omitted_json_records"]+=1;counters["omitted_stats_records"]+=1
+                    stats.append(item)
+                elif len(destination)<256:destination.append(item)
+                else:
+                    counters["omitted_json_records"]+=1
+                    counters["omitted_"+KINDS[kind]+"_records"]+=1
                 continue
             if kind==1 and encoding==1:
                 if pbytes!=2*count or not count or stride!=1 or first+count-1>0xffffffffffffffff:raise ValueError("raw length/index span")
@@ -253,9 +263,12 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192, include_ranges=False):
     result={"schema":"sri-view-1","wire_schema":"SRI2/v1","file_sha256":hashlib.sha256(data).hexdigest(),
             "file_bytes":len(data),"source_labels":sorted(source_labels),
             "spectra":list(spectra),"channels":list(channels.values()),"events":presented_events,
-            "raw_preview":raw_preview,"raw_windows":raw_windows,"configs":configs,"stats":stats,"gaps":gaps,"event_meta":event_meta,
+            "raw_preview":raw_preview,"raw_windows":raw_windows,"configs":configs,"stats":list(stats),"gaps":gaps,"event_meta":event_meta,
             "diagnostics":dict(counters),"sequence_issues":sequence_issues,"errors":errors,
             "presentation":{"max_rows":max_rows,"max_samples":max_samples,
+                "statistics":"Latest 256 accepted statistics in byte arrival order; original generation, epoch and configuration remain attached.",
+                "configuration_gap_event_metadata":"First 256 per kind; omitted preview records are counted separately. The original framed file remains unchanged.",
+                "event_storage":"Decoder preview storage refusals do not establish target capture loss; inspect native graph counters and retained original frames.",
                 "note":"Preview limits never change retained record counts. Export sequence gaps are not acquisition gaps."}}
     if include_ranges:
         result["byte_ranges"]={"crc_valid_frames":frame_ranges,"binary_candidates":binary_ranges,
