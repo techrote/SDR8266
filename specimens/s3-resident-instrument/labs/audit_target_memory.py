@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Reconcile actual 8216 Xtensa artifacts with the reviewed allocation model.
+"""Reconcile exact, explicitly reviewed Xtensa artifacts with the allocation model.
 
-This deliberately binds a reviewed application recipe to one source checkpoint.
+This deliberately binds each accepted application recipe to an exact source/tree.
 It measures ELF sections and ABI sizes; dynamic payload requests are arithmetic,
 not observed hardware heap peaks or proof that an allocation will be admitted.
 """
@@ -26,7 +26,37 @@ MODEL_SOURCES = {
     "specimens/s3-resident-instrument/common/sri_multistage.c": "9669415dc4f344fe9d3c3f08fd7f2dec220392434bcc273ee16392cbcc75b32a",
     "specimens/s3-resident-instrument/idf/sri_tasks.c": "58fa628f457bb316ba6b1e4a7ea7c011e71ca2301eab5ff7ffed9c25b8bee34f",
 }
+REVIEWED_CHECKPOINTS = {
+    SOURCE: {
+        "tree": TREE,
+        "sources": MODEL_SOURCES,
+        "review": "Original allocation recipe; actual target ABI and artifact checks required.",
+    },
+    "fabc8e62be26bc70327b16d9f9aebda055e0608e": {
+        "tree": "bfaef9c9601027c0b8c2c3c756c116ac2450d915",
+        "sources": {
+            **MODEL_SOURCES,
+            "specimens/s3-resident-instrument/common/sri_dsp.c": "81341291ed0183ff9896efb495dab4fa87a169839aadd2620921fe02d0f6142a",
+        },
+        "review": "Reviewed 8216-to-fabc application recipe: only DSP float bit representation changed from memcpy to a C union; no allocation, workspace, state-layout or graph-default change. Target sizes and every artifact remain independently checked.",
+    },
+    "062123a97105ba2ab1595f95bd68c6a6e115a0b9": {
+        "tree": "3ef5ab0e647795ab92b6659d0c4d61e219a48ff7",
+        "sources": {
+            **MODEL_SOURCES,
+            "specimens/s3-resident-instrument/common/sri_dsp.c": "81341291ed0183ff9896efb495dab4fa87a169839aadd2620921fe02d0f6142a",
+        },
+        "review": "Reviewed exact fabc-to-062123 diff: native test scheduling/diagnostics, malformed host-record decoding, workflows and documentation only. All target application, graph, DSP, task and allocation source files are unchanged. No arbitrary future-source waiver is accepted; target sizes and every artifact remain independently checked.",
+    },
+}
 PROFILES = ("raw-reference", "spectral-fast", "spectral-hires", "channel", "multichannel", "event", "hybrid", "diagnostic")
+CONFIGURATIONS = {
+    *(profile + "-sram-esp-dsp-lookup-log10" for profile in PROFILES),
+    "diagnostic-sram-portable-analytic-log10", "diagnostic-sram-portable-lookup-log10",
+    "event-hybrid-esp-dsp-lookup-log10", "event-psram-esp-dsp-lookup-log10",
+    "hybrid-hybrid-esp-dsp-lookup-log10", "hybrid-psram-esp-dsp-lookup-log10",
+    "spectral-fast-sram-esp-dsp-lookup-threshold", "spectral-hires-sram-portable-lookup-log10",
+}
 
 
 def need(condition: bool, message: str) -> None:
@@ -77,17 +107,27 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifacts", type=Path, nargs="+", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--source", choices=tuple(REVIEWED_CHECKPOINTS), default=SOURCE,
+                        help="Exact reviewed source; a new source requires an explicit allocation review.")
     args = parser.parse_args()
+    source = args.source
+    recipe = REVIEWED_CHECKPOINTS[source]
+    tree = recipe["tree"]
+    model_sources = recipe["sources"]
     paths = sorted(p for root in args.artifacts for p in root.rglob("receipt.json"))
-    need(len(paths) == 16, "Require both complete 8216 batches: exactly sixteen ordinary target receipts")
+    need(len(paths) == 16, "Require both complete reviewed batches: exactly sixteen ordinary target receipts")
+    need({p.parent.name for p in paths} == CONFIGURATIONS,
+         "Require all sixteen distinct reviewed target configurations")
     rows = []
     receipts = []
     verified_files = 0
     for path in paths:
         directory = path.parent
         receipt = json.loads(path.read_bytes())
-        need(receipt["source_commit"] == SOURCE and receipt["source_tree"] == TREE, "Source checkpoint mismatch")
-        need(all(receipt["sources"].get(k) == v for k, v in MODEL_SOURCES.items()), "Reviewed application recipe changed")
+        need(directory.name == "-".join(receipt[k] for k in ("profile", "memory", "backend", "generator", "power_backend")),
+             "Receipt configuration and directory disagree")
+        need(receipt["source_commit"] == source and receipt["source_tree"] == tree, "Source checkpoint mismatch")
+        need(all(receipt["sources"].get(k) == v for k, v in model_sources.items()), "Reviewed application recipe changed")
         for name, expected in receipt["files"].items():
             data = (directory / name).read_bytes()
             need(len(data) == expected["bytes"] and sha(data) == expected["sha256"], "Artifact identity differs: " + str(directory / name))
@@ -97,7 +137,7 @@ def main() -> None:
         need(all(sections.get(k) == v for k, v in receipt["section_bytes"].items()), "Independent ELF section sizes disagree")
         encoded_types = (directory / "compiled-types.json").read_bytes()
         types = json.loads(encoded_types)
-        need(types["source_commit"] == SOURCE and types["source_tree"] == TREE and types["elf_sha256"] == sha(elf),
+        need(types["source_commit"] == source and types["source_tree"] == tree and types["elf_sha256"] == sha(elf),
              "Compiled type evidence source/ELF differs")
         need(all(x["status"] == "CONSISTENT" for x in types["types"].values()), "Inconsistent target type declarations")
         sizes = {k: v["bytes"] for k, v in types["types"].items()}
@@ -114,7 +154,9 @@ def main() -> None:
         need(definitions["SRI_SOURCE_DIRTY"] == "0" and definitions["SRI_SAMPLE_RATE"] == "125000" and
              definitions["SRI_DURATION_MS"] == "2000" and
              int(definitions["SRI_PROFILE_ID"]) == PROFILES.index(receipt["profile"]) and
-             int(definitions["SRI_MEMORY_ID"]) == ("sram", "psram", "hybrid").index(receipt["memory"]),
+             int(definitions["SRI_MEMORY_ID"]) == ("sram", "psram", "hybrid").index(receipt["memory"]) and
+             int(definitions["SRI_USE_LOOKUP"]) == ("analytic", "lookup").index(receipt["generator"]) and
+             int(definitions["SRI_POWER_ID"]) == ("log10", "threshold").index(receipt["power_backend"]),
              "Actual compiled application configuration differs")
         sdk = (directory / "sdkconfig").read_text()
         need("CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192\n" in sdk and "CONFIG_FREERTOS_HZ=1000\n" in sdk,
@@ -161,8 +203,9 @@ def main() -> None:
                    **static}
             rows.append(row)
     report = {"schema": "sri-compiled-application-memory/1", "classification": "COMPILED_ARTIFACTS_PLUS_DECLARED_ALLOCATION_MODEL",
-              "source_commit": SOURCE, "source_tree": TREE, "receipts_checked": len(receipts), "declared_files_rehashed": verified_files,
-              "auditor_sha256": sha(Path(__file__).read_bytes()), "reviewed_recipe_source_hashes": MODEL_SOURCES,
+              "source_commit": source, "source_tree": tree, "receipts_checked": len(receipts), "declared_files_rehashed": verified_files,
+              "auditor_sha256": sha(Path(__file__).read_bytes()), "reviewed_recipe_source_hashes": model_sources,
+              "source_review": recipe["review"],
               "rows": rows, "receipts": receipts,
               "pool_duration_us_by_nominal_rate": {str(rate): 4096 * 1000000 / rate for rate in (32000, 64000, 125000, 250000, 500000)},
               "default_raw_frame": {"sample_pairs": 256, "payload_bytes": 512, "header_bytes": 64, "framed_bytes": 576,
@@ -180,12 +223,12 @@ def main() -> None:
                   "Declared payload plus remaining-free gates is not a measured memory peak or admission guarantee."],
               "physical_memory_peak": "NOT_MEASURED", "target_execution": "NOT_RUN_BY_THIS_AUDIT"}
     args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / "compiled-memory-8216.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    with (args.output / "compiled-memory-8216.csv").open("w", newline="", encoding="utf-8") as output:
+    (args.output / ("compiled-memory-" + source[:4] + ".json")).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    with (args.output / ("compiled-memory-" + source[:4] + ".csv")).open("w", newline="", encoding="utf-8") as output:
         writer = csv.DictWriter(output, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader(); writer.writerows(rows)
     print(json.dumps({"status": "PASS", "receipts": len(receipts), "files_rehashed": verified_files,
-                      "allocation_rows": len(rows), "source_commit": SOURCE}), flush=True)
+                      "allocation_rows": len(rows), "source_commit": source}), flush=True)
 
 
 if __name__ == "__main__":
