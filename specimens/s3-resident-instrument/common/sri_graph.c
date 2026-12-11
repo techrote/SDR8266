@@ -328,6 +328,24 @@ static bool spectrum_sink(void *context,const sri_spectrum_result *r) {
     if(g->observer_enabled)
         (void)sri_observer_spectrum(&g->observer,r->power,r->fft_size,
             r->meta.first_index,r->end_index,r->meta.generation,r->meta.epoch,&g->features);
+    sri_spectral_interval *v=&g->interval;
+    if(!v->rows) {
+        v->first_index=r->meta.first_index;v->generation=r->meta.generation;
+        v->epoch=r->meta.epoch;v->fft_size=r->fft_size;
+    }
+    v->end_index=r->end_index;
+    if(v->rows>=UINT64_MAX/r->fft_size) v->saturated=true;
+    else {
+        unsigned total=0,region_bins=r->fft_size/SRI_OBSERVER_REGIONS;
+        for(unsigned i=0;i<SRI_OBSERVER_REGIONS;i++) {
+            unsigned occupied=(unsigned)(g->features.region_occupancy[i]*(float)region_bins+0.5f);
+            if(occupied>region_bins)occupied=region_bins;
+            v->occupied_bins[i]+=occupied;total+=occupied;
+            if(occupied>v->maximum_bins[i])v->maximum_bins[i]=(uint16_t)occupied;
+        }
+        if(total>v->maximum_total_bins)v->maximum_total_bins=(uint16_t)total;
+        v->rows++;
+    }
     sri_band_config measurement={0};
     measurement.noise_floor_power=g->features.noise_power;
     measurement.occupied_fraction=g->config.occupied_fraction;
@@ -455,12 +473,13 @@ size_t sri_graph_stats_json(const sri_graph *g,char *out,size_t size) {
     uint64_t bytes=0,refused=0;
     for(unsigned i=1;i<=8;i++) { bytes+=g->stats.accepted_bytes[i]; refused+=g->stats.refused_records[i]; }
     int n=snprintf(out,size,
-        "{\"schema\":\"sri-graph-stats/1\",\"input_samples\":%" PRIu64 ","
+        "{\"schema\":\"sri-graph-stats/2\",\"input_samples\":%" PRIu64 ","
         "\"input_blocks\":%" PRIu64 ",\"refused_blocks\":%" PRIu64 ","
         "\"gaps\":%" PRIu64 ",\"records_refused_attempts\":%" PRIu64 ","
         "\"framed_bytes_enqueued\":%" PRIu64 ",\"raw_reference_payload_bytes\":%" PRIu64 ","
         "\"raw_refused_samples\":%" PRIu64 ",\"channel_refused_samples\":%" PRIu64 ","
         "\"spectrum_rows\":%" PRIu64 ",\"channel_outputs\":%" PRIu64 ","
+        "\"spectral_rows_discarded_at_gap\":%" PRIu64 ","
         "\"spectrum_windows\":%" PRIu64 ",\"spectrum_pending_average_windows\":%u,"
         "\"spectrum_ring_filled\":%u,\"spectrum_samples_since_window\":%u,"
         "\"incomplete_spectral_tail\":\"withheld_without_padding_not_acquisition_loss\","
@@ -471,11 +490,12 @@ size_t sri_graph_stats_json(const sri_graph *g,char *out,size_t size) {
         "\"noise_power\":%.9g,\"occupancy\":%.9g,\"peak_bin\":%u,"
         "\"persistent_peaks\":%u,\"last_envelope\":[%.9g,%.9g,%.9g,%.9g],"
         "\"last_fm_hz\":[%.9g,%.9g,%.9g,%.9g],"
+        "\"last_fm_valid\":[%s,%s,%s,%s],"
         "\"stage\":\"graph_enqueue_not_transport_delivery\"",
         g->stats.input_samples,g->stats.input_blocks,g->stats.refused_blocks,
         g->stats.explicit_gaps,refused,bytes,g->stats.input_samples*2u,
         g->stats.raw_refused_samples,g->stats.channel_refused_samples,
-        g->stats.spectrum_rows,g->stats.channel_outputs,g->spectrum.windows,
+        g->stats.spectrum_rows,g->stats.channel_outputs,g->stats.spectral_interval_rows_discarded_at_gap,g->spectrum.windows,
         g->spectrum.average_count,g->spectrum.filled,g->spectrum.since_window,g->stats.clipped_components,
         g->stats.fully_enqueued_events,g->stats.partial_event_retries,
         g->observer.stats.detected_edges,g->observer.stats.missed_no_slot,
@@ -486,7 +506,11 @@ size_t sri_graph_stats_json(const sri_graph *g,char *out,size_t size) {
         channel_last(g,0,false),channel_last(g,1,false),
         channel_last(g,2,false),channel_last(g,3,false),
         channel_last(g,0,true),channel_last(g,1,true),
-        channel_last(g,2,true),channel_last(g,3,true));
+        channel_last(g,2,true),channel_last(g,3,true),
+        g->output && g->config.channels>0 && g->output[0].last_fm_valid?"true":"false",
+        g->output && g->config.channels>1 && g->output[1].last_fm_valid?"true":"false",
+        g->output && g->config.channels>2 && g->output[2].last_fm_valid?"true":"false",
+        g->output && g->config.channels>3 && g->output[3].last_fm_valid?"true":"false");
     if(n<=0 || (size_t)n>=size) return 0;
     size_t used=(size_t)n;
     if(g->spectral_enabled && g->features.fft_size) {
@@ -502,13 +526,12 @@ size_t sri_graph_stats_json(const sri_graph *g,char *out,size_t size) {
         for(unsigned i=0;i<SRI_OBSERVER_REGIONS;i++)
             if(!append_json(out,size,&used,"%s%.6g",i?",":"",
                 (double)f->region_occupancy[(i+SRI_OBSERVER_REGIONS/2u)%SRI_OBSERVER_REGIONS])) return 0;
-        if(!append_json(out,size,&used,"],\"tracks\":[")) return 0;
+        if(!append_json(out,size,&used,"],\"track_columns\":[\"bin\",\"consecutive\",\"age\","
+            "\"power\",\"first_index\",\"last_index\",\"active\"],\"tracks\":[")) return 0;
         unsigned tracks=0;
         for(unsigned i=0;i<SRI_OBSERVER_TRACKS;i++) {
             const sri_peak_track *t=&f->tracks[i]; if(!t->active) continue;
-            if(!append_json(out,size,&used,"%s{\"bin\":%u,\"consecutive\":%u,\"age\":%u,"
-                "\"power\":%.6g,\"first_index\":\"%" PRIu64 "\","
-                "\"last_index\":\"%" PRIu64 "\",\"active\":true}",
+            if(!append_json(out,size,&used,"%s[%u,%u,%u,%.6g,\"%" PRIu64 "\",\"%" PRIu64 "\",true]",
                 tracks++?",":"",t->bin,t->consecutive,t->age,(double)t->power,
                 t->first_index,t->last_index)) return 0;
         }
@@ -536,6 +559,28 @@ size_t sri_graph_stats_json(const sri_graph *g,char *out,size_t size) {
                 b->signal_present?"true":"false",b->spans_nyquist_seam?"true":"false")) return 0;
         }
     }
+    if(g->interval.rows) {
+        const sri_spectral_interval *v=&g->interval;
+        unsigned region_bins=v->fft_size/SRI_OBSERVER_REGIONS;
+        uint64_t total=0;for(unsigned i=0;i<SRI_OBSERVER_REGIONS;i++)total+=v->occupied_bins[i];
+        double denominator=(double)v->rows*region_bins;
+        if(!region_bins || !append_json(out,size,&used,",\"spectral_interval\":{"
+            "\"first_index\":\"%" PRIu64 "\",\"end_index\":\"%" PRIu64 "\","
+            "\"generation\":%" PRIu32 ",\"epoch\":%" PRIu32 ",\"fft_size\":%u,"
+            "\"rows\":%" PRIu64 ",\"region_bin_order\":\"fft-shifted\",\"mean_region_occupancy\":[",
+            v->first_index,v->end_index,v->generation,v->epoch,v->fft_size,v->rows)) return 0;
+        for(unsigned i=0;i<SRI_OBSERVER_REGIONS;i++)
+            if(!append_json(out,size,&used,"%s%.6g",i?",":"",
+                (double)v->occupied_bins[(i+SRI_OBSERVER_REGIONS/2u)%SRI_OBSERVER_REGIONS]/denominator)) return 0;
+        if(!append_json(out,size,&used,"],\"max_region_occupancy\":[")) return 0;
+        for(unsigned i=0;i<SRI_OBSERVER_REGIONS;i++)
+            if(!append_json(out,size,&used,"%s%.6g",i?",":"",
+                (double)v->maximum_bins[(i+SRI_OBSERVER_REGIONS/2u)%SRI_OBSERVER_REGIONS]/region_bins)) return 0;
+        if(!append_json(out,size,&used,"],\"mean_occupied_fraction\":%.6g,"
+            "\"maximum_occupied_fraction\":%.6g,\"saturated\":%s}",
+            (double)total/((double)v->rows*v->fft_size),
+            (double)v->maximum_total_bins/v->fft_size,v->saturated?"true":"false")) return 0;
+    }
     if(!append_json(out,size,&used,"}")) return 0;
     return used;
 }
@@ -545,7 +590,9 @@ static bool emit_stats(sri_graph *g,bool final) {
     sri_sample_meta m=g->current; m.first_index=g->next_index;
     m.flags=(m.flags&SRI_SOURCE_FLAGS)|(final?SRI_FLAG_END_EPOCH:0u);
     sri_record_header h=header(&m,SRI_RECORD_STATS,SRI_ENCODING_JSON_UTF8,(uint32_t)n,0);
-    return emit(g,&h,g->json);
+    bool accepted=emit(g,&h,g->json);
+    if(accepted)memset(&g->interval,0,sizeof(g->interval));
+    return accepted;
 }
 bool sri_graph_feed(sri_graph *g,const sri_sample_meta *m,const sri_iq8 *samples) {
     if(!g || !g->initialized || !samples || g->faulted || g->finish_started) return false;
@@ -557,6 +604,9 @@ bool sri_graph_feed(sri_graph *g,const sri_sample_meta *m,const sri_iq8 *samples
     }
     if(!g->config_enqueued) g->config_enqueued=emit_config(g,m);
     if(m->flags&SRI_FLAG_GAP_BEFORE) {
+        if(g->interval.rows && !emit_stats(g,false))
+            g->stats.spectral_interval_rows_discarded_at_gap+=g->interval.rows;
+        memset(&g->interval,0,sizeof(g->interval));
         g->stats.explicit_gaps++;
         if(g->spectral_enabled) {
             sri_spectrum_reset(&g->spectrum);
@@ -567,6 +617,8 @@ bool sri_graph_feed(sri_graph *g,const sri_sample_meta *m,const sri_iq8 *samples
             flush_channel(&g->output[i]);
             if(g->config.stage_count) sri_multistage_reset(&g->multistage[i]);
             else sri_channel_reset(&g->channel[i]);
+            g->output[i].last_envelope=0.0f;g->output[i].last_fm_hz=0.0f;
+            g->output[i].last_fm_valid=false;
         }
         int n=snprintf(g->json,sizeof(g->json),
             "{\"previous_next_index\":%" PRIu64 ",\"next_index\":%" PRIu64 ","

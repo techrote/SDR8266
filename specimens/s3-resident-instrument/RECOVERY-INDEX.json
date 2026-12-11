@@ -4,7 +4,7 @@
   "predecessor": "5c583e74bfbd2381949a2be40b580195bcdc2028",
   "branch": "renaissance/s3-resident-signal-processing-002",
   "disposition": "EXPERIMENTAL_DRAFT_HOLD",
-  "checkpoint": "second-substantive-integration",
+  "checkpoint": "third-substantive-integration",
   "integrated": [
     "Eight shared production graph workloads, generated/archived acquisition, bounded SPSC ownership and prioritized export",
     "Fourteen exact-pin target configurations and finite sequential/dual-core benchmark instrument",
@@ -13,17 +13,21 @@
     "Per-output FM validity wire encoding, single/cascade float/Q15 and symmetric FIR alternatives",
     "Bin-resolved selected-region measurements, shifted occupancy and active peak snapshots",
     "Default-off cooperative receiver adapter and post-stop production graph replay candidate",
-    "Independent numerical, adversarial lifecycle, original-byte and host-performance laboratories"
+    "Independent numerical, adversarial lifecycle, original-byte and host-performance laboratories",
+    "Exact generated-source lookup with 4,915,200 exhaustive noise-code and 1,769,472 partitioned sample comparisons, plus finite target source timings",
+    "Interval occupancy survives summary refusal and reports discarded intervals at gaps; stats/2 stays inside the 4KiB payload bound",
+    "Explicit rejected/pending acquisition accounting and production task-adapter failure/admission policy tests",
+    "Independent original IQS/IQTEL2/host-trace audit of twenty archived finite runs and thirty-second logical transport sweeps",
+    "Mixed binary target-log report ingestion with preserved source byte offsets and external build-receipt comparison"
   ],
   "in_progress": [
-    "Cumulative qualification of second-cycle integrations; prior88bd results do not qualify new source",
-    "Logical-time export/stall sweep and independent historical IQTEL audit",
-    "Fresh target compiler/type inspection and resource report",
-    "Final candidate selection, portable archives and local evaluation handoff"
+    "Cumulative native/browser/Windows and fifteen ordinary plus four gated target-build qualification",
+    "Optional bounded power-compression investigation; LOG10 remains default",
+    "Fresh compiled resource audit, final candidate selection and source-bound delivery archives"
   ],
   "physical_execution": "NOT_RUN",
   "resume": "Refresh the live principal branch and PR; inspect exact-head CI and artifact receipts. Read CODEX-HANDOVER.md and reports. Preserve latest specialist work and qualified88bd delivery. Continue pending engineering and correct failing gates; retain Draft/HOLD. No cloud hardware operations or merge.",
-  "updated_utc": "2026-12-11T02:25:00Z",
+  "updated_utc": "2026-12-11T03:00:00Z",
   "principal_pr": "https://github.com/techrote/SDR8266/pull/33",
   "qualified_checkpoint": {
     "source": "88bd1a9d4632205b4cfa6eca0e308d36ae3d9ab5",
@@ -35,9 +39,9 @@
     "windows_archive_sha256": "7d24989baa1ee05db10799ed14eb945dbff8eb3e233770b8d693cc4ddaca9d96"
   },
   "specialists": {
-    "acquisition": "e2bf9abee2c43254f06bbb1a17fd5971701b5837",
-    "dsp": "9b52a6ff5d12479a2d7b9156de775a8f0ffa2d2b",
-    "instrumentation": "c30cb183bea8cafcc97391f04784627d0c7a814d"
+    "acquisition": "8e74c928327400ee15c09674844c4d18b7ad3b2e",
+    "dsp": "762d75e0ceed98b1eda400c0debd2e74da8ce515",
+    "instrumentation": "54523245f940b23d6d91ac49c523f18cd6b0f362"
   },
   "known_limitations": [
     "No on-device execution or observed target throughput/heap peaks",
@@ -45,5 +49,15 @@
     "Cooperative moments retain original raw export and do not establish continuous spectral RF acquisition",
     "Locked detector holdout retains six missed events; no RF sensitivity claim",
     "Host timing and deterministic transport service are not target timing or measured USB capacity"
-  ]
+  ],
+  "second_checkpoint": {
+    "source": "f34f5531ca0e94090acb590028c9fbe6e44a3800",
+    "tree": "4a8514611f615cedfaa2b788386dea4bbb957b04",
+    "workflow_run": 48698725461,
+    "ordinary_target_builds": "14/14 PASS",
+    "receiver_gate_builds": "4/4 PASS",
+    "linux_native": "PASS",
+    "windows_native": "FAIL: four receiver heap-report fields narrowed size_t to uint32; corrected to size_t in successor",
+    "entire_workflow": "NOT_PASS"
+  }
 }

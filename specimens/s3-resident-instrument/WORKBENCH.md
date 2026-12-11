@@ -62,6 +62,20 @@ The finite detector laboratory locks one configuration before both development a
 
 It retains every generated input, analytic event intervals, native records, reports, misses, false positives, detection latency distributions and a four-workload export comparison on one declared common input. Its HTML visualization is generated from the recorded measurements. Misses are not converted into a passing sensitivity claim.
 
+## Import saved target evaluation logs
+
+The offline reporter reads an already saved binary log containing SRI2 frames and complete SRI_BENCH / SRI_TARGET JSON lines. It does not open a serial port or start hardware.
+
+    python tools/s3_resident_target_report.py saved-target-log.bin --output target-evidence
+
+For a portable Windows package, use runtime\python.exe instead of python. An optional --receipt path/to/receipt.json and --image path/to/s3_resident_instrument.bin compare the supplied build artifacts with reported source/profile/memory fields. A matching image hash verifies the supplied file; it does not authenticate the image running on a board.
+
+The output directory retains original-log.bin byte for byte, CRC-valid frame extraction, report.json, observations.csv, report.html and a SHA-256 file manifest. Numerical results, kernel timing, service counters, allocation refusals, losses, cleanup state and incomplete delivery remain separate observations. Service timing quantiles are histogram upper bounds; kernel timing rows retain their finite repetition quantiles. Application-start records scope later benchmark identities. Older logs without those announcements retain unknown identity fields.
+
+The parser excludes plausible binary payload regions before interpreting console text, including CRC-failed and truncated frames. It explicitly reports malformed JSON, duplicate keys, nonfinite numbers and incomplete lines. Original source flags remain claims in the saved data; they do not authenticate physical acquisition. Input is bounded to32MiB, a console line to64KiB and accepted telemetry to10,000 records. Existing evidence directories are not overwritten.
+
+    python -m unittest tests.test_s3_resident_target_report
+
 ## Evidence boundaries
 
 A native host PASS establishes execution of the selected C implementation on that host. It does not establish ESP32-S3 throughput, real concurrent service, SRAM/PSRAM peaks, USB transport capacity or physical acquisition performance. The ordinary application contains no serial, flashing or radio control.

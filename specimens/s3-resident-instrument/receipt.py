@@ -9,9 +9,9 @@ def need(ok,msg):
     if not ok:raise ValueError(msg)
 def git(root,ref="HEAD"):return subprocess.check_output(["git","-C",str(root),"rev-parse",ref],text=True).strip()
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-def main(profile,memory,backend,build,idf,dsp,out):
+def main(profile,memory,backend,generator,build,idf,dsp,out):
     build,idf,dsp,out=map(Path,(build,idf,dsp,out))
-    need(profile in PROFILES and memory in MEMORIES and backend in ("portable","esp-dsp"),"identity")
+    need(profile in PROFILES and memory in MEMORIES and backend in ("portable","esp-dsp") and generator in ("lookup","analytic"),"identity")
     need(git(idf)=="b774170ff46c393eeb5e495ea37936038d3f4f4f","IDF pin")
     need(git(dsp)=="a53a0756833c045311ea1d79a2badf495cdfde4c","DSP pin")
     need(not subprocess.check_output(["git","status","--porcelain","--untracked-files=normal"],cwd=ROOT,text=True).strip(),
@@ -31,7 +31,8 @@ def main(profile,memory,backend,build,idf,dsp,out):
     linked=selected or profile=="diagnostic"
     for setting in (f"-DSRI_PROFILE_ID={PROFILES.index(profile)}",f'-DSRI_PROFILE_NAME="{profile}"',
         f"-DSRI_MEMORY_ID={MEMORIES.index(memory)}",f'-DSRI_MEMORY_NAME="{memory}"',
-        f"-DSRI_USE_ESP_DSP={int(selected)}",f'-DSRI_SOURCE_COMMIT="{git(ROOT)}"',"-DSRI_SOURCE_DIRTY=0"):
+        f"-DSRI_USE_ESP_DSP={int(selected)}",f'-DSRI_SOURCE_COMMIT="{git(ROOT)}"',"-DSRI_SOURCE_DIRTY=0",
+        f"-DSRI_USE_LOOKUP={int(generator=='lookup')}",f'-DSRI_GENERATOR_NAME="{generator}"'):
         need(setting in args,"compiler mismatch: "+setting)
     need(any("modules/fft/include" in x.replace("\\","/") for x in args)==linked,"DSP includes")
     compiler=next((Path(x) for x in args if x.endswith("gcc") and not x.startswith("-")),None)
@@ -53,9 +54,9 @@ def main(profile,memory,backend,build,idf,dsp,out):
         match=re.match(r"\s*\d+\s+(\S+)\s+([0-9a-fA-F]+)\s",line)
         if match:section_bytes[match.group(1)]=int(match.group(2),16)
     (out/"defined-symbols.txt").write_text(symbols);(out/"sections.txt").write_text(sections)
-    for unit in ("sri_dsp.c","sri_multistage.c","sri_graph.c","sri_dsp_benchmark.c"):
+    for unit in ("sri_dsp.c","sri_multistage.c","sri_measurements.c","sri_graph.c","sri_signal_fast.c","sri_dsp_benchmark.c","sri_source_benchmark.c"):
         objects=list(build.rglob(unit+".obj"))
-        if unit=="sri_dsp_benchmark.c" and profile!="diagnostic":
+        if unit in ("sri_dsp_benchmark.c","sri_source_benchmark.c") and profile!="diagnostic":
             need(not objects,"unexpected diagnostic object");continue
         need(len(objects)==1,"missing or ambiguous object: "+unit)
         (out/(unit+".disassembly.txt")).write_text(subprocess.check_output(
@@ -75,7 +76,7 @@ def main(profile,memory,backend,build,idf,dsp,out):
     payloads={str(p.relative_to(out)).replace("\\","/"):{"bytes":p.stat().st_size,"sha256":sha(p)}
         for p in sorted(out.rglob("*")) if p.is_file()}
     record={"schema":"sri-target-build/1","source_commit":git(ROOT),"source_tree":git(ROOT,"HEAD^{tree}"),
-        "profile":profile,"memory":memory,"backend":backend,"esp_dsp_selected":selected,"esp_dsp_linked":linked,
+        "profile":profile,"memory":memory,"backend":backend,"generator":generator,"esp_dsp_selected":selected,"esp_dsp_linked":linked,
         "s3_optimized_fft_symbol":optimized,"ordinary_radio_initializers_absent":True,
         "idf_commit":git(idf),"esp_dsp_commit":git(dsp),"idf_tools_json_sha256":sha(idf/"tools/tools.json"),
         "section_bytes":section_bytes,"files":payloads,"sources":sources,"classification":"TARGET_BUILD_ONLY",

@@ -166,11 +166,55 @@ static void test_stats_bound(void) {
     g.band_measurement.occupied_last_shifted_bin=2047;
     g.band_measurement.band_power=FLT_MAX;g.band_measurement.excess_power=FLT_MAX;
     g.band_measurement.peak_power=FLT_MAX;g.band_measurement.signal_present=true;
+    g.band_measurement.bin_width_hz=1.234567e-7f;
+    g.band_measurement.peak_hz=-1.234567e-7f;g.band_measurement.centroid_hz=-1.234567e-7f;
+    g.band_measurement.rms_spread_hz=1.234567e-7f;
+    g.band_measurement.occupied_low_hz=-1.234567e-7f;g.band_measurement.occupied_high_hz=-1.234567e-7f;
+    g.band_measurement.occupied_width_hz=1.234567e-7f;
+    g.interval.first_index=UINT64_MAX-4096u;g.interval.end_index=UINT64_MAX;
+    g.interval.fft_size=2048;g.interval.generation=UINT32_MAX;g.interval.epoch=UINT32_MAX;
+    g.interval.rows=UINT64_MAX/2048u;g.interval.maximum_total_bins=2047;g.interval.saturated=true;
+    for(unsigned i=0;i<SRI_OBSERVER_REGIONS;i++) {
+        g.interval.occupied_bins[i]=g.interval.rows*127u;g.interval.maximum_bins[i]=127;
+    }
     char json[SRI_GRAPH_JSON_BYTES];size_t n=sri_graph_stats_json(&g,json,sizeof(json));
     assert(n>0 && n<SRI_WIRE_MAX_PAYLOAD && json[n]=='\0');
-    assert(strstr(json,"\"spectral_features\"") && strstr(json,"\"band_measurement\""));
+    assert(strstr(json,"\"spectral_features\"") && strstr(json,"\"band_measurement\"") && strstr(json,"\"track_columns\""));
     assert(sri_graph_stats_json(&g,json,n)==0);
     printf("PASS graph maximal stats payload %zu/%u bytes\n",n,SRI_GRAPH_JSON_BYTES);
+}
+typedef struct {unsigned refusals,accepted;char latest[SRI_GRAPH_JSON_BYTES];uint32_t epoch;} interval_sink_state;
+static bool interval_sink(void *context,const sri_record_header *h,const void *payload) {
+    interval_sink_state *s=context;
+    if(h->kind!=SRI_RECORD_STATS)return true;
+    if(s->refusals){s->refusals--;return false;}
+    assert(h->payload_bytes<sizeof(s->latest));
+    memcpy(s->latest,payload,h->payload_bytes);s->latest[h->payload_bytes]=0;
+    s->epoch=h->epoch;s->accepted++;return true;
+}
+static void test_interval_retention(void) {
+    sri_graph_config c=sri_graph_defaults(SRI_PROFILE_SPECTRAL_FAST);
+    c.fft_size=c.hop_size=64;c.averages=1;c.window=SRI_WINDOW_RECT;c.stats_every_samples=256;
+    sri_graph g;void *a,*b;size_t hn=sri_graph_hot_bytes(&c),cn=sri_graph_cold_bytes(&c);
+    void *hot=allocate(hn,&a),*cold=allocate(cn,&b);interval_sink_state state={0};state.refusals=3;
+    assert(sri_graph_init(&g,&c,hot,hn,cold,cn,interval_sink,&state));
+    sri_sample_meta m={0};m.generation=1;m.epoch=1;m.config_id=g.config.config_id;
+    m.sample_rate_hz=c.sample_rate_hz;m.count=256;m.flags=SRI_FLAG_SYNTHETIC;
+    sri_iq8 x[256]={{0}};for(unsigned i=0;i<64;i++)x[i].i=85;
+    assert(sri_graph_feed(&g,&m,x));
+    assert(g.interval.rows==4 && g.interval.occupied_bins[0]==1 && g.interval.maximum_total_bins==1);
+    assert(g.features.occupied_fraction==0); /* latest row alone missed the transient */
+    memset(x,0,sizeof(x));m.first_index=256;
+    assert(sri_graph_feed(&g,&m,x));
+    assert(g.interval.rows==8 && g.interval.occupied_bins[0]==1 && state.accepted==0);
+    m.first_index=1024;m.epoch=2;m.count=64;m.flags|=SRI_FLAG_GAP_BEFORE;
+    assert(sri_graph_feed(&g,&m,x));
+    assert(g.stats.spectral_interval_rows_discarded_at_gap==8 && !g.interval.rows);
+    assert(state.accepted==1 && state.epoch==2);
+    assert(strstr(state.latest,"\"spectral_rows_discarded_at_gap\":8"));
+    assert(strstr(state.latest,"\"rows\":1") && strstr(state.latest,"\"first_index\":\"1024\""));
+    assert(sri_graph_finish(&g));free(a);free(b);
+    puts("PASS interval: transient retained across refused summaries, explicit loss on unexported epoch boundary");
 }
 int main(void) {
     for(unsigned p=0;p<SRI_PROFILE_COUNT;p++)test_profile(sri_graph_defaults((sri_profile)p));
@@ -183,6 +227,7 @@ int main(void) {
     }
     test_boundaries();
     test_stats_bound();
+    test_interval_retention();
     puts("PASS graph: eight workloads plus sixteen single/cascade/backend/format combinations, exact channel stride/delay, framed records, partitioning, raw/event identity, retries, gaps and admission");
     return 0;
 }

@@ -7,7 +7,8 @@ typedef struct {
     bool completed, transport_incomplete, allocation_refused, deadline_exceeded, process_failed;
     sri_iqs_status input_status;
     uint64_t processed_samples, accepted_records, accepted_bytes, refused_records, elapsed_us;
-    uint32_t hot_bytes, cold_bytes, state_bytes, internal_before, internal_after, psram_before, psram_after;
+    uint32_t hot_bytes, cold_bytes, state_bytes;
+    size_t internal_before, internal_after, psram_before, psram_after;
     uint32_t source_config_id, generation;
     uint64_t original_iqs_frames, missing_samples;
 } sri_rx_replay_report;

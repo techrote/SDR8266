@@ -17,6 +17,7 @@ DEFAULT_TYPES = (
     "sri_iq8", "sri_sample_meta", "sri_spectrum", "sri_channel",
     "sri_multistage", "sri_graph_channel_output", "sri_observer", "sri_graph",
     "sri_band_measurement",
+    "sri_signal_fast", "sri_signal_quantizer",
 )
 
 

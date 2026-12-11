@@ -56,6 +56,7 @@ bool sri_band_measure(const float *power,unsigned n,uint32_t rate,
     value.centroid_hz=(centroid-(float)n/2)*value.bin_width_hz;
     float low=0.5f*(1.0f-c->occupied_fraction)*excess.sum;
     float high=0.5f*(1.0f+c->occupied_fraction)*excess.sum;
+    bool complete_support=c->occupied_fraction==1.0f;
     bool have_low=false,have_high=false;
     compensated_sum cumulative={0,0},variance={0,0};
     for(unsigned j=c->first_shifted_bin;j<end;++j) {
@@ -63,8 +64,14 @@ bool sri_band_measure(const float *power,unsigned n,uint32_t rate,
         if(w<=0)continue;
         float delta=(float)j-centroid;
         accumulate(&variance,w*delta*delta);accumulate(&cumulative,w);
-        if(!have_low&&cumulative.sum>=low){value.occupied_first_shifted_bin=j;have_low=true;}
-        if(!have_high&&cumulative.sum>=high){value.occupied_last_shifted_bin=j;have_high=true;}
+        if(!have_low&&(complete_support||cumulative.sum>=low)){
+            value.occupied_first_shifted_bin=j;have_low=true;
+        }
+        /* At 100%, even a positive tail below the accumulator's ULP belongs
+         * to the interval. Quantiles of a rounded sum would lose that tail. */
+        if(complete_support||(!have_high&&cumulative.sum>=high)){
+            value.occupied_last_shifted_bin=j;have_high=true;
+        }
     }
     if(!have_low||!have_high||!isfinite(variance.sum)||variance.sum<0)return false;
     value.rms_spread_hz=sqrtf(variance.sum/excess.sum)*value.bin_width_hz;

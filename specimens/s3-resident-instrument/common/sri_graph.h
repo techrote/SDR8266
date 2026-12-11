@@ -58,7 +58,17 @@ typedef struct {
     uint64_t raw_refused_samples, channel_refused_samples;
     uint64_t channel_outputs, clipped_components, fully_enqueued_events;
     uint64_t partial_event_retries, spectrum_rows, backend_failures;
+    uint64_t spectral_interval_rows_discarded_at_gap;
 } sri_graph_stats;
+
+typedef struct {
+    uint64_t first_index,end_index,rows;
+    uint64_t occupied_bins[SRI_OBSERVER_REGIONS];
+    uint16_t maximum_bins[SRI_OBSERVER_REGIONS],maximum_total_bins;
+    uint32_t generation,epoch;
+    unsigned fft_size;
+    bool saturated;
+} sri_spectral_interval;
 
 struct sri_graph {
     sri_graph_config config;
@@ -70,6 +80,7 @@ struct sri_graph {
     sri_graph_channel_output *output;
     sri_observer observer;
     sri_spectral_features features;
+    sri_spectral_interval interval;
     sri_band_measurement band_measurement;
     bool band_measurement_valid;
     sri_graph_stats stats;

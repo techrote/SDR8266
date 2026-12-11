@@ -1,26 +1,46 @@
 /* Finite radio-disabled workload instrument. No receiver or Wi-Fi startup. */
 #include "sri_graph.h"
 #include "sri_signal.h"
+#include "sri_signal_fast.h"
 #include "sri_tasks.h"
 #if SRI_PROFILE_ID == 7
 #include "sri_dsp_benchmark.h"
+#include "sri_source_benchmark.h"
 #endif
 #include "driver/usb_serial_jtag.h"
 #include "driver/usb_serial_jtag_vfs.h"
 #include "esp_heap_caps.h"
 #include <inttypes.h>
 #include <stdio.h>
+#include <string.h>
 
 typedef struct {
     sri_tasks_context tasks;
     sri_graph graph;
     sri_tasks_report report;
     sri_signal_kind signal;
+    sri_signal_fast source;
     void *hot,*cold;
     size_t hot_bytes,cold_bytes;
 } run_state;
 static bool generate(void *p,sri_sample_meta *m,sri_iq8 *x){
-    run_state *r=p;sri_signal_generate(r->signal,8266,m->sample_rate_hz,m->first_index,x,m->count);return true;
+    run_state *r=p;
+#if SRI_USE_LOOKUP
+    return sri_signal_fast_generate(&r->source,8266,m->sample_rate_hz,m->first_index,x,m->count);
+#else
+    sri_signal_generate(r->signal,8266,m->sample_rate_hz,m->first_index,x,m->count);return true;
+#endif
+}
+static bool validate_source(run_state *r,uint32_t rate) {
+    if(!sri_signal_fast_init(&r->source,r->signal)) return false;
+    sri_iq8 expected[256],actual[256];
+    for(unsigned k=0;k<2;k++) {
+        uint64_t first=k?rate/4u:0;
+        sri_signal_generate(r->signal,8266,rate,first,expected,256);
+        if(!sri_signal_fast_generate(&r->source,8266,rate,first,actual,256) ||
+            memcmp(expected,actual,sizeof(expected))) return false;
+    }
+    return true;
 }
 static bool process(void *p,const sri_sample_meta *m,const sri_iq8 *x){
     return sri_graph_feed(&((run_state*)p)->graph,m,x);
@@ -46,8 +66,9 @@ static void distribution(const char *name,const uint64_t *bins,unsigned count) {
 }
 static void report(run_state *r,uint32_t rate,uint32_t generation,size_t dsp_delta){
     sri_tasks_report *t=&r->report;
-    printf("\nSRI_TARGET {\"schema\":\"sri-target-service/1\",\"source\":\"GENERATED\","
+    printf("\nSRI_TARGET {\"schema\":\"sri-target-service/2\",\"source\":\"GENERATED\","
         "\"source_commit\":\"%s\",\"profile\":\"%s\",\"memory\":\"%s\","
+        "\"source_generator\":\"%s\",\"owner_state_bytes\":%zu,\"source_state_bytes\":%zu,"
         "\"rate_workload_hz\":%" PRIu32 ",\"generation\":%" PRIu32 ",\"status\":\"%s\","
         "\"accounting_valid\":%s,\"cleanup_safe\":%s,\"wall_us\":%" PRIu64
         ",\"generated_samples\":%" PRIu64 ",\"processed_samples\":%" PRIu64
@@ -59,7 +80,8 @@ static void report(run_state *r,uint32_t rate,uint32_t generation,size_t dsp_del
         ",\"initial_internal_free\":%zu,\"admitted_internal_free\":%zu,"
         "\"min_internal_free_since_boot\":%zu,\"min_psram_free_since_boot\":%zu,"
         "\"stack_min_free_bytes\":[%" PRIu32 ",%" PRIu32 ",%" PRIu32 "],",
-        SRI_SOURCE_COMMIT,SRI_PROFILE_NAME,SRI_MEMORY_NAME,rate,generation,sri_run_status_name(t->status),
+        SRI_SOURCE_COMMIT,SRI_PROFILE_NAME,SRI_MEMORY_NAME,SRI_GENERATOR_NAME,sizeof(*r),sizeof(r->source),
+        rate,generation,sri_run_status_name(t->status),
         t->accounting_valid?"true":"false",t->cleanup_safe?"true":"false",t->wall_us,
         t->generated_samples,t->processed_samples,t->discarded_samples,
         t->acquisition_producer.refused_full,t->acquisition_producer.high_water_blocks,sizeof(r->graph),
@@ -72,6 +94,18 @@ static void report(run_state *r,uint32_t rate,uint32_t generation,size_t dsp_del
         "\"queue_histogram_buckets\":\"0,1,2,3-4,5-8,...,129-256\",",
         t->finish_complete?"true":"false",t->finish_calls,t->finish_us,t->acquisition_pending_blocks,
         r->tasks.config.concurrent?"true":"false");
+    printf("\"completed\":%s,\"generated_blocks\":%" PRIu64
+        ",\"source_calls\":%" PRIu64 ",\"source_callback_failures\":%" PRIu64
+        ",\"source_invalid_replies\":%" PRIu64 ",\"source_rejected_blocks\":%" PRIu64
+        ",\"source_rejected_samples\":%" PRIu64 ",\"acquisition_pending_samples\":%" PRIu64
+        ",\"acquisition_offered_samples\":%" PRIu64 ",\"acquisition_published_samples\":%" PRIu64
+        ",\"acquisition_dropped_samples\":%" PRIu64 ",\"acquisition_consumed_samples\":%" PRIu64
+        ",\"process_failures\":%" PRIu64 ",\"export_invalid_records\":%" PRIu64 ",",
+        t->completed?"true":"false",t->generated_blocks,t->source_calls,t->source_callback_failures,
+        t->source_invalid_replies,t->source_rejected_blocks,t->source_rejected_samples,
+        t->acquisition_pending_samples,t->acquisition_producer.offered_samples,
+        t->acquisition_producer.published_samples,t->acquisition_producer.dropped_samples,
+        t->acquisition_consumer.consumed_samples,t->process_failures,t->export_invalid_records);
     distribution("queue_occupancy_per_offer",t->acquisition_producer.occupancy_histogram,10);printf(",");
     histogram("generation_time",&t->generation_time);printf(",");
     histogram("processing",&t->processing_time);printf(",");
@@ -102,21 +136,18 @@ void app_main(void){
     printf("SRI_TARGET {\"schema\":\"sri-target-application/1\",\"status\":\"APPLICATION_START\","
         "\"source_commit\":\"%s\",\"source_dirty\":%s,\"profile\":\"%s\","
         "\"memory\":\"%s\",\"source\":\"GENERATED\",\"radio\":\"off\","
+        "\"source_generator\":\"%s\","
         "\"image_identity\":\"match_external_build_receipt\"}\n",
-        SRI_SOURCE_COMMIT,SRI_SOURCE_DIRTY?"true":"false",SRI_PROFILE_NAME,SRI_MEMORY_NAME);
+        SRI_SOURCE_COMMIT,SRI_SOURCE_DIRTY?"true":"false",SRI_PROFILE_NAME,SRI_MEMORY_NAME,SRI_GENERATOR_NAME);
 #if SRI_PROFILE_ID == 7
-    if(!sri_dsp_benchmark_run()){
+    if(!sri_source_benchmark_run() || !sri_dsp_benchmark_run()){
         printf("SRI_TARGET {\"status\":\"NUMERICAL_FAILURE\",\"radio\":\"off\"}\n");return;
     }
     const uint32_t rates[]={32000,64000,125000,250000,500000};
 #else
     const uint32_t rates[]={SRI_SAMPLE_RATE};
 #endif
-#if SRI_PROFILE_ID == 7
     const unsigned modes=2; /* same generated workloads, sequential then dual-core */
-#else
-    const unsigned modes=1;
-#endif
     for(unsigned mode=0;mode<modes;mode++)
     for(unsigned k=0;k<sizeof(rates)/sizeof(rates[0]);k++){
         uint32_t rate=rates[k];sri_graph_config gc=sri_graph_defaults((sri_profile)SRI_PROFILE_ID);
@@ -138,6 +169,14 @@ void app_main(void){
             break;
         }
         r->signal=(SRI_PROFILE_ID==3||SRI_PROFILE_ID==4)?SRI_SIGNAL_MULTITONE:SRI_SIGNAL_EVENT;
+        if(!validate_source(r,rate)) {
+            printf("SRI_TARGET {\"status\":\"SOURCE_NUMERICAL_FAILURE\",\"radio\":\"off\"}\n");
+            heap_caps_free(r);
+#if SRI_USE_ESP_DSP
+            sri_fft_esp_deinit();
+#endif
+            break;
+        }
         r->hot_bytes=sri_graph_hot_bytes(&gc);r->cold_bytes=sri_graph_cold_bytes(&gc);
         r->hot=heap_caps_aligned_alloc(16,r->hot_bytes,MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
         uint32_t caps=(SRI_MEMORY_ID==0?MALLOC_CAP_INTERNAL:MALLOC_CAP_SPIRAM)|MALLOC_CAP_8BIT;
@@ -155,7 +194,7 @@ void app_main(void){
         cfg.generation=mode*(uint32_t)(sizeof(rates)/sizeof(rates[0]))+k+1u;cfg.epoch=1;cfg.config_id=r->graph.config.config_id;
         cfg.sample_rate_hz=rate;cfg.total_samples=(uint64_t)rate*SRI_DURATION_MS/1000u;
         cfg.source_flags=SRI_FLAG_SYNTHETIC;cfg.memory=(sri_memory_profile)SRI_MEMORY_ID;
-        cfg.concurrent=(modes==1u || mode!=0u);cfg.paced=true;cfg.block_pairs=256;cfg.pool_slots=16;cfg.internal_slots=8;
+        cfg.concurrent=mode!=0u;cfg.paced=true;cfg.block_pairs=256;cfg.pool_slots=16;cfg.internal_slots=8;
         cfg.event_capacity=16384;cfg.summary_capacity=8192;cfg.raw_capacity=16384;
         cfg.drain_timeout_ms=1500;cfg.max_wall_ms=SRI_DURATION_MS+15000u;
         sri_tasks_ops ops={.source_context=r,.process_context=r,.transport_context=r,

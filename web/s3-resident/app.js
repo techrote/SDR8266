@@ -30,7 +30,23 @@ function eventTimelineGroups(data){
     for(const truth of source.truth_intervals||[])try{add(source.generation??1,truth.epoch??source.epoch??1,truth.first,BigInt(truth.end_exclusive)-BigInt(truth.first),null,truth);}catch(_){}
     return [...map.values()].map(group=>({...group,origin:group.origin.toString(),end:group.end.toString()}));
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={dbFromCode,shiftedCodes,frequencyAt,formatBytes,formatHz,indexDifference,bandPower,canonicalOrigin,locateInputSegment,strongestRow,shiftedRegions,relativeBinHz,eventTimelineGroups};
+function activityObservation(item){
+    const f=item?.value?.spectral_features;
+    const array=value=>Array.isArray(value)&&value.length===16&&value.every(Number.isFinite);
+    if(!f||!Number.isInteger(f.fft_size)||f.fft_size<64||!array(f.region_occupancy))return null;
+    const interval=item.value.spectral_interval;
+    const aggregate=interval&&Number.isInteger(interval.rows)&&interval.rows>0&&array(interval.mean_region_occupancy)&&array(interval.max_region_occupancy);
+    const origin=aggregate?interval:f;
+    const order=values=>origin.region_bin_order==="unshifted"?shiftedRegions(values):values;
+    return {mode:aggregate?"INTERVAL_AGGREGATE":"LATEST_ROW_SNAPSHOT",first_index:origin.first_index,end_index:origin.end_index,
+        generation:origin.generation,epoch:origin.epoch,fft_size:origin.fft_size,rows:aggregate?interval.rows:1,
+        maximum:order(aggregate?interval.max_region_occupancy:f.region_occupancy),
+        mean:order(aggregate?interval.mean_region_occupancy:f.region_occupancy),
+        maximum_fraction:aggregate?interval.maximum_occupied_fraction:f.occupied_fraction??item.value.occupancy,
+        mean_fraction:aggregate?interval.mean_occupied_fraction:f.occupied_fraction??item.value.occupancy,
+        saturated:aggregate&&interval.saturated===true,latest:f,rate:f.sample_rate_hz||item.record.sample_rate_hz};
+}
+if(typeof module!=="undefined"&&module.exports)module.exports={dbFromCode,shiftedCodes,frequencyAt,formatBytes,formatHz,indexDifference,bandPower,canonicalOrigin,locateInputSegment,strongestRow,shiftedRegions,relativeBinHz,eventTimelineGroups,activityObservation};
 if(typeof document==="undefined")return;
 const $=id=>document.getElementById(id);
 const state={session:null,data:null,row:0,comparison:null,selection:null,drag:null,timer:null,input:null,samples:null,sampleOrigin:"0",sampleName:"Original input",event:null,channel:0,busy:false,segments:[],rawWindows:[],iqsBytes:null,sourceFrames:[],featureIndex:0,eventGroup:null};
@@ -144,12 +160,7 @@ function drawChannels(){
     text("channelStats",channel.pairs+" output pairs · "+samples.length+" plotted · group delay "+channel.group_delay_input_samples+" input samples · "+channel.encoding+extra);
     text("identityDetail","First causal input sample "+channel.first_index+" · generation "+channel.generation+" / epoch "+channel.epoch+" · "+(channel.discontinuities||0)+" output index gaps · "+(channel.fm_validity_semantics||"NO FM VALIDITY METADATA").replaceAll("_"," ").toLowerCase());
 }
-function featureRows(){
-    return (state.data?.decoded?.stats||[]).filter(item=>{
-        const f=item.value?.spectral_features;
-        return f&&Number.isInteger(f.fft_size)&&f.fft_size>=64&&Array.isArray(f.region_occupancy)&&f.region_occupancy.length===16&&f.region_occupancy.every(Number.isFinite);
-    });
-}
+function featureRows(){return (state.data?.decoded?.stats||[]).filter(item=>activityObservation(item)!==null);}
 function makeTable(target,headers,rows){
     target.replaceChildren();const table=document.createElement("table");table.className="diagnostics";
     if(headers){const head=document.createElement("thead"),tr=document.createElement("tr");headers.forEach(text=>{const cell=document.createElement("th");cell.textContent=text;tr.appendChild(cell);});head.appendChild(tr);table.appendChild(head);}
@@ -157,46 +168,52 @@ function makeTable(target,headers,rows){
 }
 function drawActivity(){
     const list=featureRows(),select=$("featureSnapshot");
-    if(select.options.length!==list.length){select.replaceChildren();list.forEach((item,index)=>{const f=item.value.spectral_features,o=document.createElement("option");o.value=String(index);o.textContent="Snapshot "+(index+1)+" · E"+f.epoch;select.appendChild(o);});}
+    if(select.options.length!==list.length){select.replaceChildren();list.forEach((item,index)=>{const f=activityObservation(item),option=document.createElement("option");option.value=String(index);option.textContent="Statistics "+(index+1)+" · E"+f.epoch+(f.mode==="INTERVAL_AGGREGATE"?" · "+f.rows+" rows":" · snapshot");select.appendChild(option);});}
     if(!list.length){
-        emptyCanvas($("occupancyPlot"),"This recording has no resident regional feature snapshots.");emptyCanvas($("occupancyHistory"),"Run SPECTRAL or HYBRID with a current native engine.");text("activityDetail","Periodic production statistics are separate from compact spectrum bins.");text("activitySummary","");text("peakTracks","No resident peak tracks available.");text("bandMeasurement","No native band measurement available.");text("bandMeasurementNote","");return;
+        emptyCanvas($("occupancyPlot"),"This recording has no resident regional observations.");emptyCanvas($("occupancyHistory"),"Run SPECTRAL or HYBRID with a current native engine.");text("activityDetail","Periodic production statistics are separate from compact spectrum bins.");text("activitySummary","");text("peakTracks","No resident peak tracks available.");text("bandMeasurement","No native band measurement available.");text("bandMeasurementNote","");return;
     }
     state.featureIndex=bounded(state.featureIndex,0,list.length-1);select.value=String(state.featureIndex);
-    const item=list[state.featureIndex],feature=item.value.spectral_features,rate=item.record.sample_rate_hz,regions=feature.region_bin_order==="unshifted"?shiftedRegions(feature.region_occupancy):feature.region_occupancy;
-    const plot=axes($("occupancyPlot"),0,100,"Relative input frequency","Occupied bins · %");
-    for(let k=0;k<16;k++){const height=plot.yheight*bounded(regions[k],0,1),x=plot.p.left+plot.xwidth*k/16;plot.ctx.fillStyle=COLORS.cyan;plot.ctx.fillRect(x+2,plot.p.top+plot.yheight-height,Math.max(1,plot.xwidth/16-4),height);}
+    const item=list[state.featureIndex],view=activityObservation(item),feature=view.latest,rate=view.rate;
+    const plot=axes($("occupancyPlot"),0,100,"Relative input frequency","Occupied FFT bins · %");
+    for(let k=0;k<16;k++){
+        const x=plot.p.left+plot.xwidth*k/16,width=Math.max(1,plot.xwidth/16-4),high=plot.yheight*bounded(view.maximum[k],0,1),mean=plot.yheight*bounded(view.mean[k],0,1);
+        plot.ctx.fillStyle=COLORS.cyan;plot.ctx.fillRect(x+2,plot.p.top+plot.yheight-high,width,high);
+        if(view.mode==="INTERVAL_AGGREGATE"){plot.ctx.fillStyle=COLORS.amber;plot.ctx.fillRect(x+2+width*.25,plot.p.top+plot.yheight-mean,width*.5,mean);}
+    }
     plot.ctx.fillStyle=COLORS.text;plot.ctx.textAlign="center";for(let k=0;k<=4;k++)plot.ctx.fillText(formatHz((k/4-.5)*rate),plot.p.left+plot.xwidth*k/4,plot.h-18);
-    text("activityDetail","Snapshot "+(state.featureIndex+1)+" / "+list.length+" · samples "+feature.first_index+" to "+feature.end_index+" exclusive · G"+feature.generation+"/E"+feature.epoch+" · FFT "+feature.fft_size);
-    const occupancy=feature.occupied_fraction??item.value.occupancy,noise=feature.noise_power??item.value.noise_power,threshold=feature.threshold_power;
-    text("activitySummary","Native occupied-bin fraction "+(Number.isFinite(occupancy)?(100*occupancy).toFixed(2)+"%":"unreported")+" · noise power "+(Number.isFinite(noise)?noise.toExponential(3):"unreported")+(Number.isFinite(threshold)?" · threshold "+threshold.toExponential(3):"")+" · uncalibrated coherent power units");
+    plot.ctx.textAlign="right";plot.ctx.fillStyle=COLORS.cyan;plot.ctx.fillText(view.mode==="INTERVAL_AGGREGATE"?"Maximum":"Snapshot",plot.w-100,14);
+    if(view.mode==="INTERVAL_AGGREGATE"){plot.ctx.fillStyle=COLORS.amber;plot.ctx.fillText("Mean",plot.w-25,14);}
+    text("activityDetail","Statistics "+(state.featureIndex+1)+" / "+list.length+" · "+(view.mode==="INTERVAL_AGGREGATE"?view.rows+" averaged spectral rows":"latest-row snapshot only")+" · samples "+view.first_index+" to "+view.end_index+" exclusive · G"+view.generation+"/E"+view.epoch+" · FFT "+view.fft_size);
+    const percent=value=>Number.isFinite(value)?(100*value).toFixed(2)+"%":"unreported";
+    text("activitySummary","Native occupied-bin fraction · mean "+percent(view.mean_fraction)+" · maximum "+percent(view.maximum_fraction)+(view.saturated?" · COUNTERS SATURATED":"")+". These are averaged FFT-row observations, not calibrated RF occupancy probabilities.");
     const canvas=$("occupancyHistory"),ctx=canvas.getContext("2d");ctx.fillStyle=COLORS.bg;ctx.fillRect(0,0,canvas.width,canvas.height);
     for(let x=0;x<list.length;x++){
-        const f=list[x].value.spectral_features,values=f.region_bin_order==="unshifted"?shiftedRegions(f.region_occupancy):f.region_occupancy;
+        const values=activityObservation(list[x]).maximum;
         for(let k=0;k<16;k++){const color=heatColor(-95+85*bounded(values[k],0,1));ctx.fillStyle="rgb("+color.join(",")+")";ctx.fillRect(Math.floor(x*canvas.width/list.length),Math.floor((15-k)*canvas.height/16),Math.ceil(canvas.width/list.length),Math.ceil(canvas.height/16));}
     }
     ctx.strokeStyle="#ffffffaa";ctx.lineWidth=2;ctx.strokeRect(state.featureIndex*canvas.width/list.length,1,canvas.width/list.length,canvas.height-2);
     const tracks=(Array.isArray(feature.tracks)?feature.tracks:[]).filter(track=>track.active!==false&&Number.isInteger(track.bin)&&Number.isFinite(track.power)).sort((a,b)=>b.power-a.power);
     if(tracks.length)makeTable($("peakTracks"),["Relative frequency","Consecutive rows","Age","Power"],tracks.map(track=>[formatHz(relativeBinHz(track.bin,feature.fft_size,rate)),track.consecutive,track.age,track.power.toExponential(3)]));
-    else text("peakTracks","No active narrowband candidate tracks in this snapshot.");
+    else text("peakTracks","No active narrowband candidate tracks in the latest row ("+feature.first_index+" to "+feature.end_index+").");
     const measurement=item.value.band_measurement;
-    if(!measurement){text("bandMeasurement","No native selected-band measurement in this snapshot.");text("bandMeasurementNote","");return;}
+    if(!measurement){text("bandMeasurement","No native selected-band measurement in this record.");text("bandMeasurementNote","");return;}
     const required=measurement.signal_present===true?["band_power","excess_power","peak_hz","centroid_hz","rms_spread_hz","occupied_low_hz","occupied_high_hz","occupied_width_hz"]:["band_power","excess_power"];
     if(required.some(key=>!Number.isFinite(measurement[key]))){text("bandMeasurement","Incomplete or nonnumeric band measurement metadata.");text("bandMeasurementNote","The original record remains in the saved observation.");return;}
-    const common=[["Band power",Number(measurement.band_power).toExponential(4)],["Noise-subtracted excess",Number(measurement.excess_power).toExponential(4)]];
+    const common=[["Measurement row span",String(measurement.first_index)+" to "+String(measurement.end_index)+" exclusive"],["Band power",measurement.band_power.toExponential(4)],["Noise-subtracted excess",measurement.excess_power.toExponential(4)]];
     if(measurement.signal_present===true){
         common.push(["Peak relative frequency",formatHz(measurement.peak_hz)],["Power centroid",formatHz(measurement.centroid_hz)],["RMS frequency spread",formatHz(measurement.rms_spread_hz)],["Occupied low bin center",formatHz(measurement.occupied_low_hz)],["Occupied high bin center",formatHz(measurement.occupied_high_hz)],["Occupied width, including bins",formatHz(measurement.occupied_width_hz)]);
     }else common.push(["Detected excess","None in the configured region"]);
     if(Number.isFinite(measurement.band_low_hz)&&Number.isFinite(measurement.band_high_hz))common.unshift(["Configured region",formatHz(measurement.band_low_hz)+" to "+formatHz(measurement.band_high_hz)]);
     if(Number.isFinite(measurement.occupied_fraction))common.push(["Selected occupied fraction",(100*measurement.occupied_fraction).toFixed(1)+"%"]);
     makeTable($("bandMeasurement"),null,common);
-    text("bandMeasurementNote",measurement.spans_nyquist_seam?"The occupied interval touches both Nyquist edges. A narrow wrapped signal can have a misleading linear centroid or full-span width. Bin-resolved observations are not calibrated RF bandwidth.":"Bin-resolved spectral observations; window leakage, chosen noise floor and adjacent signals affect centroid and occupied width. Positive excess is a numerical condition, not a detector decision. No calibrated RF bandwidth is implied.");
+    text("bandMeasurementNote",measurement.spans_nyquist_seam?"The occupied interval touches both Nyquist edges. A narrow wrapped signal can have a misleading linear centroid or full-span width. Bin-resolved observations are not calibrated RF bandwidth.":"Latest-row measurements do not describe the entire statistics interval. Window leakage, noise floor and adjacent signals affect these estimates. Positive excess is a numerical condition, not a detector decision; no calibrated RF bandwidth is implied.");
 }
 
 function diagnosticRows(){const d=state.data?.decoded?.diagnostics||{},report=state.data?.engine_report||{},rows=[];
 const nativeIdentity=report.source_commit?report:state.data?.decoded?.configs?.[0]?.value||{};
 rows.push(["Evidence class",state.data?.classification||"—"],["Native source commit",nativeIdentity.source_commit||"unreported"],["Native source worktree",nativeIdentity.source_dirty===true?"DIRTY DEVELOPMENT BUILD":nativeIdentity.source_dirty===false?"clean at compile configuration":"unreported"],["Original record SHA-256",state.data?.decoded?.file_sha256||"—"],["Valid framed records",d.valid_frames||0],["CRC errors",d.crc_errors||0],["Invalid payloads",d.invalid_payloads||0],["Missing export sequence values",d.missing_export_records||0],["Reordered or duplicate export records",d.reordered_or_duplicate_export||0],["Raw index discontinuities",d.raw_index_discontinuities||0],["Channel index discontinuities",d.channel_index_discontinuities||0],["Event storage refusals",d.event_storage_refusals||0]);
 if(report.processing_us)for(const key of ["median","p95","p99","max","total"])if(report.processing_us[key]!==undefined)rows.push(["Host processing "+key+" · µs",report.processing_us[key]]);
-if(report.graph)for(const [key,value]of Object.entries(report.graph))if(typeof value==="number"||typeof value==="string")rows.push(["Graph · "+key,value]);
+const graph=report.graph||state.data?.decoded?.stats?.at(-1)?.value;if(graph)for(const [key,value]of Object.entries(graph))if(typeof value==="number"||typeof value==="string")rows.push(["Graph · "+key,value]);
 if(report.memory)for(const [key,value]of Object.entries(report.memory))rows.push(["Host workspace · "+key,value]);
 if(report.transport?.lanes){const lanes=report.transport.lanes;for(const [lane,value]of Object.entries(lanes))if(typeof value==="object"&&value)for(const [key,n]of Object.entries(value))if(typeof n==="number")rows.push(["Transport "+lane+" · "+key,n]);}
 rows.push(["ESP32-S3 runtime timing","NOT RUN by this offline evaluator"],["Physical receive / calibrated RF","NOT ESTABLISHED by generated or replay processing"]);return rows;}

@@ -43,7 +43,7 @@ does not support indefinitely sustainable raw USB delivery.
 | MULTICHANNEL | Three independently selected D32 cascades (4×8), 33/129-tap filters |
 | EVENT | Adaptive code-domain energy detection and bounded pre/post-trigger original IQ8 |
 | HYBRID | 256-point Hann FFT, hop128, 16-window average, concurrent event retention |
-| DIAGNOSTIC | Independent numerical witness; portable/ESP-DSP kernels and finite sequential/dual-core service sweeps |
+| DIAGNOSTIC | Independent numerical witness; portable/ESP-DSP kernels and five-rate finite service sweeps |
 
 FFT sizes64,128,256,512,1024,2048, rectangular/Hann windows, overlap, averaging,
 frequency regions and reporting interval are selectable. Channel profiles offer
@@ -52,6 +52,21 @@ decimation, IQ16 or rich float envelope/FM output. Rich records mark FM validity
 per output sample. Compact statistics include16 shifted occupancy regions,
 active peak tracks, selected-band power/centroid/spread and bin-resolved occupied
 intervals. These describe the windowed observation, not calibrated RF bandwidth.
+
+Every ordinary target image runs the same finite generated population first
+sequentially and then through acquisition, processing and export tasks on the
+two cores. Each mode has a separate generation and report. The diagnostic image
+also sweeps 32,64,125,250 and500 thousand pairs/s. These are offered generated
+workloads: delayed generation and queue loss remain visible, and a nominal rate
+does not prove that the board sustained it. Duration is explicitly bounded and
+configurable from100 to60,000ms per run.
+
+The generated source now offers a default integer lookup implementation and a
+retained analytic alternative. Its cached thresholds preserve the same IQ8
+population; a target numerical preflight refuses a mismatched source. Diagnostic
+images compare both generators with alternating timing order. Source generation
+cost is reported separately from graph processing. Native exhaustive comparisons
+do not replace the target preflight or measured target throughput.
 
 The existing qualified recovery checkpoint is `88bd1a9d4632`, whose complete
 workflow built14 actual target configurations and tested Linux/Windows native
@@ -105,6 +120,11 @@ its limited stopband; it is not silently described as the stronger cascade.
 Symmetric FIR backends remain selectable until target timing demonstrates their
 benefit. `reports/COMPILED-DSP-F926.md` is explicitly bound to its historical ELF;
 fresh compiled type/disassembly receipts supersede it for changed source.
+`reports/COMPILED-DSP-F34.md` records the later actual S3 instruction and memory
+inspection. `reports/acquisition/REPORT.md` independently reconciles twenty
+archived physical runs; `reports/transport/REPORT.md` is a source-bound logical
+service experiment. Each report names its tested source rather than silently
+applying an older result to current code.
 
 The native laboratory separates release host timing from sanitizer correctness.
 It retains per-case processing latency, framed export bytes, refusal accounting,

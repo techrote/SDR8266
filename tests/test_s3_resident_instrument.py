@@ -125,6 +125,19 @@ class DecoderTests(unittest.TestCase):
         self.assertFalse(result["events"][0]["complete"])
         self.assertIsNone(result["events"][0]["iq8_b64"])
 
+    def test_compact_spectral_tracks_and_strict_json(self):
+        columns=["bin","consecutive","age","power","first_index","last_index","active"]
+        value={"schema":"sri-graph-stats/2","spectral_features":{"track_columns":columns,
+            "tracks":[[63,5,0,.2,9007199254741999,"9007199254742999",True]]}}
+        result=decode(frame(5,4,json.dumps(value).encode()))
+        track=result["stats"][0]["value"]["spectral_features"]["tracks"][0]
+        self.assertEqual(track["bin"],63);self.assertEqual(track["first_index"],"9007199254741999")
+        self.assertTrue(track["active"])
+        value["spectral_features"]["track_columns"][0]={"bad":"column"}
+        self.assertEqual(decode(frame(5,4,json.dumps(value).encode()))["diagnostics"]["invalid_payloads"],1)
+        for payload in (b'{"x":1,"x":2}',b'{"x":1e999}'):
+            self.assertEqual(decode(frame(5,4,payload))["diagnostics"]["invalid_payloads"],1)
+
     def test_truncation_and_uint64_span(self):
         self.assertEqual(decode(frame(1,1,b"\0\0")[:-1])["diagnostics"]["truncated_payloads"],1)
         overflow=decode(frame(1,1,b"\0\0"*2,count=2,first=0xffffffffffffffff))

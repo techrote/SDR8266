@@ -33,7 +33,11 @@ typedef struct {
     void *source_context, *process_context, *transport_context;
     /* Fill exactly meta->count pairs. Identity may be changed for an archived
      * boundary, but generation and source label must match the configured run.
-     * Every callback must be finite and must not retain borrowed pointers. */
+     * Every callback must be finite and must not retain borrowed pointers.
+     * A false reply has unknown partial sample contents and is counted as a
+     * callback failure, never as a completed generated block. A true reply
+     * with wrong count/generation/source label is an invalid reply. Completed
+     * blocks rejected by queue identity checks are generated-but-rejected. */
     bool (*generate)(void *context, sri_sample_meta *meta, sri_iq8 *destination);
     bool (*process)(void *context, const sri_sample_meta *meta, const sri_iq8 *samples);
     /* Idempotent; return false while a bounded tail awaits export capacity. */
@@ -50,8 +54,11 @@ typedef struct {
     sri_run_status status;
     bool completed, accounting_valid, cleanup_safe, finish_complete;
     uint64_t wall_us, generated_samples, processed_samples, discarded_samples;
-    uint64_t generated_blocks, process_failures, finish_calls, finish_us;
+    uint64_t generated_blocks, source_calls, source_callback_failures, source_invalid_replies;
+    uint64_t source_rejected_blocks, source_rejected_samples;
+    uint64_t process_failures, finish_calls, finish_us, export_invalid_records;
     uint32_t acquisition_pending_blocks, export_pending_bytes[SRI_LANE_COUNT];
+    uint64_t acquisition_pending_samples; /* exact quiescent slot sum */
     uint64_t export_pending_records[SRI_LANE_COUNT];
     uint32_t allocation_calls, allocated_internal_bytes, allocated_psram_bytes;
     uint32_t psram_physical_bytes;
@@ -89,6 +96,8 @@ typedef struct {
     uint8_t *lane_memory[SRI_LANE_COUNT];
     uint64_t start_us, source_end_us;
     uint64_t generated_samples, processed_samples, discarded_samples, generated_blocks;
+    uint64_t source_calls, source_callback_failures, source_invalid_replies;
+    uint64_t source_rejected_blocks, source_rejected_samples;
     uint64_t process_failures, finish_calls, finish_us;
     bool source_failed, process_failed, finish_complete, export_timed_out, deadline;
     uint32_t allocation_calls, allocated_internal_bytes, allocated_psram_bytes;

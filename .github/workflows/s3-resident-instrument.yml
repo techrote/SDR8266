@@ -35,7 +35,7 @@ jobs:
       - name: Production native and oracle checks (Windows)
         if: runner.os == 'Windows'
         run: python tools/s3_resident_native.py --output build/sri-native
-      - run: python -m unittest tests.test_s3_sustained_pipeline tests.test_s3_resident_instrument -v
+      - run: python -m unittest tests.test_s3_sustained_pipeline tests.test_s3_resident_instrument tests.test_s3_resident_target_report -v
       - run: node tests/s3_resident_ui_test.cjs
       - name: Original sample identity, IQS replay and FM validity checks
         shell: bash
@@ -53,6 +53,8 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
           python tools/s3_resident_comparative_lab.py --engine "$engine" --output build/comparative-lab
+      - name: Production export queues under thirty-second logical link workloads
+        run: python specimens/s3-resident-instrument/labs/run_transport_lab.py --seconds 30 --output build/transport-lab
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -63,6 +65,7 @@ jobs:
             build/comparative-lab/
             build/host-checks/
             build/host-checks-sanitized/
+            build/transport-lab/
           if-no-files-found: error
   target:
     strategy:
