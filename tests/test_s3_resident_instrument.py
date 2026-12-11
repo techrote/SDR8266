@@ -102,7 +102,8 @@ class DecoderTests(unittest.TestCase):
         prefix=struct.pack("<IIffI",2,64,15000.0,15625.0,1)
         values=b"".join(struct.pack("<ffff",.2,.1,.2236,float(j)) for j in range(4))
         first=frame(3,8,prefix+struct.pack("<Q",0b1010)+values,count=4,stride=8)
-        second=frame(3,8,prefix+struct.pack("<Q",3)+values[:32],count=2,stride=8,first=40,sequence=1)
+        second_prefix=struct.pack("<IIffI",2,64,15000.0,15625.0,0)
+        second=frame(3,8,second_prefix+struct.pack("<Q",3)+values[:32],count=2,stride=8,first=40,sequence=1)
         result=decode(first+second);channel=result["channels"][0]
         self.assertEqual(channel["fm_valid"],[False,True,False,True,True,True])
         self.assertEqual(channel["break_before"],[False,False,False,False,True,False])
@@ -112,6 +113,8 @@ class DecoderTests(unittest.TestCase):
         bad=frame(3,8,prefix+struct.pack("<Q",16)+values,count=4,stride=8)
         self.assertEqual(decode(bad)["diagnostics"]["invalid_payloads"],1)
         self.assertEqual(decode(bad)["channels"],[])
+        mismatch=frame(3,8,prefix+struct.pack("<Q",15)+values,count=4,stride=8)
+        self.assertEqual(decode(mismatch)["diagnostics"]["invalid_payloads"],1)
 
     def test_event_chunks_cannot_change_source_identity(self):
         a=event(0,4)
@@ -126,6 +129,10 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual(decode(frame(1,1,b"\0\0")[:-1])["diagnostics"]["truncated_payloads"],1)
         overflow=decode(frame(1,1,b"\0\0"*2,count=2,first=0xffffffffffffffff))
         self.assertEqual(overflow["diagnostics"]["invalid_payloads"],1)
+        last=decode(frame(1,1,b"\x01\x02",count=1,first=0xffffffffffffffff))
+        self.assertEqual(last["raw_windows"][0]["first_index"],"18446744073709551615")
+        self.assertEqual(decode(frame(1,1,b"\0\0",generation=0))["diagnostics"]["invalid_records"],1)
+        self.assertEqual(decode(frame(1,1,b"\0\0",stride=2))["diagnostics"]["invalid_payloads"],1)
 
 class SignalTests(unittest.TestCase):
     def test_all_fixtures_repeat_and_have_identity(self):

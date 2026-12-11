@@ -20,6 +20,8 @@ assert.equal(helper.strongestRow([{codes:[2,3]},{codes:[90,4]},{codes:[1,8]}]),1
 assert.deepEqual(helper.shiftedRegions(Array.from({length:16},(_,i)=>i)),[8,9,10,11,12,13,14,15,0,1,2,3,4,5,6,7]);
 assert.equal(helper.relativeBinHz(32,64,64000),-32000);
 assert.equal(helper.relativeBinHz(63,64,64000),-1000);
+const timeline=helper.eventTimelineGroups({source:{generation:2,segments:[{first_index:"18446744073709550000",count:200,epoch:7},{first_index:"1",count:100,epoch:8}]},decoded:{events:[{generation:2,epoch:7,first_index:"18446744073709550010",total_pairs:10}]}});
+assert.equal(timeline.length,2);assert.equal(timeline[0].origin,"18446744073709550000");assert.equal(timeline[0].end,"18446744073709550200");assert.equal(timeline[1].origin,"1");
 const html=fs.readFileSync(path.resolve(__dirname,"../web/s3-resident/index.html"),"utf8");
 const js=fs.readFileSync(path.resolve(__dirname,"../web/s3-resident/app.js"),"utf8");
 const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]));

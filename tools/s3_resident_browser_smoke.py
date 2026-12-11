@@ -89,6 +89,14 @@ def main(argv=None):
                 assert int(page.locator("#metricEvents").inner_text())>=1
                 page.screenshot(path=str(a.output/"01-hybrid-generated.png"),full_page=True)
                 steps.append("default generated hybrid C processing, spectrum, waterfall and retained events")
+                page.locator("[data-tab=activity]").click()
+                assert page.locator("#featureSnapshot option").count()>=4
+                page.locator("#featureSnapshot").select_option("0")
+                expect(page.locator("#activityDetail")).to_contain_text("Snapshot 1 /")
+                expect(page.locator("#activitySummary")).to_contain_text("Native occupied-bin fraction")
+                expect(page.locator("#bandMeasurement")).to_contain_text("Band power")
+                page.locator("#tab-activity").screenshot(path=str(a.output/"06-resident-activity.png"))
+                steps.append("periodic native spectral occupancy, peak tracks and selected-band measurements are inspectable")
                 page.locator("[data-tab=events]").click()
                 assert page.locator(".event-row").count()>=1
                 page.locator(".event-row").first.click()
@@ -130,6 +138,10 @@ def main(argv=None):
                 page.mouse.down()
                 page.mouse.move(box["x"]+box["width"]*.65,box["y"]+box["height"]*.4)
                 page.mouse.up()
+                page.locator("summary").filter(has_text="Native band measurements").click()
+                page.locator("#measureSelection").click()
+                expect(page.locator("#measurementFullBand")).not_to_be_checked()
+                assert float(page.locator("#bandHigh").input_value())>float(page.locator("#bandLow").input_value())
                 # Reveal selected-channel configuration through its actual summary.
                 page.locator("summary").filter(has_text="Selected channels").click()
                 page.locator("#useSelection").click()
@@ -172,6 +184,10 @@ def main(argv=None):
                 expect(page.locator("#run")).to_be_enabled(timeout=90000)
                 expect(page.locator("#runStatus")).to_have_text(re.compile(r"^Experiment complete\."))
                 expect(page.locator("#sourceBadge")).to_have_text("IQS1 REPLAY")
+                page.locator("[data-tab=samples]").click()
+                page.locator("[data-tab=events]").click()
+                assert page.locator("#eventEpoch option").count()==2
+                page.locator("#eventEpoch").select_option("42:10")
                 page.locator("[data-tab=samples]").click()
                 page.locator("#inputFrameNumber").fill("17")
                 page.locator("#inputFrameNumber").press("Tab")

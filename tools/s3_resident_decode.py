@@ -67,8 +67,8 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
         if calculated!=crc:
             counters["crc_errors"]+=1;problem("CRC mismatch",start);offset=start+4;continue
         offset=end
-        if kind not in KINDS or encoding not in ENCODINGS or not rate or not stride:
-            counters["invalid_records"]+=1;problem("unknown kind/encoding or zero rate/stride",start);continue
+        if kind not in KINDS or encoding not in ENCODINGS or not rate or not generation:
+            counters["invalid_records"]+=1;problem("unknown kind/encoding or zero rate/generation",start);continue
         source=flags&28
         if source not in SOURCES:
             counters["invalid_records"]+=1;problem("exactly one source flag required",start);continue
@@ -99,7 +99,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                 else:counters["omitted_json_records"]+=1
                 continue
             if kind==1 and encoding==1:
-                if pbytes!=2*count or not count or first+count*stride>0xffffffffffffffff:raise ValueError("raw length/index span")
+                if pbytes!=2*count or not count or stride!=1 or first+count-1>0xffffffffffffffff:raise ValueError("raw length/index span")
                 continuity=(generation,epoch,config_id)
                 expected=raw_next.get(continuity)
                 if expected is not None and first!=expected:
@@ -127,8 +127,9 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                     if encoding==8:
                         if pbytes<28 or count>64:raise ValueError("channel FM validity prefix or count")
                         valid_mask=struct.unpack_from("<Q",payload,20)[0]
-                        if valid_mask>>count:raise ValueError("channel FM validity mask exceeds count")
-                if not count or pbytes!=prefix+item_size*count or first+count*stride>0xffffffffffffffff:raise ValueError("channel length/index span")
+                        if valid_mask>>count or channel_flags&~1 or bool(channel_flags&1)==bool(valid_mask&1):
+                            raise ValueError("channel FM validity mask/count/first-output flag disagree")
+                if not count or not stride or pbytes!=prefix+item_size*count or first+(count-1)*stride>0xffffffffffffffff:raise ValueError("channel length/index span")
                 fmt={3:"<ff",6:"<ffff",7:"<hh",8:"<ffff"}[encoding]
                 parsed=[]
                 for values in struct.iter_unpack(fmt,payload[prefix:]):
@@ -157,11 +158,11 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                 channel["next_input_index"]=first+count*stride
                 channel["pairs"]+=count;counters["channel_pairs"]+=count
             elif kind==4 and encoding==5:
-                if pbytes<28 or pbytes!=28+2*count or not count:raise ValueError("event chunk length")
+                if pbytes<28 or pbytes!=28+2*count or not count or stride!=1:raise ValueError("event chunk length")
                 event_id,trigger,total,part,event_flags=struct.unpack_from("<QQIII",payload)
                 if not event_id or not total or part>total or count>total-part or first<part:raise ValueError("event bounds")
                 origin=first-part
-                if origin+total>0xffffffffffffffff or not origin<=trigger<origin+total:raise ValueError("event trigger outside retained span")
+                if origin+total-1>0xffffffffffffffff or not origin<=trigger<origin+total:raise ValueError("event trigger outside retained span")
                 ekey=(generation,epoch,config_id,event_id)
                 if ekey not in events:
                     if total>MAX_EVENT_PAIRS or event_bytes+total*2>MAX_EVENT_BYTES or len(events)>=256:

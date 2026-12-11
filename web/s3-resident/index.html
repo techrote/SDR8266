@@ -94,7 +94,7 @@
 <label class="scrubber"><span>First sample</span><input id="sampleOffset" type="range" min="0" max="0" value="0" disabled><output id="sampleOffsetValue">0</output></label>
 </section>
 <section id="tab-events" class="tab-panel" hidden>
-<div class="plot-heading"><div><h2>Event retention</h2><p>Gray bars are generated truth. Amber bars are retained windows. Click an event to inspect its original bytes.</p></div><button id="saveEvent" disabled>Save selected event</button></div>
+<div class="plot-heading"><div><h2>Event retention</h2><p>Gray bars are generated truth. Amber bars are retained windows. Click an event to inspect its original bytes.</p></div><div class="inline-actions"><select id="eventEpoch" aria-label="Event timeline generation and epoch"></select><button id="saveEvent" disabled>Save selected event</button></div></div>
 <canvas id="eventTimeline" width="1200" height="140" role="img" aria-label="Event detection and retained sample timeline"></canvas>
 <div id="eventList" class="event-list"><p class="empty">No event records yet.</p></div>
 </section>
