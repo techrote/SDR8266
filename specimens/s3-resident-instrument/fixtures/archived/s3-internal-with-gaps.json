@@ -1,0 +1,78 @@
+{
+  "schema": "sri-archived-iqs-fixture/1",
+  "classification": "REPLAY_OF_ARCHIVED_PHYSICAL_INPUT",
+  "id": "internal-with-gaps",
+  "label": "Archived S3 internal queue \u00b7 two retained sample gaps",
+  "input_file": "s3-internal-with-gaps.iqs",
+  "input_sha256": "976f3535f16553e1e3b690e8a6dfc1ae9f6c02f3edecd5093a186bf06aedce7a",
+  "input_bytes": 1153904,
+  "sample_rate_hz": 125000,
+  "sample_rate_class": "nominal_recorded_capture_request_not_calibrated",
+  "source_config_id": 0,
+  "source_config_id_class": "not_recorded_unknown_zero",
+  "first_index": "0",
+  "epoch": 1,
+  "generation": 1,
+  "epoch_class": "replay_mapping_initial_value_not_recorded_IQS_field",
+  "source_repository": "https://github.com/techrote/SDR8266",
+  "source_commit": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
+  "git_blob": "6d597238d05fdcc0a6849c0cccc6bdb3200e3db4",
+  "source_path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq16384-r5-run01/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+  "campaign_path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq16384-r5-run01",
+  "cohort": "internal_16k",
+  "original_firmware_image_sha256": "db13d575b9efcdfbf3c26731c5f5e77564c2d6198eece43676200021014046bc",
+  "recorded_capture_request_ms": 4500,
+  "original_samples": 561594,
+  "original_frames": 1097,
+  "end_index_exclusive": "562618",
+  "observed_sample_gap_events": 2,
+  "observed_missing_samples": 1024,
+  "observed_raw_drop_flag_frames": 2,
+  "observed_acquisition_gap_flag_frames": 0,
+  "original_iqs_fields": {
+    "decimation_codes": [
+      128
+    ],
+    "gain_codes": [
+      57,
+      59,
+      60,
+      67,
+      68,
+      69,
+      70,
+      71,
+      73,
+      74,
+      75,
+      76,
+      82
+    ],
+    "shift_codes": [
+      7
+    ],
+    "component_bits": 8
+  },
+  "sample_gaps": [
+    {
+      "next_frame_sequence": 973,
+      "previous_end_index": "498176",
+      "next_first_index": "498688",
+      "missing_samples": 512
+    },
+    {
+      "next_frame_sequence": 1052,
+      "previous_end_index": "539136",
+      "next_first_index": "539648",
+      "missing_samples": 512
+    }
+  ],
+  "all_original_frame_crcs_valid": true,
+  "physical_execution": "NOT_RUN_BY_THIS_MISSION",
+  "interpretation": [
+    "Untouched original IQS bytes copied by Git blob identity; no synthetic replacement, flattening or resampling.",
+    "Original IQS timestamps and absolute calibrated RF amplitude/frequency are unavailable.",
+    "Finite historical single-board observation; zero observed drops is not a population reliability guarantee.",
+    "Historical port text in the original source filename is provenance, not a current device selection."
+  ]
+}

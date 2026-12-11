@@ -1,0 +1,14 @@
+[
+  {
+    "id": "hybrid-zero-drop",
+    "label": "Archived S3 hybrid queue \u00b7 finite zero-drop run",
+    "file": "s3-hybrid-zero-drop.iqs",
+    "manifest": "s3-hybrid-zero-drop.json"
+  },
+  {
+    "id": "internal-with-gaps",
+    "label": "Archived S3 internal queue \u00b7 two retained sample gaps",
+    "file": "s3-internal-with-gaps.iqs",
+    "manifest": "s3-internal-with-gaps.json"
+  }
+]
