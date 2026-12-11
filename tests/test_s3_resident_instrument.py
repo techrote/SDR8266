@@ -87,6 +87,13 @@ class DecoderTests(unittest.TestCase):
     def test_event_bounds_and_truncated_retention(self):
         result=decode(event(0,4,total=4,flags=0x100))["events"][0]
         self.assertTrue(result["complete"]);self.assertTrue(result["retention_truncated"])
+        self.assertFalse(result["short_prehistory"])
+        self.assertEqual(result["retention_reasons"],["acquisition gap"])
+        short=decode(event(0,4,total=4,flags=0x800))["events"][0]
+        self.assertTrue(short["complete"]);self.assertFalse(short["retention_truncated"])
+        self.assertTrue(short["short_prehistory"])
+        self.assertEqual(short["retention_reasons"],["short pre-trigger history"])
+        self.assertEqual(base64.b64decode(short["iq8_b64"]),bytes(range(8)))
         bad=struct.pack("<QQIII",1,103,8,7,0)+b"\0"*4
         result=decode(frame(4,5,bad,count=2,first=107))
         self.assertEqual(result["diagnostics"]["invalid_payloads"],1)

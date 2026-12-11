@@ -46,6 +46,20 @@ function activityObservation(item){
         mean_fraction:aggregate?interval.mean_occupied_fraction:f.occupied_fraction??item.value.occupancy,
         saturated:aggregate&&interval.saturated===true,latest:f,rate:f.sample_rate_hz||item.record.sample_rate_hz};
 }
+function spectralBoundaries(list){
+    const result=[];for(let index=1;index<list.length;index++){
+        const before=list[index-1],after=list[index];
+        const changed=["generation","epoch","config_id","sample_rate_hz"].filter(key=>before[key]!==after[key]);
+        if(before.codes.length!==after.codes.length)changed.push("fft_size");
+        if(changed.length)result.push({index,changed,generation:after.generation,epoch:after.epoch,config_id:after.config_id,rate:after.sample_rate_hz});
+    }return result;
+}
+function eventRetentionDescription(event){
+    const parts=[event.complete?"complete delivery":"delivery incomplete"];
+    if(event.retention_truncated)parts.push("short post-trigger retention");
+    if(event.short_prehistory||(event.flags&0x800))parts.push("short pre-trigger history");
+    return parts.join(" · ");
+}
 function retainSpectrumReference(row,data){
     if(!row||!Array.isArray(row.codes)||row.codes.length>2048)return null;
     const source={...(data?.source||{})};for(const key of ["frames","segments","truth_intervals"])delete source[key];
@@ -63,7 +77,7 @@ function retainSpectrumReference(row,data){
         native_source_commit:report.source_commit||null,native_source_dirty:report.source_dirty??null,
         scope:"One retained compact spectrum, original record position and source/configuration receipts. Full recordings are saved separately."}));
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={dbFromCode,shiftedCodes,frequencyAt,formatBytes,formatHz,indexDifference,bandPower,canonicalOrigin,locateInputSegment,strongestRow,shiftedRegions,relativeBinHz,eventTimelineGroups,activityObservation,retainSpectrumReference};
+if(typeof module!=="undefined"&&module.exports)module.exports={dbFromCode,shiftedCodes,frequencyAt,formatBytes,formatHz,indexDifference,bandPower,canonicalOrigin,locateInputSegment,strongestRow,shiftedRegions,relativeBinHz,eventTimelineGroups,activityObservation,retainSpectrumReference,spectralBoundaries,eventRetentionDescription};
 if(typeof document==="undefined")return;
 const $=id=>document.getElementById(id);
 const state={session:null,data:null,row:0,comparison:null,selection:null,drag:null,timer:null,input:null,samples:null,sampleOrigin:"0",sampleName:"Original input",event:null,channel:0,busy:false,segments:[],rawWindows:[],iqsBytes:null,sourceFrames:[],featureIndex:0,eventGroup:null,examples:[]};
@@ -131,8 +145,12 @@ if(state.selection){const b=bandPower(row.codes,rate,state.selection[0],state.se
 else{text("selectionText","Drag across the spectrum to select a frequency region.");text("bandPower","Band power —");}}
 function heatColor(v){const t=bounded((v+95)/85,0,1);if(t<.35){const k=t/.35;return [Math.round(8+18*k),Math.round(18+62*k),Math.round(35+103*k)];}if(t<.7){const k=(t-.35)/.35;return [Math.round(26+39*k),Math.round(80+136*k),Math.round(138+60*k)];}const k=(t-.7)/.3;return [Math.round(65+190*k),Math.round(216+25*k),Math.round(198-110*k)];}
 function drawWaterfall(){const list=rows(),canvas=$("waterfall");if(!list.length){emptyCanvas(canvas,"Compact waterfall records appear here.");text("waterfallDetail","No spectral observations.");return;}
-const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height,n=list[0].codes.length;ctx.fillStyle=COLORS.bg;ctx.fillRect(0,0,w,h);
-const image=ctx.createImageData(w,h);for(let y=0;y<h;y++){const ri=Math.min(list.length-1,Math.floor(y*list.length/h)),codes=list[ri].codes;for(let x=0;x<w;x++){const k=Math.min(codes.length-1,Math.floor(x*codes.length/w));const code=codes[(k+codes.length/2)%codes.length];const color=heatColor(dbFromCode(code)),off=(y*w+x)*4;image.data[off]=color[0];image.data[off+1]=color[1];image.data[off+2]=color[2];image.data[off+3]=255;}}ctx.putImageData(image,0,0);const sy=(state.row+.5)*h/list.length;ctx.strokeStyle="#ffffffbb";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(w,sy);ctx.stroke();const omitted=state.data.decoded.diagnostics.omitted_spectral_rows||0;text("waterfallDetail",list.length+" visible rows"+(omitted?" · "+omitted+" earlier rows omitted from preview":"")+" · preserved record count "+(state.data.decoded.diagnostics.spectrum_frames||list.length));}
+const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;ctx.fillStyle=COLORS.bg;ctx.fillRect(0,0,w,h);
+const image=ctx.createImageData(w,h);for(let y=0;y<h;y++){const ri=Math.min(list.length-1,Math.floor(y*list.length/h)),codes=list[ri].codes;for(let x=0;x<w;x++){const k=Math.min(codes.length-1,Math.floor(x*codes.length/w));const code=codes[(k+codes.length/2)%codes.length];const color=heatColor(dbFromCode(code)),off=(y*w+x)*4;image.data[off]=color[0];image.data[off+1]=color[1];image.data[off+2]=color[2];image.data[off+3]=255;}}ctx.putImageData(image,0,0);
+const boundaries=spectralBoundaries(list);let lastLabel=-30;ctx.font="10px system-ui";ctx.textAlign="left";
+for(const boundary of boundaries){const y=boundary.index*h/list.length;ctx.strokeStyle=COLORS.amber;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
+    if(y-lastLabel>=20&&y<h-14){const label="G"+boundary.generation+"/E"+boundary.epoch+" · C"+boundary.config_id+" · "+formatHz(boundary.rate);const width=ctx.measureText(label).width;ctx.fillStyle="#0c1524dd";ctx.fillRect(3,y+1,width+8,13);ctx.fillStyle=COLORS.amber;ctx.fillText(label,7,y+11);lastLabel=y;}}
+const sy=(state.row+.5)*h/list.length;ctx.strokeStyle="#ffffffbb";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(w,sy);ctx.stroke();const omitted=state.data.decoded.diagnostics.omitted_spectral_rows||0;text("waterfallDetail",list.length+" visible rows"+(omitted?" · "+omitted+" earlier rows omitted from preview":"")+" · preserved record count "+(state.data.decoded.diagnostics.spectrum_frames||list.length)+" · "+boundaries.length+" acquisition/configuration boundaries (amber). Each row spans its own full input frequency range.");}
 function selectSamples(bytes,origin,name){state.samples=new Int8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength);state.sampleOrigin=String(origin);state.sampleName=name;$("sampleOffset").max=String(Math.max(0,state.samples.length/2-512));$("sampleOffset").value="0";$("sampleOffset").disabled=!state.samples.length;drawSamples();}
 function drawSamples(){const bytes=state.samples;if(!bytes?.length){emptyCanvas($("timePlot"),"Original IQ8 is available from generated input, imported IQ8 or a complete event.");emptyCanvas($("iqPlot"),"No original sample window");return;}
 const first=bounded(Number($("sampleOffset").value)||0,0,Math.max(0,bytes.length/2-1)),count=Math.min(512,bytes.length/2-first);const i=[],q=[];for(let j=0;j<count;j++){i.push(bytes[2*(first+j)]);q.push(bytes[2*(first+j)+1]);}
@@ -151,7 +169,7 @@ function drawEvents(){
         for(const truth of group.truth){const begin=position(truth.first),end=position(truth.end_exclusive);ctx.fillStyle="#7f92aa66";ctx.fillRect(begin,30,Math.max(2,end-begin),18);}
         for(const event of group.events){
             const start=position(event.first_index),end=position((BigInt(event.first_index)+BigInt(event.total_pairs)).toString());
-            ctx.fillStyle=event.complete?(event.retention_truncated?COLORS.red:COLORS.amber):"#ff8a8755";ctx.fillRect(start,65,Math.max(3,end-start),20);
+            ctx.fillStyle=event.complete?(event.retention_truncated||event.short_prehistory?COLORS.red:COLORS.amber):"#ff8a8755";ctx.fillRect(start,65,Math.max(3,end-start),20);
             const trigger=position(event.trigger_index);ctx.strokeStyle="#fff";ctx.beginPath();ctx.moveTo(trigger,58);ctx.lineTo(trigger,93);ctx.stroke();
         }
         ctx.fillStyle=COLORS.text;ctx.font="11px system-ui";ctx.textAlign="left";ctx.fillText("Sample "+group.origin,pad,128);ctx.textAlign="right";ctx.fillText("End "+group.end+" exclusive",canvas.width-pad,128);
@@ -161,7 +179,7 @@ function drawEvents(){
     events.forEach((event,index)=>{
         const button=document.createElement("button");button.className="event-row"+(state.event===index?" selected":"");
         const name=document.createElement("strong");name.textContent="Event "+event.event_id+" · G"+event.generation+"/E"+event.epoch+" · config "+event.config_id;
-        const detail=document.createElement("span");detail.textContent="Trigger "+event.trigger_index+" · "+event.received_pairs+" / "+event.total_pairs+" pairs · "+(event.complete?(event.retention_truncated?"short retention":"complete"):"delivery incomplete");button.append(name,detail);
+        const detail=document.createElement("span");detail.textContent="Trigger "+event.trigger_index+" · "+event.received_pairs+" / "+event.total_pairs+" pairs · "+eventRetentionDescription(event);button.append(name,detail);
         button.addEventListener("click",()=>{state.event=index;state.eventGroup=event.generation+":"+event.epoch;$("saveEvent").disabled=!event.complete;if(event.complete){selectSamples(decodeBase64(event.iq8_b64),event.first_index,"Event "+event.event_id+" · original retained input");switchTab("samples");}drawEvents();});container.appendChild(button);
     });
 }

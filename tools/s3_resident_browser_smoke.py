@@ -102,6 +102,7 @@ def main(argv=None):
                 steps.append("periodic native spectral occupancy, peak tracks and selected-band measurements are inspectable")
                 page.locator("[data-tab=events]").click()
                 assert page.locator(".event-row").count()>=1
+                expect(page.locator(".event-row").first).to_contain_text("complete delivery")
                 page.locator(".event-row").first.click()
                 assert "Event" in page.locator("#sampleTitle").inner_text()
                 assert "original retained input" in page.locator("#sampleTitle").inner_text()
@@ -130,7 +131,8 @@ def main(argv=None):
                 assert "FFT 1024" in page.locator("#spectrumDetail").inner_text()
                 assert page.locator("#clearComparison").is_enabled()
                 expect(page.locator("#featureSnapshot option").last).to_contain_text("E10")
-                steps.append("FFT and signal controls recompute production records; comparison remains")
+                expect(page.locator("#waterfallDetail")).to_contain_text("1 acquisition/configuration boundaries")
+                steps.append("FFT and signal controls recompute production records; comparison and waterfall epoch boundary remain")
                 page.locator("[data-tab=samples]").click()
                 assert page.locator("#inputSegment option").count()==2
                 page.locator("#inputSegment").select_option("0")

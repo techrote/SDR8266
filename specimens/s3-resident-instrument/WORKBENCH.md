@@ -99,3 +99,5 @@ A native host PASS establishes execution of the selected C implementation on tha
 Live RX requires the separately gated receiver integration and local approval. In particular, the historical receiver's IRQ-disabled acquisition interval cannot be assumed to permit ordinary FreeRTOS task concurrency. Imported physical records do not resolve that limitation.
 
 Disposition remains **Experimental / Draft / HOLD**.
+
+Event delivery completeness is separate from capture coverage. Event rows explicitly report short pre-trigger history and truncated post-trigger retention; complete delivery only means all retained original samples arrived. Waterfall amber lines mark generation, epoch, configuration, input-rate or FFT-size changes. Rows remain ordered recorded observations, each spanning its own full input frequency range; line spacing does not invent elapsed acquisition time.
