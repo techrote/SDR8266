@@ -35,6 +35,8 @@ bool sri_band_region_hz(unsigned fft_size,uint32_t sample_rate_hz,
  * Centroid and RMS spread use excess power. The occupied interval is equal-
  * tailed, with low/high reported at bin centers. Width includes both endpoint
  * bins: (last-first+1)*Fs/N. It can therefore be nonzero for a single bin and
+ * at occupied_fraction=1 includes every positive excess-power bin, even when
+ * a weak tail is below the floating accumulator's resolution. The interval
  * differs by one bin from high_hz-low_hz. It describes the windowed/averaged
  * spectral observation, not a calibrated RF occupied-bandwidth measurement.
  * band_power is a coherent-normalized bin sum, not PSD or calibrated energy.

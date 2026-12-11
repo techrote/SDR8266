@@ -37,7 +37,7 @@ static void oracle(unsigned n,uint32_t rate,const sri_band_config *c) {
         variance+=w*((double)j-centroid)*((double)j-centroid);
         cumulative+=w;
         if(w>0&&!have_low&&cumulative>=lower){lo=j;have_low=true;}
-        if(w>0&&!have_high&&cumulative>=upper){hi=j;have_high=true;}
+        if(w>0&&(c->occupied_fraction==1||(!have_high&&cumulative>=upper))){hi=j;have_high=true;}
     }
     double df=(double)rate/n;
     double ce=fabs((double)r.centroid_hz/df-(centroid-(double)n/2));
@@ -86,6 +86,24 @@ static void distribution_cases(void) {
             fixture%2?0.005f:0,fixture%3==0?1.0f:fixture%3==1?0.9f:0.99f};
         oracle(n,125000,&c);
     }
+}
+static void complete_support_cases(void) {
+    /* Analytic support oracle: no finite-precision summation decides a 100%
+     * endpoint. Weak tails may be far below both float and double ULPs. */
+    const float weak[]={1e-10f,1e-20f,1e-30f};
+    for(unsigned n=64;n<=2048;n*=2)for(unsigned level=0;level<3;++level)
+        for(unsigned reverse=0;reverse<2;++reverse) {
+            memset(power,0,sizeof(power));
+            unsigned lo=n/4u+1u,hi=3u*n/4u-1u;
+            power[(lo+n/2u)%n]=reverse?weak[level]:1.0f;
+            power[(hi+n/2u)%n]=reverse?1.0f:weak[level];
+            sri_band_config c={n/4u,n/2u,0,1};sri_band_measurement r;
+            CHECK(sri_band_measure(power,n,131072,&c,&r));
+            CHECK(r.signal_present && r.occupied_first_shifted_bin==lo &&
+                r.occupied_last_shifted_bin==hi);
+            CHECK(r.occupied_width_hz==(float)(hi-lo+1u)*(131072.0f/(float)n));
+            ++cases;
+        }
 }
 static void validation(void) {
     unsigned first=99,count=99;
@@ -143,7 +161,7 @@ static void generated_spectra(void) {
     }
 }
 int main(void) {
-    analytic_cases();distribution_cases();validation();generated_spectra();
+    analytic_cases();distribution_cases();complete_support_cases();validation();generated_spectra();
     printf("{\"status\":\"PASS\",\"evidence_kind\":\"native-bin-resolved-spectral-measurements\",\"target_execution\":false,\"rf_calibration\":false,\"distribution_and_validation_cases\":%u,\"generated_fft_populations\":%u,\"maximum_centroid_error_bins\":%.12g,\"maximum_rms_error_bins\":%.12g,\"maximum_width_float_error_bins\":%.12g,\"maximum_band_sum_relative_error\":%.12g}\n",cases,fft_populations,maximum_centroid_bins,maximum_rms_bins,maximum_width_bins,maximum_sum_relative);
     return 0;
 }
