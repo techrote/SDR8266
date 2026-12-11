@@ -59,6 +59,9 @@ typedef struct {
 } sri_spectrum;
 
 bool sri_fft_valid_size(unsigned n);
+/* Direct cached-twiddle kernel for finite diagnostic timing. Twiddle contains
+ * N floats (N/2 complex forward roots), as prepared by portable spectrum init. */
+bool sri_fft_portable_inplace(float *interleaved, unsigned n, const float *twiddle);
 size_t sri_spectrum_workspace_size(const sri_spectrum_config *config);
 /* Workspace must be SRI_DSP_ALIGNMENT aligned and remains owned by the caller.
  * Initialization performs all coefficient generation. No feed allocates. */

@@ -76,9 +76,8 @@ uint8_t sri_power_code(float power) {
     if (code >= 255.0f) return 255;
     return (uint8_t)floorf(code + 0.5f);
 }
-static void portable_fft(sri_spectrum *s) {
-    float *a = s->work;
-    unsigned n = s->config.fft_size;
+bool sri_fft_portable_inplace(float *a, unsigned n, const float *twiddle) {
+    if (!a || !twiddle || !sri_fft_valid_size(n)) return false;
     for (unsigned i = 1, j = 0; i < n; ++i) {
         unsigned bit = n >> 1;
         while (j & bit) { j ^= bit; bit >>= 1; }
@@ -94,7 +93,7 @@ static void portable_fft(sri_spectrum *s) {
         for (unsigned base = 0; base < n; base += length) {
             for (unsigned j = 0; j < half; ++j) {
                 unsigned i = base + j, k = i + half;
-                float wr = s->twiddle[2u * j * step], wi = s->twiddle[2u * j * step + 1u];
+                float wr = twiddle[2u * j * step], wi = twiddle[2u * j * step + 1u];
                 float re = wr * a[2u * k] - wi * a[2u * k + 1u];
                 float im = wr * a[2u * k + 1u] + wi * a[2u * k];
                 float u = a[2u * i], v = a[2u * i + 1u];
@@ -103,6 +102,7 @@ static void portable_fft(sri_spectrum *s) {
             }
         }
     }
+    return true;
 }
 static bool identity_equal(const sri_sample_meta *a, const sri_sample_meta *b) {
     return a->generation == b->generation && a->epoch == b->epoch &&
@@ -134,7 +134,7 @@ static bool spectrum_window(sri_spectrum *s, sri_spectrum_sink sink, void *conte
     }
     if (s->config.backend) {
         if (!s->config.backend(s->config.backend_context, s->work, n)) return false;
-    } else portable_fft(s);
+    } else if (!sri_fft_portable_inplace(s->work, n, s->twiddle)) return false;
     if (s->average_count == 0) {
         s->average_first = s->next_index - n;
         memset(s->sum, 0, n * sizeof(float));
