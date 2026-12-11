@@ -1,0 +1,41 @@
+name: S3 Resident Instrument 002
+on:
+  pull_request:
+    paths:
+      - 'specimens/s3-resident-instrument/**'
+      - 'tools/s3_resident*'
+      - 'web/s3-resident/**'
+      - 'tests/test_s3_resident*'
+      - '.github/workflows/s3-resident-instrument.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Shared production native checks (Linux)
+        if: runner.os == 'Linux'
+        run: python tools/s3_resident_native.py --sanitize --output build/sri-native
+      - name: Shared production native checks (Windows)
+        if: runner.os == 'Windows'
+        run: python tools/s3_resident_native.py --output build/sri-native
+      - name: Preserve predecessor numerical and offline gates
+        run: python -m unittest tests.test_s3_sustained_pipeline -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sri-native-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          path: build/sri-native/
+          if-no-files-found: error
