@@ -46,7 +46,24 @@ function activityObservation(item){
         mean_fraction:aggregate?interval.mean_occupied_fraction:f.occupied_fraction??item.value.occupancy,
         saturated:aggregate&&interval.saturated===true,latest:f,rate:f.sample_rate_hz||item.record.sample_rate_hz};
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={dbFromCode,shiftedCodes,frequencyAt,formatBytes,formatHz,indexDifference,bandPower,canonicalOrigin,locateInputSegment,strongestRow,shiftedRegions,relativeBinHz,eventTimelineGroups,activityObservation};
+function retainSpectrumReference(row,data){
+    if(!row||!Array.isArray(row.codes)||row.codes.length>2048)return null;
+    const source={...(data?.source||{})};for(const key of ["frames","segments","truth_intervals"])delete source[key];
+    let configuration=null;
+    for(const item of data?.decoded?.configs||[]){
+        const record=item.record;
+        if(record?.generation===row.generation&&record.config_id===row.config_id&&Number.isSafeInteger(record.source_byte_offset)&&Number.isSafeInteger(row.source_byte_offset)&&record.source_byte_offset<=row.source_byte_offset)configuration=item;
+    }
+    const metadata={...row};delete metadata.codes;
+    const report=data?.engine_report||configuration?.value||{};
+    return JSON.parse(JSON.stringify({schema:"sri-spectrum-reference/1",codes:row.codes.slice(),rate:row.sample_rate_hz,
+        classification:data?.classification||"UNREPORTED",record_file_sha256:data?.decoded?.file_sha256||null,
+        original_record_bytes:data?.decoded?.file_bytes??null,metadata,source_receipt:source,
+        native_config_receipt:configuration,requested_settings:data?.settings||null,
+        native_source_commit:report.source_commit||null,native_source_dirty:report.source_dirty??null,
+        scope:"One retained compact spectrum, original record position and source/configuration receipts. Full recordings are saved separately."}));
+}
+if(typeof module!=="undefined"&&module.exports)module.exports={dbFromCode,shiftedCodes,frequencyAt,formatBytes,formatHz,indexDifference,bandPower,canonicalOrigin,locateInputSegment,strongestRow,shiftedRegions,relativeBinHz,eventTimelineGroups,activityObservation,retainSpectrumReference};
 if(typeof document==="undefined")return;
 const $=id=>document.getElementById(id);
 const state={session:null,data:null,row:0,comparison:null,selection:null,drag:null,timer:null,input:null,samples:null,sampleOrigin:"0",sampleName:"Original input",event:null,channel:0,busy:false,segments:[],rawWindows:[],iqsBytes:null,sourceFrames:[],featureIndex:0,eventGroup:null,examples:[]};
@@ -78,6 +95,9 @@ function useInputFrame(index){
     index=Math.max(0,Math.min(state.sourceFrames.length-1,index));const f=state.sourceFrames[index];if(!f||!state.iqsBytes)return;
     selectSamples(state.iqsBytes.subarray(f.payload_offset,f.payload_offset+f.count*2),f.first_index,
         "Archived IQS frame "+f.sequence+" · generation "+f.generation+" / epoch "+f.epoch);
+    const picker=$("inputSegment");let extra=picker.querySelector("option[data-late-frame]");
+    if(index>=512){if(!extra){extra=document.createElement("option");extra.dataset.lateFrame="true";picker.appendChild(extra);}extra.value=String(index);extra.textContent="Frame "+f.sequence+" · E"+f.epoch+" · selected beyond initial list";}
+    else if(extra)extra.remove();
     $("inputFrameNumber").value=String(index+1);$("inputSegment").value=String(index);
     text("inputFrameCount","of "+state.sourceFrames.length+" · gain "+f.gain+" · shift "+f.shift+" · flags "+f.flags);
 }
@@ -91,7 +111,14 @@ function setRow(index){
     state.row=bounded(index,0,Math.max(0,rows().length-1));$("row").value=String(state.row);drawSpectrum();drawWaterfall();const r=currentRow();
     if(r&&(state.input||state.iqsBytes)){const where=locateInputSegment(state.iqsBytes?state.sourceFrames:state.segments,r.first_index,r.epoch);if(where)useInputSegment(where.index,where.offset);}
 }
-function drawSpectrum(){const row=currentRow(),canvas=$("spectrum");if(!row){emptyCanvas(canvas,"This workload did not export spectral rows. Choose SPECTRAL or HYBRID to observe them.");text("spectrumDetail","No spectrum records in this result.");return;}
+function drawComparisonIdentity(){
+    const reference=state.comparison;$("comparisonDetail").hidden=!reference;
+    if(!reference)return;
+    const source=reference.source_receipt||{},metadata=reference.metadata||{};
+    const name=source.example_label||source.signal||source.filename||"saved spectrum";
+    text("comparisonDetail","Amber reference: "+name+" · "+reference.classification.replaceAll("_"," ")+" · FFT "+reference.codes.length+" at "+formatHz(reference.rate)+" · original sample "+metadata.first_index+" · G"+metadata.generation+"/E"+metadata.epoch+". Record SHA-256 "+(reference.record_file_sha256||"unreported")+". The reference and its configuration identity are included when saving a receipt."+(reference.native_config_receipt?"":" Native configuration was not retained in this bounded preview."));
+}
+function drawSpectrum(){drawComparisonIdentity();const row=currentRow(),canvas=$("spectrum");if(!row){emptyCanvas(canvas,"This workload did not export spectral rows. Choose SPECTRAL or HYBRID to observe them.");text("spectrumDetail","No spectrum records in this result.");return;}
 const rate=row.sample_rate_hz,n=row.codes.length,a=axes(canvas,-100,4,"Frequency · Hz relative to input center","dB code");
 if(state.selection){let x1=a.p.left+(state.selection[0]/rate+.5)*a.xwidth,x2=a.p.left+(state.selection[1]/rate+.5)*a.xwidth;a.ctx.fillStyle="#57dfd019";a.ctx.fillRect(x1,a.p.top,x2-x1,a.yheight);a.ctx.strokeStyle="#57dfd080";a.ctx.strokeRect(x1,a.p.top,x2-x1,a.yheight);}
 const shifted=shiftedCodes(row.codes).map(dbFromCode);lineInAxes(a,shifted,-100,4,COLORS.cyan);
@@ -275,12 +302,12 @@ $("profile").addEventListener("change",()=>{const p=$("profile").value;if(p==="m
 $("provenanceFile").addEventListener("change",async()=>{try{const f=$("provenanceFile").files[0];if(!f)return;if(f.size>16384)throw new Error("Provenance JSON exceeds16KiB.");const m=JSON.parse(await f.text());if(m.first_index!==undefined&&$("source").value!=="iqs")$("firstIndex").value=canonicalOrigin(m.first_index);for(const [key,id]of [["epoch","epoch"],["generation","generation"],["sample_rate_hz","rate"],["source_config_id","sourceConfigId"]])if(m[key]!==undefined){if(!Number.isSafeInteger(m[key]))throw new Error(key+" must be an exact integer.");$(id).value=String(m[key]);}status("Provenance fields loaded. Original byte hash will be checked on Run.");}catch(e){status(e.message,true);}});
 $("run").addEventListener("click",run);$("source").addEventListener("change",sourceChanged);$("row").addEventListener("input",()=>{stopPlayback();setRow(Number($("row").value));});$("sampleOffset").addEventListener("input",drawSamples);$("channelSelect").addEventListener("change",()=>{state.channel=Number($("channelSelect").value);drawChannels();});
 $("play").addEventListener("click",()=>{if(state.timer){stopPlayback();return;}text("play","Pause");state.timer=setInterval(()=>setRow((state.row+1)%rows().length),120);});
-$("freeze").addEventListener("click",()=>{const row=currentRow();if(!row)return;state.comparison={codes:row.codes.slice(),rate:row.sample_rate_hz};$("clearComparison").disabled=false;drawSpectrum();status("Amber comparison retained. Change the workload settings and run again to compare.");});
+$("freeze").addEventListener("click",()=>{const row=currentRow();if(!row)return;state.comparison=retainSpectrumReference(row,state.data);$("clearComparison").disabled=false;drawSpectrum();status("Amber comparison retained. Change the workload settings and run again to compare.");});
 $("clearComparison").addEventListener("click",()=>{state.comparison=null;$("clearComparison").disabled=true;drawSpectrum();});
 $("useSelection").addEventListener("click",()=>{if(!state.selection){status("Drag a frequency region on the spectrum first.",true);return;}$("centers").value=String(Math.round((state.selection[0]+state.selection[1])/2));$("profile").value="channel";status("Selected center applied. Run the finite experiment to produce channel records.");});
 $("exportRecords").addEventListener("click",()=>download("resident-observation.sri",decodeBase64(state.data.recording_b64)));
 $("saveInput").addEventListener("click",()=>download(state.data.input_iqs_b64?"resident-original-input.iqs":"resident-original-input.iq8",decodeBase64(state.data.input_iqs_b64||state.data.input_iq8_b64)));
-$("saveReceipt").addEventListener("click",()=>downloadJson("resident-receipt.json",{classification:state.data.classification,source:state.data.source,settings:state.data.settings,engine_report:state.data.engine_report,wire_schema:state.data.decoded.wire_schema,record_sha256:state.data.decoded.file_sha256,diagnostics:state.data.decoded.diagnostics,errors:state.data.decoded.errors,sequence_issues:state.data.decoded.sequence_issues}));
+$("saveReceipt").addEventListener("click",()=>downloadJson("resident-receipt.json",{classification:state.data.classification,source:state.data.source,settings:state.data.settings,engine_report:state.data.engine_report,wire_schema:state.data.decoded.wire_schema,record_sha256:state.data.decoded.file_sha256,frozen_spectrum_reference:state.comparison,diagnostics:state.data.decoded.diagnostics,errors:state.data.decoded.errors,sequence_issues:state.data.decoded.sequence_issues}));
 $("saveEvent").addEventListener("click",()=>{const event=state.data.decoded.events[state.event];if(event?.complete)download("resident-event-"+event.event_id+".iq8",decodeBase64(event.iq8_b64));});
 for(const button of document.querySelectorAll("[data-tab]"))button.addEventListener("click",()=>switchTab(button.dataset.tab));
 function spectrumFrequency(event){const canvas=$("spectrum"),rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*canvas.width/rect.width;return frequencyAt(bounded((x-58)/(canvas.width-78),0,1),currentRow()?.sample_rate_hz||numeric("rate"));}

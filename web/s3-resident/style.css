@@ -9,3 +9,5 @@
 .frame-control{display:flex;align-items:center;gap:6px;font-size:11px;flex-wrap:wrap}.frame-control input{width:75px;padding:7px}.frame-control span{color:var(--muted);font-size:10px}.frame-control[hidden]{display:none}
 
 .activity-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:16px}.tab-panel h3{font-size:13px;margin:20px 0 10px}.activity-grid .diagnostics td{overflow-wrap:anywhere}@media(max-width:900px){.activity-grid{grid-template-columns:1fr}}
+
+.comparison-detail{color:var(--amber);margin:10px 18px 14px;overflow-wrap:anywhere}

@@ -129,7 +129,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192, include_ranges=False):
         else:lane_next[key]=(sequence+1)&0xffffffff
         common={"first_index":str(first),"timestamp_us":str(timestamp),"generation":generation,"epoch":epoch,
                 "config_id":config_id,"sample_rate_hz":rate,"stride":stride,"sample_count":count,
-                "flags":flags,"sequence":sequence,"source":SOURCES[source]}
+                "flags":flags,"sequence":sequence,"source":SOURCES[source],"source_byte_offset":start}
         try:
             if encoding==4:
                 if kind not in (5,6,7,8):raise ValueError("JSON encoding on incompatible kind")

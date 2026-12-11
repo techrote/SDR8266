@@ -113,6 +113,7 @@ def main(argv=None):
                 assert (a.output/"selected-event.iq8").stat().st_size>0
                 steps.append("event selection opens original bytes and downloads raw event")
                 page.locator("#freeze").click()
+                expect(page.locator("#comparisonDetail")).to_contain_text("HOST NATIVE GENERATED INPUT")
                 page.locator("#signal").select_option("chirp")
                 page.locator("#fft").select_option("1024")
                 page.locator("summary").filter(has_text="Filter architecture and arithmetic").click()
@@ -128,6 +129,7 @@ def main(argv=None):
                 assert page.locator("#runStatus").inner_text().startswith("Experiment complete.")
                 assert "FFT 1024" in page.locator("#spectrumDetail").inner_text()
                 assert page.locator("#clearComparison").is_enabled()
+                expect(page.locator("#featureSnapshot option").last).to_contain_text("E10")
                 steps.append("FFT and signal controls recompute production records; comparison remains")
                 page.locator("[data-tab=samples]").click()
                 assert page.locator("#inputSegment option").count()==2
@@ -228,13 +230,43 @@ def main(argv=None):
                 page.locator("#inputFrameNumber").press("Tab")
                 expect(page.locator("#sampleDetail")).to_contain_text("498688")
                 expect(page.locator("#sampleTitle")).to_contain_text("epoch 2")
+                expect(page.locator("#inputSegment")).to_have_value("973")
+                assert page.locator("#inputSegment option").count()<=513
                 with page.expect_download() as download:page.locator("#saveInput").click()
                 archived=a.output/"roundtrip-archived-original.iqs";download.value.save_as(str(archived))
                 assert hashlib.sha256(archived.read_bytes()).hexdigest()=="976f3535f16553e1e3b690e8a6dfc1ae9f6c02f3edecd5093a186bf06aedce7a"
+                with page.expect_download() as download:page.locator("#saveReceipt").click()
+                reference_path=a.output/"archived-with-generated-reference.json";download.value.save_as(str(reference_path))
+                receipt=json.loads(reference_path.read_text())
+                reference=receipt["frozen_spectrum_reference"]
+                assert reference["schema"]=="sri-spectrum-reference/1"
+                assert reference["classification"]=="HOST_NATIVE_GENERATED_INPUT"
+                assert reference["source_receipt"]["signal"]=="bursts"
+                assert reference["record_file_sha256"]!=receipt["record_sha256"]
+                assert reference["native_config_receipt"]["record"]["source_byte_offset"]<=reference["metadata"]["source_byte_offset"]
+                assert isinstance(reference["metadata"]["first_index"],str)
+                expect(page.locator("#comparisonDetail")).to_contain_text(reference["record_file_sha256"])
                 page.locator("#source").scroll_into_view_if_needed()
                 page.locator("#experimentTitle").scroll_into_view_if_needed()
                 page.screenshot(path=str(a.output/"07-archived-gap-replay.png"),full_page=True)
                 steps.append("preserved physical-campaign IQS archive replays offline with two original gaps; frame974 and original-file SHA survive UI selection/download")
+                steps.append("frozen spectrum keeps its generated source/configuration/record identity after archived replay and receipt export")
+                page.locator("#source").select_option("generated")
+                page.locator("#pairs").select_option("131072")
+                band_summary=page.locator("summary").filter(has_text="Native band measurements")
+                if band_summary.locator("..").get_attribute("open") is None:band_summary.click()
+                page.locator("#statsEvery").fill("128")
+                page.locator("#run").click()
+                expect(page.locator("#run")).to_be_enabled(timeout=90000)
+                expect(page.locator("#runStatus")).to_have_text(re.compile(r"^Experiment complete\."))
+                page.locator("[data-tab=activity]").click()
+                assert page.locator("#featureSnapshot option").count()==256
+                expect(page.locator("#activityDetail")).to_contain_text("Statistics 256 / 256")
+                expect(page.locator("#activityDetail")).to_contain_text("131072 exclusive")
+                page.locator("#source").scroll_into_view_if_needed()
+                page.locator("#experimentTitle").scroll_into_view_if_needed()
+                page.screenshot(path=str(a.output/"08-latest-statistics.png"),full_page=True)
+                steps.append("long generated observation retains latest256 statistics through131072 pairs, with epoch captions refreshed on restart")
                 page.set_viewport_size({"width":720,"height":960})
                 page.locator("#source").scroll_into_view_if_needed()
                 page.locator("#experimentTitle").scroll_into_view_if_needed()
