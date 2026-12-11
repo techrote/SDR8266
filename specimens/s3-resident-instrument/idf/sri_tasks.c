@@ -58,12 +58,13 @@ static bool capacity_valid(uint32_t n) {return !n||(n>=128&&n<=(1u<<20)&&power_t
 static bool config_valid(const sri_tasks_config *c,const sri_tasks_ops *ops) {
     if(!c||!ops||!ops->generate||!ops->process||!ops->write||
        !c->generation||!sri_source_flag_valid(c->source_flags)||
+       (c->source_flags&~SRI_SOURCE_FLAGS)||
        (c->source_flags&SRI_FLAG_PHYSICAL)||!c->sample_rate_hz||
        !c->total_samples||c->total_samples>1000000000ull||
        c->first_index>UINT64_MAX-c->total_samples||
        !c->block_pairs||c->block_pairs>SRI_ACQ_MAX_PAIRS||
        !power_two(c->pool_slots)||c->pool_slots>SRI_ACQ_MAX_SLOTS||
-       c->internal_slots>c->pool_slots||c->memory>SRI_MEMORY_HYBRID||
+       c->internal_slots>c->pool_slots||(unsigned)c->memory>SRI_MEMORY_HYBRID||
        !capacity_valid(c->event_capacity)||!capacity_valid(c->summary_capacity)||
        !capacity_valid(c->raw_capacity)||!c->export_budget_bytes||
        c->export_budget_bytes>(1u<<20)||!c->drain_timeout_ms||
@@ -266,7 +267,11 @@ static bool all_parked(sri_tasks_context *c) {
 }
 static bool run_concurrent(sri_tasks_context *c,bool *creation_failed) {
     c->events=xEventGroupCreateStatic(&c->event_storage);
-    if(!c->events) {*creation_failed=true;return false;}
+    if(!c->events) {
+        *creation_failed=true;c->start_us=now_us();c->source_end_us=c->start_us;
+        sri_atomic_store(&c->source_done,1);sri_atomic_store(&c->processor_done,1);
+        sri_atomic_store(&c->exporter_done,1);return true;
+    }
     TaskFunction_t functions[3]={source_task,processing_task,export_task};
     const char *names[3]={"sri-source","sri-process","sri-export"};
     uint32_t sizes[3]={c->config.acquisition_stack_bytes,c->config.processing_stack_bytes,c->config.export_stack_bytes};
@@ -364,7 +369,9 @@ bool sri_tasks_run(sri_tasks_context *c,const sri_tasks_config *config,
     if(esp_psram_is_initialized()) r->psram_physical_bytes=(uint32_t)esp_psram_get_size();
 #endif
     if(config->memory!=SRI_MEMORY_INTERNAL&&r->psram_physical_bytes!=2u*1024u*1024u) {
-        r->status=SRI_RUN_ALLOCATION_REFUSED;c->running=false;return false;
+        r->status=SRI_RUN_ALLOCATION_REFUSED;c->running=false;
+        r->free_internal_after_cleanup=r->initial_internal_free;
+        r->free_psram_after_cleanup=r->initial_psram_free;return false;
     }
     bool allocated=allocate_storage(c);
     r->allocation_calls=c->allocation_calls;
