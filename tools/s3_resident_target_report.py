@@ -6,6 +6,7 @@ remain explicit. Imported self-reported telemetry does not authenticate a board.
 """
 from __future__ import annotations
 import argparse
+from bisect import bisect_left
 from collections import Counter
 import csv
 import hashlib
@@ -162,7 +163,7 @@ def service_accounting(value):
         "acquisition_consumed_samples","acquisition_pending_samples")
     missing=[key for key in names if not unsigned(value.get(key))]
     result={"status":"UNPROVABLE","consistent":None,"missing_or_noninteger_fields":missing,"checks":[],
-        "scope":"Arithmetic on an explicitly completed, cleanup-safe saved snapshot; this does not authenticate hardware execution."}
+        "scope":"Whole-block outcome arithmetic on an explicitly completed, cleanup-safe saved snapshot. Discarded samples belong to blocks not fully completed by the graph; earlier processing stages may already have emitted partial outputs. This does not authenticate hardware execution."}
     if value.get("schema")!="sri-target-service/2":
         result["reason"]="Legacy or unknown service schema does not declare the complete disjoint sample accounting contract";return result
     if value.get("completed") is not True or value.get("cleanup_safe") is not True or value.get("status") in ("STUCK_HELD","STUCK_CONTEXT_RETAINED_UNTIL_RESET"):
@@ -218,16 +219,30 @@ def observation(record,context):
             "sum_us","p50_us","p95_us","p99_us","max_us","p50_cycles","p95_cycles","max_cycles",
             "cycle_valid_repetitions","cycle_core_migrations","cycle_long_delays","warmup_repetitions") if key in value}
         result["latency_semantics"]="Reported finite repetition quantiles; timer/cycle scope is the named kernel."
+    elif result["category"]=="RECEIVER_MOMENTS":
+        result["reported_accounting_valid"]=value.get("accounting_valid")
+        if value.get("schema")=="sri-rx-moments/1" and result["reported_status"]=="UNREPORTED":result["reported_status"]="MOMENTS_REPORTED"
+        for key in ("offered_samples","processed_samples","refused_samples","source_missing_samples","resident_missing_samples",
+                    "raw_drop_flag_frames","sum_i","sum_q","sum_power_codes","peak_power_codes","clipped_components",
+                    "capture_status","capture_us","allocated_internal_bytes","offer_max_cycles","service_max_cycles"):
+            if key in value:result["reported_counters"][key]=value[key]
+        result["units_note"]="Cached moments in uncalibrated signed IQ8 code units. A physical source label is a retained claim, not authentication."
     return result
 
 def receiver_replays(data,records,frame_ranges):
     """Retain separate receiver replay envelopes, never a generated service run."""
-    sessions=[];errors=[];pending=None
+    sessions=[];errors=[];pending=None;starts=[first for first,last in frame_ranges]
     def finish(begin,end,reason=None,limit=None):
         first=begin["end_offset"] if begin else (end["offset"] if end else 0)
         last=end["offset"] if end else len(data) if limit is None else limit
-        ranges=[[a,b] for a,b in frame_ranges if first<=a and b<=last]
+        ranges=[[a,b] for a,b in frame_ranges[bisect_left(starts,first):bisect_left(starts,last)] if b<=last]
         framed=b"".join(data[a:b] for a,b in ranges)
+        frame_count=0
+        for a,b in ranges:
+            cursor=a
+            while cursor<b:
+                cursor+=64+int.from_bytes(data[cursor+12:cursor+16],"little")
+                frame_count+=1
         bvalue=begin["value"] if begin else {};evalue=end["value"] if end else {}
         capture=bvalue.get("capture_id",evalue.get("capture_id"))
         problems=[]
@@ -235,14 +250,19 @@ def receiver_replays(data,records,frame_ranges):
         if not begin:problems.append("MISSING_BEGIN")
         if not end:problems.append("MISSING_END")
         if begin and end and bvalue.get("capture_id")!=evalue.get("capture_id"):problems.append("CAPTURE_ID_MISMATCH")
+        if begin and bvalue.get("radio_off")!=1:problems.append("RADIO_OFF_NOT_REPORTED")
         declared=evalue.get("complete")
         if end and declared is not True:problems.append("REPLAY_NOT_REPORTED_COMPLETE")
         for key in ("allocation_refused","transport_incomplete","deadline_exceeded","process_failed"):
             if evalue.get(key) is True:problems.append(key.upper())
+        if end and evalue.get("input_status")!="OK":problems.append("INPUT_STATUS_NOT_OK_OR_UNREPORTED")
         driver=unsigned_or_decimal(evalue.get("driver_accepted_bytes"))
         if end and driver is None:problems.append("DRIVER_BYTE_COUNT_UNREPORTED_OR_INVALID")
         refused=unsigned_or_decimal(evalue.get("refused_records"))
         if refused:problems.append("EXPORT_REFUSALS_REPORTED")
+        accepted=unsigned_or_decimal(evalue.get("accepted_records"))
+        if end and accepted is None:problems.append("ACCEPTED_RECORD_COUNT_UNREPORTED_OR_INVALID")
+        elif accepted is not None and accepted!=frame_count:problems.append("ACCEPTED_CAPTURE_RECORD_COUNT_MISMATCH")
         if driver is not None and driver!=len(framed):problems.append("DRIVER_CAPTURE_BYTE_MISMATCH")
         session={"replay_index":len(sessions)+1,"capture_id":capture,"profile":bvalue.get("profile"),
             "generation":bvalue.get("generation"),"source_config_id":bvalue.get("source_config_id"),
@@ -250,9 +270,9 @@ def receiver_replays(data,records,frame_ranges):
             "begin_offset":begin["offset"] if begin else None,"end_offset":end["end_offset"] if end else None,
             "envelope_status":"MATCHED_REPORTED_ENVELOPE" if not problems else "ADVERSE_OR_INCOMPLETE_ENVELOPE",
             "issues":problems,"reported_end":exact_json(evalue),"reported_complete":declared,
-            "captured_crc_valid_bytes":len(framed),"captured_crc_valid_sha256":digest(framed),"source_ranges":ranges,
+            "captured_crc_valid_bytes":len(framed),"captured_crc_valid_records":frame_count,"captured_crc_valid_sha256":digest(framed),"source_ranges":ranges,
             "recording_filename":"receiver-replay-%04d.sri"%(len(sessions)+1),
-            "reported_driver_accepted_bytes":driver,"driver_minus_captured_bytes":driver-len(framed) if driver is not None else None,
+            "reported_driver_accepted_bytes":driver,"reported_accepted_records":accepted,"driver_minus_captured_bytes":driver-len(framed) if driver is not None else None,
             "scope":"Saved post-stop replay envelope and CRC-valid framed bytes. Original spool identity and radio state are reported claims; no physical execution is authenticated."}
         sessions.append(session)
         for problem in problems:errors.append({"replay_index":session["replay_index"],"code":problem,"capture_id":capture})
@@ -392,6 +412,7 @@ def html_text(report):
 <p>The original log, byte offsets and SHA-256 identity are retained. CRC-valid binary records use the common decoder; binary payloads are excluded from console interpretation.</p>
 <h2>Import and artifact identity</h2><pre>"""+html.escape(json.dumps(summary,indent=2))+"""</pre>
 <h2>Numerical, service and refusal observations</h2><p>Service latency cells prefixed by≤are histogram upper bounds. Kernel timing rows retain their finite repetition quantiles. A reported PASS does not become a physical qualification through import.</p>
+<p>Discarded samples count blocks that the graph did not fully complete. Earlier stages may have produced partial outputs before a later failure. Arithmetic consistency does not erase faults, refusions or partial processing; the failed block is not assumed untouched or safe to retry.</p>
 <div class="table"><table><thead><tr><th>Application</th><th>Category</th><th>Reported status</th><th>Source commit</th><th>Profile</th><th>Generator</th><th>Power encoding</th><th>Rate workload</th><th>Generation</th><th>Kernel</th><th>p50 µs</th><th>Sample accounting</th><th>Discarded</th><th>Byte offset</th></tr></thead><tbody>"""+"".join(rows)+"""</tbody></table></div>
 <h2>Saved receiver replay sessions</h2><p>Load an extracted SRI file in the workbench's saved-record mode. These are retained receiver replay claims, separate from generated target service observations. Original-log.bin remains the complete primary artifact.</p>
 <div class="table"><table><tr><th>Replay</th><th>Reported capture ID</th><th>Profile</th><th>Envelope</th><th>CRC-valid bytes</th><th>Recording</th></tr>"""+"".join(replay_rows)+"""</table></div>

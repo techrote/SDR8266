@@ -183,6 +183,7 @@ class TargetReportTests(unittest.TestCase):
         self.assertEqual(replay["envelope_status"],"MATCHED_REPORTED_ENVELOPE")
         self.assertEqual(replay["capture_id"],CAPTURE);self.assertEqual(replay["driver_minus_captured_bytes"],0)
         self.assertEqual(replay["captured_crc_valid_sha256"],hashlib.sha256(binary).hexdigest())
+        self.assertEqual(replay["captured_crc_valid_records"],1)
         end=next(row for row in report["observations"] if row["category"]=="RECEIVER_REPLAY_END")
         self.assertEqual(end["identity"]["generation"],3)
         self.assertEqual(end["identity_basis"]["profile"],"receiver_replay_begin")
@@ -211,6 +212,8 @@ class TargetReportTests(unittest.TestCase):
         orphan,_=build_report(start()+replay_end(0))
         self.assertIn("MISSING_BEGIN",orphan["receiver_replays"][0]["issues"])
         self.assertIsNone(orphan["observations"][-1]["identity"]["profile"])
+        counts,_=build_report(replay_start()+first+replay_end(len(first),accepted_records="2"))
+        self.assertIn("ACCEPTED_CAPTURE_RECORD_COUNT_MISMATCH",counts["receiver_replays"][0]["issues"])
 
     def test_receiver_begin_and_generator_backend_identity_validation(self):
         malformed=replay_start().replace(b"generation=3",b"generation=3 generation=4")
@@ -222,5 +225,10 @@ class TargetReportTests(unittest.TestCase):
         self.assertEqual(len(report["groups"]),2)
         self.assertEqual({row["identity"]["power_backend"] for row in report["observations"]},{"log10","threshold"})
         self.assertIn("power_backend",csv_text(report))
+        moments,_=build_report(line("SRIRESULT",{"schema":"sri-rx-moments/1","source":"physical","accounting_valid":False,
+            "processed_samples":"9007199254741999","sum_i":"-9007199254742000"}))
+        self.assertEqual(moments["observations"][0]["reported_status"],"MOMENTS_REPORTED")
+        self.assertEqual(moments["observations"][0]["reported_counters"]["sum_i"],"-9007199254742000")
+        self.assertEqual(moments["status"],"IMPORTED_WITH_ADVERSE_OBSERVATIONS")
 
 if __name__=="__main__":unittest.main()

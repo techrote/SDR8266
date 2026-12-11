@@ -8,6 +8,10 @@ The evidence is **actual production C host execution on generated IQ8**, with no
 
 The [retained summary](reports/detector-candidates-development.json) contains all 220 case outcomes, input hashes, output-record and native-report hashes, declared protocol, source identity, and hashes of the original full reports. Native output, original input and complete reports were retained under the campaign's `detector-comparison-v4` evidence directory. The tool regenerates the entire population; hosted runs can bind new results to a clean source revision.
 
+### Clean-source replication
+
+The complete 220-case campaign was repeated with the hosted native executable built at exact source **`a04e4bef5903013c17abbd4ac6b548008c07891c`**, which reports `source_dirty: false`. Its executable SHA-256 is `7125ac2c4fa527b9d69c3184b8e6cee0592296a948323b77dc7114407da16de6`. All input hashes, primary trigger scores and secondary raw-retention outcomes matched the development campaign exactly. The [clean replication receipt](reports/detector-candidates-a04-replication.json) preserves every output-record/native-report hash and full-report identities. This is a replication of the already inspected fixed experiment, not a new independent holdout or parameter-tuning exercise. It remains host execution, with no target timing or physical receiver claim.
+
 ## Fixed alternatives
 
 All alternatives use two decision windows for attack, two for release, 256 pre-trigger samples, 512 post-trigger samples, 256-sample holdoff, 2048-pair capture capacity, two retained slots and bounded retrigger extension. Every alternative observes 256 samples during quiet-start initialization. Units are uncalibrated squared IQ8 codes.
