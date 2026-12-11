@@ -25,6 +25,9 @@ jobs:
           gcc -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -I specimens/s3-resident-instrument/common -c specimens/s3-resident-instrument/common/sri_dsp.c -o /tmp/sri-dsp.o
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/tests/test_dsp.c -lm -o sri-dsp-test
           ./sri-dsp-test | tee dsp-oracle.json
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -I specimens/s3-resident-instrument/common -c specimens/s3-resident-instrument/common/sri_multistage.c -o /tmp/sri-multistage.o
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-resident-instrument/tests/test_multistage.c -lm -o sri-multistage-test
+          ./sri-multistage-test | tee multistage-oracle.json
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
       - name: Native production DSP and independent oracles (Windows)
@@ -36,12 +39,20 @@ jobs:
           sri-dsp-test.exe > dsp-oracle.json
           if errorlevel 1 exit /b 1
           type dsp-oracle.json
+          cl /nologo /std:c11 /O2 /MT /I specimens\s3-resident-instrument\common /Fe:sri-multistage-test.exe specimens\s3-resident-instrument\common\sri_dsp.c specimens\s3-resident-instrument\common\sri_multistage.c specimens\s3-resident-instrument\tests\test_multistage.c
+          if errorlevel 1 exit /b 1
+          sri-multistage-test.exe > multistage-oracle.json
+          if errorlevel 1 exit /b 1
+          type multistage-oracle.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sri002-dsp-${{ matrix.os }}-${{ github.sha }}
           path: |
             dsp-oracle.json
+            multistage-oracle.json
+            sri-multistage-test
+            sri-multistage-test.exe
             sri-dsp-test
             sri-dsp-test.exe
           if-no-files-found: warn
