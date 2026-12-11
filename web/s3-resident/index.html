@@ -33,6 +33,27 @@
 <label>Holdoff · input pairs<input id="holdoff" type="number" min="0" max="1000000" value="256"></label>
 <p class="hint">Adaptive energy detection starts with quiet input. Narrow signals beside a strong continuous tone may need spectral interpretation.</p>
 </details>
+<details><summary>Filter architecture and arithmetic</summary>
+<label>Rate-reduction stages<select id="stages"><option value="">Single FIR stage</option><option value="4,4" selected>4 × 4 · factor16</option><option value="4,8">4 × 8 · factor32</option><option value="4,4,4">4 × 4 × 4 · factor64</option></select></label>
+<div class="two"><label>Final-stage taps<select id="taps"><option>33</option><option selected>65</option><option>129</option></select></label><label>Arithmetic<select id="channelBackend"><option value="float">Float32</option><option value="q15">Q15 coefficients</option></select></label></div>
+<label>Cutoff · cycles/original input sample<input id="channelCutoff" type="number" min="0" max=".249" step=".001" value="0"></label>
+<label>Spectral window<select id="window"><option value="hann">Periodic Hann</option><option value="rect">Rectangular reference</option></select></label><p id="channelBudget" class="hint">Zero cutoff selects the filter default.</p>
+</details>
+<details><summary>Detector policy and capture capacity</summary>
+<div class="two"><label>Quiet warmup windows<input id="warmupWindows" type="number" min="1" max="64" value="8"></label><label>Release windows<input id="releaseWindows" type="number" min="1" max="4096" value="2"></label></div>
+<div class="two"><label>Release power ratio<input id="releaseRatio" type="number" min="1" step=".5" value="2"></label><label>Floor adaptation alpha<input id="noiseAlpha" type="number" min=".000001" max="1" step=".01" value=".0625"></label></div>
+<div class="two"><label>Hard pairs/event<input id="captureCapacity" type="number" min="1" max="65536" value="2048"></label><label>Event slots<select id="captureSlots"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label></div>
+<label>Retrigger<select id="retrigger"><option value="extend">Extend within hard capacity</option><option value="ignore">Ignore while capturing</option></select></label>
+<div class="two"><label>Spectral activity ratio<input id="spectralRatio" type="number" min="1.001" max="10000" value="16"></label><label>Persistent peak rows<input id="peakPersistence" type="number" min="1" max="65535" value="3"></label></div>
+</details>
+<details><summary>Input identity and discontinuities</summary>
+<label>First sample index<input id="firstIndex" type="text" inputmode="numeric" pattern="[0-9]{1,20}" value="0" spellcheck="false"></label>
+<div class="two"><label>Acquisition epoch<input id="epoch" type="number" min="0" max="4294967295" value="1"></label><label>Lifecycle generation<input id="generation" type="number" min="1" max="4294967295" value="1"></label></div>
+<label>Original acquisition config ID<input id="sourceConfigId" type="number" min="0" max="4294967295" value="0"></label>
+<div id="gapControls"><div class="two"><label>Gap after N pairs<input id="gapAt" type="number" min="0" max="262144" value="0"></label><label>Missing sample count<input id="gapSize" type="number" min="0" max="4000000" value="0"></label></div></div>
+<label id="provenanceControls">Optional IQ8 provenance JSON<input id="provenanceFile" type="file" accept=".json"></label>
+<p class="hint">Unframed IQ8 starts at file-relative zero unless matching provenance supplies an origin. Generated gap injection starts a new epoch.</p>
+</details>
 <details><summary>Service and backpressure experiment</summary>
 <div class="two"><label>Feed block pairs<input id="block" type="number" min="1" max="512" value="256"></label><label>Export bytes/service<input id="exportBudget" type="number" min="0" max="1048576" value="4096"></label></div>
 <div class="two"><label>Stall every N blocks<input id="stallEvery" type="number" min="0" value="0"></label><label>Stall blocks<input id="stallBlocks" type="number" min="0" value="0"></label></div>
@@ -61,7 +82,7 @@
 </article>
 <nav class="tabs" aria-label="Inspection views"><button data-tab="samples" class="active">Time & I/Q</button><button data-tab="events">Event timeline</button><button data-tab="channels">Selected channels</button><button data-tab="resources">Resources & transport</button></nav>
 <section id="tab-samples" class="tab-panel">
-<div class="plot-heading"><div><h2 id="sampleTitle">Original input</h2><p id="sampleDetail">Signed IQ8 samples retain their original identities.</p></div><button id="saveInput" disabled>Save original IQ8</button></div>
+<div class="plot-heading"><div><h2 id="sampleTitle">Original input</h2><p id="sampleDetail">Signed IQ8 samples retain their original identities.</p></div><div class="inline-actions"><select id="inputSegment" aria-label="Original contiguous input segment"></select><button id="saveInput" disabled>Save original IQ8</button></div></div>
 <div class="sample-plots"><canvas id="timePlot" width="800" height="230" role="img" aria-label="Original time domain I and Q"></canvas><canvas id="iqPlot" width="320" height="230" role="img" aria-label="Original IQ constellation"></canvas></div>
 <label class="scrubber"><span>First sample</span><input id="sampleOffset" type="range" min="0" max="0" value="0" disabled><output id="sampleOffsetValue">0</output></label>
 </section>
@@ -71,9 +92,9 @@
 <div id="eventList" class="event-list"><p class="empty">No event records yet.</p></div>
 </section>
 <section id="tab-channels" class="tab-panel" hidden>
-<div class="plot-heading"><div><h2>Selected channel output</h2><p id="channelDetail">Frequency translation and decimation from the native resident graph.</p></div><select id="channelSelect" aria-label="Selected output channel"></select></div>
+<div class="plot-heading"><div><h2>Selected channel output</h2><p id="channelDetail">Frequency translation and decimation from the native resident graph.</p></div><div class="inline-actions"><select id="channelSelect" aria-label="Selected output channel"></select><select id="channelView" aria-label="Channel view"><option value="iq">I/Q</option><option value="envelope">Envelope</option><option value="fm">FM discriminator</option></select></div></div>
 <canvas id="channelPlot" width="1200" height="240" role="img" aria-label="Selected channel I Q envelope and FM observations"></canvas>
-<p id="channelStats" class="hint"></p>
+<p id="channelStats" class="hint"></p><p id="identityDetail" class="hint"></p>
 </section>
 <section id="tab-resources" class="tab-panel" hidden>
 <div class="plot-heading"><div><h2>Resource and transport evidence</h2><p>Observed desktop execution, injected service conditions, record integrity and explicit refusals.</p></div></div>

@@ -116,6 +116,7 @@ def validated_settings(settings):
         "first_index":decimal_index(settings.get("first_index","0")),
         "epoch":integer(settings,"epoch",1,0,4294967295),
         "generation":integer(settings,"generation",1,1,4294967295),
+        "source_config_id":integer(settings,"source_config_id",0,0,4294967295),
         "gap_at":integer(settings,"gap_at",0,0,MAX_PAIRS),
         "gap_size":integer(settings,"gap_size",0,0,4000000),
         "block":integer(settings,"block",256,1,512),
@@ -139,7 +140,7 @@ def command_for(engine,input_path,output_path,report_path,settings,generated):
         "release_ratio":"--release-ratio","noise_alpha":"--noise-alpha","retrigger":"--retrigger",
         "spectral_ratio":"--spectral-ratio","peak_persistence":"--peak-persistence",
         "holdoff":"--holdoff","block":"--block","channel_format":"--channel-format",
-        "first_index":"--first-index","epoch":"--epoch","generation":"--generation",
+        "first_index":"--first-index","epoch":"--epoch","generation":"--generation","source_config_id":"--source-config-id",
         "gap_at":"--gap-at","gap_size":"--gap-size",
         "export_budget":"--export-budget","stall_every":"--stall-every","stall_blocks":"--stall-blocks"}
     for name,flag in flags.items():args.extend((flag,str(settings[name])))
@@ -159,15 +160,15 @@ def attach_identity(identity,data,settings,manifest=None,generated=False):
         digest=manifest.get("input_sha256")
         if digest!=hashlib.sha256(data).hexdigest():raise WorkbenchError("Provenance manifest SHA-256 does not match these original bytes")
         checks={"first_index":settings["first_index"],"epoch":settings["epoch"],
-                "generation":settings["generation"],"sample_rate_hz":settings["rate"]}
+                "generation":settings["generation"],"sample_rate_hz":settings["rate"],"source_config_id":settings["source_config_id"]}
         for key,value in checks.items():
             if key in manifest and str(manifest[key])!=str(value):
                 raise WorkbenchError("Provenance manifest disagrees with selected "+key)
         identity["provided_manifest"]={k:manifest[k] for k in
-            ("input_sha256","first_index","epoch","generation","sample_rate_hz","original_source","recording_id","notes")
+            ("input_sha256","first_index","epoch","generation","sample_rate_hz","original_source","source_config_id","recording_id","notes")
             if k in manifest}
     identity["first_index"]=settings["first_index"];identity["epoch"]=settings["epoch"]
-    identity["generation"]=settings["generation"]
+    identity["generation"]=settings["generation"];identity["source_config_id"]=settings["source_config_id"]
     identity["index_semantics"]="GENERATED_SAMPLE_IDENTITY" if generated else (
         "SHA256_MATCHED_SUPPLIED_ORIGIN" if manifest else
         "SUPPLIED_ORIGIN_UNAUTHENTICATED" if origin else "FILE_RELATIVE_IQ8_ORIGIN")
