@@ -10,6 +10,7 @@ on:
       - 'specimens/s3-resident-instrument/tests/test_*.c'
       - 'specimens/s3-resident-instrument/common/sri_iqs.*'
       - 'specimens/s3-resident-instrument/common/sri_cooperative.*'
+      - 'specimens/s3-resident-instrument/receiver/**'
       - '.github/workflows/sri-acquisition-native.yml'
   workflow_dispatch:
 permissions:
@@ -31,6 +32,7 @@ jobs:
           "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/tests/test_pipeline.c -pthread -o /tmp/sri-pipeline-test
           "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/common/sri_iqs.c specimens/s3-resident-instrument/tests/test_iqs.c -o /tmp/sri-iqs-test
           "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_cooperative.c specimens/s3-resident-instrument/tests/test_cooperative.c -o /tmp/sri-cooperative-test
+          "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-pie -no-pie -I specimens/s3-resident-instrument/receiver/shims -I specimens/s3-resident-instrument/receiver -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/receiver/sri_rx_replay.c specimens/s3-resident-instrument/receiver/test_replay.c specimens/s3-resident-instrument/common/sri_iqs.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/common/sri_graph.c specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-resident-instrument/common/sri_observer.c -lm -o /tmp/sri-rx-replay-test
       - name: Run bounded ownership, concurrency and framing campaign
         shell: bash
         run: |
@@ -38,6 +40,7 @@ jobs:
           /tmp/sri-pipeline-test | tee acquisition-native.txt
           /tmp/sri-iqs-test | tee -a acquisition-native.txt
           /tmp/sri-cooperative-test | tee -a acquisition-native.txt
+          /tmp/sri-rx-replay-test | tee -a acquisition-native.txt
           git rev-parse HEAD > acquisition-source.txt
           sha256sum specimens/s3-resident-instrument/common/sri_types.h specimens/s3-resident-instrument/common/sri_atomic.h specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_pipeline.h specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/common/sri_wire.h specimens/s3-resident-instrument/tests/test_pipeline.c > acquisition-sha256.txt
       - uses: actions/upload-artifact@v4

@@ -4,7 +4,7 @@ on:
     branches: ['mission/sri002-acquisition-cloud']
     paths:
       - 'specimens/s3-resident-instrument/receiver/**'
-      - 'specimens/s3-resident-instrument/common/sri_cooperative.*'
+      - 'specimens/s3-resident-instrument/common/**'
       - '.github/workflows/sri-acquisition-receiver.yml'
 permissions:
   contents: read
@@ -15,7 +15,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        resident: ['OFF', 'ON']
+        include:
+          - name: baseline
+            resident: 'OFF'
+            replay: 'OFF'
+          - name: cooperative
+            resident: 'ON'
+            replay: 'OFF'
+          - name: poststop
+            resident: 'OFF'
+            replay: 'ON'
+          - name: combined
+            resident: 'ON'
+            replay: 'ON'
     steps:
       - uses: actions/checkout@v4
       - name: Retrieve exact receiver and SDK sources
@@ -37,21 +49,23 @@ jobs:
         env:
           IDF_COMPONENT_MANAGER: '0'
           RESIDENT: ${{ matrix.resident }}
+          REPLAY: ${{ matrix.replay }}
         shell: bash
         run: |
           set -o pipefail
           . /tmp/sri-idf/export.sh
           defaults="/tmp/sri-rx/sdkconfig.defaults.esp32s3;$GITHUB_WORKSPACE/specimens/s3-rabbit-hole/sdkconfig.psram.defaults"
-          idf.py -C /tmp/sri-rx -B /tmp/sri-rx-build -D IDF_TARGET=esp32s3 -D SDKCONFIG=/tmp/sri-rx-build/sdkconfig -D SDKCONFIG_DEFAULTS="$defaults" -D ESP_SDR_STREAMING=OFF -D RING_PROBE=OFF -D SAMPLE_RATE_PROBE=OFF -D FILTER_REGISTER_PROBE=OFF -D S3_RF_PROBE=OFF -D S3_IQS_TELEMETRY=ON -D S3_IQS_SPOOL=ON -D S3_IQS_TXQ_BYTES=32768 -D S3_IQS_TXQ_HYBRID=ON -D SRI_RX_COOPERATIVE="$RESIDENT" build
+          idf.py -C /tmp/sri-rx -B /tmp/sri-rx-build -D IDF_TARGET=esp32s3 -D SDKCONFIG=/tmp/sri-rx-build/sdkconfig -D SDKCONFIG_DEFAULTS="$defaults" -D ESP_SDR_STREAMING=OFF -D RING_PROBE=OFF -D SAMPLE_RATE_PROBE=OFF -D FILTER_REGISTER_PROBE=OFF -D S3_RF_PROBE=OFF -D S3_IQS_TELEMETRY=ON -D S3_IQS_SPOOL=ON -D S3_IQS_TXQ_BYTES=32768 -D S3_IQS_TXQ_HYBRID=ON -D SRI_RX_COOPERATIVE="$RESIDENT" -D SRI_RX_POSTSTOP="$REPLAY" build
           idf.py -C /tmp/sri-rx -B /tmp/sri-rx-build size | tee /tmp/sri-rx-size.txt
           extra=()
           if [ "$RESIDENT" = ON ]; then extra+=(--cooperative); fi
+          if [ "$REPLAY" = ON ]; then extra+=(--poststop); fi
           python specimens/s3-resident-instrument/receiver/receipt.py /tmp/sri-rx-build /tmp/sri-rx /tmp/sri-rx-preparation.json /tmp/sri-rx-receipt "${extra[@]}"
           cp /tmp/sri-rx-size.txt /tmp/sri-rx-receipt/size.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sri-rx-resident-${{ matrix.resident }}-${{ github.sha }}
+          name: sri-rx-${{ matrix.name }}-${{ github.sha }}
           path: |
             /tmp/sri-rx-receipt
             /tmp/sri-rx-preparation.json

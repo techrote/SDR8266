@@ -5,12 +5,12 @@ bool sri_coop_begin(sri_cooperative *s,uint32_t generation) {
     memset(s,0,sizeof(*s));s->generation=generation;
     sri_atomic_store(&s->enabled,1);return true;
 }
-SRI_COOP_HOT uint32_t sri_coop_pending(const sri_cooperative *s) {
+uint32_t sri_coop_pending(const sri_cooperative *s) {
     if(!s)return 0;
     uint32_t tail=sri_atomic_load(&s->tail),head=sri_atomic_load(&s->head);
     return head-tail;
 }
-SRI_COOP_HOT bool sri_coop_offer(sri_cooperative *s,uint64_t first,
+bool sri_coop_offer(sri_cooperative *s,uint64_t first,
                                 const int8_t *iq,uint16_t count,uint16_t flags) {
     if(!s||!sri_atomic_load(&s->enabled))return false;
     sri_coop_producer *p=&s->producer;
@@ -42,7 +42,7 @@ SRI_COOP_HOT bool sri_coop_offer(sri_cooperative *s,uint64_t first,
     sri_atomic_store(&s->head,head+1u);
     return true;
 }
-SRI_COOP_HOT unsigned sri_coop_service(sri_cooperative *s,unsigned max_pairs) {
+unsigned sri_coop_service(sri_cooperative *s,unsigned max_pairs) {
     if(!s||!max_pairs)return 0;
     if(max_pairs>SRI_COOP_SLICE_PAIRS)max_pairs=SRI_COOP_SLICE_PAIRS;
     sri_coop_consumer *c=&s->consumer;
@@ -80,7 +80,8 @@ void sri_coop_finish(sri_cooperative *s) {
     if(!s)return;
     sri_atomic_store(&s->enabled,0);
     /* At most two frames remain; producer must already be quiescent. */
-    while(sri_coop_pending(s)) (void)sri_coop_service(s,SRI_COOP_SLICE_PAIRS);
+    for(unsigned i=0;i<SRI_COOP_SLOTS*SRI_COOP_MAX_PAIRS/SRI_COOP_SLICE_PAIRS&&sri_coop_pending(s);i++)
+        (void)sri_coop_service(s,SRI_COOP_SLICE_PAIRS);
 }
 bool sri_coop_accounting_valid(const sri_cooperative *s) {
     if(!s||sri_atomic_load(&s->enabled)||sri_coop_pending(s))return false;

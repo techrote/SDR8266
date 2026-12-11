@@ -15,7 +15,7 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("build",type=Path);ap.add_argument("firmware",type=Path)
     ap.add_argument("preparation",type=Path);ap.add_argument("output",type=Path)
-    ap.add_argument("--cooperative",action="store_true");a=ap.parse_args()
+    ap.add_argument("--cooperative",action="store_true");ap.add_argument("--poststop",action="store_true");a=ap.parse_args()
     a.output.mkdir(parents=True,exist_ok=True)
     elf=a.build/"esp_sdr.elf"
     table=run("xtensa-esp32s3-elf-objdump","-t",str(elf))
@@ -44,6 +44,8 @@ def main():
         for symbol in expected:
             if any(x.split() and x.split()[-1]==symbol for x in table.splitlines()):
                 raise RuntimeError("Default-OFF candidate retained active hook: "+symbol)
+    replay_present=any(x.split() and x.split()[-1]=="sri_rx_replay_run" for x in table.splitlines())
+    if replay_present!=a.poststop:raise RuntimeError("Post-stop compile gate disagrees with linked image")
     prep=json.loads(a.preparation.read_text())
     for rel,h in prep["linker_guard_sha256"].items():
         if digest(a.firmware/rel)!=h:raise RuntimeError("Guard changed: "+rel)
@@ -57,7 +59,7 @@ def main():
         hashes[rel]={"bytes":p.stat().st_size,"sha256":digest(p)}
     shutil.copyfile(a.preparation,a.output/"preparation.json")
     record=dict(schema="sri-safe-rx-target-build/1",evidence="TARGET_COMPILE_AND_LAYOUT",
-        physical_execution="NOT_RUN",disposition="DRAFT_HOLD",cooperative=a.cooperative,
+        physical_execution="NOT_RUN",disposition="DRAFT_HOLD",cooperative=a.cooperative,poststop=a.poststop,
         original_raw_export="preserved",hot_symbol_placement=placements,files=hashes,source=prep)
     (a.output/"receipt.json").write_text(json.dumps(record,indent=2)+"\n")
     print(json.dumps({"build":"PASS","physical_execution":"NOT_RUN","cooperative":a.cooperative,

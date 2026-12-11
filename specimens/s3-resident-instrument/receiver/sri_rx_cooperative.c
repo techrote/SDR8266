@@ -28,7 +28,7 @@ bool sri_rx_begin(bool enabled) {
     state->capture_status=0;state->finalized=false;
     return sri_coop_begin(&state->engine,state->generation);
 }
-SRI_COOP_HOT void sri_rx_offer(uint64_t first,const int8_t *iq,uint16_t count,uint16_t flags) {
+void sri_rx_offer(uint64_t first,const int8_t *iq,uint16_t count,uint16_t flags) {
     if(!state||!sri_atomic_load(&state->engine.enabled))return;
     uint32_t t=esp_cpu_get_cycle_count();
     (void)sri_coop_offer(&state->engine,first,iq,count,flags);
@@ -36,17 +36,17 @@ SRI_COOP_HOT void sri_rx_offer(uint64_t first,const int8_t *iq,uint16_t count,ui
     state->offer_cycles+=dt;
     if(dt>state->offer_max_cycles)state->offer_max_cycles=dt;
 }
-SRI_COOP_HOT bool sri_rx_pending(void) {
+bool sri_rx_pending(void) {
     return state&&sri_atomic_load(&state->engine.enabled)&&sri_coop_pending(&state->engine)!=0;
 }
-SRI_COOP_HOT uint32_t sri_rx_budget_cycles(void) {
+uint32_t sri_rx_budget_cycles(void) {
     /* Seed is deliberately an unqualified finite admission estimate, then
      * grow to the measured maximum plus 25%. It is not a WCET guarantee. */
     uint32_t maximum=state?state->service_max_cycles:0;
     if(maximum<8000u)maximum=8000u;
     return maximum+maximum/4u;
 }
-SRI_COOP_HOT void sri_rx_service(void) {
+void sri_rx_service(void) {
     if(!state)return;
     uint32_t t=esp_cpu_get_cycle_count();
     (void)sri_coop_service(&state->engine,SRI_COOP_SLICE_PAIRS);

@@ -71,10 +71,25 @@ def prepare(firmware, manifest):
     ring = replace_once(ring, "    portCLEAR_INTERRUPT_MASK_FROM_ISR(irq);\n\n    /* Drain",
         "    portCLEAR_INTERRUPT_MASK_FROM_ISR(irq);\n#if defined(SRI_RX_COOPERATIVE)\n"
         "    sri_rx_finish(r->status, r->elapsed_us);\n#endif\n\n    /* Drain")
+    ring = replace_once(ring, "const uint8_t *ring_capture_iqs_spool_claim_export(ring_iqs_spool_info_t *info) {",
+        "#if defined(SRI_RX_POSTSTOP)\n"
+        "const uint8_t *ring_capture_iqs_spool_view(ring_iqs_spool_info_t *info) {\n"
+        "    if (!ring_capture_iqs_spool_ready(info) || iqs_spool.guards != 7u) return NULL;\n"
+        "    return iqs_spool_data(); /* read-only; preserve READY and one-shot raw export */\n}\n#endif\n\n"
+        "const uint8_t *ring_capture_iqs_spool_claim_export(ring_iqs_spool_info_t *info) {")
     ring_path.write_text(ring)
+    ring_header_path = firmware / "main/common/ring_capture.h"
+    ring_header = ring_header_path.read_text()
+    ring_header = replace_once(ring_header,
+        "const uint8_t *ring_capture_iqs_spool_claim_export(ring_iqs_spool_info_t *info);",
+        "#if defined(SRI_RX_POSTSTOP)\nconst uint8_t *ring_capture_iqs_spool_view(ring_iqs_spool_info_t *info);\n#endif\n"
+        "const uint8_t *ring_capture_iqs_spool_claim_export(ring_iqs_spool_info_t *info);")
+    ring_header_path.write_text(ring_header)
     receiver_path = firmware / "main/targets/esp32s3/receiver.c"
     receiver = receiver_path.read_text()
     receiver = replace_once(receiver, '#include "ring_capture.h"', '#include "ring_capture.h"\n#if defined(SRI_RX_COOPERATIVE)\n#include "sri_rx_cooperative.h"\n#include <stdlib.h>\n#endif')
+    receiver = replace_once(receiver, '#include "esp_system.h"',
+        '#include "esp_system.h"\n#if defined(SRI_RX_POSTSTOP)\n#include "sri_rx_replay.h"\n#include <stdlib.h>\n#endif')
     receiver = replace_once(receiver, '    if (!strcmp(line, "SAFEINFO?")) {',
         '#if defined(SRI_RX_COOPERATIVE)\n    if (!strcmp(line, "SRIRESULT?")) {\n'
         '        if (rx_wifi_initialized || rx_wifi_started || rx_ready) { reply("ERR radio_on\\n"); return; }\n'
@@ -90,6 +105,54 @@ def prepare(firmware, manifest):
         "    spool_capture_frequency_mhz = frequency_mhz;\n    esp_fill_random(spool_capture_id, sizeof(spool_capture_id));")
     receiver = replace_once(receiver, "    spool_put_u32(header + 64, frequency_mhz);",
         "    spool_put_u32(header + 64, spool_capture_frequency_mhz);")
+    receiver = replace_once(receiver, "static bool handle_spool_command(const char *line) {",
+        "#if defined(SRI_RX_POSTSTOP)\n"
+        "static uint32_t sri_replay_generation;\n"
+        "static size_t sri_replay_write(void *unused, const uint8_t *bytes, size_t count) {\n"
+        "    (void)unused; return burst_serial_try_send(bytes, count);\n}\n#endif\n\n"
+        "static bool handle_spool_command(const char *line) {")
+    receiver = replace_once(receiver, '    if (!strcmp(operation, "STATUS")) {', '''#if defined(SRI_RX_POSTSTOP)
+    if (!strcmp(operation, "SPECTRUM") || !strcmp(operation, "CHANNEL") ||
+        !strcmp(operation, "EVENT") || !strcmp(operation, "HYBRID")) {
+        ring_iqs_spool_info_t info = {0};
+        const uint8_t *data = ring_capture_iqs_spool_view(&info);
+        if (!data) { reply("ERR spool_not_ready\\n"); return true; }
+        if (sri_replay_generation == UINT32_MAX) { reply("ERR generation_exhausted\\n"); return true; }
+        sri_profile profile = !strcmp(operation, "SPECTRUM") ? SRI_PROFILE_SPECTRAL_FAST :
+            !strcmp(operation, "CHANNEL") ? SRI_PROFILE_CHANNEL :
+            !strcmp(operation, "EVENT") ? SRI_PROFILE_EVENT : SRI_PROFILE_HYBRID;
+        uint8_t original_header[SPOOL_HEADER_BYTES];
+        spool_make_header(original_header, &info);
+        uint32_t config_id = esp_rom_crc32_le(0, original_header + 60, 18);
+        char *note = heap_caps_malloc(1024, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+        if (!note) { reply("ERR replay_memory\\n"); return true; }
+        uint32_t generation = ++sri_replay_generation;
+        snprintf(note, 1024, "SRI_REPLAY_BEGIN id=%s profile=%s generation=%" PRIu32
+                 " source_config_id=%" PRIu32 " original_iqs_bytes=%" PRIu32 " radio_off=1\\n",
+                 id_text, sri_profile_name(profile), generation, config_id, info.stream_bytes);
+        if (!send_bytes(note, strlen(note))) { free(note); return true; }
+        sri_rx_replay_report report;
+        bool ok = sri_rx_replay_run(data, info.stream_bytes, profile, generation, config_id,
+                                   sri_replay_write, NULL, &report);
+        snprintf(note, 1024,
+            "SRI_REPLAY_END {\\"capture_id\\":\\"%s\\",\\"complete\\":%s,\\"source\\":\\"replay_of_physical_spool\\","
+            "\\"input_status\\":\\"%s\\",\\"processed_samples\\":\\"%" PRIu64 "\\","
+            "\\"original_iqs_frames\\":\\"%" PRIu64 "\\",\\"driver_accepted_bytes\\":\\"%" PRIu64 "\\","
+            "\\"accepted_records\\":\\"%" PRIu64 "\\",\\"refused_records\\":\\"%" PRIu64 "\\","
+            "\\"elapsed_us\\":\\"%" PRIu64 "\\",\\"hot_bytes\\":%" PRIu32 ",\\"cold_bytes\\":%" PRIu32 ","
+            "\\"state_bytes\\":%" PRIu32 ",\\"allocation_refused\\":%s,\\"transport_incomplete\\":%s,"
+            "\\"deadline_exceeded\\":%s,\\"process_failed\\":%s,\\"spool_preserved\\":true,"
+            "\\"host_crc_receipt\\":\\"required\\"}\\n",
+            id_text, ok ? "true" : "false", sri_iqs_status_name(report.input_status),
+            report.processed_samples, report.original_iqs_frames, report.accepted_bytes,
+            report.accepted_records, report.refused_records, report.elapsed_us,
+            report.hot_bytes, report.cold_bytes, report.state_bytes,
+            report.allocation_refused ? "true" : "false", report.transport_incomplete ? "true" : "false",
+            report.deadline_exceeded ? "true" : "false", report.process_failed ? "true" : "false");
+        reply(note); free(note); return true;
+    }
+#endif
+    if (!strcmp(operation, "STATUS")) {''')
     receiver_path.write_text(receiver)
     cmake_path = firmware / "main/CMakeLists.txt"
     cmake = cmake_path.read_text()
@@ -101,15 +164,32 @@ if(SRI_RX_COOPERATIVE)
     list(APPEND sources "common/sri_cooperative.c" "common/sri_rx_cooperative.c")
     list(APPEND probes SRI_RX_COOPERATIVE)
 endif()
+option(SRI_RX_POSTSTOP "Compile radio-off graph replay of guarded PSRAM spool" OFF)
+if(SRI_RX_POSTSTOP)
+    if(NOT IDF_TARGET STREQUAL "esp32s3" OR NOT S3_IQS_SPOOL)
+        message(FATAL_ERROR "SRI_RX_POSTSTOP requires the exact S3 safe-RX spool candidate")
+    endif()
+    list(APPEND sources "common/sri_rx_replay.c" "common/sri_iqs.c" "common/sri_wire.c"
+        "common/sri_graph.c" "common/sri_dsp.c" "common/sri_multistage.c" "common/sri_observer.c")
+    list(APPEND probes SRI_RX_POSTSTOP)
+endif()
 
 idf_component_register(SRCS''')
+    mission_commit=git(repo,"rev-parse","HEAD")
+    mission_dirty=bool(git(repo,"status","--porcelain","--untracked-files=normal"))
+    cmake = replace_once(cmake, "    REQUIRES ${dependencies})",
+        "    REQUIRES ${dependencies})\n"
+        f'target_compile_definitions(${{COMPONENT_LIB}} PRIVATE SRI_SOURCE_COMMIT="{mission_commit}" SRI_SOURCE_DIRTY={int(mission_dirty)})')
     cmake_path.write_text(cmake)
     copied = []
-    for name in ["sri_types.h", "sri_atomic.h", "sri_cooperative.h", "sri_cooperative.c"]:
+    for name in ["sri_types.h", "sri_atomic.h", "sri_cooperative.h", "sri_cooperative.c",
+                 "sri_iqs.h", "sri_iqs.c", "sri_wire.h", "sri_wire.c", "sri_pipeline.h",
+                 "sri_graph.h", "sri_graph.c", "sri_dsp.h", "sri_dsp.c",
+                 "sri_multistage.h", "sri_multistage.c", "sri_observer.h", "sri_observer.c"]:
         dst = firmware / "main/common" / name
         shutil.copyfile(here.parent / "common" / name, dst)
         copied.append(dst)
-    for name in ["sri_rx_cooperative.h", "sri_rx_cooperative.c"]:
+    for name in ["sri_rx_cooperative.h", "sri_rx_cooperative.c", "sri_rx_replay.h", "sri_rx_replay.c"]:
         dst = firmware / "main/common" / name
         shutil.copyfile(here / name, dst)
         copied.append(dst)
@@ -123,7 +203,7 @@ idf_component_register(SRCS''')
     record = dict(schema="sri-safe-rx-preparation/1", disposition="DRAFT_HOLD_COMPILE_ONLY",
         esp_sdr_commit=ESP_SDR, esp_dsp_commit=ESP_DSP, esp_idf_commit=ESP_IDF,
         idf_compatibility_deviation_from_upstream="25fe69f946311abdaf9ad56591f25fedbc20ac98",
-        mission_commit=git(repo,"rev-parse","HEAD"), original_patch_sha256=sha(patch),
+        mission_commit=mission_commit, mission_dirty=mission_dirty, original_patch_sha256=sha(patch),
         default_gate="OFF", raw_export="preserved", hardware_operation="NOT_RUN",
         linker_guard_sha256=after, files_sha256={str(p.relative_to(firmware)):sha(p) for p in changed})
     manifest.write_text(json.dumps(record, indent=2)+"\n")
