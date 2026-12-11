@@ -2,6 +2,24 @@
 
 Experimental narrowband software-defined radio research on three owner-supplied ESP8266 boards, with two ESP32-S3 specimens and one RP2040/ESP8285 hybrid available for comparative work. The original baseline uses ordinary USB-to-UART connections and requires no soldering or additional wiring.
 
+## Resident ESP32-S3 instrument — experimental
+
+[S3 Resident Signal Processing 002](specimens/s3-resident-instrument/README.md)
+adds eight production C workloads, independently buildable radio-disabled S3
+applications and an offline Windows spectrum, waterfall, channel and event
+workbench. The portable evaluator launches with `START-RESIDENT-SDR.cmd` and
+needs no connected hardware. Generated signals and authenticated recorded IQS
+captures retain distinct provenance and original sample identities.
+
+The cumulative [Draft PR #33](https://github.com/techrote/SDR8266/pull/33)
+remains **HOLD**. Read its exact-source CI and delivery receipts alongside the
+[candidate decision](specimens/s3-resident-instrument/CANDIDATE-SELECTION.md),
+[recovery index](specimens/s3-resident-instrument/RECOVERY-INDEX.json) and
+[finite local handoff](CODEX-HANDOVER.md). Target compilation is established;
+target runtime, sustained RF processing and physical memory peaks still require
+the separately authorized local sequence. Existing ESP8266 investigations and
+the dated physical records below retain their own scope and device identities.
+
 **Corrected specimen inventory:** three ESP8266 boards (Board A / COM21, Board B / COM24, Board C / COM12), two ESP32-S3 boards (COM16 and COM27), and one RP2040 Pico clone with an ESP8285N08 coprocessor. COM27 is the second S3. COM12's latest read-only probe reports rawburst 0.1.5 at 460800 baud, ESP8266EX, 4 MiB flash, 160 MHz, and radio off; the app image was write-verified during installation, while no full-flash readback was performed. The latest cross-family run restored COM16 and COM27 to the owner WiDAC app and verified radio-uninitialized/off, while COM24's fixed source finished radio/gate off. The hybrid's ESP8285 was last confirmed in ROM during its identity check; its subsequent state was not re-probed. See the [COM12 matched transport receipt](evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/installation-receipt.json), [hybrid journal](research/hybrid-rp2040-esp8285n08-20261130.md), and [evidence catalogue](docs/EVIDENCE.md).
 
 **Latest recheck (2026-11-30 10:33 UTC):** Windows currently enumerates the three ESP8266 CH340 ports COM12/COM21/COM24 and S3 COM27; COM16 is absent at this enumeration. COM12 / Board C again identifies as ESP8266EX / 4 MiB / rawburst 0.1.5 / 160 MHz / 460800 baud and radio off; COM24 / Board B again identifies as TX 0.1.18 and radio off. COM27's telemetry-enabled test failed before acquisition with `ESP_ERR_NO_MEM`; a telemetry-disabled 4.5 s IQS capture passed continuity, and COM27 was then restored app-only to WiDAC with radio uninitialized/off. See the [COM12 recheck](evidence/physical/auxiliary/esp8266-com12-matched-rawburst-015-source-off-20261130/preflight-recheck-com12.json), [COM24 recheck](evidence/physical/auxiliary/esp8266-com12-matched-rawburst-015-source-off-20261130/preflight-recheck-com24.json), [COM27 telemetry receipts](evidence/physical/auxiliary/s3-iqs-telemetry), and the [V4 gate failure](evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-v4-20261130T101613Z/execution-gate-failure.json). Port enumeration is a locator check, not a new board identity; COM16 remains one of the two known S3s.

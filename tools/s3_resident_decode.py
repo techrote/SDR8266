@@ -164,6 +164,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192, include_ranges=False):
                 if len(spectra)==max_rows:counters["omitted_spectral_rows"]+=1
                 spectra.append({**common,"codes":list(payload)})
             elif kind==3 and encoding in (3,6,7,8):
+                if not count or not stride:raise ValueError("channel count/stride must be positive")
                 valid_mask=None
                 if encoding==3:
                     channel_id=0;delay=0;center=0.0;output_rate=rate/stride;channel_flags=0;prefix=0;item_size=8

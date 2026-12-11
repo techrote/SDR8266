@@ -57,13 +57,16 @@ def build(output, sanitize=False, host=False):
             if sanitize and name!="sri_host":
                 command[1:1]=["-fsanitize=address,undefined","-fno-omit-frame-pointer","-fno-pie","-no-pie"]
         subprocess.run(command,check=True,cwd=output)
-        p=subprocess.run([str(executable)]+(["--help"] if name.startswith("sri_host") else []),text=True,capture_output=True,cwd=ROOT)
-        print(p.stdout,end="")
-        if p.returncode:
-            print(p.stderr,end="",file=sys.stderr)
-            p.check_returncode()
-        results.append({"name":name,"stdout":p.stdout,"status":"PASS",
-            "sanitizers":sanitize and name!="sri_host","compile_command":command})
+        executions=[["--help"]] if name.startswith("sri_host") else ([[],["16"]] if name=="tasks_threads_test" else [[]])
+        for arguments in executions:
+            p=subprocess.run([str(executable)]+arguments,text=True,capture_output=True,cwd=ROOT)
+            print(p.stdout,end="")
+            if p.returncode:
+                print(p.stderr,end="",file=sys.stderr)
+                p.check_returncode()
+            suffix="-coarse16" if name=="tasks_threads_test" and arguments else ""
+            results.append({"name":name+suffix,"stdout":p.stdout,"status":"PASS","runtime_arguments":arguments,
+                "sanitizers":sanitize and name!="sri_host","compile_command":command})
     (output/"native-receipt.json").write_text(json.dumps({
         "classification":"HOST_EXECUTION","platform":platform.platform(),"source_dirty":dirty,
         "source_commit":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),

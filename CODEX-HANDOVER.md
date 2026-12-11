@@ -88,6 +88,12 @@ is cumulative: reset or establish a baseline before comparing candidates.
 Run RAW-REFERENCE, SPECTRAL-FAST, SPECTRAL-HIRES, CHANNEL, MULTICHANNEL, EVENT and
 HYBRID on the same generated inputs and nominal sample rate. Change one setting
 at a time and retain at least three finite repetitions for useful variability.
+After the short radio-disabled trials pass their declared admission and
+accounting gates, extend selected ordinary workloads to 30 and then 60 seconds
+using the validated `SRI_DURATION_MS` CMake setting. Preserve new build/config
+receipts for those images. The delivered matrix uses two-second windows; longer
+experiments are a local follow-up, not an already observed sustained result.
+Compare early and late latency/queue observations and retain accounted losses.
 Every ordinary profile also performs the matched sequential/concurrent pair with separate generations. For timing comparisons select one production FFT backend; the diagnostic image
 deliberately runs additional reference work and is not the fast production path.
 

@@ -103,6 +103,7 @@ jobs:
           build/sri-tsan/pipeline | tee build/sri-tsan/results.txt
           build/sri-tsan/cooperative | tee -a build/sri-tsan/results.txt
           build/sri-tsan/tasks | tee -a build/sri-tsan/results.txt
+          build/sri-tsan/tasks 16 | tee -a build/sri-tsan/results.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
