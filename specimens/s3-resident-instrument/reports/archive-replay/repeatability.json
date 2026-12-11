@@ -1,0 +1,12 @@
+{
+  "schema": "sri-archive-replay-repeatability/1",
+  "engine_source_commit": "a04e4bef5903013c17abbd4ac6b548008c07891c",
+  "cases_per_execution": 160,
+  "separate_executions": 2,
+  "identical_sri_record_sha256_count": 160,
+  "first_case_records_sha256": "2d0baee08b6bcb75af416606b38bf8d2926a0ac57a1be6bc3cbd739179864462",
+  "second_case_records_sha256": "ea089bf8025d74a496b2fceb4a43bf2c9036a00d839c2b39896fde528713f715",
+  "host_timing_and_paths_expected_to_differ": true,
+  "checked_field": "output_sri_sha256",
+  "differences": []
+}
