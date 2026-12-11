@@ -28,6 +28,10 @@ jobs:
           gcc -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -I specimens/s3-resident-instrument/common -c specimens/s3-resident-instrument/common/sri_multistage.c -o /tmp/sri-multistage.o
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-resident-instrument/tests/test_multistage.c -lm -o sri-multistage-test
           ./sri-multistage-test | tee multistage-oracle.json
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/tests/test_demod.c -lm -o sri-demod-test
+          ./sri-demod-test | tee demod-oracle.json
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-sustained-pipeline/pipeline.c specimens/s3-resident-instrument/tests/bench_dsp.c -lm -o sri-dsp-bench
+          ./sri-dsp-bench | tee native-benchmark.jsonl
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
       - name: Native production DSP and independent oracles (Windows)
@@ -44,12 +48,28 @@ jobs:
           sri-multistage-test.exe > multistage-oracle.json
           if errorlevel 1 exit /b 1
           type multistage-oracle.json
+          cl /nologo /std:c11 /O2 /MT /I specimens\s3-resident-instrument\common /Fe:sri-demod-test.exe specimens\s3-resident-instrument\common\sri_dsp.c specimens\s3-resident-instrument\tests\test_demod.c
+          if errorlevel 1 exit /b 1
+          sri-demod-test.exe > demod-oracle.json
+          if errorlevel 1 exit /b 1
+          type demod-oracle.json
+          cl /nologo /std:c11 /O2 /MT /I specimens\s3-resident-instrument\common /Fe:sri-dsp-bench.exe specimens\s3-resident-instrument\common\sri_dsp.c specimens\s3-resident-instrument\common\sri_multistage.c specimens\s3-sustained-pipeline\pipeline.c specimens\s3-resident-instrument\tests\bench_dsp.c
+          if errorlevel 1 exit /b 1
+          sri-dsp-bench.exe > native-benchmark.jsonl
+          if errorlevel 1 exit /b 1
+          type native-benchmark.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sri002-dsp-${{ matrix.os }}-${{ github.sha }}
           path: |
             dsp-oracle.json
+            demod-oracle.json
+            native-benchmark.jsonl
+            sri-demod-test
+            sri-demod-test.exe
+            sri-dsp-bench
+            sri-dsp-bench.exe
             multistage-oracle.json
             sri-multistage-test
             sri-multistage-test.exe
