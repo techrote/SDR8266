@@ -51,6 +51,13 @@ def main(profile,memory,backend,build,idf,dsp,out):
         match=re.match(r"\s*\d+\s+(\S+)\s+([0-9a-fA-F]+)\s",line)
         if match:section_bytes[match.group(1)]=int(match.group(2),16)
     (out/"defined-symbols.txt").write_text(symbols);(out/"sections.txt").write_text(sections)
+    for unit in ("sri_dsp.c","sri_multistage.c","sri_graph.c","sri_dsp_benchmark.c"):
+        objects=list(build.rglob(unit+".obj"))
+        if unit=="sri_dsp_benchmark.c" and profile!="diagnostic":
+            need(not objects,"unexpected diagnostic object");continue
+        need(len(objects)==1,"missing or ambiguous object: "+unit)
+        (out/(unit+".disassembly.txt")).write_text(subprocess.check_output(
+            [str(objdump),"-drwC",str(objects[0])],text=True))
     (out/"compiler-version.txt").write_text(subprocess.check_output([str(compiler),"--version"],text=True))
     for name in ("s3_resident_instrument.bin","s3_resident_instrument.elf","s3_resident_instrument.map",
         "sdkconfig","CMakeCache.txt","compile_commands.json","project_description.json","flasher_args.json",

@@ -39,6 +39,11 @@ static void histogram(const char *name,const sri_latency_histogram *h){
         name,h->count,h->sum_us,sri_latency_quantile_upper(h,500),
         sri_latency_quantile_upper(h,950),sri_latency_quantile_upper(h,990),h->max_us);
 }
+static void distribution(const char *name,const uint64_t *bins,unsigned count) {
+    printf("\"%s\":[",name);
+    for(unsigned i=0;i<count;i++)printf("%s%" PRIu64,i?",":"",bins[i]);
+    printf("]");
+}
 static void report(run_state *r,uint32_t rate,uint32_t generation,size_t dsp_delta){
     sri_tasks_report *t=&r->report;
     printf("\nSRI_TARGET {\"schema\":\"sri-target-service/1\",\"source\":\"GENERATED\","
@@ -62,6 +67,12 @@ static void report(run_state *r,uint32_t rate,uint32_t generation,size_t dsp_del
         t->psram_physical_bytes,t->initial_internal_free,t->admitted_internal_free,
         t->minimum_internal_free_since_boot,t->minimum_psram_free_since_boot,
         t->task_stack_min_free_bytes[0],t->task_stack_min_free_bytes[1],t->task_stack_min_free_bytes[2]);
+    printf("\"finish_complete\":%s,\"finish_calls\":%" PRIu64 ",\"finish_us\":%" PRIu64
+        ",\"acquisition_pending_blocks\":%" PRIu32 ",\"concurrent\":%s,"
+        "\"queue_histogram_buckets\":\"0,1,2,3-4,5-8,...,129-256\",",
+        t->finish_complete?"true":"false",t->finish_calls,t->finish_us,t->acquisition_pending_blocks,
+        r->tasks.config.concurrent?"true":"false");
+    distribution("queue_occupancy_per_offer",t->acquisition_producer.occupancy_histogram,10);printf(",");
     histogram("generation",&t->generation_time);printf(",");
     histogram("processing",&t->processing_time);printf(",");
     histogram("queue_residence",&t->queue_residence);printf(",");
@@ -70,10 +81,12 @@ static void report(run_state *r,uint32_t rate,uint32_t generation,size_t dsp_del
     for(unsigned i=0;i<SRI_LANE_COUNT;i++){
         printf("%s{\"lane\":%u,\"offered\":%" PRIu64 ",\"enqueued\":%" PRIu64
             ",\"refused\":%" PRIu64 ",\"driver_accepted_bytes\":%" PRIu64
-            ",\"pending_bytes\":%" PRIu32 ",\"high_water_bytes\":%" PRIu32 "}",
+            ",\"pending_bytes\":%" PRIu32 ",\"pending_records\":%" PRIu64
+            ",\"high_water_bytes\":%" PRIu32 ",",
             i?",":"",i,t->export_producer[i].offered_records,t->export_producer[i].enqueued_records,
             t->export_producer[i].refused_records,t->export_consumer[i].accepted_bytes,
-            t->export_pending_bytes[i],t->export_producer[i].high_water_bytes);
+            t->export_pending_bytes[i],t->export_pending_records[i],t->export_producer[i].high_water_bytes);
+        distribution("occupancy_per_offer_log2",t->export_producer[i].occupancy_histogram,32);printf("}");
     }
     printf("]}\n");
 }
@@ -94,6 +107,12 @@ void app_main(void){
 #else
     const uint32_t rates[]={SRI_SAMPLE_RATE};
 #endif
+#if SRI_PROFILE_ID == 7
+    const unsigned modes=2; /* same generated workloads, sequential then dual-core */
+#else
+    const unsigned modes=1;
+#endif
+    for(unsigned mode=0;mode<modes;mode++)
     for(unsigned k=0;k<sizeof(rates)/sizeof(rates[0]);k++){
         uint32_t rate=rates[k];sri_graph_config gc=sri_graph_defaults((sri_profile)SRI_PROFILE_ID);
         gc.sample_rate_hz=rate;gc.stats_every_samples=rate;
@@ -128,10 +147,10 @@ void app_main(void){
             break;
         }
         sri_tasks_config cfg;sri_tasks_defaults(&cfg);
-        cfg.generation=k+1u;cfg.epoch=1;cfg.config_id=r->graph.config.config_id;
+        cfg.generation=mode*(uint32_t)(sizeof(rates)/sizeof(rates[0]))+k+1u;cfg.epoch=1;cfg.config_id=r->graph.config.config_id;
         cfg.sample_rate_hz=rate;cfg.total_samples=(uint64_t)rate*SRI_DURATION_MS/1000u;
         cfg.source_flags=SRI_FLAG_SYNTHETIC;cfg.memory=(sri_memory_profile)SRI_MEMORY_ID;
-        cfg.concurrent=true;cfg.paced=true;cfg.block_pairs=256;cfg.pool_slots=16;cfg.internal_slots=8;
+        cfg.concurrent=(modes==1u || mode!=0u);cfg.paced=true;cfg.block_pairs=256;cfg.pool_slots=16;cfg.internal_slots=8;
         cfg.event_capacity=16384;cfg.summary_capacity=8192;cfg.raw_capacity=16384;
         cfg.drain_timeout_ms=1500;cfg.max_wall_ms=SRI_DURATION_MS+15000u;
         sri_tasks_ops ops={.source_context=r,.process_context=r,.transport_context=r,

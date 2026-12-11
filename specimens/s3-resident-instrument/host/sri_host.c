@@ -60,6 +60,19 @@ static float real(const char *p,bool *ok){
     if(errno||!p[0]||!end||*end||!isfinite(n)){*ok=false;return 0;}
     return n;
 }
+static bool stages(const char *text,sri_graph_config *c) {
+    unsigned factors[SRI_MULTISTAGE_MAX]={0},n=0,total=1;
+    const char *p=text;
+    while(*p) {
+        if(n==SRI_MULTISTAGE_MAX || (*p!='2' && *p!='4' && *p!='8')) return false;
+        unsigned d=(unsigned)(*p-'0'); factors[n++]=d; total*=d; p++;
+        if(*p==',') {p++;if(!*p)return false;}
+        else if(*p) return false;
+    }
+    if(!n || total>64u)return false;
+    c->stage_count=n;c->decimation=total;
+    memcpy(c->stage_factors,factors,sizeof(factors));return true;
+}
 static int compare_double(const void *a,const void *b){
     double x=*(const double*)a,y=*(const double*)b;return (x>y)-(x<y);
 }
@@ -73,9 +86,13 @@ static void usage(void){
     puts("  --output recording.sri [--report report.json] [--input authorized.iq8] [--generated-input]");
     puts("  --rate 125000 --samples 125000 --block 256 --signal event --seed 8266");
     puts("  --fft 128 --hop 128 --average 16 --factor 8 --taps 129 --center-hz 10000");
-    puts("  --channel-format iq16|f32 --channel-backend float|q15");
+    puts("  --channel-format iq16|f32 --channel-backend float|q15 --stages 4,4 --channel-cutoff 0");
+    puts("  --factor selects single FIR; --stages selects a cascade (last selector wins); --taps is final-stage taps.");
+    puts("  --first-index 0 --epoch 1 --generation 1 --source-config-id 0 (preserved replay identity)");
     puts("  --pre 256 --post 767 --capture-capacity 2048 --capture-slots 2");
     puts("  --trigger-ratio 6 --trigger-floor 100 --trigger-window 64 --attack 1 --holdoff 2048");
+    puts("  --warmup-windows 8 --release-windows 2 --release-ratio 2 --noise-alpha 0.05");
+    puts("  --retrigger ignore|extend --spectral-ratio 6 --peak-persistence 3");
     puts("  --export-budget 65536 --stall-every 0 --stall-blocks 0 --memory sram|hybrid|psram");
     puts("  --gap-at 0 --gap-size 0 (explicit generated workload discontinuity)");
 }
@@ -90,7 +107,8 @@ int main(int argc,char **argv){
     sri_graph_config cfg=sri_graph_defaults(profile);
     const char *input=NULL,*output=NULL,*report=NULL,*memory="sram";
     sri_signal_kind signal=SRI_SIGNAL_EVENT;
-    uint64_t total=125000,gap_at=0,gap_size=0;
+    uint64_t total=125000,gap_at=0,gap_size=0,first_index=0;
+    uint32_t first_epoch=1,generation=1;
     uint32_t seed=8266,block=256,budget=65536,stall_every=0,stall_blocks=0;
     bool ok=true,generated_input=false,samples_explicit=false,hop_explicit=false;
     unsigned centers=0;
@@ -111,7 +129,13 @@ int main(int argc,char **argv){
         else if(strcmp(key,"--fft")==0)cfg.fft_size=(unsigned)number(v,2048,&ok);
         else if(strcmp(key,"--hop")==0){cfg.hop_size=(unsigned)number(v,2048,&ok);hop_explicit=true;}
         else if(strcmp(key,"--average")==0)cfg.averages=(unsigned)number(v,65536,&ok);
-        else if(strcmp(key,"--factor")==0)cfg.decimation=(unsigned)number(v,64,&ok);
+        else if(strcmp(key,"--factor")==0){cfg.decimation=(unsigned)number(v,64,&ok);cfg.stage_count=0;}
+        else if(strcmp(key,"--stages")==0)ok=stages(v,&cfg)&&ok;
+        else if(strcmp(key,"--channel-cutoff")==0)cfg.channel_cutoff=real(v,&ok);
+        else if(strcmp(key,"--first-index")==0)first_index=number(v,UINT64_MAX,&ok);
+        else if(strcmp(key,"--epoch")==0)first_epoch=(uint32_t)number(v,UINT32_MAX,&ok);
+        else if(strcmp(key,"--generation")==0)generation=(uint32_t)number(v,UINT32_MAX,&ok);
+        else if(strcmp(key,"--source-config-id")==0)cfg.acquisition_config_id=(uint32_t)number(v,UINT32_MAX,&ok);
         else if(strcmp(key,"--taps")==0)cfg.taps=(unsigned)number(v,129,&ok);
         else if(strcmp(key,"--center-hz")==0){
             if(centers>=SRI_GRAPH_CHANNELS)return fail("at most four selected channels");
@@ -137,6 +161,17 @@ int main(int argc,char **argv){
         else if(strcmp(key,"--trigger-floor")==0)cfg.observer.minimum_power=real(v,&ok);
         else if(strcmp(key,"--trigger-window")==0)cfg.observer.window_samples=(uint32_t)number(v,4096,&ok);
         else if(strcmp(key,"--attack")==0)cfg.observer.attack_windows=(uint32_t)number(v,65536,&ok);
+        else if(strcmp(key,"--warmup-windows")==0)cfg.observer.warmup_windows=(uint32_t)number(v,65536,&ok);
+        else if(strcmp(key,"--release-windows")==0)cfg.observer.release_windows=(uint32_t)number(v,65536,&ok);
+        else if(strcmp(key,"--release-ratio")==0)cfg.observer.release_ratio=real(v,&ok);
+        else if(strcmp(key,"--noise-alpha")==0)cfg.observer.noise_alpha=real(v,&ok);
+        else if(strcmp(key,"--spectral-ratio")==0)cfg.observer.spectral_ratio=real(v,&ok);
+        else if(strcmp(key,"--peak-persistence")==0)cfg.observer.peak_persistence=(uint32_t)number(v,65536,&ok);
+        else if(strcmp(key,"--retrigger")==0){
+            if(!strcmp(v,"ignore"))cfg.observer.retrigger=SRI_RETRIGGER_IGNORE;
+            else if(!strcmp(v,"extend"))cfg.observer.retrigger=SRI_RETRIGGER_EXTEND;
+            else ok=false;
+        }
         else if(strcmp(key,"--holdoff")==0)cfg.observer.holdoff_samples=(uint32_t)number(v,10000000,&ok);
         else if(strcmp(key,"--export-budget")==0)budget=(uint32_t)number(v,1048576,&ok);
         else if(strcmp(key,"--stall-every")==0)stall_every=(uint32_t)number(v,1000000,&ok);
@@ -150,7 +185,7 @@ int main(int argc,char **argv){
     cfg.stats_every_samples=cfg.sample_rate_hz;
     if(cfg.observer.pre_samples+cfg.observer.post_samples+1u>cfg.observer.capture_capacity)
         cfg.observer.capture_capacity=cfg.observer.pre_samples+cfg.observer.post_samples+1u;
-    if(!ok||!output||!block||!total||!sri_graph_config_valid(&cfg))
+    if(!ok||!output||!block||!total||!generation||!sri_graph_config_valid(&cfg))
         return fail("invalid configuration or missing --output");
     if(generated_input&&!input)return fail("--generated-input requires an input fixture");
     if(strcmp(memory,"sram")&&strcmp(memory,"hybrid")&&strcmp(memory,"psram"))return fail("invalid memory profile");
@@ -165,6 +200,11 @@ int main(int argc,char **argv){
         uint64_t pairs=(uint64_t)bytes/2u;
         if(!samples_explicit)total=pairs;
         if(!total||total>pairs){fclose(in);return fail("requested sample count exceeds input");}
+    }
+    if(total>UINT64_MAX-first_index || gap_size>UINT64_MAX-first_index-total ||
+       (gap_at && gap_at<total && first_epoch==UINT32_MAX)) {
+        if(in)fclose(in);
+        return fail("original sample index or epoch would overflow");
     }
     char default_report[4096];
     if(!report){int n=snprintf(default_report,sizeof(default_report),"%s.json",output);
@@ -181,14 +221,14 @@ int main(int argc,char **argv){
     size_t latency_capacity=(size_t)((total+block-1u)/block)+2u;
     double *latencies=malloc(latency_capacity*sizeof(double));
     bool admitted=event&&summary&&raw&&g&&hot&&cold&&latencies&&
-        sri_export_init(&hs.transport,1,event,event_size,summary,summary_size,raw,raw_size)&&
+        sri_export_init(&hs.transport,generation,event,event_size,summary,summary_size,raw,raw_size)&&
         sri_graph_init(g,&cfg,hot,hn,cold,cn,sink_record,&hs);
     if(!admitted){
         if(in) fclose(in);
         fclose(hs.file);free(event);free(summary);free(raw);free(g);
         free(hb);free(cb);free(latencies);return fail("allocation or graph admission refused");
     }
-    uint64_t consumed=0,offset=0,blocks=0;uint32_t epoch=1;bool failed=false,gap_done=false;
+    uint64_t consumed=0,offset=0,blocks=0;uint32_t epoch=first_epoch;bool failed=false,gap_done=false;
     double source_us=0,processing_us=0,wall_start=now_us();
     size_t latency_count=0;
     while(consumed<total){
@@ -196,15 +236,18 @@ int main(int argc,char **argv){
         if(gap_at&&!gap_done&&consumed<gap_at&&consumed+count>gap_at)count=(unsigned)(gap_at-consumed);
         bool gap=gap_at&&!gap_done&&consumed==gap_at;
         if(gap){offset+=gap_size;epoch++;gap_done=true;}
-        uint64_t index=consumed+offset;
+        uint64_t index=first_index+consumed+offset;
         sri_iq8 samples[512];
         double start=now_us();
         if(in){
             if(fread(samples,sizeof(sri_iq8),count,in)!=count){failed=true;break;}
         }else sri_signal_generate(signal,seed,cfg.sample_rate_hz,index,samples,count);
         source_us+=now_us()-start;
-        sri_sample_meta m={0};m.first_index=index;m.timestamp_us=(index*1000000u)/cfg.sample_rate_hz;
-        m.generation=1;m.epoch=epoch;m.config_id=g->config.config_id;
+        sri_sample_meta m={0};m.first_index=index;
+        /* Imported raw has no authenticated acquisition clock. Generated time
+         * is finite workload-relative time, never an absolute physical timestamp. */
+        m.timestamp_us=(!in||generated_input)?((consumed+offset)*1000000u)/cfg.sample_rate_hz:0;
+        m.generation=generation;m.epoch=epoch;m.config_id=g->config.config_id;
         m.sample_rate_hz=cfg.sample_rate_hz;m.count=(uint16_t)count;
         m.flags=(!in||generated_input)?SRI_FLAG_SYNTHETIC:SRI_FLAG_REPLAY;
         if(gap)m.flags|=SRI_FLAG_GAP_BEFORE;
@@ -229,6 +272,7 @@ int main(int argc,char **argv){
     if(fflush(hs.file)!=0)failed=true;
     if(fclose(hs.file)!=0)failed=true;
     bool accounted=sri_export_accounting_valid(&hs.transport);
+    bool drained=sri_export_empty(&hs.transport);
     qsort(latencies,latency_count,sizeof(double),compare_double);
     char graph_json[3072];size_t graph_n=sri_graph_stats_json(g,graph_json,sizeof(graph_json));
     FILE *rf=fopen(report,"wbx");if(!rf)failed=true;
@@ -236,13 +280,17 @@ int main(int argc,char **argv){
         fprintf(rf,"{\n\"schema\":\"sri-host-report/1\",\"classification\":\"HOST_EXECUTION\","
             "\"source_commit\":\"%s\",\"profile\":\"%s\",\"source_kind\":\"%s\","
             "\"sample_rate_hz\":%" PRIu32 ",\"input_samples\":%" PRIu64 ","
+            "\"first_index\":\"%" PRIu64 "\",\"epoch\":%" PRIu32 ",\"generation\":%" PRIu32 ","
+            "\"timestamp_class\":\"%s\","
             "\"processing_us\":{\"median\":%.9g,\"p95\":%.9g,\"p99\":%.9g,\"max\":%.9g,\"total\":%.9g},"
             "\"source_us\":%.9g,\"wall_us\":%.9g,\"graph\":%s,\n"
             "\"transport\":{\"classification\":\"deterministic_service_budget_not_USB_measurement\","
             "\"budget_bytes_per_block\":%" PRIu32 ",\"stall_every_blocks\":%" PRIu32 ","
             "\"stall_blocks\":%" PRIu32 ",\"delivered_bytes\":%" PRIu64 ",\"accounting_valid\":%s,\"lanes\":[",
             SRI_SOURCE_COMMIT,sri_profile_name(profile),(!input||generated_input)?"GENERATED":"ARCHIVED_REPLAY",
-            cfg.sample_rate_hz,consumed,quantile(latencies,latency_count,.5),
+            cfg.sample_rate_hz,consumed,first_index,first_epoch,generation,
+            (!input||generated_input)?"nominal-workload-relative":"unknown-zero",
+            quantile(latencies,latency_count,.5),
             quantile(latencies,latency_count,.95),quantile(latencies,latency_count,.99),
             quantile(latencies,latency_count,1),processing_us,source_us,wall_us,graph_n?graph_json:"{}",
             budget,stall_every,stall_blocks,hs.bytes_written,accounted?"true":"false");
@@ -260,11 +308,11 @@ int main(int argc,char **argv){
         fprintf(rf,"]},\"memory\":{\"placement_label\":\"%s_HOST_RAM_ONLY\","
             "\"hot_workspace_bytes\":%zu,\"cold_retention_bytes\":%zu,\"graph_state_bytes\":%zu},"
             "\"status\":\"%s\",\"physical_execution\":\"NOT_RUN\"}\n",
-            memory,hn,cn,sizeof(*g),(!failed&&finished&&accounted&&sri_export_empty(&hs.transport))?"PASS":"FAIL");
+            memory,hn,cn,sizeof(*g),(!failed&&finished&&accounted&&drained)?"PASS":"FAIL");
         if(fclose(rf)!=0)failed=true;
     }
     printf("SRI host %s: %" PRIu64 " input samples; %" PRIu64 " framed bytes; %.3f ms processing; no target timing\n",
-        (!failed&&finished&&accounted)?"PASS":"FAIL",consumed,hs.bytes_written,processing_us/1000.0);
+        (!failed&&finished&&accounted&&drained)?"PASS":"FAIL",consumed,hs.bytes_written,processing_us/1000.0);
     free(event);free(summary);free(raw);free(hb);free(cb);free(latencies);free(g);
-    return (!failed&&finished&&accounted)?0:1;
+    return (!failed&&finished&&accounted&&drained)?0:1;
 }

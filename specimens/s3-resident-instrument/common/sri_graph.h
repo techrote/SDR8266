@@ -1,6 +1,7 @@
 #ifndef SRI_GRAPH_H
 #define SRI_GRAPH_H
 #include "sri_dsp.h"
+#include "sri_multistage.h"
 #include "sri_observer.h"
 #include "sri_wire.h"
 #include "sri_pipeline.h"
@@ -17,10 +18,12 @@ typedef enum {
 
 typedef struct {
     sri_profile profile;
-    uint32_t sample_rate_hz, config_id;
+    uint32_t sample_rate_hz, config_id, acquisition_config_id;
     unsigned fft_size, hop_size, averages;
     sri_window window;
-    unsigned channels, decimation, taps;
+    unsigned channels, decimation, taps, stage_count;
+    unsigned stage_factors[SRI_MULTISTAGE_MAX];
+    float channel_cutoff; /* normalized to original input rate; 0 selects default */
     float centers_hz[SRI_GRAPH_CHANNELS];
     sri_channel_backend channel_backend;
     bool channel_float_export;
@@ -39,7 +42,7 @@ typedef struct {
     uint64_t first_index;
     unsigned count;
     bool first_fm_invalid;
-    uint8_t payload[SRI_CHANNEL_PREFIX_BYTES + SRI_CHANNEL_BATCH * 16u];
+    uint8_t *payload; /* caller hot workspace, sized for selected wire format */
     float last_envelope, last_fm_hz;
     bool last_fm_valid;
 } sri_graph_channel_output;
@@ -58,8 +61,9 @@ struct sri_graph {
     sri_graph_sink sink;
     void *sink_context;
     sri_spectrum spectrum;
-    sri_channel channel[SRI_GRAPH_CHANNELS];
-    sri_graph_channel_output output[SRI_GRAPH_CHANNELS];
+    sri_channel *channel;
+    sri_multistage *multistage;
+    sri_graph_channel_output *output;
     sri_observer observer;
     sri_spectral_features features;
     sri_graph_stats stats;

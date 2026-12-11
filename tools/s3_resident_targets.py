@@ -3,7 +3,7 @@ import argparse,subprocess,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 SPEC=ROOT/"specimens/s3-resident-instrument"
-PROFILES=("raw-reference","spectral-fast","spectral-hires","channel","multichannel","event","hybrid","diagnostic")
+PROFILES=("diagnostic","raw-reference","spectral-fast","spectral-hires","channel","multichannel","event","hybrid")
 def main():
     p=argparse.ArgumentParser();p.add_argument("--group",choices=("baseline","memory"),required=True)
     p.add_argument("--idf",type=Path,required=True);p.add_argument("--dsp",type=Path,required=True)

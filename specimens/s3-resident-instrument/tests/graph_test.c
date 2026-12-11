@@ -10,6 +10,8 @@ typedef struct {
     uint64_t event_id;
     uint32_t event_next, event_total;
     bool reject_event_once, rejected;
+    uint32_t expected_stride,expected_delay;
+    uint64_t channel_next[4]; bool channel_seen[4],channel_float;
 } sink_state;
 static sri_iq8 sample(uint64_t index) {
     double phase=6.283185307179586*17.0*(double)(index%512u)/512.0;
@@ -46,6 +48,14 @@ static bool sink(void *context,const sri_record_header *h,const void *data) {
         }
         s->event_next+=h->sample_count; s->event_samples+=h->sample_count;
         if(s->event_next==s->event_total) s->events++;
+    } else if(h->kind==SRI_RECORD_CHANNEL) {
+        uint32_t ch=sri_get_u32(p);assert(ch<4);
+        assert(sri_get_u32(p+4)==s->expected_delay && h->stride==s->expected_stride);
+        assert(h->encoding==(s->channel_float?SRI_ENCODING_CHANNEL_F32:SRI_ENCODING_CHANNEL_IQ16));
+        assert(h->payload_bytes==SRI_CHANNEL_PREFIX_BYTES+h->sample_count*(s->channel_float?16u:4u));
+        if(s->channel_seen[ch])assert(h->first_index==s->channel_next[ch]);
+        else assert(h->first_index>=s->expected_delay);
+        s->channel_seen[ch]=true;s->channel_next[ch]=h->first_index+(uint64_t)h->sample_count*h->stride;
     } else if(h->kind==SRI_RECORD_RAW) {
         for(uint32_t i=0;i<h->sample_count;i++) {
             sri_iq8 expected=sample(h->first_index+i);
@@ -60,13 +70,18 @@ static void *allocate(size_t n,void **original) {
     *original=malloc(n+15u); assert(*original);
     return (void*)(((uintptr_t)*original+15u)&~(uintptr_t)15u);
 }
-static void test_profile(sri_profile profile) {
-    sri_graph_config c=sri_graph_defaults(profile);
+static void test_profile(sri_graph_config c) {
+    sri_profile profile=c.profile;
     c.config_id=0x10203040u;
     c.observer.window_samples=64;c.observer.warmup_windows=4;
     c.observer.attack_windows=1;c.observer.release_windows=1;
     c.observer.minimum_power=100;c.observer.threshold_ratio=6;c.observer.release_ratio=2;
     sri_graph g; sink_state s={0}; s.reject_event_once=true;
+    s.expected_stride=c.decimation;s.channel_float=c.channel_float_export;
+    if(c.stage_count==2 && c.decimation==16)s.expected_delay=144;
+    else if(c.stage_count==2 && c.decimation==32)s.expected_delay=272;
+    else if(c.stage_count==3 && c.decimation==64)s.expected_delay=592;
+    else s.expected_delay=(c.taps-1u)/2u;
     void *a,*b;size_t hn=sri_graph_hot_bytes(&c),cn=sri_graph_cold_bytes(&c);
     void *hot=allocate(hn,&a),*cold=allocate(cn,&b);
     assert(sri_graph_init(&g,&c,hot,hn,cold,cn,sink,&s));
@@ -130,8 +145,15 @@ static void test_boundaries(void) {
     free(a);free(b);
 }
 int main(void) {
-    for(unsigned p=0;p<SRI_PROFILE_COUNT;p++)test_profile((sri_profile)p);
+    for(unsigned p=0;p<SRI_PROFILE_COUNT;p++)test_profile(sri_graph_defaults((sri_profile)p));
+    for(unsigned q=0;q<2;q++)for(unsigned f=0;f<2;f++) {
+        sri_graph_config c=sri_graph_defaults(SRI_PROFILE_MULTICHANNEL);
+        c.stage_count=0;c.decimation=8;c.taps=129;c.channel_backend=(sri_channel_backend)q;
+        c.channel_float_export=f!=0;test_profile(c);
+        c.stage_count=3;c.stage_factors[0]=4;c.stage_factors[1]=4;c.stage_factors[2]=4;
+        c.decimation=64;c.taps=65;test_profile(c);
+    }
     test_boundaries();
-    puts("PASS graph: eight actual workloads, CRC-framed records, irregular partitions, exact raw/event samples, chunk retry, gaps and admission");
+    puts("PASS graph: eight workloads plus eight single/cascade/backend/format combinations, exact channel stride/delay, framed records, partitioning, raw/event identity, retries, gaps and admission");
     return 0;
 }

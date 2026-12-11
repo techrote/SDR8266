@@ -44,6 +44,11 @@ sri_graph_config sri_graph_defaults(sri_profile p) {
     c.profile=p; c.sample_rate_hz=125000; c.fft_size=128;
     c.hop_size=128; c.averages=16; c.window=SRI_WINDOW_HANN;
     c.decimation=8; c.taps=129; c.channel_backend=SRI_CHANNEL_F32;
+    if(p==SRI_PROFILE_CHANNEL || p==SRI_PROFILE_MULTICHANNEL) {
+        c.stage_count=2; c.stage_factors[0]=4;
+        c.stage_factors[1]=p==SRI_PROFILE_CHANNEL?4u:8u;
+        c.decimation=4u*c.stage_factors[1]; c.taps=p==SRI_PROFILE_CHANNEL?65u:129u;
+    }
     c.channels=p==SRI_PROFILE_MULTICHANNEL ? 3u : 1u;
     c.centers_hz[0]=10000; c.centers_hz[1]=-20000; c.centers_hz[2]=30000;
     c.stats_every_samples=c.sample_rate_hz;
@@ -69,8 +74,31 @@ static sri_channel_config channel_config(const sri_graph_config *c,unsigned ch) 
     sri_channel_config x={0};
     x.sample_rate_hz=c->sample_rate_hz; x.center_hz=c->centers_hz[ch];
     x.decimation=c->decimation; x.taps=c->taps; x.backend=c->channel_backend;
-    x.demodulate=true;
+    x.demodulate=c->channel_float_export; x.cutoff=c->channel_cutoff;
     return x;
+}
+static sri_multistage_config multistage_config(const sri_graph_config *c,unsigned ch) {
+    sri_multistage_config x={0};
+    x.sample_rate_hz=c->sample_rate_hz; x.center_hz=c->centers_hz[ch];
+    x.stages=c->stage_count; x.backend=c->channel_backend; x.demodulate=c->channel_float_export;
+    unsigned preceding=1;
+    for(unsigned i=0;i<c->stage_count && i<SRI_MULTISTAGE_MAX;i++) {
+        x.decimation[i]=c->stage_factors[i];
+        x.taps[i]=i+1u==c->stage_count?c->taps:(x.decimation[i]==8u?129u:33u);
+        if(i+1u==c->stage_count && c->channel_cutoff)
+            x.cutoff[i]=c->channel_cutoff*(float)preceding;
+        preceding*=x.decimation[i];
+    }
+    return x;
+}
+static uint32_t channel_delay(const sri_graph_config *c) {
+    if(!c->stage_count) return (c->taps-1u)/2u;
+    sri_multistage_config x=multistage_config(c,0);
+    uint32_t delay=0,scale=1;
+    for(unsigned i=0;i<x.stages;i++) {
+        delay+=scale*(x.taps[i]-1u)/2u; scale*=x.decimation[i];
+    }
+    return delay;
 }
 bool sri_graph_config_valid(const sri_graph_config *c) {
     if(!c || (unsigned)c->profile>=SRI_PROFILE_COUNT ||
@@ -82,10 +110,24 @@ bool sri_graph_config_valid(const sri_graph_config *c) {
         if(!sri_spectrum_workspace_size(&s)) return false;
     }
     if(has_channels(c->profile)) {
-        if(c->channels<1u || c->channels>SRI_GRAPH_CHANNELS) return false;
+        if(c->channels<1u || c->channels>SRI_GRAPH_CHANNELS ||
+           c->stage_count>SRI_MULTISTAGE_MAX || !isfinite(c->channel_cutoff) ||
+           c->channel_cutoff<0.0f) return false;
+        unsigned factor=1;
+        for(unsigned i=0;i<c->stage_count;i++) {
+            unsigned d=c->stage_factors[i];
+            if(d!=2u && d!=4u && d!=8u) return false;
+            factor*=d;
+        }
+        if(c->stage_count && (factor!=c->decimation || factor>64u)) return false;
         for(unsigned i=0;i<c->channels;i++) {
-            sri_channel_config ch=channel_config(c,i);
-            if(!sri_channel_workspace_size(&ch)) return false;
+            if(c->stage_count) {
+                sri_multistage_config ch=multistage_config(c,i);
+                if(!sri_multistage_workspace_size(&ch)) return false;
+            } else {
+                sri_channel_config ch=channel_config(c,i);
+                if(!sri_channel_workspace_size(&ch)) return false;
+            }
         }
     }
     return true;
@@ -98,9 +140,17 @@ size_t sri_graph_hot_bytes(const sri_graph_config *c) {
         n+=align16(sri_spectrum_workspace_size(&s));
     }
     if(has_channels(c->profile)) {
+        n+=align16(c->channels*(c->stage_count?sizeof(sri_multistage):sizeof(sri_channel)));
+        n+=align16(c->channels*sizeof(sri_graph_channel_output));
         for(unsigned i=0;i<c->channels;i++) {
-            sri_channel_config x=channel_config(c,i);
-            n+=align16(sri_channel_workspace_size(&x));
+            if(c->stage_count) {
+                sri_multistage_config x=multistage_config(c,i);
+                n+=align16(sri_multistage_workspace_size(&x));
+            } else {
+                sri_channel_config x=channel_config(c,i);
+                n+=align16(sri_channel_workspace_size(&x));
+            }
+            n+=align16(SRI_CHANNEL_PREFIX_BYTES+SRI_CHANNEL_BATCH*(c->channel_float_export?16u:4u));
         }
     }
     return n;
@@ -114,25 +164,32 @@ size_t sri_graph_cold_bytes(const sri_graph_config *c) {
 size_t sri_graph_config_json(const sri_graph_config *c,char *out,size_t size) {
     if(!sri_graph_config_valid(c) || !out || !size) return 0;
     int n=snprintf(out,size,
-        "{\"schema\":\"sri-config/1\",\"source_commit\":\"%s\","
-        "\"profile\":\"%s\",\"config_id\":%" PRIu32 ","
+        "{\"schema\":\"sri-config/2\",\"source_commit\":\"%s\","
+        "\"profile\":\"%s\",\"config_id\":%" PRIu32 ",\"acquisition_config_id\":%" PRIu32 ","
         "\"sample_rate_hz\":%" PRIu32 ",\"sample_rate_class\":\"workload_nominal\","
         "\"fft\":%u,\"hop\":%u,\"averages\":%u,\"window\":\"%s\","
         "\"power\":\"code-normalized-coherent-amplitude-squared\","
         "\"bin_order\":\"unshifted-complex\",\"spectrum_code_db_min\":-100,"
         "\"spectrum_code_db_max\":4,\"channels\":%u,\"decimation\":%u,\"taps\":%u,"
+        "\"stage_count\":%u,\"stage_factors\":[%u,%u,%u],"
+        "\"channel_cutoff_input_normalized\":%.9g,\"group_delay_input_samples\":%" PRIu32 ","
         "\"centers_hz\":[%.9g,%.9g,%.9g,%.9g],\"channel_backend\":\"%s\","
         "\"channel_format\":\"%s\",\"channel_iq16_scale\":32768,"
         "\"fft_backend\":\"%s\",\"pre\":%" PRIu32 ",\"post\":%" PRIu32 ","
         "\"capture_capacity\":%" PRIu32 ",\"capture_slots\":%u,"
         "\"trigger_window\":%" PRIu32 ",\"attack\":%" PRIu32 ","
+        "\"warmup_windows\":%" PRIu32 ",\"release_windows\":%" PRIu32 ","
         "\"trigger_ratio\":%.9g,\"trigger_floor_code_squared\":%.9g,"
-        "\"holdoff\":%" PRIu32 ",\"hot_workspace_bytes\":%zu,"
-        "\"cold_retention_bytes\":%zu,\"graph_state_bytes\":%zu,"
+        "\"release_ratio\":%.9g,\"noise_alpha\":%.9g,\"retrigger\":\"%s\","
+        "\"spectral_ratio\":%.9g,\"peak_persistence\":%" PRIu32 ","
+        "\"holdoff\":%" PRIu32 ",\"stats_every_samples\":%" PRIu32 ","
+        "\"hot_workspace_bytes\":%zu,\"cold_retention_bytes\":%zu,\"graph_state_bytes\":%zu,"
         "\"physical_execution\":\"NOT_ASSERTED_BY_RECORD\"}",
-        SRI_SOURCE_COMMIT,sri_profile_name(c->profile),c->config_id,c->sample_rate_hz,
+        SRI_SOURCE_COMMIT,sri_profile_name(c->profile),c->config_id,c->acquisition_config_id,c->sample_rate_hz,
         c->fft_size,c->hop_size,c->averages,c->window==SRI_WINDOW_HANN?"periodic-hann":"rectangular",
         has_channels(c->profile)?c->channels:0u,c->decimation,c->taps,
+        c->stage_count,c->stage_factors[0],c->stage_factors[1],c->stage_factors[2],
+        (double)c->channel_cutoff,has_channels(c->profile)?channel_delay(c):0u,
         (double)c->centers_hz[0],(double)c->centers_hz[1],
         (double)c->centers_hz[2],(double)c->centers_hz[3],
         c->channel_backend==SRI_CHANNEL_Q15?"q15":"float32",
@@ -140,12 +197,17 @@ size_t sri_graph_config_json(const sri_graph_config *c,char *out,size_t size) {
         c->fft_backend?"esp-dsp-selected":"portable-cached",
         c->observer.pre_samples,c->observer.post_samples,c->observer.capture_capacity,
         (unsigned)c->observer.capture_slots,c->observer.window_samples,c->observer.attack_windows,
+        c->observer.warmup_windows,c->observer.release_windows,
         (double)c->observer.threshold_ratio,(double)c->observer.minimum_power,
-        c->observer.holdoff_samples,sri_graph_hot_bytes(c),sri_graph_cold_bytes(c),sizeof(sri_graph));
+        (double)c->observer.release_ratio,(double)c->observer.noise_alpha,
+        c->observer.retrigger==SRI_RETRIGGER_EXTEND?"extend":"ignore",
+        (double)c->observer.spectral_ratio,c->observer.peak_persistence,
+        c->observer.holdoff_samples,c->stats_every_samples,
+        sri_graph_hot_bytes(c),sri_graph_cold_bytes(c),sizeof(sri_graph));
     return n>0 && (size_t)n<size ? (size_t)n : 0;
 }
 static uint32_t config_identity(sri_graph_config *c) {
-    char text[2048]; size_t n=sri_graph_config_json(c,text,sizeof(text));
+    char text[SRI_GRAPH_JSON_BYTES]; size_t n=sri_graph_config_json(c,text,sizeof(text));
     uint32_t h=2166136261u;
     for(size_t i=0;i<n;i++) h=(h^(uint8_t)text[i])*16777619u;
     return h ? h : 1u;
@@ -185,7 +247,7 @@ static void flush_channel(sri_graph_channel_output *o) {
     if(!o->count) return;
     sri_graph *g=o->graph;
     sri_put_u32(o->payload,o->channel);
-    sri_put_u32(o->payload+4,(g->config.taps-1u)/2u);
+    sri_put_u32(o->payload+4,channel_delay(&g->config));
     put_float(o->payload+8,g->config.centers_hz[o->channel]);
     put_float(o->payload+12,(float)g->config.sample_rate_hz/(float)g->config.decimation);
     sri_put_u32(o->payload+16,o->first_fm_invalid?1u:0u);
@@ -263,6 +325,7 @@ bool sri_graph_init(sri_graph *g,const sri_graph_config *c,void *hot,size_t hot_
        hot_bytes<sri_graph_hot_bytes(c) || cold_bytes<sri_graph_cold_bytes(c) ||
        overlaps(hot,hot_bytes,cold,cold_bytes) || overlaps(g,sizeof(*g),hot,hot_bytes) ||
        overlaps(g,sizeof(*g),cold,cold_bytes)) return false;
+    sri_graph_config copy=*c; c=&copy;
     memset(g,0,sizeof(*g)); g->config=*c;
     if(!g->config.config_id) g->config.config_id=config_identity(&g->config);
     g->sink=sink; g->sink_context=context;
@@ -277,11 +340,30 @@ bool sri_graph_init(sri_graph *g,const sri_graph_config *c,void *hot,size_t hot_
         if(!sri_spectrum_init(&g->spectrum,&s,p,bytes)) return false;
         p+=align16(bytes);
     }
-    if(g->channel_enabled) for(unsigned i=0;i<c->channels;i++) {
-        sri_channel_config ch=channel_config(c,i);
-        size_t bytes=sri_channel_workspace_size(&ch);
-        if(!sri_channel_init(&g->channel[i],&ch,p,bytes)) return false;
-        p+=align16(bytes); g->output[i].graph=g; g->output[i].channel=i;
+    if(g->channel_enabled) {
+        size_t state_bytes=c->channels*(c->stage_count?sizeof(sri_multistage):sizeof(sri_channel));
+        memset(p,0,state_bytes);
+        if(c->stage_count) g->multistage=(sri_multistage*)p;
+        else g->channel=(sri_channel*)p;
+        p+=align16(state_bytes);
+        g->output=(sri_graph_channel_output*)p;
+        memset(p,0,c->channels*sizeof(sri_graph_channel_output));
+        p+=align16(c->channels*sizeof(sri_graph_channel_output));
+        for(unsigned i=0;i<c->channels;i++) {
+            size_t bytes;
+            if(c->stage_count) {
+                sri_multistage_config ch=multistage_config(c,i);
+                bytes=sri_multistage_workspace_size(&ch);
+                if(!sri_multistage_init(&g->multistage[i],&ch,p,bytes)) return false;
+            } else {
+                sri_channel_config ch=channel_config(c,i);
+                bytes=sri_channel_workspace_size(&ch);
+                if(!sri_channel_init(&g->channel[i],&ch,p,bytes)) return false;
+            }
+            p+=align16(bytes); g->output[i].graph=g; g->output[i].channel=i;
+            g->output[i].payload=p;
+            p+=align16(SRI_CHANNEL_PREFIX_BYTES+SRI_CHANNEL_BATCH*(c->channel_float_export?16u:4u));
+        }
     }
     if(g->observer_enabled) {
         sri_observer_config ob=c->observer;
@@ -306,6 +388,10 @@ static bool compatible(const sri_graph *g,const sri_sample_meta *m) {
         (m->flags&SRI_SOURCE_FLAGS)==(g->identity.flags&SRI_SOURCE_FLAGS);
     return (same && m->first_index==g->next_index) || (m->flags&SRI_FLAG_GAP_BEFORE)!=0;
 }
+static double channel_last(const sri_graph *g,unsigned channel,bool fm) {
+    if(!g->channel_enabled || !g->output || channel>=g->config.channels) return 0.0;
+    return fm?(double)g->output[channel].last_fm_hz:(double)g->output[channel].last_envelope;
+}
 size_t sri_graph_stats_json(const sri_graph *g,char *out,size_t size) {
     if(!g || !out || !size) return 0;
     uint64_t bytes=0,refused=0;
@@ -317,6 +403,9 @@ size_t sri_graph_stats_json(const sri_graph *g,char *out,size_t size) {
         "\"framed_bytes_enqueued\":%" PRIu64 ",\"raw_reference_payload_bytes\":%" PRIu64 ","
         "\"raw_refused_samples\":%" PRIu64 ",\"channel_refused_samples\":%" PRIu64 ","
         "\"spectrum_rows\":%" PRIu64 ",\"channel_outputs\":%" PRIu64 ","
+        "\"spectrum_windows\":%" PRIu64 ",\"spectrum_pending_average_windows\":%u,"
+        "\"spectrum_ring_filled\":%u,\"spectrum_samples_since_window\":%u,"
+        "\"incomplete_spectral_tail\":\"withheld_without_padding_not_acquisition_loss\","
         "\"clipped_components\":%" PRIu64 ",\"events_enqueued\":%" PRIu64 ","
         "\"event_retry_attempts\":%" PRIu64 ",\"detected_edges\":%" PRIu64 ","
         "\"missed_events_no_slot\":%" PRIu64 ",\"holdoff_suppressed\":%" PRIu64 ","
@@ -328,17 +417,18 @@ size_t sri_graph_stats_json(const sri_graph *g,char *out,size_t size) {
         g->stats.input_samples,g->stats.input_blocks,g->stats.refused_blocks,
         g->stats.explicit_gaps,refused,bytes,g->stats.input_samples*2u,
         g->stats.raw_refused_samples,g->stats.channel_refused_samples,
-        g->stats.spectrum_rows,g->stats.channel_outputs,g->stats.clipped_components,
+        g->stats.spectrum_rows,g->stats.channel_outputs,g->spectrum.windows,
+        g->spectrum.average_count,g->spectrum.filled,g->spectrum.since_window,g->stats.clipped_components,
         g->stats.fully_enqueued_events,g->stats.partial_event_retries,
         g->observer.stats.detected_edges,g->observer.stats.missed_no_slot,
         g->observer.stats.suppressed_holdoff,g->observer.stats.truncated_events,
         g->observer_enabled?sri_observer_ready(&g->observer):0u,
         (double)g->features.noise_power,(double)g->features.occupied_fraction,
         g->features.peak_bin,g->features.persistent_peaks,
-        (double)g->output[0].last_envelope,(double)g->output[1].last_envelope,
-        (double)g->output[2].last_envelope,(double)g->output[3].last_envelope,
-        (double)g->output[0].last_fm_hz,(double)g->output[1].last_fm_hz,
-        (double)g->output[2].last_fm_hz,(double)g->output[3].last_fm_hz);
+        channel_last(g,0,false),channel_last(g,1,false),
+        channel_last(g,2,false),channel_last(g,3,false),
+        channel_last(g,0,true),channel_last(g,1,true),
+        channel_last(g,2,true),channel_last(g,3,true));
     return n>0 && (size_t)n<size?(size_t)n:0;
 }
 static bool emit_stats(sri_graph *g,bool final) {
@@ -362,7 +452,9 @@ bool sri_graph_feed(sri_graph *g,const sri_sample_meta *m,const sri_iq8 *samples
         g->stats.explicit_gaps++;
         if(g->spectral_enabled) sri_spectrum_reset(&g->spectrum);
         if(g->channel_enabled) for(unsigned i=0;i<g->config.channels;i++) {
-            flush_channel(&g->output[i]); sri_channel_reset(&g->channel[i]);
+            flush_channel(&g->output[i]);
+            if(g->config.stage_count) sri_multistage_reset(&g->multistage[i]);
+            else sri_channel_reset(&g->channel[i]);
         }
         int n=snprintf(g->json,sizeof(g->json),
             "{\"previous_next_index\":%" PRIu64 ",\"next_index\":%" PRIu64 ","
@@ -379,7 +471,10 @@ bool sri_graph_feed(sri_graph *g,const sri_sample_meta *m,const sri_iq8 *samples
         g->stats.backend_failures++; g->faulted=true; return false;
     }
     if(g->channel_enabled) for(unsigned i=0;i<g->config.channels;i++) {
-        if(sri_channel_feed(&g->channel[i],m,samples,channel_sink,&g->output[i])!=SRI_DSP_OK) {
+        sri_dsp_status status=g->config.stage_count?
+            sri_multistage_feed(&g->multistage[i],m,samples,channel_sink,&g->output[i]):
+            sri_channel_feed(&g->channel[i],m,samples,channel_sink,&g->output[i]);
+        if(status!=SRI_DSP_OK) {
             g->stats.backend_failures++; g->faulted=true; return false;
         }
     }
