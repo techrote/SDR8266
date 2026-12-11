@@ -9,12 +9,31 @@ import platform
 import queue
 import re
 import subprocess
+import struct
 import sys
 import tempfile
 import threading
 import time
+import zlib
 from urllib.parse import urlsplit
 from urllib.request import urlopen
+
+def generated_iqs_fixture():
+    """Independent framed integer fixture; no physical acquisition is implied."""
+    frames=[];origin=9007199254741999
+    for ordinal in range(32):
+        sequence=(0xfffffff8+ordinal)&0xffffffff
+        first=origin+ordinal*512+(123 if ordinal>=16 else 0)
+        flags=1 if ordinal==16 else 2 if ordinal==4 else 0
+        header=struct.pack("<4sIQHBBHBB",b"IQS1",sequence,first,512,8,flags,512,31,4)
+        payload=bytearray()
+        for j in range(512):
+            active=5<=ordinal<=7 or 21<=ordinal<=23
+            i,q=((64,0),(0,64),(-64,0),(0,-64))[j%4] if active else (0,0)
+            payload.extend((i&255,q&255))
+        body=header+payload
+        frames.append(body+struct.pack("<I",zlib.crc32(body)&0xffffffff))
+    return b"".join(frames)
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -143,8 +162,29 @@ def main(argv=None):
                 receipt_text=page.locator("#reportText").inner_text()
                 page.screenshot(path=str(a.output/"03-record-replay-diagnostics.png"),full_page=True)
                 steps.append("exported binary records reimport through same strict decoder")
+                fixture_path=a.output/"synthetic-iqs-wire-fixture.iqs"
+                fixture=generated_iqs_fixture();fixture_path.write_bytes(fixture)
+                page.locator("#source").select_option("iqs")
+                page.locator("#recording").set_input_files(str(fixture_path))
+                page.locator("#authorized").check()
+                page.locator("#profile").select_option("hybrid")
+                page.locator("#run").click()
+                expect(page.locator("#run")).to_be_enabled(timeout=90000)
+                expect(page.locator("#runStatus")).to_have_text(re.compile(r"^Experiment complete\."))
+                expect(page.locator("#sourceBadge")).to_have_text("IQS1 REPLAY")
+                page.locator("[data-tab=samples]").click()
+                page.locator("#inputFrameNumber").fill("17")
+                page.locator("#inputFrameNumber").press("Tab")
+                expect(page.locator("#sampleDetail")).to_contain_text("9007199254750314")
+                expect(page.locator("#sampleTitle")).to_contain_text("epoch 10")
+                with page.expect_download() as download:
+                    page.locator("#saveInput").click()
+                restored=a.output/"roundtrip-original.iqs";download.value.save_as(str(restored))
+                assert restored.read_bytes()==fixture
+                page.screenshot(path=str(a.output/"04-iqs-original-frame.png"),full_page=True)
+                steps.append("generated IQS wire fixture replays through the native reader; original framed bytes and uint64 gap identities survive browser import/download")
                 page.set_viewport_size({"width":720,"height":960})
-                page.screenshot(path=str(a.output/"04-narrow-layout.png"),full_page=True)
+                page.screenshot(path=str(a.output/"05-narrow-layout.png"),full_page=True)
                 assert not errors,errors
                 assert all(url.startswith(address.rstrip("/")) or url.startswith("data:") for url in requests),requests
                 steps.append("no browser exceptions or external runtime requests")
