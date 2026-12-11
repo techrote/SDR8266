@@ -1,0 +1,1806 @@
+{
+  "schema": "sri-archived-acquisition-audit/1",
+  "evidence": "ARCHIVED_PHYSICAL_REANALYSIS",
+  "source_commit": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
+  "script_sha256": "bbf4f935fd8761fe96c36296f6a6deb22f9b3a47eef56b4c1f32fbab32298175",
+  "historical_board": "one retained S3-B specimen; historical port is not a current device identity",
+  "summary_source": {
+    "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/comparison-summary-gzip-verified.json",
+    "git_blob": "0c3eb2bcc5ee1293733b7f2f55d346064c8ff07b",
+    "bytes": 59147,
+    "sha256": "4fb287b70cdbacd95440ca867061739f5ff44af86cdcf36fb31b88ed186c2e94"
+  },
+  "runs": [
+    {
+      "profile": "internal_16k",
+      "run": "pilot-txq16384-r5-run01",
+      "iqs": {
+        "frames": 1097,
+        "samples": 561594,
+        "sample_gap_events": 2,
+        "missing_samples": 1024,
+        "first_index": 0,
+        "end_index": 562618,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 2,
+        "gain_codes": [
+          57,
+          59,
+          60,
+          67,
+          68,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1097,
+        "frames_dropped": 2,
+        "high_water_bytes": 16344,
+        "capture_us": 4500955,
+        "total_us": 4569850,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1153904,
+        "driver_accepted_calls": 18030,
+        "pump_calls": 3378365,
+        "zero_write_attempts": 3360335,
+        "max_consecutive_zero_writes": 595,
+        "fifo_not_writable": 3360335,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 2567.891290554327
+      },
+      "host": {
+        "reads": 4397,
+        "iqs_read_span_ns": 4577962500,
+        "iqs_read_span_framed_bps": 252056.2368084055,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1098,
+          "iqs-frame-header": 1097,
+          "iqs-frame-payload": 1097,
+          "iqs-frame-crc": 1097,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 251967.06791998856,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq16384-r5-run01/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "6d597238d05fdcc0a6849c0cccc6bdb3200e3db4",
+          "bytes": 1153904,
+          "sha256": "976f3535f16553e1e3b690e8a6dfc1ae9f6c02f3edecd5093a186bf06aedce7a"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq16384-r5-run01/com27-iqs-telemetry.bin",
+          "git_blob": "b646c6464ecfd826030dd963670decc21ae6528e",
+          "bytes": 13324,
+          "sha256": "5374bc8a926ab93b4bd86b2fed6f1c2f0b94593f8912609c9fc53ae7934d0530"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq16384-r5-run01/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "0ddc8721f019fbd593af7fa20bbdccc1aeed3b76",
+          "bytes": 80290,
+          "sha256": "ff8a8835e99e9badfdff22fe4d46437e7a023b7cabd9b772445912dde60210ac"
+        }
+      }
+    },
+    {
+      "profile": "internal_16k",
+      "run": "pilot-txq16384-r5-replicate01",
+      "iqs": {
+        "frames": 1098,
+        "samples": 562106,
+        "sample_gap_events": 1,
+        "missing_samples": 512,
+        "first_index": 0,
+        "end_index": 562618,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 1,
+        "gain_codes": [
+          71,
+          73,
+          74,
+          75,
+          76,
+          81,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1098,
+        "frames_dropped": 1,
+        "high_water_bytes": 16364,
+        "capture_us": 4500952,
+        "total_us": 4568776,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1154956,
+        "driver_accepted_calls": 18047,
+        "pump_calls": 3377572,
+        "zero_write_attempts": 3359525,
+        "max_consecutive_zero_writes": 594,
+        "fifo_not_writable": 3359525,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3047.0378660587508
+      },
+      "host": {
+        "reads": 4401,
+        "iqs_read_span_ns": 4576211900,
+        "iqs_read_span_framed_bps": 252382.54373666568,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1099,
+          "iqs-frame-header": 1098,
+          "iqs-frame-payload": 1098,
+          "iqs-frame-crc": 1098,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252279.12290904898,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq16384-r5-replicate01/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "74901faef8a3f9ef8192a13dab90f4dbc964cb60",
+          "bytes": 1154956,
+          "sha256": "7ceb630af1aeac6600ab3d641584e8a19ab31896ece41141dc56fd970976b0f7"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq16384-r5-replicate01/com27-iqs-telemetry.bin",
+          "git_blob": "61de81dc3871969ff7db63d5405465845bd281f0",
+          "bytes": 13324,
+          "sha256": "319cb1457f154cc51eed62d4a872f66a14647ce75d06a14405be4b3090057094"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq16384-r5-replicate01/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "33bd5ba3c121d215dcad119ad144bec28d7c3060",
+          "bytes": 80348,
+          "sha256": "80f057b0968e99d4f03dcf45ca0288df7ab55522e2c38acbac0173902479a66d"
+        }
+      }
+    },
+    {
+      "profile": "internal_16k",
+      "run": "pilot-txq16384-r5-replicate02",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562617,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562617,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          57,
+          59,
+          60,
+          66,
+          67,
+          68,
+          69,
+          72,
+          73,
+          74,
+          75,
+          76,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 15654,
+        "capture_us": 4500945,
+        "total_us": 4567686,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156006,
+        "driver_accepted_calls": 18064,
+        "pump_calls": 3376905,
+        "zero_write_attempts": 3358841,
+        "max_consecutive_zero_writes": 538,
+        "fifo_not_writable": 3358841,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3383.7793531291504
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4574861200,
+        "iqs_read_span_framed_bps": 252686.57331068316,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252569.01887955386,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq16384-r5-replicate02/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "ef47cfc86650e5af462be7b50a00e94eadd0a6be",
+          "bytes": 1156006,
+          "sha256": "1d337b33959bd16e0d57eff6a29b80ef6691fd0f49d2ac2ea7b6c3b2ebe6bd5f"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq16384-r5-replicate02/com27-iqs-telemetry.bin",
+          "git_blob": "54e4936eed3072bd691f3425195ee98ae0135ae9",
+          "bytes": 13324,
+          "sha256": "0239e0a94cb6f58899afef41546bcfcf30b570c3ff18e91288108b0b7d6bb0e3"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq16384-r5-replicate02/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "7345dd4a20f20ed6e3751d9ad8f0199b92bafa83",
+          "bytes": 80437,
+          "sha256": "73f44979dc087764de5a3b3b724e904b2cfa886c48618744e728d1f80c7b1e11"
+        }
+      }
+    },
+    {
+      "profile": "internal_16k",
+      "run": "trial-txq16384-r5-04",
+      "iqs": {
+        "frames": 1097,
+        "samples": 561608,
+        "sample_gap_events": 2,
+        "missing_samples": 1024,
+        "first_index": 0,
+        "end_index": 562632,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 2,
+        "gain_codes": [
+          66,
+          67,
+          73,
+          74,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1097,
+        "frames_dropped": 2,
+        "high_water_bytes": 16372,
+        "capture_us": 4501066,
+        "total_us": 4570600,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1153932,
+        "driver_accepted_calls": 18031,
+        "pump_calls": 3379412,
+        "zero_write_attempts": 3361381,
+        "max_consecutive_zero_writes": 566,
+        "fifo_not_writable": 3361381,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3137.0644308194724
+      },
+      "host": {
+        "reads": 4397,
+        "iqs_read_span_ns": 4577848700,
+        "iqs_read_span_framed_bps": 252068.6190437006,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1098,
+          "iqs-frame-header": 1097,
+          "iqs-frame-payload": 1097,
+          "iqs-frame-crc": 1097,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 251956.56127029654,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-04/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "40aa30493f6a9d50496a6a655478ff432006be7d",
+          "bytes": 1153932,
+          "sha256": "4333d5a25ddc9d19e267a0e9e1f3531dd9d4dcc341ff9c5e7e4156891979fe16"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-04/com27-iqs-telemetry.bin",
+          "git_blob": "e887eaf17bb8fda895bc88abef33fa515cbc90b7",
+          "bytes": 13324,
+          "sha256": "f8672696f94052c31ce0758c1b04c06d758b2e8873eda444c942dd7723b35080"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-04/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "c9688b147aa6874a22676d6620f92ddd83c2d172",
+          "bytes": 80486,
+          "sha256": "2eb2bc129c1a12ad25d96cc570571600c68ae33f060c6292cb1023b73d364216"
+        }
+      }
+    },
+    {
+      "profile": "internal_16k",
+      "run": "trial-txq16384-r5-05",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562634,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562634,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          62,
+          68,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 16252,
+        "capture_us": 4501081,
+        "total_us": 4570059,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156040,
+        "driver_accepted_calls": 18074,
+        "pump_calls": 3376894,
+        "zero_write_attempts": 3358820,
+        "max_consecutive_zero_writes": 563,
+        "fifo_not_writable": 3358820,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3006.517089716793
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4578002100,
+        "iqs_read_span_framed_bps": 252520.63558468004,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252410.21030374023,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-05/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "aab2ba43f0770a9a5c9f1f1ebf5ed3b18f5d94be",
+          "bytes": 1156040,
+          "sha256": "01898274983c67782f2e580ccdbe80eb88934bdaee8df8e03b1c5174c518fedb"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-05/com27-iqs-telemetry.bin",
+          "git_blob": "235082785ddd81a1193b96c744b578caf61bf6a8",
+          "bytes": 13324,
+          "sha256": "56c7d55ff196f3bf4219010a833bad3a03a7cb839ac73dc38c756d4c36765c68"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-05/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "1461ea0f56ee4e05ffd86d8d92b007160d1df356",
+          "bytes": 80149,
+          "sha256": "73527720cf2c5889c64cb92abf63b01077479249b236fa77e77a2d85f6ccc615"
+        }
+      }
+    },
+    {
+      "profile": "internal_16k",
+      "run": "trial-txq16384-r5-06",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562623,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562623,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          63,
+          64,
+          73,
+          74,
+          75,
+          76,
+          80,
+          81,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 14770,
+        "capture_us": 4500989,
+        "total_us": 4564357,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156018,
+        "driver_accepted_calls": 18064,
+        "pump_calls": 3381998,
+        "zero_write_attempts": 3363934,
+        "max_consecutive_zero_writes": 489,
+        "fifo_not_writable": 3363934,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 2960.818197412464
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4572337900,
+        "iqs_read_span_framed_bps": 252828.64593187656,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252629.5905144375,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-06/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "15cf643f161df2c85e4bf6c3e535d270214047f0",
+          "bytes": 1156018,
+          "sha256": "a666f9d4ccac008f661f6e58d5e70bdc28d17d3291393750e86ac6048d3aa708"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-06/com27-iqs-telemetry.bin",
+          "git_blob": "e99ec97294700fa167730a13af7ea707e2c7ed4e",
+          "bytes": 13324,
+          "sha256": "e6e826704b3cd5f53ae8a84c25defb81c3465b6adc0ddbc6e310ffa550438725"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-06/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "c9f1d4187efbc9d830d2cb1d81b63f776bde9ca8",
+          "bytes": 80803,
+          "sha256": "59a6525830d7b286fc78b9b2ca84ea2b70b5712017f402787dabb56fe7adbafd"
+        }
+      }
+    },
+    {
+      "profile": "internal_16k",
+      "run": "trial-txq16384-r5-07",
+      "iqs": {
+        "frames": 1098,
+        "samples": 562117,
+        "sample_gap_events": 1,
+        "missing_samples": 512,
+        "first_index": 0,
+        "end_index": 562629,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 1,
+        "gain_codes": [
+          62,
+          64,
+          65,
+          66,
+          68,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1098,
+        "frames_dropped": 1,
+        "high_water_bytes": 16376,
+        "capture_us": 4501040,
+        "total_us": 4569358,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1154978,
+        "driver_accepted_calls": 18047,
+        "pump_calls": 3384667,
+        "zero_write_attempts": 3366620,
+        "max_consecutive_zero_writes": 534,
+        "fifo_not_writable": 3366620,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3383.3178692395254
+      },
+      "host": {
+        "reads": 4401,
+        "iqs_read_span_ns": 4577322000,
+        "iqs_read_span_framed_bps": 252326.14179207842,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1099,
+          "iqs-frame-header": 1098,
+          "iqs-frame-payload": 1098,
+          "iqs-frame-crc": 1098,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252234.58438425866,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-07/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "04d52113879d285eddcc2c0a395b0f9a36db24b0",
+          "bytes": 1154978,
+          "sha256": "45a7a5a7b06fa1872008446207fc72643cc9bc686dc4da8993f9f0a7558ad90a"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-07/com27-iqs-telemetry.bin",
+          "git_blob": "2fe8d3be240d203e32d8e9d52a35e43d29fc1780",
+          "bytes": 13324,
+          "sha256": "a57a77cce9c01942720619d4a27a99c9ec5d3e05e716d684ed7ea8bf022f3e38"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-07/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "0275e92764aa43fb79e82946af17379297ee9490",
+          "bytes": 80681,
+          "sha256": "27258a73a136f4661fc513099d7692c9f025df93c6eb3cd088ad83dc9b074500"
+        }
+      }
+    },
+    {
+      "profile": "internal_16k",
+      "run": "trial-txq16384-r5-08",
+      "iqs": {
+        "frames": 1098,
+        "samples": 562107,
+        "sample_gap_events": 1,
+        "missing_samples": 512,
+        "first_index": 0,
+        "end_index": 562619,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 1,
+        "gain_codes": [
+          60,
+          61,
+          62,
+          63,
+          64,
+          73,
+          74,
+          76,
+          78,
+          79,
+          80,
+          81,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1098,
+        "frames_dropped": 1,
+        "high_water_bytes": 16372,
+        "capture_us": 4500964,
+        "total_us": 4570778,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1154958,
+        "driver_accepted_calls": 18047,
+        "pump_calls": 3378907,
+        "zero_write_attempts": 3360860,
+        "max_consecutive_zero_writes": 588,
+        "fifo_not_writable": 3360860,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3087.010837381986
+      },
+      "host": {
+        "reads": 4401,
+        "iqs_read_span_ns": 4578895000,
+        "iqs_read_span_framed_bps": 252235.09165420916,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1099,
+          "iqs-frame-header": 1098,
+          "iqs-frame-payload": 1098,
+          "iqs-frame-crc": 1098,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252139.75101994816,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-08/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "ffde4b79422782dfaf0a429dc02dc711f6e33acd",
+          "bytes": 1154958,
+          "sha256": "993aadc815d4a36b584f3727e35719ce26ce35ae8221d97ed154f8c41e8c85dd"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-08/com27-iqs-telemetry.bin",
+          "git_blob": "3b345093dbc6c1b693b3d979ec4f857c1db21da8",
+          "bytes": 13324,
+          "sha256": "01c912e2408af30578a8cecf959a37da5d44bd003f0ebc230a5ecaeb399be074"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-08/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "06249fbec6d77d5b49ebee79403605b362cb7d2f",
+          "bytes": 80269,
+          "sha256": "53c416ef988460132995b5576b79c1fb504266d434850b980e7e33bf64bc46fc"
+        }
+      }
+    },
+    {
+      "profile": "internal_16k",
+      "run": "trial-txq16384-r5-09",
+      "iqs": {
+        "frames": 1097,
+        "samples": 561593,
+        "sample_gap_events": 2,
+        "missing_samples": 1024,
+        "first_index": 0,
+        "end_index": 562617,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 2,
+        "gain_codes": [
+          68,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1097,
+        "frames_dropped": 2,
+        "high_water_bytes": 16380,
+        "capture_us": 4500944,
+        "total_us": 4570850,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1153902,
+        "driver_accepted_calls": 18030,
+        "pump_calls": 3379097,
+        "zero_write_attempts": 3361067,
+        "max_consecutive_zero_writes": 604,
+        "fifo_not_writable": 3361067,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 2098.5523202583454
+      },
+      "host": {
+        "reads": 4397,
+        "iqs_read_span_ns": 4578865500,
+        "iqs_read_span_framed_bps": 252006.09190202245,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1098,
+          "iqs-frame-header": 1097,
+          "iqs-frame-payload": 1097,
+          "iqs-frame-crc": 1097,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 251922.9202326072,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-09/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "d4bc979d734f10a5f14ee6debbd3311ca4fee325",
+          "bytes": 1153902,
+          "sha256": "423a74ced51f2cab0f33e0c3a70c73c3345718348617dee43845eaaa0c50c7a7"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-09/com27-iqs-telemetry.bin",
+          "git_blob": "8e2dc95f52c44a17670685247b8fc0bace9c4cec",
+          "bytes": 13324,
+          "sha256": "c7ab56b0dd7a4063773cc07656e73569d9e1baf9c4487314930a25bf4510e100"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-09/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "eabfe693ec9331f1455d0dde502c2bba74e16348",
+          "bytes": 80299,
+          "sha256": "e9d3555ef95a7f91d087d0684136c23b43b37436d3aff53d2fcc24bc30163143"
+        }
+      }
+    },
+    {
+      "profile": "internal_16k",
+      "run": "trial-txq16384-r5-10",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562626,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562626,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          79,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 15160,
+        "capture_us": 4501015,
+        "total_us": 4566358,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156024,
+        "driver_accepted_calls": 18064,
+        "pump_calls": 3383765,
+        "zero_write_attempts": 3365701,
+        "max_consecutive_zero_writes": 498,
+        "fifo_not_writable": 3365701,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 2637.3006699505063
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4573851700,
+        "iqs_read_span_framed_bps": 252746.27946507317,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252636.3729996226,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-10/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "994d67c3d567b2f63ef6661f88851276c2a6ac82",
+          "bytes": 1156024,
+          "sha256": "e1a36fb65d60a9bd9566712b6fcb0df96c88e5b93d1ccba471c5c22cacc64ea3"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-10/com27-iqs-telemetry.bin",
+          "git_blob": "6052d191140abc002962f3ec24aa15d65fb4f04e",
+          "bytes": 13324,
+          "sha256": "16316c4ca537329ea9af234ba45d0a8362e2363a8595fd0a259bc780a5328bb9"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq16384-r5-10/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "7b7a6d011e0a9560d19016f813e6df5270cb429a",
+          "bytes": 80612,
+          "sha256": "afeb22346f61ca73f75cc0df059dcf720199f48876d10e63b92b188e2c45145f"
+        }
+      }
+    },
+    {
+      "profile": "hybrid_32k",
+      "run": "pilot-txq32768-hybrid-r6-run01",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562634,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562634,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          73,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 16892,
+        "capture_us": 4501076,
+        "total_us": 4572791,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156040,
+        "driver_accepted_calls": 18064,
+        "pump_calls": 3354328,
+        "zero_write_attempts": 3336264,
+        "max_consecutive_zero_writes": 556,
+        "fifo_not_writable": 3336264,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3411.1476289239226
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4580068600,
+        "iqs_read_span_framed_bps": 252406.6997599119,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252289.2933555019,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-run01/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "101bdb1a647e534d650293c01d74b76c47043b8f",
+          "bytes": 1156040,
+          "sha256": "fd59245e5141b8443781fae6c6515211067d4e197893b009d9be5b629ac89b27"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-run01/com27-iqs-telemetry.bin",
+          "git_blob": "8271a9a3655f78ee6c43521b630b92aec5a2ac91",
+          "bytes": 13324,
+          "sha256": "631f3fb067d984d0243b0e76dce975520ca01ee9580aace01960128d087f1f6a"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-run01/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "3a4db245c9217ca93828a40645ad79f3750eeda5",
+          "bytes": 80666,
+          "sha256": "06eb512475a56bbfdd353b9496d8d0479585117929aafe41f847d635282fb20f"
+        }
+      }
+    },
+    {
+      "profile": "hybrid_32k",
+      "run": "pilot-txq32768-hybrid-r6-replicate02",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562640,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562640,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          62,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          80,
+          81,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 17560,
+        "capture_us": 4501130,
+        "total_us": 4575867,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156052,
+        "driver_accepted_calls": 18064,
+        "pump_calls": 3356296,
+        "zero_write_attempts": 3338232,
+        "max_consecutive_zero_writes": 555,
+        "fifo_not_writable": 3338232,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3493.693350322539
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4582564500,
+        "iqs_read_span_framed_bps": 252271.8447279902,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252139.63902951183,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-replicate02/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "4b3e864a9741d88ee90b903dd06504588e1ddd2e",
+          "bytes": 1156052,
+          "sha256": "6e90da4a4750342a0fb26d5993f70f616c9186023fe887c55c5a08c362a9d6ed"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-replicate02/com27-iqs-telemetry.bin",
+          "git_blob": "dd24213925579771ea93cc3174c6c5837469c22a",
+          "bytes": 13324,
+          "sha256": "25d10fce5d31742a14fccf26b6d65e8ffbb7e4e689a8a84447c3927769ee4212"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-replicate02/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "4325b0fcfdbfe8ad1c6d99cef59c3de0dcd26aca",
+          "bytes": 80425,
+          "sha256": "21e1b100af0eaffb7e7c0b716d5d61e9906ab382b271d8f1872dc9a21966cb30"
+        }
+      }
+    },
+    {
+      "profile": "hybrid_32k",
+      "run": "pilot-txq32768-hybrid-r6-replicate03",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562634,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562634,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 17924,
+        "capture_us": 4501078,
+        "total_us": 4576225,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156040,
+        "driver_accepted_calls": 18067,
+        "pump_calls": 3355919,
+        "zero_write_attempts": 3337852,
+        "max_consecutive_zero_writes": 813,
+        "fifo_not_writable": 3337852,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3752.647684147865
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4584552700,
+        "iqs_read_span_framed_bps": 252159.8235745005,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 251957.8748870419,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-replicate03/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "0da250f880a00a952b1253b19dd8849183de88b7",
+          "bytes": 1156040,
+          "sha256": "5019b15c6a770c2f4fd65793b0421df60697dc9ae42ed235135796c682c02c12"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-replicate03/com27-iqs-telemetry.bin",
+          "git_blob": "5a307b52e17d43ad572247f6b7d3b1dc0d140dcb",
+          "bytes": 13324,
+          "sha256": "d235fa6ead968544399452300222d306f037003e279d3d4696cb86ab86f1b751"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-replicate03/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "a5effb38db86bf0431a6d00b2946a7ec3dd160ef",
+          "bytes": 80458,
+          "sha256": "71949ccb0dd2016eabc4f064b8a26bf50073467d67e70db52bc35b46292054d7"
+        }
+      }
+    },
+    {
+      "profile": "hybrid_32k",
+      "run": "trial-txq32768-hybrid-r6-04",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562615,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562615,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          52,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 16728,
+        "capture_us": 4500927,
+        "total_us": 4572374,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156002,
+        "driver_accepted_calls": 18063,
+        "pump_calls": 3360345,
+        "zero_write_attempts": 3342282,
+        "max_consecutive_zero_writes": 499,
+        "fifo_not_writable": 3342282,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3546.4723837474726
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4579924100,
+        "iqs_read_span_framed_bps": 252406.36629764235,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252293.57597555255,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-04/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "870615d22ecf62f7e427f7693c97d00d53d6be8a",
+          "bytes": 1156002,
+          "sha256": "0f9c0345b1fd0016ff33fa35db0c7db29e8ccea2363ca4efd7cc086fc40930d9"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-04/com27-iqs-telemetry.bin",
+          "git_blob": "ef364c970fd78a07a0b2b7e28dd6b6f61438609a",
+          "bytes": 13324,
+          "sha256": "a0e2922752bd3d6bf1bfaa5f271d403268dbdf635b7d157ec6095f3eb22ab9ae"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-04/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "e0a5a1e25b7e8be0406aeaaf462ef6dcba3085cf",
+          "bytes": 80399,
+          "sha256": "d5c7b1869d8e13cb8082c1570c5cd970e99817f4a3d97217774085b31ed2d1b8"
+        }
+      }
+    },
+    {
+      "profile": "hybrid_32k",
+      "run": "trial-txq32768-hybrid-r6-05",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562626,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562626,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          61,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 13816,
+        "capture_us": 4501017,
+        "total_us": 4560796,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156024,
+        "driver_accepted_calls": 18063,
+        "pump_calls": 3352699,
+        "zero_write_attempts": 3334636,
+        "max_consecutive_zero_writes": 468,
+        "fifo_not_writable": 3334636,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 2500.662438811676
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4568114100,
+        "iqs_read_span_framed_bps": 253063.73148604148,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252920.5702790215,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-05/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "1e7d011c9861eb50ea48e7e8905f9c83dd71ac01",
+          "bytes": 1156024,
+          "sha256": "c510cc3102bb2cc0657bf7194ef5f4bbd154c79f01b2d35060f0c55465123627"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-05/com27-iqs-telemetry.bin",
+          "git_blob": "f5805dcfa51adc082f69b822887143931f016d35",
+          "bytes": 13324,
+          "sha256": "0a42113b225d695ca9fa480b867bdc3c1105b78998ecf83d4a610679ee92655d"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-05/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "ea2adfde32edd740f973c3c0754b00856a77bd56",
+          "bytes": 80715,
+          "sha256": "717e9c9aec168732cdc45c497731278b9203845596043a14701b2eea68d465bc"
+        }
+      }
+    },
+    {
+      "profile": "hybrid_32k",
+      "run": "trial-txq32768-hybrid-r6-06",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562627,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562627,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          46,
+          59,
+          61,
+          62,
+          63,
+          64,
+          65,
+          68,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 15072,
+        "capture_us": 4501023,
+        "total_us": 4565524,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156026,
+        "driver_accepted_calls": 18068,
+        "pump_calls": 3348077,
+        "zero_write_attempts": 3330009,
+        "max_consecutive_zero_writes": 553,
+        "fifo_not_writable": 3330009,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3372.091312110794
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4573132000,
+        "iqs_read_span_framed_bps": 252786.4929330708,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252668.36158856613,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-06/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "b840d9a104d659fc4d0130b88139a98eb5e885f0",
+          "bytes": 1156026,
+          "sha256": "f2bec78791ff4d4dbf9795593a3e5fdec8dc611943ab44b59bed1fdcfa9a7172"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-06/com27-iqs-telemetry.bin",
+          "git_blob": "20168e1069777de2b2fe3c8c87596835ae223bf1",
+          "bytes": 13324,
+          "sha256": "0674919ded96b7db461acff9bbd46594459544de77eb945ef2c20e58abc1522b"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-06/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "1c125596973b9baa92dee659db3cd701665495d0",
+          "bytes": 80544,
+          "sha256": "d73d783ebdd5e54e48a4753180750964fcf8dce9ecf765a6801fa5c4845c5250"
+        }
+      }
+    },
+    {
+      "profile": "hybrid_32k",
+      "run": "trial-txq32768-hybrid-r6-07",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562619,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562619,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          73,
+          74,
+          75,
+          76,
+          78,
+          80,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 16170,
+        "capture_us": 4500959,
+        "total_us": 4569794,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156010,
+        "driver_accepted_calls": 18063,
+        "pump_calls": 3358889,
+        "zero_write_attempts": 3340826,
+        "max_consecutive_zero_writes": 470,
+        "fifo_not_writable": 3340826,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3517.8682662331594
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4577120600,
+        "iqs_read_span_framed_bps": 252562.71377249705,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252438.05887379017,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-07/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "ac04435b0eca5a812903fac85b9f3470af7947c6",
+          "bytes": 1156010,
+          "sha256": "234f5817df8e99cf0f81c9c467747c4fbb2b5f168e832697ac9581221e410d82"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-07/com27-iqs-telemetry.bin",
+          "git_blob": "a02e7afc7d55af0291b86bfca8846d4561582b63",
+          "bytes": 13324,
+          "sha256": "30cb6cab0299c34049912aa6262c25a6dca83dc59c2fc24c513afb0b5ac735d7"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-07/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "f02a95e6726cbe4400b611dfc308ad14faf80134",
+          "bytes": 80792,
+          "sha256": "d205cebec3c164cdb07c89eed691c9bd58e5bba2562b2063443b88fc99dde614"
+        }
+      }
+    },
+    {
+      "profile": "hybrid_32k",
+      "run": "trial-txq32768-hybrid-r6-08",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562618,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562618,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          49,
+          59,
+          60,
+          61,
+          62,
+          68,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 17320,
+        "capture_us": 4500951,
+        "total_us": 4574375,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156008,
+        "driver_accepted_calls": 18063,
+        "pump_calls": 3361556,
+        "zero_write_attempts": 3343493,
+        "max_consecutive_zero_writes": 479,
+        "fifo_not_writable": 3343493,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3535.030089134995
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4581656700,
+        "iqs_read_span_framed_bps": 252312.2258374356,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252200.04290871852,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-08/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "aecefffda5020c199bee03934f0c9ba995bfa227",
+          "bytes": 1156008,
+          "sha256": "db4e73f6390739054e96ed8ff944bcac668e587f11be4113bdb1dde29926ba6a"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-08/com27-iqs-telemetry.bin",
+          "git_blob": "ce5ad4d70776f5976c6dc9073ceabe95c8220352",
+          "bytes": 13324,
+          "sha256": "c69bd120193236044c8d5d148cd960cb351da42a30fda4b1f0039ada84212d8a"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-08/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "01f72b7a28edd17dfb2fa7772c87a16e6c776324",
+          "bytes": 80391,
+          "sha256": "35fcbd9c09fa07b370b54cfe5dbe5773d55dbb8ea4fda4ed1feb38773ac2d435"
+        }
+      }
+    },
+    {
+      "profile": "hybrid_32k",
+      "run": "trial-txq32768-hybrid-r6-09",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562637,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562637,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          62,
+          70,
+          71,
+          73,
+          74,
+          76,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 20016,
+        "capture_us": 4501102,
+        "total_us": 4585292,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156046,
+        "driver_accepted_calls": 18064,
+        "pump_calls": 3362694,
+        "zero_write_attempts": 3344630,
+        "max_consecutive_zero_writes": 802,
+        "fifo_not_writable": 3344630,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3885.9812859974845
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4588881500,
+        "iqs_read_span_framed_bps": 251923.2627820091,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 251792.5237210303,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-09/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "92b504b2fed11186a3796a4a35d9af700d975f0b",
+          "bytes": 1156046,
+          "sha256": "b8ba313d1f67990c31156bf9df38d7c850febc762eb8a04135f4853d44e8e289"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-09/com27-iqs-telemetry.bin",
+          "git_blob": "e9aca3720d253ad28a0727ec602ae96c517c4db9",
+          "bytes": 13324,
+          "sha256": "677d3c8b18ba6c9ce24556d0727bfd93253b700d112083c2a01887aaf0d7ec1a"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-09/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "7badd6141d5094ca4e1706f96ab79bc82774de98",
+          "bytes": 80849,
+          "sha256": "f6db050c52716e24cab270f6e851998d66f05bab9963c8e77fa598c663db7e9a"
+        }
+      }
+    },
+    {
+      "profile": "hybrid_32k",
+      "run": "trial-txq32768-hybrid-r6-10",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562640,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562640,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          61,
+          63,
+          64,
+          65,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 17300,
+        "capture_us": 4501131,
+        "total_us": 4574642,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156052,
+        "driver_accepted_calls": 18067,
+        "pump_calls": 3354311,
+        "zero_write_attempts": 3336244,
+        "max_consecutive_zero_writes": 754,
+        "fifo_not_writable": 3336244,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3569.6581474133377
+      },
+      "host": {
+        "reads": 4405,
+        "iqs_read_span_ns": 4581827100,
+        "iqs_read_span_framed_bps": 252312.44539978384,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 2,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "originally_reported_host_framed_bps": 252207.32569076342,
+      "sources": {
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-10/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "d62626bc6133c53a7cd060a2e2cb846b6a2c8ed0",
+          "bytes": 1156052,
+          "sha256": "bc19c0bb562908380973ecdc063520e559f1e798b274b7e9d65649133ed25fd1"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-10/com27-iqs-telemetry.bin",
+          "git_blob": "41e4f8cdd7d34a1e7e737da65ef670c59dd13663",
+          "bytes": 13324,
+          "sha256": "32449932972b063db3db54e546bab996eb76cce7e4a14cd5ad08aecf4b6fbb04"
+        },
+        "host_reads_gzip": {
+          "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-10/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "dff05d2c925e6cbf006aaf3e7e28e752366799bf",
+          "bytes": 80406,
+          "sha256": "4d918371910ae24794d7a4b8f965ebe47f80746e3f2f73a987d46e2ac6020aac"
+        }
+      }
+    }
+  ],
+  "counts": {
+    "internal_zero_drop": 4,
+    "hybrid_zero_drop": 10,
+    "hybrid_above_16KiB": 7,
+    "hybrid_above_16000_decimal": 8,
+    "total_iqs_frames": 21971,
+    "total_iqs_samples": 11247915
+  },
+  "post_wifi_refusal": {
+    "source": {
+      "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-r5-run01/pre-rx-refusal.json",
+      "git_blob": "e7305e4ac97680b2b3bece083030adabb2a80a82",
+      "bytes": 1061,
+      "sha256": "bb185800455beaa44c597480c75470ffe3c30916faf8ffe703f502e59b37d0ac"
+    },
+    "free_bytes": 16572,
+    "required_free_bytes": 20480,
+    "capture_data_written": false,
+    "safe_idle_verified": true
+  },
+  "interpretation": [
+    "Hybrid capacity improves finite burst tolerance; overlapping transport goodput does not establish greater sustained USB throughput.",
+    "Seven of ten hybrid runs exceeded 16384 bytes; eight exceeded the different decimal threshold16000.",
+    "Positive finite late-window queue slopes are not a calibrated long-run service law.",
+    "No new RF acquisition, target execution, calibrated RF amplitude, waveform fidelity or population reliability is claimed."
+  ],
+  "host_metric_note": "The independently recomputed read-span metric is explicitly defined and differs slightly from the retained broader capture-window metric; both are retained, not silently substituted."
+}

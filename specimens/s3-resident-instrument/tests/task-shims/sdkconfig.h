@@ -1,0 +1,4 @@
+#ifndef SRI_POLICY_SDKCONFIG_H
+#define SRI_POLICY_SDKCONFIG_H
+#define CONFIG_SPIRAM 1
+#endif

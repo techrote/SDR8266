@@ -150,10 +150,14 @@ static bool source_block(sri_tasks_context *c,uint64_t ordinal) {
     bool borrowed=dst!=NULL;
     if(!dst) dst=c->discard_buffer;
     uint64_t start=now_us();
+    c->source_calls++;
     bool ok=c->ops.generate(c->ops.source_context,&m,dst);
     sri_latency_add(&c->generation_time,now_us()-start);
-    if(!ok||m.count!=count||m.generation!=p->generation||
-       (m.flags&SRI_SOURCE_FLAGS)!=(p->source_flags&SRI_SOURCE_FLAGS)) {
+    bool valid_reply=m.count==count&&m.generation==p->generation&&
+       (m.flags&SRI_SOURCE_FLAGS)==(p->source_flags&SRI_SOURCE_FLAGS);
+    if(!ok||!valid_reply) {
+        if(!ok) c->source_callback_failures++;
+        else c->source_invalid_replies++;
         if(borrowed) (void)sri_acq_cancel(&c->acquisition,lease);
         c->source_failed=true;sri_atomic_store(&c->stop,1);return false;
     }
@@ -163,7 +167,10 @@ static bool source_block(sri_tasks_context *c,uint64_t ordinal) {
         ok=sri_acq_commit(&c->acquisition,lease,&m);
         if(!ok) (void)sri_acq_cancel(&c->acquisition,lease);
     } else ok=sri_acq_note_drop(&c->acquisition,&m);
-    if(!ok) {c->source_failed=true;sri_atomic_store(&c->stop,1);return false;}
+    if(!ok) {
+        c->source_rejected_blocks++;c->source_rejected_samples+=count;
+        c->source_failed=true;sri_atomic_store(&c->stop,1);return false;
+    }
     if(c->events) xEventGroupSetBits(c->events,EVENT_DATA);
     return true;
 }
@@ -342,12 +349,19 @@ static void snapshot(sri_tasks_context *c,sri_tasks_report *r) {
     r->wall_us=now_us()-c->start_us;
     r->generated_samples=c->generated_samples;r->processed_samples=c->processed_samples;
     r->discarded_samples=c->discarded_samples;r->generated_blocks=c->generated_blocks;
+    r->source_calls=c->source_calls;r->source_callback_failures=c->source_callback_failures;
+    r->source_invalid_replies=c->source_invalid_replies;
+    r->source_rejected_blocks=c->source_rejected_blocks;r->source_rejected_samples=c->source_rejected_samples;
     r->process_failures=c->process_failures;r->finish_calls=c->finish_calls;r->finish_us=c->finish_us;
+    r->export_invalid_records=c->export_queue.invalid_records;
     r->finish_complete=c->finish_complete;
     r->generation_time=c->generation_time;r->processing_time=c->processing_time;
     r->queue_residence=c->queue_residence;r->source_lateness=c->source_lateness;
     r->acquisition_producer=c->acquisition.producer;r->acquisition_consumer=c->acquisition.consumer;
     r->acquisition_pending_blocks=sri_acq_occupancy(&c->acquisition);
+    uint32_t tail=sri_atomic_load(&c->acquisition.tail);
+    for(uint32_t i=0;i<r->acquisition_pending_blocks;++i)
+        r->acquisition_pending_samples+=c->slots[(tail+i)&(c->config.pool_slots-1u)].meta.count;
     for(unsigned i=0;i<SRI_LANE_COUNT;++i) {
         sri_export_ring *lane=&c->export_queue.lanes[i];
         r->export_producer[i]=lane->producer;r->export_consumer[i]=lane->consumer;
@@ -357,7 +371,10 @@ static void snapshot(sri_tasks_context *c,sri_tasks_report *r) {
     for(unsigned i=0;i<3;++i) r->task_stack_min_free_bytes[i]=c->task_stack_min_free_bytes[i];
     r->accounting_valid=sri_acq_accounting_valid(&c->acquisition)&&
         sri_export_accounting_valid(&c->export_queue)&&
-        c->processed_samples+c->discarded_samples==c->acquisition.consumer.consumed_samples;
+        c->processed_samples+c->discarded_samples==c->acquisition.consumer.consumed_samples&&
+        c->source_calls==c->generated_blocks+c->source_callback_failures+c->source_invalid_replies&&
+        c->generated_blocks==c->acquisition.producer.offered_blocks+c->source_rejected_blocks&&
+        c->generated_samples==c->acquisition.producer.offered_samples+c->source_rejected_samples;
 }
 bool sri_tasks_run(sri_tasks_context *c,const sri_tasks_config *config,
                    const sri_tasks_ops *ops,sri_tasks_report *r) {
@@ -413,7 +430,8 @@ bool sri_tasks_run(sri_tasks_context *c,const sri_tasks_config *config,
     if(!c->finish_complete||c->export_timed_out||!sri_export_empty(&c->export_queue))
         r->status=SRI_RUN_EXPORT_INCOMPLETE;
     if(c->source_failed) r->status=SRI_RUN_SOURCE_FAILED;
-    if(c->process_failed||c->export_queue.faulted||!r->accounting_valid) r->status=SRI_RUN_PROCESS_FAILED;
+    if(c->process_failed||c->export_queue.faulted||c->export_queue.invalid_records||
+       !r->accounting_valid) r->status=SRI_RUN_PROCESS_FAILED;
     if(c->deadline) r->status=SRI_RUN_DEADLINE;
     if(creation_failed) r->status=SRI_RUN_TASK_REFUSED;
     release_storage(c);c->running=false;
