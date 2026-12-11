@@ -13,7 +13,7 @@ endif()
 set(sources "app_main.c" "../common/sri_pipeline.c" "../common/sri_wire.c"
   "../common/sri_dsp.c" "../common/sri_multistage.c" "../common/sri_observer.c"
   "../common/sri_graph.c" "../common/sri_signal.c" "../idf/sri_tasks.c")
-set(deps esp_timer heap freertos esp_driver_usb_serial_jtag esp_psram esp_system esp_hw_support)
+set(deps esp_timer heap freertos esp_driver_usb_serial_jtag vfs esp_psram esp_system esp_hw_support)
 if(link_dsp)
   list(APPEND sources "../common/sri_dsp_esp.c")
   list(APPEND deps esp-dsp)
