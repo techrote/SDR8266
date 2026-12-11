@@ -102,6 +102,39 @@ static void spectrum_oracles(void) {
     CHECK(context.calls == 9 && state.windows == 48);
     ++assertions;
 }
+
+static bool independent_fft(void *opaque, float *data, unsigned n) {
+    unsigned *calls = opaque; ++*calls;
+    CHECK(((uintptr_t)data & 15u) == 0);
+    double out[2 * SRI_FFT_MAX];
+    for (unsigned k = 0; k < n; ++k) {
+        double re = 0, im = 0;
+        for (unsigned j = 0; j < n; ++j) {
+            double angle = -2 * PI * j * k / n;
+            re += data[2*j] * cos(angle) - data[2*j+1] * sin(angle);
+            im += data[2*j+1] * cos(angle) + data[2*j] * sin(angle);
+        }
+        out[2*k] = re; out[2*k+1] = im;
+    }
+    for (unsigned k = 0; k < 2*n; ++k) data[k] = (float)out[k];
+    return true;
+}
+static void external_backend_oracle(void) {
+    unsigned calls = 0;
+    sri_spectrum_config c = {128,64,2,SRI_WINDOW_HANN,NULL,NULL};
+    size_t portable_bytes = sri_spectrum_workspace_size(&c);
+    c.backend = independent_fft; c.backend_context = &calls;
+    CHECK(sri_spectrum_workspace_size(&c) + 128 * sizeof(float) == portable_bytes);
+    sri_spectrum s;
+    CHECK(sri_spectrum_init(&s,&c,spectrum_memory[0],sizeof(spectrum_memory[0])));
+    CHECK(s.twiddle == NULL);
+    fixture(512,128,1);
+    dft_context context = {c,0,0}; sri_sample_meta m = meta(0,512);
+    CHECK(sri_spectrum_feed(&s,&m,input,check_dft,&context) == SRI_DSP_OK);
+    CHECK(calls == 7 && context.calls == 3 && s.windows == calls);
+    ++assertions;
+}
+
 typedef struct { unsigned count; uint64_t first[128], end[128]; float power[128][512]; } spectrum_capture;
 static bool save_spectrum(void *opaque, const sri_spectrum_result *r) {
     spectrum_capture *c = opaque;
@@ -327,7 +360,7 @@ static void filter_report(void) {
     printf("]");
 }
 int main(void) {
-    spectrum_oracles(); spectrum_partition_and_refusal();
+    spectrum_oracles(); external_backend_oracle(); spectrum_partition_and_refusal();
     channel_oracles(); channel_partitions_and_demod();
     printf("{\"status\":\"PASS\",\"evidence_kind\":\"native-production-C-independent-oracles\",\"target_execution\":false,\"dft_bins\":%" PRIu64 ",\"max_dft_power_error\":%.12g,\"channel_oracle_samples\":%" PRIu64 ",\"max_f32_channel_error\":%.12g,\"max_q15_channel_error\":%.12g,\"partition_comparisons\":%" PRIu64 ",\"case_groups\":%" PRIu64 ",", dft_bins, max_dft_error, channel_samples, max_channel_error, max_q15_error, partition_pairs, assertions);
     filter_report(); puts("}");

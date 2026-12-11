@@ -26,7 +26,7 @@ size_t sri_spectrum_workspace_size(const sri_spectrum_config *c) {
     if (!spectrum_config_valid(c)) return 0;
     size_t n = c->fft_size;
     return aligned_size(n * sizeof(sri_iq8)) + aligned_size(n * sizeof(float)) +
-        aligned_size(n * sizeof(float)) + aligned_size(2u * n * sizeof(float)) +
+        (c->backend ? 0u : aligned_size(n * sizeof(float))) + aligned_size(2u * n * sizeof(float)) +
         aligned_size(n * sizeof(float)) + aligned_size(n);
 }
 bool sri_spectrum_init(sri_spectrum *s, const sri_spectrum_config *c,
@@ -41,7 +41,7 @@ bool sri_spectrum_init(sri_spectrum *s, const sri_spectrum_config *c,
     unsigned n = c->fft_size;
     s->ring = take_space(&p, n * sizeof(sri_iq8));
     s->window = take_space(&p, n * sizeof(float));
-    s->twiddle = take_space(&p, n * sizeof(float));
+    s->twiddle = c->backend ? NULL : take_space(&p, n * sizeof(float));
     s->work = take_space(&p, 2u * n * sizeof(float));
     s->sum = take_space(&p, n * sizeof(float));
     s->codes = take_space(&p, n);
@@ -52,7 +52,7 @@ bool sri_spectrum_init(sri_spectrum *s, const sri_spectrum_config *c,
         total += w;
         squares += w * w;
     }
-    for (unsigned k = 0; k < n / 2u; ++k) {
+    for (unsigned k = 0; s->twiddle && k < n / 2u; ++k) {
         s->twiddle[2u * k] = (float)cos(-2.0 * SRI_PI * k / n);
         s->twiddle[2u * k + 1u] = (float)sin(-2.0 * SRI_PI * k / n);
     }
@@ -258,7 +258,7 @@ bool sri_channel_init(sri_channel *s, const sri_channel_config *c, void *workspa
 }
 void sri_channel_reset(sri_channel *s) {
     if (!s || !s->coefficients) return;
-    s->history_pos = s->filled = 0;
+    s->history_pos = s->filled = s->decimation_phase = 0;
     s->started = s->previous_valid = s->ended = false;
     s->next_index = s->seen = 0;
     s->phase = 0; s->oscillator_i = 1.0f; s->oscillator_q = 0.0f;
@@ -293,10 +293,12 @@ static void channel_sample(sri_channel *s, sri_iq8 input, uint64_t index,
     s->oscillator_i = oi * s->step_i - oq * s->step_q;
     s->oscillator_q = oq * s->step_i + oi * s->step_q;
     ++s->seen;
+    bool output_phase = s->decimation_phase == 0;
+    if (++s->decimation_phase == s->config.decimation) s->decimation_phase = 0;
     /* Bound recurrence drift; use the integer accumulator, never accumulated
      * floating-point time. Exact partitioning does not affect this cadence. */
     if ((s->seen & 511u) == 0) oscillator_reanchor(s);
-    if (s->filled < taps || (s->seen - 1u) % s->config.decimation != 0) return;
+    if (s->filled < taps || !output_phase) return;
     sri_channel_result result;
     memset(&result, 0, sizeof(result));
     result.input_index = index;

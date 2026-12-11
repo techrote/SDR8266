@@ -96,7 +96,7 @@ typedef struct {
     sri_sample_meta origin;
     float *coefficients, *history;
     int32_t *q_coefficients, *q_history;
-    unsigned history_pos, filled;
+    unsigned history_pos, filled, decimation_phase;
     uint32_t phase, phase_step;
     float oscillator_i, oscillator_q, step_i, step_q, previous_i, previous_q;
     uint64_t next_index, seen, outputs, accepted, rejected, refused_feeds;

@@ -91,7 +91,7 @@ void sri_multistage_reset(sri_multistage *s) {
     sri_channel_reset(&s->first);
     for (unsigned k = 1; k < s->config.stages; ++k) {
         sri_fir_stage *stage = &s->later[k - 1u];
-        stage->position = stage->filled = 0; stage->seen = 0;
+        stage->position = stage->filled = stage->decimation_phase = 0; stage->seen = 0;
         if (stage->history) memset(stage->history, 0, 2u * stage->taps * sizeof(float));
         if (stage->q_history) memset(stage->q_history, 0, 2u * stage->taps * sizeof(int32_t));
     }
@@ -111,7 +111,9 @@ static bool stage_sample(sri_fir_stage *s, float *i, float *q) {
     if (++s->position == taps) s->position = 0;
     if (s->filled < taps) ++s->filled;
     ++s->seen;
-    if (s->filled < taps || (s->seen - 1u) % s->factor) return false;
+    bool output_phase = s->decimation_phase == 0;
+    if (++s->decimation_phase == s->factor) s->decimation_phase = 0;
+    if (s->filled < taps || !output_phase) return false;
     unsigned j = s->position;
     if (s->history) {
         float ai = 0, aq = 0;

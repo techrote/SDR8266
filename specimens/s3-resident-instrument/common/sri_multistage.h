@@ -15,7 +15,7 @@ typedef struct {
     bool demodulate;
 } sri_multistage_config;
 typedef struct {
-    unsigned factor, taps, position, filled;
+    unsigned factor, taps, position, filled, decimation_phase;
     uint64_t seen;
     float *coefficients, *history;
     int32_t *q_coefficients, *q_history;
