@@ -1,4 +1,4 @@
-#include "sri_iqs.h"
+#include "../common/sri_iqs.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>

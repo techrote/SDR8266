@@ -1,4 +1,4 @@
-#include "sri_cooperative.h"
+#include "../common/sri_cooperative.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
