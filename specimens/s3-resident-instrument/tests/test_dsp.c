@@ -219,6 +219,27 @@ static void spectrum_partition_and_refusal(void) {
     assertions += 20;
 }
 
+typedef struct {uint64_t expected[3];unsigned count;} timestamp_context;
+static bool check_timestamp(void *context,const sri_spectrum_result *r) {
+    timestamp_context *c=context;CHECK(c->count<3);
+    CHECK(r->meta.first_index==1000u+128u*c->count);
+    CHECK(r->meta.timestamp_us==c->expected[c->count]);++c->count;return true;
+}
+static void spectrum_timestamps(void) {
+    const uint16_t sources[]={SRI_FLAG_SYNTHETIC,SRI_FLAG_REPLAY,SRI_FLAG_PHYSICAL};
+    for(unsigned source=0;source<3;++source)for(unsigned anchor=0;anchor<3;++anchor) {
+        sri_spectrum_config c={128,128,1,SRI_WINDOW_HANN,NULL,NULL};sri_spectrum s;
+        CHECK(sri_spectrum_init(&s,&c,spectrum_memory[0],sizeof(spectrum_memory[0])));
+        timestamp_context result={{0,0,0},0};sri_sample_meta m=meta(1000,384);
+        m.flags=sources[source];m.timestamp_us=anchor==0?0:anchor==1?7000:UINT64_MAX-1024;
+        if(anchor==0 && source==0){result.expected[1]=1024;result.expected[2]=2048;}
+        if(anchor==1){result.expected[0]=7000;result.expected[1]=8024;result.expected[2]=9048;}
+        if(anchor==2){result.expected[0]=UINT64_MAX-1024;result.expected[1]=UINT64_MAX;result.expected[2]=0;}
+        CHECK(sri_spectrum_feed(&s,&m,input,check_timestamp,&result)==SRI_DSP_OK);
+        CHECK(result.count==3);++assertions;
+    }
+}
+
 typedef struct { sri_channel_config config; uint64_t origin; unsigned calls; bool fixed; } channel_oracle_context;
 static void independent_coefficients(const sri_channel_config *c, double *h) {
     double sum = 0, cutoff = c->cutoff ? c->cutoff : (double)(0.40f / (float)c->decimation);
@@ -360,7 +381,7 @@ static void filter_report(void) {
     printf("]");
 }
 int main(void) {
-    spectrum_oracles(); external_backend_oracle(); spectrum_partition_and_refusal();
+    spectrum_oracles(); external_backend_oracle(); spectrum_partition_and_refusal(); spectrum_timestamps();
     channel_oracles(); channel_partitions_and_demod();
     printf("{\"status\":\"PASS\",\"evidence_kind\":\"native-production-C-independent-oracles\",\"target_execution\":false,\"dft_bins\":%" PRIu64 ",\"max_dft_power_error\":%.12g,\"channel_oracle_samples\":%" PRIu64 ",\"max_f32_channel_error\":%.12g,\"max_q15_channel_error\":%.12g,\"partition_comparisons\":%" PRIu64 ",\"case_groups\":%" PRIu64 ",", dft_bins, max_dft_error, channel_samples, max_channel_error, max_q15_error, partition_pairs, assertions);
     filter_report(); puts("}");

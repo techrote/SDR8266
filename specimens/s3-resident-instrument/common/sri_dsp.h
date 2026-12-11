@@ -35,8 +35,10 @@ typedef struct {
  * Bins are unshifted: k<N/2 positive, k>=N/2 negative. A periodic Hann is used.
  * The complete averaging span is [meta.first_index,end_index); successive
  * windows may overlap. timestamp_us is nominal-rate interpolation from the
- * first input block's epoch anchor; zero means unknown. It is not a fitted
- * hardware-clock measurement. Pointers are borrowed for the synchronous callback. */
+ * first input block's epoch anchor. A zero anchor is a valid nominal origin
+ * for generated input; it means unknown for replay/physical input. Timestamp
+ * overflow is reported as zero. This is not a fitted hardware-clock
+ * measurement. Pointers are borrowed for the synchronous callback. */
 typedef struct {
     sri_sample_meta meta;
     uint64_t end_index, sequence;

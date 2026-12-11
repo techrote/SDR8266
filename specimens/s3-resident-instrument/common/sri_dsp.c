@@ -116,7 +116,8 @@ static sri_dsp_status feed_valid(const sri_sample_meta *m, const sri_iq8 *x) {
     return SRI_DSP_OK;
 }
 static uint64_t sample_timestamp(const sri_sample_meta *origin, uint64_t index) {
-    if (!origin->timestamp_us || index < origin->first_index) return 0;
+    if ((!origin->timestamp_us && !(origin->flags & SRI_FLAG_SYNTHETIC)) ||
+        index < origin->first_index) return 0;
     uint64_t delta = index - origin->first_index;
     uint64_t seconds = delta / origin->sample_rate_hz;
     uint64_t fraction = (delta % origin->sample_rate_hz) * UINT64_C(1000000) / origin->sample_rate_hz;
