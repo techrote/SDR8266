@@ -34,7 +34,9 @@ typedef struct {
 /* Power is squared coherent complex amplitude, not PSD or calibrated RF power.
  * Bins are unshifted: k<N/2 positive, k>=N/2 negative. A periodic Hann is used.
  * The complete averaging span is [meta.first_index,end_index); successive
- * windows may overlap. Pointers are borrowed for the synchronous callback. */
+ * windows may overlap. timestamp_us is nominal-rate interpolation from the
+ * first input block's epoch anchor; zero means unknown. It is not a fitted
+ * hardware-clock measurement. Pointers are borrowed for the synchronous callback. */
 typedef struct {
     sri_sample_meta meta;
     uint64_t end_index, sequence;
@@ -76,7 +78,19 @@ sri_dsp_status sri_spectrum_feed(sri_spectrum *state,
                                   sri_spectrum_sink sink, void *context);
 uint8_t sri_power_code(float power);
 
-typedef enum { SRI_CHANNEL_F32 = 0, SRI_CHANNEL_Q15 = 1 } sri_channel_backend;
+typedef enum {
+    SRI_CHANNEL_F32 = 0, SRI_CHANNEL_Q15 = 1,
+    SRI_CHANNEL_F32_SYMMETRIC = 2, SRI_CHANNEL_Q15_SYMMETRIC = 3
+} sri_channel_backend;
+static inline bool sri_channel_backend_valid(sri_channel_backend b) {
+    return (unsigned)b <= (unsigned)SRI_CHANNEL_Q15_SYMMETRIC;
+}
+static inline bool sri_channel_backend_fixed(sri_channel_backend b) {
+    return b == SRI_CHANNEL_Q15 || b == SRI_CHANNEL_Q15_SYMMETRIC;
+}
+static inline bool sri_channel_backend_symmetric(sri_channel_backend b) {
+    return b == SRI_CHANNEL_F32_SYMMETRIC || b == SRI_CHANNEL_Q15_SYMMETRIC;
+}
 typedef struct {
     uint32_t sample_rate_hz;
     float center_hz;
@@ -84,6 +98,9 @@ typedef struct {
     /* Cutoff in cycles/input sample, strictly below 0.5/decimation.
      * 0 chooses 0.40/decimation. This is the half-amplitude FIR cutoff. */
     float cutoff;
+    /* Symmetric alternatives pair equal FIR coefficients. They retain full
+     * state and warmup geometry; float summation order changes. No SIMD or
+     * target-speed claim follows from selecting an alternative. */
     sri_channel_backend backend;
     bool demodulate;
 } sri_channel_config;

@@ -32,6 +32,8 @@ jobs:
           ./sri-demod-test | tee demod-oracle.json
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-resident-instrument/tests/test_alias_holdout.c -lm -o sri-alias-test
           ./sri-alias-test | tee alias-holdout.json
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-resident-instrument/tests/test_fir_symmetry.c -lm -o sri-fir-symmetry-test
+          ./sri-fir-symmetry-test | tee fir-symmetry.json
           gcc -std=c11 -O2 -Wall -Wextra -Werror -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-sustained-pipeline/pipeline.c specimens/s3-resident-instrument/tests/bench_dsp.c -lm -o sri-dsp-bench
           ./sri-dsp-bench | tee native-benchmark.jsonl
       - uses: ilammy/msvc-dev-cmd@v1
@@ -60,6 +62,11 @@ jobs:
           sri-alias-test.exe > alias-holdout.json
           if errorlevel 1 exit /b 1
           type alias-holdout.json
+          cl /nologo /std:c11 /O2 /MT /I specimens\s3-resident-instrument\common /Fe:sri-fir-symmetry-test.exe specimens\s3-resident-instrument\common\sri_dsp.c specimens\s3-resident-instrument\common\sri_multistage.c specimens\s3-resident-instrument\tests\test_fir_symmetry.c
+          if errorlevel 1 exit /b 1
+          sri-fir-symmetry-test.exe > fir-symmetry.json
+          if errorlevel 1 exit /b 1
+          type fir-symmetry.json
           cl /nologo /std:c11 /O2 /MT /I specimens\s3-resident-instrument\common /Fe:sri-dsp-bench.exe specimens\s3-resident-instrument\common\sri_dsp.c specimens\s3-resident-instrument\common\sri_multistage.c specimens\s3-sustained-pipeline\pipeline.c specimens\s3-resident-instrument\tests\bench_dsp.c
           if errorlevel 1 exit /b 1
           sri-dsp-bench.exe > native-benchmark.jsonl
@@ -72,6 +79,9 @@ jobs:
           path: |
             dsp-oracle.json
             alias-holdout.json
+            fir-symmetry.json
+            sri-fir-symmetry-test
+            sri-fir-symmetry-test.exe
             sri-alias-test
             sri-alias-test.exe
             demod-oracle.json

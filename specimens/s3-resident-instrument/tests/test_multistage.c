@@ -75,7 +75,7 @@ static bool compare(void *opaque,const sri_channel_result *sample) {
     ++total_samples; return true;
 }
 static void oracle_campaign(void) {
-    for(unsigned fixed=0;fixed<2;++fixed)for(unsigned which=0;which<3;++which)for(unsigned fixture=0;fixture<3;++fixture) {
+    for(unsigned fixed=0;fixed<4;++fixed)for(unsigned which=0;which<3;++which)for(unsigned fixture=0;fixture<3;++fixture) {
         sri_multistage_config c=configs[which]; c.backend=(sri_channel_backend)fixed;
         uint32_t rng=8927+fixture;
         for(unsigned j=0;j<COUNT;++j) {
@@ -88,7 +88,7 @@ static void oracle_campaign(void) {
             } else input[j]=(sri_iq8){j&1?INT8_MIN:INT8_MAX,j&2?INT8_MAX:INT8_MIN};
         }
         uint64_t origin=UINT64_MAX-COUNT-123;
-        oracle o; memset(&o,0,sizeof(o)); o.config=&c;o.fixed=fixed!=0;
+        oracle o; memset(&o,0,sizeof(o)); o.config=&c;o.fixed=(fixed&1u)!=0;
         o.count=make_reference(&c,origin,&o.bank);
         o.stride=1;
         for(unsigned k=0;k<c.stages;++k){o.delay+=o.stride*(c.taps[k]/2u);o.stride*=c.decimation[k];}
@@ -111,7 +111,7 @@ static bool record(void *context,const sri_channel_result *r) {
 }
 static bool refuse(void *context,const sri_channel_result *r){(void)context;(void)r;return false;}
 static void lifecycle(void) {
-    for(unsigned fixed=0;fixed<2;++fixed)for(unsigned config=0;config<3;++config) {
+    for(unsigned fixed=0;fixed<4;++fixed)for(unsigned config=0;config<3;++config) {
         sri_multistage_config c=configs[config];c.backend=(sri_channel_backend)fixed;
         sri_multistage a,b;capture *ac=calloc(1,sizeof(*ac)),*bc=calloc(1,sizeof(*bc));CHECK(ac&&bc);
         CHECK(sri_multistage_init(&a,&c,memory[0],sizeof(memory[0])));

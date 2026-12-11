@@ -258,7 +258,7 @@ static bool check_channel_oracle(void *opaque, const sri_channel_result *r) {
 static void channel_oracles(void) {
     const unsigned factors[] = {2, 4, 8, 16};
     const float centers[] = {0, 3400.25f, -27000.0f};
-    for (unsigned backend = 0; backend < 2; ++backend) {
+    for (unsigned backend = 0; backend < 4; ++backend) {
         for (unsigned d = 0; d < 4; ++d) {
             for (unsigned f = 0; f < 3; ++f) {
                 sri_channel_config c = {125000, centers[f], factors[d], factors[d] < 8 ? 65 : 129, 0, (sri_channel_backend)backend, true};
@@ -266,7 +266,7 @@ static void channel_oracles(void) {
                 CHECK(sri_channel_init(&state, &c, channel_memory[0], sizeof(channel_memory[0])));
                 fixture(2048, 512, f);
                 uint64_t origin = (UINT64_C(1) << 40) + 65473;
-                channel_oracle_context ctx = {c, origin, 0, backend != 0};
+                channel_oracle_context ctx = {c, origin, 0, (backend & 1u) != 0};
                 unsigned offset = 0;
                 const unsigned sizes[] = {1, 13, 97, 511, 129};
                 unsigned p = 0;
@@ -288,7 +288,7 @@ static bool save_channel(void *opaque, const sri_channel_result *r) {
 }
 static bool refuse_channel(void *opaque, const sri_channel_result *r) { (void)opaque; (void)r; return false; }
 static void channel_partitions_and_demod(void) {
-    for (unsigned backend = 0; backend < 2; ++backend) {
+    for (unsigned backend = 0; backend < 4; ++backend) {
         sri_channel_config c = {125000, 18000, 4, 65, 0, (sri_channel_backend)backend, true};
         sri_channel s[2];
         channel_capture *a = calloc(1, sizeof(*a)), *b = calloc(1, sizeof(*b));

@@ -20,9 +20,9 @@ static bool project(void *context,const sri_channel_result *r) {
     ++p->samples;return true;
 }
 static int8_t quantize(double x){long n=lround(x);return (int8_t)(n>127?127:n< -128?-128:n);}
-static projection run(unsigned profile,bool fixed,unsigned population,double phase) {
+static projection run(unsigned profile,sri_channel_backend backend,unsigned population,double phase) {
     static const unsigned factors[]={8,16,32,64};
-    sri_channel_config single={125000,10000,8,129,0,fixed?SRI_CHANNEL_Q15:SRI_CHANNEL_F32,false};
+    sri_channel_config single={125000,10000,8,129,0,backend,false};
     sri_multistage_config multi={125000,10000,2,{4,4,0},{33,65,0},{0,0,0},single.backend,false};
     if(profile==2){multi.decimation[1]=8;multi.taps[1]=129;}
     if(profile==3){multi.stages=3;multi.decimation[2]=4;multi.taps[1]=33;multi.taps[2]=65;}
@@ -49,17 +49,17 @@ int main(void) {
     const unsigned factors[]={8,16,32,64};
     const double phases[]={0.31,1.23};
     printf("{\"status\":\"PASS\",\"source\":\"generated-IQ8-weak-target-alias-blocker\",\"rf_claim\":false,\"input_pairs_per_population\":65536,\"target_amplitude_codes\":6,\"blocker_amplitude_codes\":100,\"cases\":[");
-    for(unsigned backend=0;backend<2;++backend)for(unsigned profile=0;profile<4;++profile)for(unsigned ph=0;ph<2;++ph) {
-        projection wanted=run(profile,backend!=0,0,phases[ph]);
-        projection blocker=run(profile,backend!=0,1,phases[ph]);
-        projection mixture=run(profile,backend!=0,2,phases[ph]);
+    for(unsigned backend=0;backend<4;++backend)for(unsigned profile=0;profile<4;++profile)for(unsigned ph=0;ph<2;++ph) {
+        projection wanted=run(profile,(sri_channel_backend)backend,0,phases[ph]);
+        projection blocker=run(profile,(sri_channel_backend)backend,1,phases[ph]);
+        projection mixture=run(profile,(sri_channel_backend)backend,2,phases[ph]);
         double wanted_amp=hypot(wanted.re,wanted.im),blocked_amp=hypot(blocker.re,blocker.im);
         double gain=wanted_amp/(6.0/128.0),rejection=20*log10(fmax(blocked_amp,1e-30)/(100.0/128.0));
         double mixture_error=hypot(mixture.re-wanted.re,mixture.im-wanted.im);
         CHECK(gain>0.94 && gain<1.06);
         CHECK(rejection < -35);
         CHECK(mixture_error < 0.005);
-        printf("%s{\"backend\":\"%s\",\"factor\":%u,\"holdout_phase_radians\":%.9g,\"desired_hz\":%.9g,\"projected_target_gain\":%.9g,\"projected_blocker_rejection_db\":%.9g,\"mixture_complex_error_vs_target_only\":%.9g,\"output_samples\":%u}",backend||profile||ph?",":"",backend?"Q15":"F32",factors[profile],phases[ph],wanted.frequency,gain,rejection,mixture_error,wanted.samples);
+        printf("%s{\"backend\":\"%s\",\"factor\":%u,\"holdout_phase_radians\":%.9g,\"desired_hz\":%.9g,\"projected_target_gain\":%.9g,\"projected_blocker_rejection_db\":%.9g,\"mixture_complex_error_vs_target_only\":%.9g,\"output_samples\":%u}",backend||profile||ph?",":"",backend==0?"F32":backend==1?"Q15":backend==2?"F32-symmetric":"Q15-symmetric",factors[profile],phases[ph],wanted.frequency,gain,rejection,mixture_error,wanted.samples);
     }
     puts("]}");return 0;
 }

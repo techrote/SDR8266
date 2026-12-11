@@ -71,15 +71,15 @@ static void benchmark_spectrum(uint32_t rate,unsigned n,unsigned overlap,unsigne
     }
     report("cached-spectrum",rate,n,c.hop_size,c.averages,0,0,sri_spectrum_workspace_size(&c),sizeof(s),payload-before_payload,observations-before_rows);
 }
-static void benchmark_channel(uint32_t rate,unsigned channels,bool fixed,bool multi) {
+static void benchmark_channel(uint32_t rate,unsigned channels,sri_channel_backend backend,bool multi) {
     sri_channel cstate[4];sri_multistage mstate[4];size_t bytes=0,state=0;
     for(unsigned k=0;k<channels;++k) {
         float frequency=(float)rate*(0.08f+0.04f*(float)k);
         if(multi) {
-            sri_multistage_config c={rate,frequency,3,{4,4,4},{33,33,65},{0,0,0},fixed?SRI_CHANNEL_Q15:SRI_CHANNEL_F32,false};
+            sri_multistage_config c={rate,frequency,3,{4,4,4},{33,33,65},{0,0,0},backend,false};
             CHECK(sri_multistage_init(&mstate[k],&c,work[k],sizeof(work[k])));bytes+=sri_multistage_workspace_size(&c);state+=sizeof(mstate[k]);
         }else {
-            sri_channel_config c={rate,frequency,8,129,0,fixed?SRI_CHANNEL_Q15:SRI_CHANNEL_F32,false};
+            sri_channel_config c={rate,frequency,8,129,0,backend,false};
             CHECK(sri_channel_init(&cstate[k],&c,work[k],sizeof(work[k])));bytes+=sri_channel_workspace_size(&c);state+=sizeof(cstate[k]);
         }
     }
@@ -93,7 +93,8 @@ static void benchmark_channel(uint32_t rate,unsigned channels,bool fixed,bool mu
         uint64_t elapsed=now_ns()-start;
         if(j>=WARMUP)times[j-WARMUP]=elapsed;else{before_payload=payload;before_rows=observations;}
     }
-    report(multi?(fixed?"multistage-Q15":"multistage-F32"):(fixed?"channel-Q15":"channel-F32"),rate,0,0,0,channels,multi?64:8,bytes,state,payload-before_payload,observations-before_rows);
+    const char *names[2][4]={{"channel-F32","channel-Q15","channel-F32-symmetric","channel-Q15-symmetric"},{"multistage-F32","multistage-Q15","multistage-F32-symmetric","multistage-Q15-symmetric"}};
+    report(names[multi?1:0][(unsigned)backend],rate,0,0,0,channels,multi?64:8,bytes,state,payload-before_payload,observations-before_rows);
 }
 static void predecessor(unsigned n) {
     for(unsigned j=0;j<WARMUP+ITERATIONS;++j) {
@@ -118,12 +119,18 @@ int main(void) {
         benchmark_spectrum(rates[k],128,0,16);
         benchmark_spectrum(rates[k],512,0,16);
         benchmark_spectrum(rates[k],2048,1,8);
-        benchmark_channel(rates[k],1,false,false);
-        benchmark_channel(rates[k],1,true,false);
-        benchmark_channel(rates[k],4,false,false);
-        benchmark_channel(rates[k],1,false,true);
-        benchmark_channel(rates[k],1,true,true);
-        benchmark_channel(rates[k],4,false,true);
+        benchmark_channel(rates[k],1,SRI_CHANNEL_F32,false);
+        benchmark_channel(rates[k],1,SRI_CHANNEL_Q15,false);
+        benchmark_channel(rates[k],4,SRI_CHANNEL_F32,false);
+        benchmark_channel(rates[k],1,SRI_CHANNEL_F32,true);
+        benchmark_channel(rates[k],1,SRI_CHANNEL_Q15,true);
+        benchmark_channel(rates[k],4,SRI_CHANNEL_F32,true);
+        benchmark_channel(rates[k],1,SRI_CHANNEL_F32_SYMMETRIC,false);
+        benchmark_channel(rates[k],1,SRI_CHANNEL_Q15_SYMMETRIC,false);
+        benchmark_channel(rates[k],4,SRI_CHANNEL_F32_SYMMETRIC,false);
+        benchmark_channel(rates[k],1,SRI_CHANNEL_F32_SYMMETRIC,true);
+        benchmark_channel(rates[k],1,SRI_CHANNEL_Q15_SYMMETRIC,true);
+        benchmark_channel(rates[k],4,SRI_CHANNEL_F32_SYMMETRIC,true);
     }
     fprintf(stderr,"Completed finite native DSP benchmarks; checksum=%" PRIu32 "\n",checksum);
     return 0;

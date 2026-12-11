@@ -133,16 +133,18 @@ static bool fft_size(unsigned n,sri_iq8 *input) {
     }
     free(pw);free(ew);free(ps);free(es);return okay;
 }
-static bool channels(sri_iq8 *input,unsigned channels_count,bool fixed,unsigned stages) {
+static bool channels(sri_iq8 *input,unsigned channels_count,sri_channel_backend backend,unsigned factor) {
+    unsigned stages=factor==8?1u:factor==64?3u:2u;
     sri_channel *single=NULL;sri_multistage *multi=NULL;void *workspace[4]={NULL,NULL,NULL,NULL};
     size_t total_bytes=0;bool okay=true;
     if(stages==1)single=heap_caps_calloc(channels_count,sizeof(*single),HOT_CAPS);
     else multi=heap_caps_calloc(channels_count,sizeof(*multi),HOT_CAPS);
     if((stages==1&&!single)||(stages!=1&&!multi))okay=false;
     for(unsigned k=0;k<channels_count&&okay;++k) {
-        sri_channel_backend backend=fixed?SRI_CHANNEL_Q15:SRI_CHANNEL_F32;
         sri_channel_config c={125000,10000.0f+5000.0f*(float)k,8,129,0,backend,false};
-        sri_multistage_config m={125000,c.center_hz,3,{4,4,4},{33,33,65},{0,0,0},backend,false};
+        sri_multistage_config m={125000,c.center_hz,2,{4,4,0},{33,65,0},{0,0,0},backend,false};
+        if(factor==32){m.decimation[1]=8;m.taps[1]=129;}
+        if(factor==64){m.stages=3;m.decimation[2]=4;m.taps[1]=33;m.taps[2]=65;}
         size_t bytes=stages==1?sri_channel_workspace_size(&c):sri_multistage_workspace_size(&m);
         workspace[k]=heap_caps_aligned_alloc(16,bytes,HOT_CAPS);total_bytes+=bytes;
         if(!workspace[k]||(stages==1?!sri_channel_init(&single[k],&c,workspace[k],bytes):!sri_multistage_init(&multi[k],&m,workspace[k],bytes)))okay=false;
@@ -159,7 +161,8 @@ static bool channels(sri_iq8 *input,unsigned channels_count,bool fixed,unsigned 
             }
             add_timing(&t,start,cycles,core);if((rep&3u)==3u)vTaskDelay(1);
         }
-        if(okay)print_timing(stages==1?(fixed?"channel-Q15-512-inputs":"channel-F32-512-inputs"):(fixed?"cascade-Q15-512-inputs":"cascade-F32-512-inputs"),0,channels_count,stages==1?8:64,total_bytes,&t);
+        const char *names[2][4]={{"channel-F32-512-inputs","channel-Q15-512-inputs","channel-F32-symmetric-512-inputs","channel-Q15-symmetric-512-inputs"},{"cascade-F32-512-inputs","cascade-Q15-512-inputs","cascade-F32-symmetric-512-inputs","cascade-Q15-symmetric-512-inputs"}};
+        if(okay)print_timing(names[stages==1?0:1][(unsigned)backend],0,channels_count,factor,total_bytes,&t);
     }
     for(unsigned k=0;k<4;++k){free(workspace[k]);}
     free(single);free(multi);return okay;
@@ -174,9 +177,9 @@ bool sri_dsp_benchmark_run(void) {
     if(!okay||!input)printf("SRI_BENCH {\"kind\":\"admission\",\"status\":\"%s\",\"initial_internal_free\":%zu,\"initial_psram_free\":%zu}\n",!okay?"ESP_DSP_INIT_REFUSED":"INPUT_ALLOCATION_REFUSED",initial_internal,initial_psram);
     if(okay&&input) {
         for(unsigned n=SRI_FFT_MIN;n<=SRI_FFT_MAX;n*=2)if(!fft_size(n,input))okay=false;
-        for(unsigned stages=1;stages<=3;stages+=2)for(unsigned fixed=0;fixed<2;++fixed) {
-            if(!channels(input,1,fixed!=0,stages))okay=false;
-            if(!channels(input,4,fixed!=0,stages))okay=false;
+        for(unsigned factor=8;factor<=64;factor*=2)for(unsigned backend=0;backend<4;++backend) {
+            if(!channels(input,1,(sri_channel_backend)backend,factor))okay=false;
+            if(!channels(input,4,(sri_channel_backend)backend,factor))okay=false;
             vTaskDelay(1);
         }
     } else okay=false;
