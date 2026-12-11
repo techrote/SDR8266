@@ -1,0 +1,1299 @@
+{
+  "schema": "sri-archived-foundation-audit/1",
+  "classification": "ARCHIVED_PHYSICAL_FOUNDATION_REANALYSIS",
+  "source_commit": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
+  "laboratory_sha256": "ca89b2bbae3e7b0a80496acb1627410c3bb731f2b589055797eedde8737c1d3a",
+  "independent_parser_sha256": "bbf4f935fd8761fe96c36296f6a6deb22f9b3a47eef56b4c1f32fbab32298175",
+  "qualification_source": {
+    "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/qualification.json",
+    "git_blob": "b649a6ccec754255bf8d9b57bd3d54d3e44e5c67",
+    "bytes": 7185,
+    "sha256": "2434d8c4a2b76b2bbea62e0cf089ca10e2f0483b6cd6a8fe8e50460d114dc12e"
+  },
+  "memory_probe": {
+    "source": {
+      "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/com27-memory-result.json",
+      "git_blob": "a57a1b3fb59be08dbe6deb48b9b60405205cffa5",
+      "bytes": 3198,
+      "sha256": "df6fca846e2eefde37f52dad98e4a8662647e1ca3abc9d78cb6b6660f2b90ff4"
+    },
+    "firmware_image_sha256": "abedd3868915fc071b6d61375d2afb2eab012f8fd2c505b6bfdd3a391cb9c4fe",
+    "reported_info": {
+      "type": "info",
+      "profile": "s3-psram-probe-0.1.0",
+      "sdk": "v5.5.5",
+      "mode": "quad",
+      "clock_mhz": 40,
+      "initialized": true,
+      "physical_bytes": 2097152,
+      "heap_total": 2097152,
+      "heap_free": 2095116,
+      "heap_largest": 2064384,
+      "radio_initialized": false
+    },
+    "reported_pattern_blocks": [
+      {
+        "type": "block",
+        "bytes": 14536,
+        "pass": 0,
+        "external": true,
+        "zero_errors": 0,
+        "errors": 0,
+        "fnv1a32": 4016310813,
+        "radio_initialized": false
+      },
+      {
+        "type": "block",
+        "bytes": 14536,
+        "pass": 1,
+        "external": true,
+        "zero_errors": 0,
+        "errors": 0,
+        "fnv1a32": 3068657629,
+        "radio_initialized": false
+      },
+      {
+        "type": "block",
+        "bytes": 14536,
+        "pass": 2,
+        "external": true,
+        "zero_errors": 0,
+        "errors": 0,
+        "fnv1a32": 1254894125,
+        "radio_initialized": false
+      },
+      {
+        "type": "block",
+        "bytes": 65536,
+        "pass": 0,
+        "external": true,
+        "zero_errors": 0,
+        "errors": 0,
+        "fnv1a32": 1888521669,
+        "radio_initialized": false
+      },
+      {
+        "type": "block",
+        "bytes": 65536,
+        "pass": 1,
+        "external": true,
+        "zero_errors": 0,
+        "errors": 0,
+        "fnv1a32": 2010156485,
+        "radio_initialized": false
+      },
+      {
+        "type": "block",
+        "bytes": 65536,
+        "pass": 2,
+        "external": true,
+        "zero_errors": 0,
+        "errors": 0,
+        "fnv1a32": 923831749,
+        "radio_initialized": false
+      },
+      {
+        "type": "block",
+        "bytes": 1048576,
+        "pass": 0,
+        "external": true,
+        "zero_errors": 0,
+        "errors": 0,
+        "fnv1a32": 902583749,
+        "radio_initialized": false
+      },
+      {
+        "type": "block",
+        "bytes": 1048576,
+        "pass": 1,
+        "external": true,
+        "zero_errors": 0,
+        "errors": 0,
+        "fnv1a32": 2087474629,
+        "radio_initialized": false
+      },
+      {
+        "type": "block",
+        "bytes": 1048576,
+        "pass": 2,
+        "external": true,
+        "zero_errors": 0,
+        "errors": 0,
+        "fnv1a32": 2467059141,
+        "radio_initialized": false
+      }
+    ],
+    "reported_releases": [
+      {
+        "type": "released",
+        "bytes": 14536,
+        "elapsed_us": 18280,
+        "heap_free_before": 2095116,
+        "heap_free_after": 2095116
+      },
+      {
+        "type": "released",
+        "bytes": 65536,
+        "elapsed_us": 84949,
+        "heap_free_before": 2095116,
+        "heap_free_after": 2095116
+      },
+      {
+        "type": "released",
+        "bytes": 1048576,
+        "elapsed_us": 1327390,
+        "heap_free_before": 2095116,
+        "heap_free_after": 2095116
+      }
+    ],
+    "injected_allocation_refusal": {
+      "type": "allocation",
+      "bytes": 14536,
+      "injected": true,
+      "allocated": false,
+      "radio_initialized": false
+    },
+    "evidence_limit": "Source-authenticated retained physical result; memory patterns are not reexecuted by this audit."
+  },
+  "retained_memory_kernel_arithmetic": [
+    {
+      "run": 1,
+      "source": {
+        "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/com27-memory-performance-1.json",
+        "git_blob": "935076ccb1a685f3dc61e66d0616d977890abe37",
+        "bytes": 4355,
+        "sha256": "74a7bce63a3f13f267cf90ee6d28b862f30dc63d39b85a0cd735fe03a763adc6"
+      },
+      "reported_machine": {
+        "type": "info",
+        "profile": "s3-quad-psram-perf-0.1.0",
+        "cpu_mhz": 240,
+        "psram_mhz": 40,
+        "initialized": true,
+        "physical_bytes": 2097152,
+        "radio_initialized": false
+      },
+      "firmware_image_sha256": "decf3b1956a9d405c93533d55b0e5fdb094bec7b0eab7b331a773bb7b3bb8c70",
+      "kernels": [
+        {
+          "type": "record_write",
+          "memory": "internal",
+          "cache": "warm",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 27098,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "record_write",
+          "memory": "psram",
+          "cache": "warm",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 26408,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "record_write",
+          "memory": "psram",
+          "cache": "evicted",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 233944,
+          "median_cycles": 233944,
+          "max_cycles": 233944,
+          "median_us_at_configured_cpu": 974.7666666666667,
+          "median_cycles_per_record": 194.95333333333335
+        },
+        {
+          "type": "record_write",
+          "memory": "internal",
+          "cache": "evicted",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 26408,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "stream_write",
+          "memory": "internal",
+          "bytes": 65536,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 180233,
+          "median_cycles": 180233,
+          "max_cycles": 180819,
+          "median_us_at_configured_cpu": 750.9708333333333,
+          "cached_store_loop_mib_per_second": 83.22560241465214
+        },
+        {
+          "type": "stream_write",
+          "memory": "psram",
+          "bytes": 65536,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 1539469,
+          "median_cycles": 1539469,
+          "max_cycles": 1539469,
+          "median_us_at_configured_cpu": 6414.454166666666,
+          "cached_store_loop_mib_per_second": 9.743619390841907
+        }
+      ],
+      "scope": "cache-backed CPU store kernels; no RF, DMA or USB bandwidth measurement"
+    },
+    {
+      "run": 2,
+      "source": {
+        "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/com27-memory-performance-2.json",
+        "git_blob": "cf87759894700b1f8bdd3e103c81d40547cb1686",
+        "bytes": 4355,
+        "sha256": "4ee788890fd11cb2397e1538460b65494e94e4aa066ee70db2f65f4253cd3a32"
+      },
+      "reported_machine": {
+        "type": "info",
+        "profile": "s3-quad-psram-perf-0.1.0",
+        "cpu_mhz": 240,
+        "psram_mhz": 40,
+        "initialized": true,
+        "physical_bytes": 2097152,
+        "radio_initialized": false
+      },
+      "firmware_image_sha256": "decf3b1956a9d405c93533d55b0e5fdb094bec7b0eab7b331a773bb7b3bb8c70",
+      "kernels": [
+        {
+          "type": "record_write",
+          "memory": "internal",
+          "cache": "warm",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 26505,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "record_write",
+          "memory": "psram",
+          "cache": "warm",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 26408,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "record_write",
+          "memory": "psram",
+          "cache": "evicted",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 233942,
+          "median_cycles": 233944,
+          "max_cycles": 233944,
+          "median_us_at_configured_cpu": 974.7666666666667,
+          "median_cycles_per_record": 194.95333333333335
+        },
+        {
+          "type": "record_write",
+          "memory": "internal",
+          "cache": "evicted",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 26408,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "stream_write",
+          "memory": "internal",
+          "bytes": 65536,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 180233,
+          "median_cycles": 180233,
+          "max_cycles": 180343,
+          "median_us_at_configured_cpu": 750.9708333333333,
+          "cached_store_loop_mib_per_second": 83.22560241465214
+        },
+        {
+          "type": "stream_write",
+          "memory": "psram",
+          "bytes": 65536,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 1539469,
+          "median_cycles": 1539469,
+          "max_cycles": 1539470,
+          "median_us_at_configured_cpu": 6414.454166666666,
+          "cached_store_loop_mib_per_second": 9.743619390841907
+        }
+      ],
+      "scope": "cache-backed CPU store kernels; no RF, DMA or USB bandwidth measurement"
+    }
+  ],
+  "retained_restoration_receipts": [
+    {
+      "source": {
+        "path": "evidence/physical/auxiliary/s3-spool-20261130/restore-S3-B-baseline.json",
+        "git_blob": "b9207e1e62d4544239d2c063f2dc9c8d9a28928c",
+        "bytes": 1104,
+        "sha256": "ff1d9d8e215eb115f3638915474fcd1d569d42a7247a350e04cead59b2b3dc22"
+      },
+      "historical_result": "PASS",
+      "restored_image_sha256_from_receipt": "e8af2a277e2a02588d61f408b1f7c1a8fbcf6913c144a2ecdec36173888c46ea",
+      "image_bytes_from_receipt": 671296,
+      "finished_utc": "2026-11-30T13:33:33.513Z",
+      "app_write_and_safe_state_verified_in_receipt": true,
+      "current_hardware_state": "NOT_INFERRED"
+    },
+    {
+      "source": {
+        "path": "evidence/physical/auxiliary/s3-spool-20261130/restore-S3-B-baseline-after-comparison.json",
+        "git_blob": "f0dde6260a306e5453f5b5315230a072e3fa1744",
+        "bytes": 1104,
+        "sha256": "e9384e82283ce6e49458a3383a2efd906642a291775fe9709600a96278d04dde"
+      },
+      "historical_result": "PASS",
+      "restored_image_sha256_from_receipt": "e8af2a277e2a02588d61f408b1f7c1a8fbcf6913c144a2ecdec36173888c46ea",
+      "image_bytes_from_receipt": 671296,
+      "finished_utc": "2026-11-30T13:42:53.532Z",
+      "app_write_and_safe_state_verified_in_receipt": true,
+      "current_hardware_state": "NOT_INFERRED"
+    }
+  ],
+  "quad_telemetry": [
+    {
+      "run": "quad-iqtel2-run1",
+      "original_result": "PASS",
+      "firmware_image_sha256": "e8af2a277e2a02588d61f408b1f7c1a8fbcf6913c144a2ecdec36173888c46ea",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562600,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562600,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          46,
+          59,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 1328,
+        "capture_us": 4500811,
+        "total_us": 4511421,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1155972,
+        "driver_accepted_calls": 18367,
+        "pump_calls": 3286794,
+        "zero_write_attempts": 3268427,
+        "max_consecutive_zero_writes": 553,
+        "fifo_not_writable": 3268427,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 8.386330049117824
+      },
+      "host_read_span": {
+        "reads": 4404,
+        "iqs_read_span_ns": 4520967100,
+        "iqs_read_span_framed_bps": 255691.30994118494,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 1,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "original_capture_window_payload_bps": 248782.43197988515,
+      "original_capture_window_seconds": 4.5228274000110105,
+      "radio_off": "VERIFIED_IN_RETAINED_RECEIPT_NOT_REEXECUTED",
+      "sources": {
+        "receipt": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run1/com27-iqs-telemetry-experiment.json",
+          "git_blob": "44a8b4d38518f1e5e520c9845e709e70df06264d",
+          "bytes": 5022,
+          "sha256": "23e482dce6bbf80e2e24c128593167d655eb4a4aaab377f3e3f45a1c107bd18f"
+        },
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run1/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "1688bd8c1ee177b0104e0e71fe4549fee41c3830",
+          "bytes": 1155972,
+          "sha256": "489e0294b686658b97276a243e0c1f1b8c2d35fc1d90d39ddde77859bee1d4dd"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run1/com27-iqs-telemetry.bin",
+          "git_blob": "b3a9dbc327c3d12b231b33b92ef4945be0a7b802",
+          "bytes": 13324,
+          "sha256": "a16ab1cc443bdf559333d5924d94bc44749781dd2ba1f8c26c8acb6abe699869"
+        },
+        "host_read_trace": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run1/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "a26b03897dff6acc0d566b802d9b5d481fd78362",
+          "bytes": 66660,
+          "sha256": "e2138add57d57fa421d8406b225a59c26b4a9bf6829f111408ee10ba374a2de8"
+        }
+      }
+    },
+    {
+      "run": "quad-iqtel2-run2",
+      "original_result": "PASS",
+      "firmware_image_sha256": "e8af2a277e2a02588d61f408b1f7c1a8fbcf6913c144a2ecdec36173888c46ea",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562602,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562602,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          15,
+          46,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 1264,
+        "capture_us": 4500826,
+        "total_us": 4511565,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1155976,
+        "driver_accepted_calls": 18371,
+        "pump_calls": 3290837,
+        "zero_write_attempts": 3272466,
+        "max_consecutive_zero_writes": 544,
+        "fifo_not_writable": 3272466,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 5.8375282939275825
+      },
+      "host_read_span": {
+        "reads": 4404,
+        "iqs_read_span_ns": 4521232900,
+        "iqs_read_span_framed_bps": 255677.16274912536,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 1,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "original_capture_window_payload_bps": 248793.23988616766,
+      "original_capture_window_seconds": 4.52264700003434,
+      "radio_off": "VERIFIED_IN_RETAINED_RECEIPT_NOT_REEXECUTED",
+      "sources": {
+        "receipt": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run2/com27-iqs-telemetry-experiment.json",
+          "git_blob": "3396e20d1aa51c189f297017eb0d6a0377f1959d",
+          "bytes": 5023,
+          "sha256": "5eca55b030463735afd7a62536ab285ca0d6dc63c4ec34d0b9c11a089803b567"
+        },
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run2/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "e865eafa5b4a279230904cd68d7c2e6ec309c06e",
+          "bytes": 1155976,
+          "sha256": "61a50f3195cf722110fa6e21871ef4caf2a2edf5c5a49cbfa861e0fbbef5882f"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run2/com27-iqs-telemetry.bin",
+          "git_blob": "aed60b592f8e315b9056168e52626062d35226c3",
+          "bytes": 13324,
+          "sha256": "02cdebbdf95fdc48edd7705d1cdc9d81ca0c3e7840193186165a400a0392d581"
+        },
+        "host_read_trace": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run2/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "84070436a7cf01f052513c1bb1e81083c0b43d91",
+          "bytes": 65697,
+          "sha256": "adf1b0a4259db84f13ad1ec24e59e92f07ca9acf2e963aa48d6ae100397a7317"
+        }
+      }
+    },
+    {
+      "run": "quad-iqtel2-run3",
+      "original_result": "PASS",
+      "firmware_image_sha256": "e8af2a277e2a02588d61f408b1f7c1a8fbcf6913c144a2ecdec36173888c46ea",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562611,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562611,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          15,
+          18,
+          46,
+          62,
+          64,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          73,
+          74,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 1292,
+        "capture_us": 4500896,
+        "total_us": 4510811,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1155994,
+        "driver_accepted_calls": 18394,
+        "pump_calls": 3280301,
+        "zero_write_attempts": 3261907,
+        "max_consecutive_zero_writes": 471,
+        "fifo_not_writable": 3261907,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": -6.982457229157853
+      },
+      "host_read_span": {
+        "reads": 4404,
+        "iqs_read_span_ns": 4520200800,
+        "iqs_read_span_framed_bps": 255739.52378398765,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 1,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "original_capture_window_payload_bps": 248833.6867699945,
+      "original_capture_window_seconds": 4.521984199993312,
+      "radio_off": "VERIFIED_IN_RETAINED_RECEIPT_NOT_REEXECUTED",
+      "sources": {
+        "receipt": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run3/com27-iqs-telemetry-experiment.json",
+          "git_blob": "70589649a3ae5c51d7d5b3f9c0c920d6a2ba74c8",
+          "bytes": 5023,
+          "sha256": "e077868f76dc294e78e3bd40d93785462a0ab38b5928ac9e42a375b3ec096b9a"
+        },
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run3/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "4c8cb848b531ca1439c48280871a3fad15cee8e2",
+          "bytes": 1155994,
+          "sha256": "9ca78c68bf194ebcce5ebde23270cd4fdd750d0cdf961e0edbe7da994fdfd613"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run3/com27-iqs-telemetry.bin",
+          "git_blob": "5dc7dffdc92fb3fc5a4813c62b6fcfaacf1911f1",
+          "bytes": 13324,
+          "sha256": "c7531e92f2856f792b549e6721962f006a13ced56d7d3e8526ee9eedf5e292bd"
+        },
+        "host_read_trace": {
+          "path": "evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run3/com27-iqs-telemetry-host-reads.json.gz",
+          "git_blob": "e45c1f8034391622b7174252657a7b3b4b10a6d2",
+          "bytes": 65908,
+          "sha256": "410cfbbab2959384d4a66378596e13e532311816a56d1aa6fbacc22600487257"
+        }
+      }
+    }
+  ],
+  "finite_spool": [
+    {
+      "run": "first-S3-B",
+      "capture_id": "84165eed7fbf32baf3a8534cf475939f",
+      "original_result": "PASS",
+      "firmware_image_sha256": "a3168167820be9cb2c387a7c4db43a0d0aced4ce5622e08926e2b699e8cac697",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562616,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562616,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          49,
+          50,
+          52,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82
+        ]
+      },
+      "device_capture_us": 4500940,
+      "nominal_sample_rate_hz": 125000,
+      "capture_host_seconds": 5.922,
+      "deferred_export_host_seconds": 4.609,
+      "deferred_envelope_bps": 250844.86873508352,
+      "envelope_bytes": 1156144,
+      "whole_iqs_crc32": "8e988000",
+      "envelope_iqs_bytes_exact": true,
+      "header_footer_crc_valid": true,
+      "radio_off": "VERIFIED_IN_RETAINED_RECEIPT_NOT_REEXECUTED",
+      "sources": {
+        "receipt": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/first-S3-B/receipt.json",
+          "git_blob": "d5485656c7107af0819d44d09a4bcf14ce6af637",
+          "bytes": 4565,
+          "sha256": "56cec018967f8a709ea36c459ee5d0a425b8e6cf0ce91722751aee6f30d56c0f"
+        },
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/first-S3-B/capture-84165eed7fbf32baf3a8534cf475939f.iqs",
+          "git_blob": "0984341e0ece43ef355db1115250edc6ae8a98c1",
+          "bytes": 1156004,
+          "sha256": "503489cc51d8c2fd9ca078b15461386ec82e957f99dff50ab989fc3fe5093674"
+        },
+        "envelope": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/first-S3-B/spool-84165eed7fbf32baf3a8534cf475939f.sph1",
+          "git_blob": "6a0ca73dd9391a89fe53b7f3d156fb6758c5b478",
+          "bytes": 1156144,
+          "sha256": "9bfa2f302cabf66e871998ca72a175fe20fbc1727c99ac6e26e0acee163ec54e"
+        }
+      }
+    },
+    {
+      "run": "comparison-02-spool",
+      "capture_id": "55b8a028e51e53af9a0a335c59767193",
+      "original_result": "PASS",
+      "firmware_image_sha256": "a3168167820be9cb2c387a7c4db43a0d0aced4ce5622e08926e2b699e8cac697",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562614,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562614,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          60,
+          61,
+          62,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          80,
+          82
+        ]
+      },
+      "device_capture_us": 4500923,
+      "nominal_sample_rate_hz": 125000,
+      "capture_host_seconds": 5.875,
+      "deferred_export_host_seconds": 4.594,
+      "deferred_envelope_bps": 251663.03874619066,
+      "envelope_bytes": 1156140,
+      "whole_iqs_crc32": "5a8ba628",
+      "envelope_iqs_bytes_exact": true,
+      "header_footer_crc_valid": true,
+      "radio_off": "VERIFIED_IN_RETAINED_RECEIPT_NOT_REEXECUTED",
+      "sources": {
+        "receipt": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-02-spool/receipt.json",
+          "git_blob": "0ff86b5c679e6f5d9eec61b6d71ac5fda46de9c5",
+          "bytes": 4561,
+          "sha256": "17162d34a0a7190874433411b639e80b9d4d0c5d9de7678c2134ad0f04f272dd"
+        },
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-02-spool/capture-55b8a028e51e53af9a0a335c59767193.iqs",
+          "git_blob": "5a341a59b9c76125549e4f9794bb6c220aa07e09",
+          "bytes": 1156000,
+          "sha256": "70c3022c623e3aad342bc6e7d0f8fe73f7918aab0f8bf2be0c0c1b85f5397de5"
+        },
+        "envelope": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-02-spool/spool-55b8a028e51e53af9a0a335c59767193.sph1",
+          "git_blob": "9a8ff538f0986a6c09c5490193a7b03f2e89dd92",
+          "bytes": 1156140,
+          "sha256": "3f35c8a5f57040f69fa5fa725fb7d697ba61e89d904b715951f140bbfe46e455"
+        }
+      }
+    },
+    {
+      "run": "comparison-03-spool",
+      "capture_id": "152a4adf9be7949195d5a2c2c0bd377d",
+      "original_result": "PASS",
+      "firmware_image_sha256": "a3168167820be9cb2c387a7c4db43a0d0aced4ce5622e08926e2b699e8cac697",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562618,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562618,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          57,
+          59,
+          60,
+          61,
+          62,
+          64,
+          66,
+          67,
+          69,
+          70,
+          71,
+          73,
+          74,
+          76,
+          77,
+          78,
+          82
+        ]
+      },
+      "device_capture_us": 4500951,
+      "nominal_sample_rate_hz": 125000,
+      "capture_host_seconds": 5.875,
+      "deferred_export_host_seconds": 4.594,
+      "deferred_envelope_bps": 251664.78014801914,
+      "envelope_bytes": 1156148,
+      "whole_iqs_crc32": "378f6adc",
+      "envelope_iqs_bytes_exact": true,
+      "header_footer_crc_valid": true,
+      "radio_off": "VERIFIED_IN_RETAINED_RECEIPT_NOT_REEXECUTED",
+      "sources": {
+        "receipt": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-03-spool/receipt.json",
+          "git_blob": "21d685499b0403e4cc5759ecb28d1759c02a5489",
+          "bytes": 4561,
+          "sha256": "3c4d96f7b289fc2775eefcf1b93e56b6aa353f2e156271ff81af298030c79056"
+        },
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-03-spool/capture-152a4adf9be7949195d5a2c2c0bd377d.iqs",
+          "git_blob": "58bbc9dccd7748e28de56e221421763b89ba4d78",
+          "bytes": 1156008,
+          "sha256": "e0ac03432c9c796ed4c468e17db732f6ced3b09d4beffcffd9fe16e834a40aee"
+        },
+        "envelope": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-03-spool/spool-152a4adf9be7949195d5a2c2c0bd377d.sph1",
+          "git_blob": "e89721e09ec4a000cadb3a5de769ed4e1b600ad5",
+          "bytes": 1156148,
+          "sha256": "38445597ab9781b743de4deefbdcfba9d7c71c61cc12eb2d577a63ca5757dab3"
+        }
+      }
+    },
+    {
+      "run": "comparison-06-spool",
+      "capture_id": "d8ca53e2fcf399e80d61deee78626e4f",
+      "original_result": "PASS",
+      "firmware_image_sha256": "a3168167820be9cb2c387a7c4db43a0d0aced4ce5622e08926e2b699e8cac697",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562618,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562618,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          59,
+          60,
+          64,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82
+        ]
+      },
+      "device_capture_us": 4500950,
+      "nominal_sample_rate_hz": 125000,
+      "capture_host_seconds": 5.875,
+      "deferred_export_host_seconds": 4.594,
+      "deferred_envelope_bps": 251664.78014801914,
+      "envelope_bytes": 1156148,
+      "whole_iqs_crc32": "378f6adc",
+      "envelope_iqs_bytes_exact": true,
+      "header_footer_crc_valid": true,
+      "radio_off": "VERIFIED_IN_RETAINED_RECEIPT_NOT_REEXECUTED",
+      "sources": {
+        "receipt": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-06-spool/receipt.json",
+          "git_blob": "3663a55a1ae08c7f07631d9d60d909e08295104e",
+          "bytes": 4561,
+          "sha256": "ff402430a8b1feb67e64566178a6574701fed2b1c9f1b5c3c2b4e7d511697347"
+        },
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-06-spool/capture-d8ca53e2fcf399e80d61deee78626e4f.iqs",
+          "git_blob": "3f0f3cf83445fd8f48ac5f44c83beeedb7a0e6a2",
+          "bytes": 1156008,
+          "sha256": "d08ec44d6f073a34fa166fba83144ff49ad9a3972a19afca03062c6253efefba"
+        },
+        "envelope": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-06-spool/spool-d8ca53e2fcf399e80d61deee78626e4f.sph1",
+          "git_blob": "d69fb879d42e55698f9029d7de8dc97dc63bcc70",
+          "bytes": 1156148,
+          "sha256": "a3ecc1fcdde1feb80c996d214ea81fb2d24a2b56143f8ab6bfd41189206c3176"
+        }
+      }
+    }
+  ],
+  "paired_stream_pilot": [
+    {
+      "run": "comparison-01-stream",
+      "original_result": "FAIL",
+      "firmware_image_sha256": "a3168167820be9cb2c387a7c4db43a0d0aced4ce5622e08926e2b699e8cac697",
+      "iqs": {
+        "frames": 1097,
+        "samples": 561606,
+        "sample_gap_events": 2,
+        "missing_samples": 1024,
+        "first_index": 0,
+        "end_index": 562630,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 2,
+        "gain_codes": [
+          56,
+          60,
+          69,
+          70,
+          71,
+          73,
+          74,
+          76,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1097,
+        "frames_dropped": 2,
+        "high_water_bytes": 16384,
+        "capture_us": 4501048,
+        "total_us": 4568100,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1153928,
+        "driver_accepted_calls": 18031,
+        "pump_calls": 3386189,
+        "zero_write_attempts": 3368158,
+        "max_consecutive_zero_writes": 6759,
+        "fifo_not_writable": 3368158,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 2254.2125802903674
+      },
+      "host_read_span": {
+        "reads": 4396,
+        "iqs_read_span_ns": 4577663100,
+        "iqs_read_span_framed_bps": 252077.9652832031,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 1,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1098,
+          "iqs-frame-header": 1097,
+          "iqs-frame-payload": 1097,
+          "iqs-frame-crc": 1097,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "original_capture_window_payload_bps": 245267.27864789325,
+      "original_capture_window_seconds": 4.579542799969204,
+      "radio_off": "VERIFIED_IN_RETAINED_RECEIPT_NOT_REEXECUTED",
+      "sources": {
+        "receipt": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-01-stream/com27-iqs-telemetry-experiment.json",
+          "git_blob": "13713406e43a9d52352eff942f06952cc95205a0",
+          "bytes": 5382,
+          "sha256": "b1dc1d419e55aed40bfb261f4a614e12d7aeba2e574dd077cbf8ab3a5030078b"
+        },
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-01-stream/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "43a9ee43fb30ed4a937564eb7cf5916f0455bb52",
+          "bytes": 1153928,
+          "sha256": "88c3cefdaed350a2f1e273a6a9a6586f481d63c668741a555cf81c0083a8477b"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-01-stream/com27-iqs-telemetry.bin",
+          "git_blob": "bcf07c5a062de69ade27114f8c97e4eec1efed1e",
+          "bytes": 13324,
+          "sha256": "37bd13aebc08483a7db4dfb3afa14a47056318c6988d94be51968f123089c251"
+        },
+        "host_read_trace": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-01-stream/com27-iqs-telemetry-host-reads.json",
+          "git_blob": "5e80cd4c3c02c0dbe77f45cf09800fa2139f5559",
+          "bytes": 1207556,
+          "sha256": "5fea44dc43f1f7f28ccf194fd5b68613843eec9af01e0b87bb4a597a185bf3f7"
+        }
+      }
+    },
+    {
+      "run": "comparison-04-stream",
+      "original_result": "PASS",
+      "firmware_image_sha256": "a3168167820be9cb2c387a7c4db43a0d0aced4ce5622e08926e2b699e8cac697",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562612,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562612,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          64,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          79,
+          80,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 15900,
+        "capture_us": 4500908,
+        "total_us": 4568253,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1155996,
+        "driver_accepted_calls": 18068,
+        "pump_calls": 3382822,
+        "zero_write_attempts": 3364754,
+        "max_consecutive_zero_writes": 688,
+        "fifo_not_writable": 3364754,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3116.261989454424
+      },
+      "host_read_span": {
+        "reads": 4404,
+        "iqs_read_span_ns": 4577179100,
+        "iqs_read_span_framed_bps": 252556.42716711696,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 1,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "original_capture_window_payload_bps": 245715.9705358146,
+      "original_capture_window_seconds": 4.579368600039743,
+      "radio_off": "VERIFIED_IN_RETAINED_RECEIPT_NOT_REEXECUTED",
+      "sources": {
+        "receipt": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-04-stream/com27-iqs-telemetry-experiment.json",
+          "git_blob": "da36ba72b8d6a3dbf74c6f2900424eb5d7bbb1c7",
+          "bytes": 5380,
+          "sha256": "25b2c909dff86e05c286ce3f3d287db313fd87b8cb31c34038bdc00e957deff5"
+        },
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-04-stream/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "4ced705bd86c8a490c2c0ce91d845be4dd4cdb37",
+          "bytes": 1155996,
+          "sha256": "77a9e6163283fc7d9ecbb22279a3f574b46ad5f8f54cb470ee752a440ea4ad6d"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-04-stream/com27-iqs-telemetry.bin",
+          "git_blob": "01eee0a28ae8c162844857fddc5e02efda484e2d",
+          "bytes": 13324,
+          "sha256": "bac4b423d061d779b299ec3ce2f8d75bb4fdc55fb3eb09f31a9457493e44301e"
+        },
+        "host_read_trace": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-04-stream/com27-iqs-telemetry-host-reads.json",
+          "git_blob": "7f0be55701297b5ec4bd06326ecf3551e18c8fe3",
+          "bytes": 1209678,
+          "sha256": "9586f5097f9c3c2b42a662e42805e073fd43c7b2277874ee68418e7a5adebae1"
+        }
+      }
+    },
+    {
+      "run": "comparison-05-stream",
+      "original_result": "PASS",
+      "firmware_image_sha256": "a3168167820be9cb2c387a7c4db43a0d0aced4ce5622e08926e2b699e8cac697",
+      "iqs": {
+        "frames": 1099,
+        "samples": 562633,
+        "sample_gap_events": 0,
+        "missing_samples": 0,
+        "first_index": 0,
+        "end_index": 562633,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "acquisition_gap_flag_frames": 0,
+        "raw_drop_flag_frames": 0,
+        "gain_codes": [
+          65,
+          69,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          82
+        ]
+      },
+      "telemetry": {
+        "record_count": 1099,
+        "frames_enqueued": 1099,
+        "frames_dropped": 0,
+        "high_water_bytes": 14716,
+        "capture_us": 4501076,
+        "total_us": 4564019,
+        "crc_valid": true,
+        "flags": 1,
+        "driver_accepted_bytes": 1156038,
+        "driver_accepted_calls": 18066,
+        "pump_calls": 3383071,
+        "zero_write_attempts": 3365005,
+        "max_consecutive_zero_writes": 518,
+        "fifo_not_writable": 3365005,
+        "queue_remaining_bytes": 0,
+        "late_3_to_4p4s_ols_bytes_per_second": 3251.8292553367755
+      },
+      "host_read_span": {
+        "reads": 4404,
+        "iqs_read_span_ns": 4573249900,
+        "iqs_read_span_framed_bps": 252782.59996244684,
+        "span_definition": "first IQS prefix read start through final IQS CRC read end",
+        "phase_counts": {
+          "rx-active": 1,
+          "iqs-configuration": 1,
+          "iqs-frame-prefix-or-terminal": 1100,
+          "iqs-frame-header": 1099,
+          "iqs-frame-payload": 1099,
+          "iqs-frame-crc": 1099,
+          "iqsend-terminal": 1,
+          "telemetry-header": 2,
+          "telemetry-payload": 1,
+          "rxidle": 1
+        }
+      },
+      "original_capture_window_payload_bps": 245945.1967340421,
+      "original_capture_window_seconds": 4.5752713000401855,
+      "radio_off": "VERIFIED_IN_RETAINED_RECEIPT_NOT_REEXECUTED",
+      "sources": {
+        "receipt": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-05-stream/com27-iqs-telemetry-experiment.json",
+          "git_blob": "68847c46e96a991b30db4dcc624f859f2b230986",
+          "bytes": 5380,
+          "sha256": "f5b35dfdfc373e5b62500252f63d965e53533bc557130d29d9018279774c9a02"
+        },
+        "iqs": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-05-stream/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+          "git_blob": "7094d92b0bbada2a8b52cc5862212fad068024ed",
+          "bytes": 1156038,
+          "sha256": "4757ede519fb3f09f1557186962b252c8094b85c42af62b55b448194dd66cb3b"
+        },
+        "telemetry": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-05-stream/com27-iqs-telemetry.bin",
+          "git_blob": "13b47454473175bc1378b2ba980584756d533a29",
+          "bytes": 13324,
+          "sha256": "3b5c6d8c86400ba2ecf0c546b737abc24f13f7ad9ac61e72eac6cafeb5f4e267"
+        },
+        "host_read_trace": {
+          "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-05-stream/com27-iqs-telemetry-host-reads.json",
+          "git_blob": "b924a7eb8f39e62a5091cfac45cf04bdb72c7ef4",
+          "bytes": 1209734,
+          "sha256": "d82f55c867e2935fadc0c1ad1dd493bcdf4423949dff10f038fecf23a806ccf9"
+        }
+      }
+    }
+  ],
+  "paired_pilot_source": {
+    "path": "evidence/physical/auxiliary/s3-spool-20261130/comparison-summary.json",
+    "git_blob": "465691af997ecf64e63a2e5be127838fe4f759e5",
+    "bytes": 10711,
+    "sha256": "1d9dc3df22abd1b3f2bb0db5c973a9716bff8ad721eb10984f17e97dfdae5618"
+  },
+  "paired_pilot_original_disposition": "INCONCLUSIVE",
+  "summary": {
+    "applicable_reported_physical_psram_bytes": 2097152,
+    "quad_telemetry_samples": 1687813,
+    "quad_telemetry_frames": 3297,
+    "quad_capture_window_payload_bps_median": 248793.23988616766,
+    "first_spool_samples": 562616,
+    "zero_gap_spools_audited": 4,
+    "paired_stream_zero_drop_runs": 2,
+    "paired_stream_runs": 3,
+    "paired_stream_dropped_frames": 2,
+    "all_original_iqs_frames": 10988,
+    "all_original_iqs_samples": 5625130
+  },
+  "interpretation": [
+    "These are distinct finite historical populations on the applicable S3-B specimen; they do not establish population reliability.",
+    "Payload and framed throughput use different byte counts and explicitly named timing spans.",
+    "Spool transfer is deferred until after capture/radio-off and is not sustained simultaneous RX/export throughput.",
+    "Paired pilot ambient RF was not identical; preserve its original INCONCLUSIVE disposition and the failed streaming run.",
+    "Header/footer/stream CRC validates transfer integrity; SHA-256 plus Git blob remains the data identity. CRC is not a unique capture identifier.",
+    "Existing receiver frequency fields are retained as recorded; the new candidate snapshots frequency at capture start separately.",
+    "No current port or board identity, RF calibration, physical execution or hardware activation is inferred."
+  ],
+  "new_target_execution": "NOT_RUN",
+  "new_physical_acquisition": "NOT_RUN"
+}

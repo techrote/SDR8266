@@ -1,5 +1,38 @@
 # Evidence and qualification contract
 
+## S3 Resident Signal Processing 002 — 11 December 2026
+
+[Draft/HOLD PR #33](https://github.com/techrote/SDR8266/pull/33) advances the
+pinned PR #25 foundation into eight shared production C workloads, finite
+radio-disabled dual-core target applications, and a portable Windows resident
+SDR workbench. [The specimen index](../specimens/s3-resident-instrument/README.md),
+[candidate decision](../specimens/s3-resident-instrument/CANDIDATE-SELECTION.md),
+[recovery index](../specimens/s3-resident-instrument/RECOVERY-INDEX.json) and
+[local handoff](../CODEX-HANDOVER.md) identify current source and remaining gates.
+
+The completed 8216 checkpoint passed sixteen actual ordinary ESP32-S3 builds,
+four gated receiver variants, Linux/Windows native qualification, actual
+Chromium/Firefox interaction and clean Windows evaluator extraction. Subsequent
+source changes require their own exact-source workflow and image receipts;
+consult the PR for final delivery selection. No cloud-side image execution,
+flashing or RF operation was performed.
+
+The separate [foundation audit](../specimens/s3-resident-instrument/reports/acquisition/FOUNDATION-AUDIT.md)
+reconciles retained quad-PSRAM, three telemetry captures, four spool envelopes,
+failed pilot runs and restoration receipts. The [queue audit](../specimens/s3-resident-instrument/reports/acquisition/REPORT.md)
+retains the distinct twenty-run internal/hybrid campaign. The [archived processing report](../specimens/s3-resident-instrument/reports/archive-replay/REPORT.md)
+feeds those original recordings through all eight native workloads and preserves
+original bytes, indices, epochs and gaps. These reports do not create new
+physical acquisition or detection-accuracy claims.
+
+Independent DFT, fixed-point, multirate, filter-response and detector holdout
+laboratories support numerical findings. Actual compiled ELF/resource reports
+support source/layout/allocation findings. Logical framed-service sweeps support
+encoded-volume and queue-accounting findings. Observed target timing, sustained
+live receiver DSP, memory peaks and calibrated RF performance remain separate
+local qualifications. Existing ESP8266 IQ_EST evidence is unchanged.
+
+
 ## Claim classes
 
 - EXTERNAL: reported by upstream; cite pinned source and assumptions.

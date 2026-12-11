@@ -1,0 +1,65 @@
+{
+  "schema": "sri-archived-iqs-fixture/1",
+  "classification": "REPLAY_OF_ARCHIVED_PHYSICAL_INPUT",
+  "id": "hybrid-zero-drop",
+  "label": "Archived S3 hybrid queue \u00b7 finite zero-drop run",
+  "input_file": "s3-hybrid-zero-drop.iqs",
+  "input_sha256": "fd59245e5141b8443781fae6c6515211067d4e197893b009d9be5b629ac89b27",
+  "input_bytes": 1156040,
+  "sample_rate_hz": 125000,
+  "sample_rate_class": "nominal_recorded_capture_request_not_calibrated",
+  "source_config_id": 0,
+  "source_config_id_class": "not_recorded_unknown_zero",
+  "first_index": "0",
+  "epoch": 1,
+  "generation": 1,
+  "epoch_class": "replay_mapping_initial_value_not_recorded_IQS_field",
+  "source_repository": "https://github.com/techrote/SDR8266",
+  "source_commit": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
+  "git_blob": "101bdb1a647e534d650293c01d74b76c47043b8f",
+  "source_path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-run01/com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+  "campaign_path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-run01",
+  "cohort": "hybrid_32k",
+  "original_firmware_image_sha256": "27022c8cc87a9b8f18462639f94762fe3b66001ca0ee7cd120d61cb16fbdf256",
+  "recorded_capture_request_ms": 4500,
+  "original_samples": 562634,
+  "original_frames": 1099,
+  "end_index_exclusive": "562634",
+  "observed_sample_gap_events": 0,
+  "observed_missing_samples": 0,
+  "observed_raw_drop_flag_frames": 0,
+  "observed_acquisition_gap_flag_frames": 0,
+  "original_iqs_fields": {
+    "decimation_codes": [
+      128
+    ],
+    "gain_codes": [
+      67,
+      68,
+      69,
+      70,
+      71,
+      73,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      82
+    ],
+    "shift_codes": [
+      7
+    ],
+    "component_bits": 8
+  },
+  "sample_gaps": [],
+  "all_original_frame_crcs_valid": true,
+  "physical_execution": "NOT_RUN_BY_THIS_MISSION",
+  "interpretation": [
+    "Untouched original IQS bytes copied by Git blob identity; no synthetic replacement, flattening or resampling.",
+    "Original IQS timestamps and absolute calibrated RF amplitude/frequency are unavailable.",
+    "Finite historical single-board observation; zero observed drops is not a population reliability guarantee.",
+    "Historical port text in the original source filename is provenance, not a current device selection."
+  ]
+}

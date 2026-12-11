@@ -1,0 +1,38 @@
+{
+  "schema": "sri-intake/1",
+  "checked_utc": "2026-12-11T00:47:00Z",
+  "repository": "https://github.com/techrote/SDR8266",
+  "predecessor_commit": "5c583e74bfbd2381949a2be40b580195bcdc2028",
+  "predecessor_tree": "c76730a685abb61976c7013fb40c91f0131e112b",
+  "heads": {
+    "25": "5c583e74bfbd2381949a2be40b580195bcdc2028",
+    "23": "ef91932ccc152e243f91606ae1fb6d61476099f9",
+    "20": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
+    "19": "b084fa202c9b4eb78e685ced9aa7dde5862e4213",
+    "21": "091a2c5d335e352c4fa32676c0b267786b6e235e",
+    "main": "68e1828040d6ef8cc1f1a9f97846ff01b981a980"
+  },
+  "dependencies": {
+    "esp_idf": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "esp_dsp": "a53a0756833c045311ea1d79a2badf495cdfde4c",
+    "receiver_only_esp_sdr": "3ab3b65bb62f2d9427ee33c2c3b627427e729294"
+  },
+  "baseline_native": {
+    "classification": "HOST_EXECUTION",
+    "status": "PASS",
+    "sanitizers": ["address", "undefined"],
+    "leak_detection": "DISABLED: executor ptrace restriction",
+    "fft_max_absolute_power_error": 6.68131661e-8,
+    "full_bin_dft_comparisons": 10240,
+    "spectral_max_absolute_power_error": 1.19209294e-7,
+    "q15_max_code_delta": 1,
+    "resident_partition_comparisons": 10,
+    "python_test_methods": 9
+  },
+  "preserved_boundaries": {
+    "target_execution": "NOT_RUN",
+    "physical_rf_operation": "NOT_AUTHORIZED_IN_THIS_CLOUD_MISSION",
+    "draft_hold": true,
+    "other_branches_modified": false
+  }
+}

@@ -1,0 +1,300 @@
+name: S3 Resident Instrument 002
+on:
+  pull_request:
+    paths:
+      - 'specimens/s3-resident-instrument/**'
+      - 'tools/s3_resident*'
+      - 'web/s3-resident/**'
+      - 'tests/test_s3_resident*'
+      - 'tests/s3_resident*'
+      - 'START-RESIDENT-SDR.cmd'
+      - 'CODEX-HANDOVER.md'
+      - '.github/workflows/s3-resident-instrument.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Production native and oracle checks (Linux)
+        if: runner.os == 'Linux'
+        run: python tools/s3_resident_native.py --sanitize --output build/sri-native
+      - name: Production native and oracle checks (Windows)
+        if: runner.os == 'Windows'
+        run: python tools/s3_resident_native.py --output build/sri-native
+      - run: python -m unittest tests.test_s3_sustained_pipeline tests.test_s3_resident_instrument tests.test_s3_resident_target_report tests.test_s3_resident_detector_compare -v
+      - run: node tests/s3_resident_ui_test.cjs
+      - name: Original sample identity, IQS replay and FM validity checks
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
+          python tools/s3_resident_host_checks.py --engine "$engine" --output build/host-checks
+          if [ "$RUNNER_OS" = Linux ]; then python tools/s3_resident_host_checks.py --engine build/sri-native/sri_host_checked --output build/host-checks-sanitized; fi
+      - name: Locked detector development and holdout lab
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
+          python tools/s3_resident_detection_lab.py --engine "$engine" --output build/detection-lab
+          python tools/s3_resident_detector_compare.py --engine "$engine" --output build/detector-candidates
+      - name: Twenty original archived inputs through all eight native workloads
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin c3bc9bcd3965abac5e473c1eeee44645ece54b03
+          if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
+          python specimens/s3-resident-instrument/labs/replay_archived.py --engine "$engine" --expected-source "${{ github.event.pull_request.head.sha }}" --direct-dft --output build/archive-replay
+      - name: Independent original PSRAM, telemetry and spool evidence audit
+        run: python specimens/s3-resident-instrument/labs/audit_foundation.py --output build/foundation-audit
+      - name: Comparative workload and framed traffic laboratory
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
+          python tools/s3_resident_comparative_lab.py --engine "$engine" --output build/comparative-lab
+      - name: Production export queues under thirty-second logical link workloads
+        run: python specimens/s3-resident-instrument/labs/run_transport_lab.py --seconds 30 --output build/transport-lab
+      - name: Independent filter-response figures from actual production coefficients
+        run: |
+          python -m pip install -r specimens/s3-resident-instrument/filter-report-requirements.txt
+          python tools/s3_resident_filter_report.py --require-clean --output build/filter-lab
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-native-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/sri-native/
+            build/detection-lab/
+            build/detector-candidates/
+            build/archive-replay/
+            build/comparative-lab/
+            build/host-checks/
+            build/host-checks-sanitized/
+            build/transport-lab/
+            build/filter-lab/
+            build/foundation-audit/
+          if-no-files-found: error
+  concurrency_sanitizer:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Actual native owner threads under ThreadSanitizer
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/sri-tsan
+          git rev-parse HEAD > build/sri-tsan/SOURCE.txt
+          gcc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/tests/test_pipeline.c -pthread -o build/sri-tsan/pipeline
+          gcc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_cooperative.c specimens/s3-resident-instrument/tests/test_cooperative_threads.c -pthread -o build/sri-tsan/cooperative
+          gcc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/tests/task-thread-shims specimens/s3-resident-instrument/idf/sri_tasks.c specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/tests/test_tasks_threads.c -pthread -o build/sri-tsan/tasks
+          build/sri-tsan/pipeline | tee build/sri-tsan/results.txt
+          build/sri-tsan/cooperative | tee -a build/sri-tsan/results.txt
+          build/sri-tsan/tasks | tee -a build/sri-tsan/results.txt
+          build/sri-tsan/tasks 16 | tee -a build/sri-tsan/results.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-thread-sanitizer-${{ github.event.pull_request.head.sha }}
+          path: build/sri-tsan/
+          if-no-files-found: error
+  target:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [baseline, memory]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Exact predecessor SDK and component pins
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/espressif/esp-idf.git /tmp/sri-idf
+          git -C /tmp/sri-idf checkout --detach b774170ff46c393eeb5e495ea37936038d3f4f4f
+          git -C /tmp/sri-idf submodule update --init --recursive
+          git clone --filter=blob:none --no-checkout https://github.com/espressif/esp-dsp.git /tmp/esp-dsp
+          git -C /tmp/esp-dsp checkout --detach a53a0756833c045311ea1d79a2badf495cdfde4c
+          /tmp/sri-idf/install.sh esp32s3
+      - name: Independent actual target builds and receipts
+        env:
+          IDF_COMPONENT_MANAGER: '0'
+        run: |
+          . /tmp/sri-idf/export.sh
+          python tools/s3_resident_targets.py --group ${{ matrix.group }} --idf /tmp/sri-idf --dsp /tmp/esp-dsp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-targets-${{ matrix.group }}-${{ github.event.pull_request.head.sha }}
+          path: build/sri-targets/
+          if-no-files-found: error
+          retention-days: 30
+  browser:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: sri-native-ubuntu-24.04-${{ github.event.pull_request.head.sha }}
+          path: incoming
+      - name: Pinned test browser
+        run: |
+          python -m pip install playwright==1.66.0
+          python -m playwright install --with-deps chromium firefox
+      - name: Actual offline instrument interaction
+        run: |
+          chmod +x incoming/sri-native/sri_host
+          python tools/s3_resident_browser_smoke.py --engine incoming/sri-native/sri_host --browser chromium --output build/browser-smoke/chromium
+          python tools/s3_resident_browser_smoke.py --engine incoming/sri-native/sri_host --browser firefox --output build/browser-smoke/firefox
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-browser-${{ github.event.pull_request.head.sha }}
+          path: build/browser-smoke/
+          if-no-files-found: error
+  portable_windows:
+    needs: [native, browser]
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: sri-native-windows-latest-${{ github.event.pull_request.head.sha }}
+          path: incoming
+      - name: Package pinned runtime and test clean Windows extraction
+        run: python tools/s3_resident_package.py --native incoming/sri-native --evidence incoming/detection-lab --comparative incoming/comparative-lab --detectors incoming/detector-candidates --transport incoming/transport-lab --integration incoming/host-checks --archived incoming/archive-replay --filters incoming/filter-lab --output build/delivery
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-windows-evaluator-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/delivery/SDR8266-S3-Resident-002-Windows-*.zip
+            build/delivery/WINDOWS-DELIVERY-RECEIPT.json
+            build/delivery/windows-extraction-receipt.*
+          if-no-files-found: error
+          retention-days: 30
+
+  receiver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: baseline
+            resident: 'OFF'
+            replay: 'OFF'
+          - name: cooperative
+            resident: 'ON'
+            replay: 'OFF'
+          - name: poststop
+            resident: 'OFF'
+            replay: 'ON'
+          - name: combined
+            resident: 'ON'
+            replay: 'ON'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Retrieve exact receiver and SDK sources
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/ESPARGOS/esp-sdr.git /tmp/sri-rx
+          git -C /tmp/sri-rx checkout --detach 3ab3b65bb62f2d9427ee33c2c3b627427e729294
+          git -C /tmp/sri-rx submodule update --init --recursive
+          test "$(git -C /tmp/sri-rx/components/esp-dsp rev-parse HEAD)" = a53a0756833c045311ea1d79a2badf495cdfde4c
+          git clone --filter=blob:none --no-checkout https://github.com/espressif/esp-idf.git /tmp/sri-idf
+          git -C /tmp/sri-idf checkout --detach b774170ff46c393eeb5e495ea37936038d3f4f4f
+          git -C /tmp/sri-idf submodule update --init --recursive
+          /tmp/sri-idf/install.sh esp32s3
+      - name: Prepare opt-in adaptation and qualify captured metadata
+        run: |
+          python specimens/s3-resident-instrument/receiver/prepare_receiver.py --firmware /tmp/sri-rx --manifest /tmp/sri-rx-preparation.json
+          python specimens/s3-resident-instrument/receiver/test_metadata.py /tmp/sri-rx
+          git -C /tmp/sri-rx diff --check
+      - name: Compile with original aperture and post-radio admission guards
+        env:
+          IDF_COMPONENT_MANAGER: '0'
+          RESIDENT: ${{ matrix.resident }}
+          REPLAY: ${{ matrix.replay }}
+        shell: bash
+        run: |
+          set -o pipefail
+          . /tmp/sri-idf/export.sh
+          defaults="/tmp/sri-rx/sdkconfig.defaults.esp32s3;$GITHUB_WORKSPACE/specimens/s3-rabbit-hole/sdkconfig.psram.defaults"
+          idf.py -C /tmp/sri-rx -B /tmp/sri-rx-build -D IDF_TARGET=esp32s3 -D SDKCONFIG=/tmp/sri-rx-build/sdkconfig -D SDKCONFIG_DEFAULTS="$defaults" -D ESP_SDR_STREAMING=OFF -D RING_PROBE=OFF -D SAMPLE_RATE_PROBE=OFF -D FILTER_REGISTER_PROBE=OFF -D S3_RF_PROBE=OFF -D S3_IQS_TELEMETRY=ON -D S3_IQS_SPOOL=ON -D S3_IQS_TXQ_BYTES=32768 -D S3_IQS_TXQ_HYBRID=ON -D SRI_RX_COOPERATIVE="$RESIDENT" -D SRI_RX_POSTSTOP="$REPLAY" build
+          idf.py -C /tmp/sri-rx -B /tmp/sri-rx-build size | tee /tmp/sri-rx-size.txt
+          extra=()
+          if [ "$RESIDENT" = ON ]; then extra+=(--cooperative); fi
+          if [ "$REPLAY" = ON ]; then extra+=(--poststop); fi
+          python specimens/s3-resident-instrument/receiver/receipt.py /tmp/sri-rx-build /tmp/sri-rx /tmp/sri-rx-preparation.json /tmp/sri-rx-receipt "${extra[@]}"
+          cp /tmp/sri-rx-size.txt /tmp/sri-rx-receipt/size.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-rx-${{ matrix.name }}-${{ github.event.pull_request.head.sha }}
+          path: |
+            /tmp/sri-rx-receipt
+            /tmp/sri-rx-preparation.json
+            /tmp/sri-rx-build/log
+          if-no-files-found: warn
+          retention-days: 30
+
+  firmware_delivery:
+    needs: [target, receiver, portable_windows, concurrency_sanitizer]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sri-targets-*-${{ github.event.pull_request.head.sha }}
+          path: build/firmware-input/ordinary
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sri-rx-*-${{ github.event.pull_request.head.sha }}
+          path: build/firmware-input/receiver
+      - name: Verify exact image identities and package all twenty configurations
+        shell: bash
+        run: |
+          python tools/s3_resident_firmware_bundle.py --source "${{ github.event.pull_request.head.sha }}" --tree "$(git rev-parse HEAD^{tree})" --ordinary build/firmware-input/ordinary --receiver build/firmware-input/receiver --output build/firmware-delivery
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-firmware-delivery-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/firmware-delivery/SDR8266-S3-Resident-002-Firmware-*.zip
+            build/firmware-delivery/FIRMWARE-DELIVERY-RECEIPT.json
+          if-no-files-found: error
+          retention-days: 30

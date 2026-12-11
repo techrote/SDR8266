@@ -1,0 +1,112 @@
+{
+  "schema": "sri-recovery/2",
+  "mission": "S3-RESIDENT-SIGNAL-PROCESSING-RENAISSANCE-002",
+  "predecessor": "5c583e74bfbd2381949a2be40b580195bcdc2028",
+  "branch": "renaissance/s3-resident-signal-processing-002",
+  "disposition": "EXPERIMENTAL_DRAFT_HOLD",
+  "checkpoint": "sixth-corrective-integration",
+  "integrated": [
+    "Eight shared production graph workloads, generated/archived acquisition, bounded SPSC ownership and prioritized export",
+    "Sixteen exact-pin ordinary target configurations and finite sequential/dual-core benchmark instrument",
+    "Standalone embedded-runtime Windows workbench and actual Chromium/Firefox interaction gates",
+    "Strict original-identity IQS replay, epoch mapping and malformed/CRC refusal",
+    "Per-output FM validity wire encoding, single/cascade float/Q15 and symmetric FIR alternatives",
+    "Bin-resolved selected-region measurements, shifted occupancy and active peak snapshots",
+    "Default-off cooperative receiver adapter and post-stop production graph replay candidate",
+    "Independent numerical, adversarial lifecycle, original-byte and host-performance laboratories",
+    "Exact generated-source lookup with 4,915,200 exhaustive noise-code and 1,769,472 partitioned sample comparisons, plus finite target source timings",
+    "Interval occupancy survives summary refusal and reports discarded intervals at gaps; stats/2 stays inside the 4KiB payload bound",
+    "Explicit rejected/pending acquisition accounting and production task-adapter failure/admission policy tests",
+    "Independent original IQS/IQTEL2/host-trace audit of twenty archived finite runs and thirty-second logical transport sweeps",
+    "Mixed binary target-log report ingestion with preserved source byte offsets and external build-receipt comparison",
+    "Explicitly selected threshold power compression with independent Decimal table, two-million-value oracle and unchanged power arrays",
+    "Cached selected-band geometry and removal of redundant per-bin library calls",
+    "Target source/cycle/latency instrument, compiled ABI allocation calculator and exact per-domain declared resource reports",
+    "Preregistered detector operating-point comparison with all220 outcomes and independent clean-source replication",
+    "Untouched archived IQS examples with original Git/SHA identity and an actual native replay path",
+    "Production embedded task adapter tested through actual host worker threads, with 69 lifecycle cases and 48 safe restarts",
+    "Independent dense filter-response laboratory and figures from actual production coefficients",
+    "All 20 original archived captures through eight workloads, including independent DFT observations and original-byte retained-window checks",
+    "Frozen comparative spectrum provenance and bounded latest-window/archived-frame presentation",
+    "Receipt-verified clean-source target image packaging and retained compiler response flags",
+    "Independent original quad-PSRAM/telemetry/spool audit preserving failed pilots and restoration identities",
+    "Corrected actual-linked-backend memory accounting with independently decoded ELF sections and declared payload model",
+    "Explicit short prehistory versus incomplete event delivery and visible waterfall generation/epoch/configuration boundaries",
+    "Malformed channel encodings validate count and stride before rate arithmetic, with seventeen refusal regressions",
+    "Ordinary host-thread drain budget corrected after reproducible coarse-wait export backlog; exact conservation, malformed writes and deliberate timeout gates remain strict; mandatory native16ms perturbation added"
+  ],
+  "in_progress": [
+    "Exact-head final cumulative qualification after malformed channel-header refusal and diagnosed Windows host-thread service-budget correction",
+    "Compiled target verification, clean Windows extraction, all twenty firmware image identities and final delivery receipts"
+  ],
+  "physical_execution": "NOT_RUN",
+  "resume": "Refresh the live principal branch and PR; inspect exact-head CI and artifact receipts. Read CODEX-HANDOVER.md and reports. Preserve the fully qualified 8216 source and a04 downloadable fallback. Finish pending cumulative gates and delivery; retain Draft/HOLD. No cloud hardware operations or merge.",
+  "updated_utc": "2026-12-11T03:52:00Z",
+  "principal_pr": "https://github.com/techrote/SDR8266/pull/33",
+  "qualified_checkpoint": {
+    "source": "8216a5c1d771fc68346f3503a2026cbde978558a",
+    "tree": "313e064046dcd96af6470e1eaac45a90c998c4d0",
+    "workflow_run": 48705584094,
+    "status": "PASS",
+    "target_configurations": 16,
+    "receiver_gate_configurations": 4,
+    "windows_artifact_id": 16483626162,
+    "artifact_sha256": "c483d055f6e5d04c8021c551a32a7ea0c6dd4db88b89602d5e56ee6a756bafd9"
+  },
+  "specialists": {
+    "acquisition": "b64a1efa2b6e2442ef545c94564aeabcfc033fee",
+    "dsp": "ca75b1a169a52e47d08c9655c4beba7e35bebf6f",
+    "instrumentation": "e30bdd23f1444ebc90c6b24d54e619b88b12d047"
+  },
+  "known_limitations": [
+    "No on-device execution or observed target throughput/heap peaks",
+    "Original physical capture disables interrupts; FreeRTOS generated concurrency does not prove live receiver concurrency",
+    "Cooperative moments retain original raw export and do not establish continuous spectral RF acquisition",
+    "Host timing and deterministic transport service are not target timing or measured USB capacity",
+    "Both legacy and independent detector populations retain misses; rapid candidate trades earlier onset retention against shorter long-burst coverage. No RF truth labels or sensitivity claim."
+  ],
+  "second_checkpoint": {
+    "source": "f34f5531ca0e94090acb590028c9fbe6e44a3800",
+    "tree": "4a8514611f615cedfaa2b788386dea4bbb957b04",
+    "workflow_run": 48698725461,
+    "ordinary_target_builds": "14/14 PASS",
+    "receiver_gate_builds": "4/4 PASS",
+    "linux_native": "PASS",
+    "windows_native": "FAIL: four receiver heap-report fields narrowed size_t to uint32; corrected to size_t in successor",
+    "entire_workflow": "NOT_PASS"
+  },
+  "previous_qualified_delivery": {
+    "source": "a04e4bef5903013c17abbd4ac6b548008c07891c",
+    "tree": "a99b9078ec7f5b4109e4a72b8b79651bd61b4b65",
+    "workflow_run": 48702059032,
+    "status": "PASS",
+    "target_configurations": 15,
+    "receiver_gate_configurations": 4,
+    "windows_artifact_id": 16481029329,
+    "windows_archive_sha256": "22a1f860dd18b787f1bf8726966cf3cb9932c4c87f9b80738fe2200a324ab13a",
+    "windows_library_file_id": "libfile_7582b503842c819180f0ad26b17a48cd"
+  },
+  "checkpoint_note": "This immutable source index records qualification at publication. Later completion is recorded by exact-head CI, delivery receipts and the principal PR; do not interpret a passed predecessor as proof for a changed head.",
+  "fifth_checkpoint": {
+    "source": "fabc8e62be26bc70327b16d9f9aebda055e0608e",
+    "tree": "bfaef9c9601027c0b8c2c3c756c116ac2450d915",
+    "workflow_run": 48708343398,
+    "native_linux": "PASS",
+    "thread_sanitizer": "PASS",
+    "native_windows": "FAIL: actual-thread normal-case completion assertion at line404; diagnostics and causal correction in successor",
+    "entire_workflow": "NOT_PASS",
+    "windows_failure_reproduction": {
+      "classification": "HOST_COARSE_WAIT_REPRODUCTION",
+      "report": "reports/acquisition/host-thread-budget-qualification.json",
+      "wait_rounding_ms": 16,
+      "generated_samples": 4099,
+      "processed_samples": 4099,
+      "acquisition_dropped_samples": 0,
+      "finish_complete": true,
+      "accounting_valid": true,
+      "status": "EXPORT_INCOMPLETE",
+      "drain_timeout_ms": 500,
+      "note": "Pending byte count varies with native scheduling; exact retained diagnostic rows are authoritative."
+    }
+  }
+}

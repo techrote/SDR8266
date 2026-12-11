@@ -1,0 +1,16 @@
+{
+  "schema": "sri-archive-engine-artifact/1",
+  "workflow_run_id": 48702059032,
+  "artifact_id": 16480859577,
+  "artifact_member": "sri-native/sri_host",
+  "source_commit": "a04e4bef5903013c17abbd4ac6b548008c07891c",
+  "source_dirty": false,
+  "engine_sha256": "7125ac2c4fa527b9d69c3184b8e6cee0592296a948323b77dc7114407da16de6",
+  "native_receipt_sha256": "14672987112f10c368f73e73ce3786fe6fdf47a25eaa16115ec5806f230ff74c",
+  "builder_sha256": "110a506042ebcfeb61a840f0e690d556916db09d4a9a2a74fb7e4e3adf550453",
+  "classification": "HOST_EXECUTION",
+  "compiler": "/usr/bin/cc",
+  "artifact_platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "laboratory_sha256": "6f3e4fc94412b33a98f7aa0fed56cb195922fd693b1610b76bd07d6c6602046a",
+  "important_distinction": "The native receipt includes sanitizer qualification executables; this replay uses its sri_host production executable. Desktop timing is not target throughput."
+}

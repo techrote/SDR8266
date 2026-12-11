@@ -1,0 +1,11 @@
+{
+  "schema": "sri-runtime-pin/1",
+  "component": "CPython Windows embeddable amd64",
+  "version": "3.14.11",
+  "url": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip",
+  "sha256": "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964",
+  "verified_from": "https://www.python.org/downloads/release/python-31411/",
+  "verified_utc": "2026-12-11",
+  "purpose": "Bundled standard-library runtime for the offline Windows evaluator; no runtime pip packages.",
+  "redistribution": "Preserve runtime LICENSE.txt and upstream notices. Runtime is not used by firmware."
+}
