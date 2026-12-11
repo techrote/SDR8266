@@ -28,13 +28,38 @@ def _safe_json(value):
         return [_safe_json(v) for v in value]
     if isinstance(value, int) and abs(value) > 9007199254740991:
         return str(value)
+    if isinstance(value,float) and not math.isfinite(value):
+        raise ValueError("non-finite JSON number")
+    return value
+
+def _unique_object(pairs):
+    value={}
+    for key,item in pairs:
+        if key in value:raise ValueError("duplicate JSON object key: "+key)
+        value[key]=item
     return value
 
 def _json_payload(payload):
-    result=json.loads(payload.decode("utf-8"), parse_constant=lambda s: (_ for _ in ()).throw(ValueError("non-finite JSON")))
+    result=json.loads(payload.decode("utf-8"),object_pairs_hook=_unique_object,parse_constant=lambda s: (_ for _ in ()).throw(ValueError("non-finite JSON")))
     if not isinstance(result,(dict,list)):
         raise ValueError("JSON record must be an object or array")
     return _safe_json(result)
+
+def _normalise_statistics(value):
+    if not isinstance(value,dict):return value
+    feature=value.get("spectral_features")
+    if not isinstance(feature,dict) or "track_columns" not in feature:return value
+    columns=feature["track_columns"];tracks=feature.get("tracks")
+    names={"bin","consecutive","age","power","first_index","last_index","active"}
+    if not isinstance(columns,list) or len(columns)!=7 or any(not isinstance(key,str) for key in columns) or set(columns)!=names or not isinstance(tracks,list) or len(tracks)>8:
+        raise ValueError("spectral track column schema")
+    decoded=[]
+    for row in tracks:
+        if not isinstance(row,list) or len(row)!=len(columns):raise ValueError("spectral track row length")
+        decoded.append(dict(zip(columns,row)))
+    feature["tracks"]=decoded
+    feature["presentation_tracks"]="Named fields decoded from compact track_columns rows; original bytes remain in the SRI record."
+    return value
 
 def decode(data:bytes, *, max_rows=256, max_samples=8192, include_ranges=False):
     if not isinstance(data,(bytes,bytearray)) or len(data)>MAX_FILE_BYTES:
@@ -104,7 +129,9 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192, include_ranges=False):
         try:
             if encoding==4:
                 if kind not in (5,6,7,8):raise ValueError("JSON encoding on incompatible kind")
-                item={"record":common,"value":_json_payload(payload)}
+                value=_json_payload(payload)
+                if kind==5:value=_normalise_statistics(value)
+                item={"record":common,"value":value}
                 destination={5:stats,6:event_meta,7:configs,8:gaps}[kind]
                 if len(destination)<256:destination.append(item)
                 else:counters["omitted_json_records"]+=1

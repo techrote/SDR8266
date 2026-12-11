@@ -99,12 +99,12 @@
 <div id="eventList" class="event-list"><p class="empty">No event records yet.</p></div>
 </section>
 <section id="tab-activity" class="tab-panel" hidden>
-<div class="plot-heading"><div><h2>Resident spectral observations</h2><p id="activityDetail">Periodic production statistics, independent of the currently selected waterfall row.</p></div><select id="featureSnapshot" aria-label="Resident feature snapshot"></select></div>
+<div class="plot-heading"><div><h2>Resident spectral observations</h2><p id="activityDetail">Periodic production intervals and latest-row statistics, independent of the selected waterfall row.</p></div><select id="featureSnapshot" aria-label="Resident feature snapshot"></select></div>
 <canvas id="occupancyPlot" width="1200" height="220" role="img" aria-label="Sixteen native spectral region occupancy measurements"></canvas>
 <p id="activitySummary" class="hint"></p>
 <h3>Occupancy history</h3><canvas id="occupancyHistory" width="1200" height="160" role="img" aria-label="Periodic occupancy history; click to inspect a snapshot"></canvas>
-<p class="hint">Each column is one exported statistics snapshot, with lower relative frequencies below. Gaps between snapshots are not interpolated.</p>
-<div class="activity-grid"><div><h3>Persistent narrowband candidates</h3><div id="peakTracks"></div></div><div><h3>Native selected-band measurements</h3><div id="bandMeasurement"></div><p id="bandMeasurementNote" class="hint"></p></div></div>
+<p class="hint">Each column shows maximum regional occupancy during one exported interval when available; older records show one latest-row snapshot. Lower relative frequencies are below. Gaps are not interpolated.</p>
+<div class="activity-grid"><div><h3>Persistent candidates in the latest row</h3><div id="peakTracks"></div></div><div><h3>Native band measurement in the latest row</h3><div id="bandMeasurement"></div><p id="bandMeasurementNote" class="hint"></p></div></div>
 </section>
 <section id="tab-channels" class="tab-panel" hidden>
 <div class="plot-heading"><div><h2>Selected channel output</h2><p id="channelDetail">Frequency translation and decimation from the native resident graph.</p></div><div class="inline-actions"><select id="channelSelect" aria-label="Selected output channel"></select><select id="channelView" aria-label="Channel view"><option value="iq">I/Q</option><option value="envelope">Envelope</option><option value="fm">FM discriminator</option></select></div></div>

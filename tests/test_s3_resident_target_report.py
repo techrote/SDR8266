@@ -24,12 +24,15 @@ def line(prefix,value):
 
 def start(commit=COMMIT):
     return line("SRI_TARGET",{"schema":"sri-target-application/1","status":"APPLICATION_START",
-        "source_commit":commit,"source_dirty":False,"profile":"hybrid","memory":"sram","source":"GENERATED","radio":"off"})
+        "source_commit":commit,"source_dirty":False,"profile":"hybrid","memory":"sram","source":"GENERATED","source_generator":"lookup","radio":"off"})
 
 def service(driver=0,**kwargs):
-    return line("SRI_TARGET",{"schema":"sri-target-service/1","status":"PASS","source_commit":COMMIT,
+    return line("SRI_TARGET",{"schema":"sri-target-service/2","status":"PASS","source_commit":COMMIT,
         "profile":"hybrid","memory":"sram","generation":3,"rate_workload_hz":125000,
         "generated_samples":128,"processed_samples":128,"discarded_samples":0,"queue_refused_blocks":0,
+        "completed":True,"source_calls":1,"generated_blocks":1,"source_callback_failures":0,"source_invalid_replies":0,
+        "source_rejected_samples":0,"acquisition_offered_samples":128,"acquisition_published_samples":128,
+        "acquisition_dropped_samples":0,"acquisition_consumed_samples":128,"acquisition_pending_samples":0,
         "queue_high_water_blocks":2,"accounting_valid":True,"cleanup_safe":True,"finish_complete":True,
         "wall_us":1050,"processing":{"count":1,"sum_us":90,"p50_upper_us":128,"p95_upper_us":128,"p99_upper_us":128,"max_us":90},
         "lanes":[{"lane":0,"driver_accepted_bytes":driver}],**kwargs})
@@ -100,7 +103,7 @@ class TargetReportTests(unittest.TestCase):
 
     def test_exact_large_counters_and_adverse_service(self):
         huge=18446744073709551614
-        report,_=build_report(service(generated_samples=huge,processed_samples=huge,discarded_samples=0))
+        report,_=build_report(service(generated_samples=huge,processed_samples=huge,discarded_samples=0,acquisition_offered_samples=huge,acquisition_published_samples=huge,acquisition_consumed_samples=huge))
         row=report["observations"][0]
         self.assertEqual(row["reported_counters"]["generated_samples"],str(huge))
         self.assertTrue(row["sample_accounting_consistent"])
@@ -109,6 +112,25 @@ class TargetReportTests(unittest.TestCase):
         self.assertEqual(bad["status"],"IMPORTED_WITH_ADVERSE_OBSERVATIONS")
         loss,_=build_report(service(status="ACCOUNTED_LOSS",processed_samples=120,discarded_samples=8))
         self.assertEqual(loss["status"],"IMPORTED_WITH_ADVERSE_OBSERVATIONS")
+
+    def test_loss_conservation_needs_exact_disjoint_sample_counters(self):
+        raw=service(status="ACCOUNTED_LOSS",generated_samples=200,processed_samples=100,discarded_samples=20,
+            acquisition_dropped_samples=30,source_rejected_samples=10,acquisition_pending_samples=40,
+            acquisition_offered_samples=190,acquisition_published_samples=160,acquisition_consumed_samples=120,
+            queue_refused_blocks=3)
+        report,_=build_report(raw);row=report["observations"][0]
+        self.assertTrue(row["sample_accounting_consistent"])
+        self.assertEqual(row["sample_accounting_status"],"CONSISTENT")
+        old=line("SRI_TARGET",{"schema":"sri-target-service/1","status":"ACCOUNTED_LOSS","generated_samples":200,
+            "processed_samples":100,"discarded_samples":20,"queue_refused_blocks":3,"completed":True,"cleanup_safe":True})
+        report,_=build_report(old)
+        self.assertIsNone(report["observations"][0]["sample_accounting_consistent"])
+        self.assertEqual(report["observations"][0]["sample_accounting_status"],"UNPROVABLE")
+        legacy,_=build_report(service(schema="sri-target-service/1"))
+        self.assertEqual(legacy["observations"][0]["sample_accounting_status"],"UNPROVABLE")
+        self.assertEqual(legacy["observations"][0]["identity"]["source_generator"],None)
+        stuck,_=build_report(service(status="STUCK_HELD",cleanup_safe=False))
+        self.assertEqual(stuck["observations"][0]["sample_accounting_status"],"UNPROVABLE")
 
     def test_csv_html_keep_untrusted_strings_inert(self):
         report,_=build_report(bench("=1+2"),filename='<script>alert(1)</script>')

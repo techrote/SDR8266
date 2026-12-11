@@ -23,12 +23,15 @@ MAX_LINE_BYTES=65536
 MAX_TELEMETRY_RECORDS=10000
 MAX_RECEIPT_BYTES=2*1024*1024
 PREFIXES=(b"SRI_BENCH ",b"SRI_TARGET ")
-IDENTITY_FIELDS=("source_commit","source_dirty","profile","memory","generation","rate_workload_hz")
+IDENTITY_FIELDS=("source_commit","source_dirty","profile","memory","source_generator","generation","rate_workload_hz")
 COUNTER_FIELDS=("generated_samples","processed_samples","discarded_samples","queue_refused_blocks",
     "queue_high_water_blocks","acquisition_pending_blocks","graph_state_bytes","hot_workspace_bytes",
     "cold_retention_bytes","task_internal_bytes","task_psram_bytes","psram_physical_bytes",
     "initial_internal_free","admitted_internal_free","min_internal_free_since_boot",
-    "min_psram_free_since_boot","esp_dsp_init_internal_delta_bytes","finish_calls","finish_us")
+    "min_psram_free_since_boot","esp_dsp_init_internal_delta_bytes","finish_calls","finish_us",
+    "source_calls","generated_blocks","source_callback_failures","source_invalid_replies","source_rejected_blocks","source_rejected_samples",
+    "acquisition_offered_samples","acquisition_published_samples","acquisition_dropped_samples",
+    "acquisition_consumed_samples","acquisition_pending_samples","process_failures","export_invalid_records")
 
 class TargetReportError(ValueError):
     pass
@@ -110,11 +113,40 @@ def category(prefix,value):
         if value.get("kind")=="timing":return "KERNEL_TIMING"
         if "numerical" in str(value.get("kind","")):return "NUMERICAL"
         return "BENCHMARK_STATUS"
-    if value.get("schema")=="sri-target-service/1":return "SERVICE"
+    if value.get("schema") in ("sri-target-service/1","sri-target-service/2"):return "SERVICE"
     return "LIFECYCLE"
 
 def unsigned(value):
     return isinstance(value,int) and not isinstance(value,bool) and 0<=value<=0xffffffffffffffff
+
+def service_accounting(value):
+    names=("generated_samples","processed_samples","discarded_samples","source_rejected_samples",
+        "acquisition_offered_samples","acquisition_published_samples","acquisition_dropped_samples",
+        "acquisition_consumed_samples","acquisition_pending_samples")
+    missing=[key for key in names if not unsigned(value.get(key))]
+    result={"status":"UNPROVABLE","consistent":None,"missing_or_noninteger_fields":missing,"checks":[],
+        "scope":"Arithmetic on an explicitly completed, cleanup-safe saved snapshot; this does not authenticate hardware execution."}
+    if value.get("schema")!="sri-target-service/2":
+        result["reason"]="Legacy or unknown service schema does not declare the complete disjoint sample accounting contract";return result
+    if value.get("completed") is not True or value.get("cleanup_safe") is not True or value.get("status") in ("STUCK_HELD","STUCK_CONTEXT_RETAINED_UNTIL_RESET"):
+        result["reason"]="No explicit completed and cleanup-safe quiescent snapshot";return result
+    if missing:
+        result["reason"]="Legacy or incomplete sample counters; refused block counts cannot determine lost sample counts";return result
+    checks=(
+        ("generated = processed + discarded + dropped + rejected + pending",value["generated_samples"],value["processed_samples"]+value["discarded_samples"]+value["acquisition_dropped_samples"]+value["source_rejected_samples"]+value["acquisition_pending_samples"]),
+        ("generated = offered + rejected",value["generated_samples"],value["acquisition_offered_samples"]+value["source_rejected_samples"]),
+        ("offered = published + dropped",value["acquisition_offered_samples"],value["acquisition_published_samples"]+value["acquisition_dropped_samples"]),
+        ("published = consumed + pending",value["acquisition_published_samples"],value["acquisition_consumed_samples"]+value["acquisition_pending_samples"]),
+        ("consumed = processed + discarded",value["acquisition_consumed_samples"],value["processed_samples"]+value["discarded_samples"]),
+    )
+    result["checks"]=[{"equation":equation,"left":left,"right":right,"consistent":left==right} for equation,left,right in checks]
+    call_fields=("source_calls","generated_blocks","source_callback_failures","source_invalid_replies")
+    if all(unsigned(value.get(key)) for key in call_fields):
+        left=value["source_calls"];right=value["generated_blocks"]+value["source_callback_failures"]+value["source_invalid_replies"]
+        result["checks"].append({"equation":"source calls = generated blocks + callback failures + invalid replies","left":left,"right":right,"consistent":left==right})
+    result["consistent"]=all(check["consistent"] for check in result["checks"])
+    result["status"]="CONSISTENT" if result["consistent"] else "INCONSISTENT"
+    return result
 
 def observation(record,context):
     value=record["value"];identity={};basis={}
@@ -129,8 +161,9 @@ def observation(record,context):
         "reported_value":exact_json(value)}
     result["application_index"]=context.get("application_index",0)
     if result["category"]=="SERVICE":
-        counts=[value.get(key) for key in ("generated_samples","processed_samples","discarded_samples")]
-        result["sample_accounting_consistent"]=counts[0]==counts[1]+counts[2] if all(unsigned(x) for x in counts) else None
+        result["sample_conservation"]=service_accounting(value)
+        result["sample_accounting_consistent"]=result["sample_conservation"]["consistent"]
+        result["sample_accounting_status"]=result["sample_conservation"]["status"]
         result["reported_accounting_valid"]=value.get("accounting_valid")
         result["reported_cleanup_safe"]=value.get("cleanup_safe")
         result["reported_finish_complete"]=value.get("finish_complete")
@@ -191,7 +224,7 @@ def build_report(data,*,filename="saved-target-log.bin",receipt=None,image_sha25
     driver_bytes=0;driver_reports=0
     for record in records:
         value=record["value"]
-        if value.get("schema")=="sri-target-service/1" and isinstance(value.get("lanes"),list):
+        if value.get("schema") in ("sri-target-service/1","sri-target-service/2") and isinstance(value.get("lanes"),list):
             lanes=value["lanes"]
             if all(isinstance(lane,dict) and unsigned(lane.get("driver_accepted_bytes")) for lane in lanes):
                 driver_bytes+=sum(lane["driver_accepted_bytes"] for lane in lanes);driver_reports+=1
@@ -201,7 +234,7 @@ def build_report(data,*,filename="saved-target-log.bin",receipt=None,image_sha25
         "FAIL" in row["reported_status"] or "REFUSED" in row["reported_status"] or
         row["reported_status"] in ("ACCOUNTED_LOSS","EXPORT_INCOMPLETE","DEADLINE","STUCK_HELD","STUCK_CONTEXT_RETAINED_UNTIL_RESET") or
         row.get("sample_accounting_consistent") is False or row.get("reported_accounting_valid") is False or
-        any(unsigned(row["reported_counters"].get(key)) and row["reported_counters"][key]>0 for key in ("discarded_samples","queue_refused_blocks")) or row.get("reported_cleanup_safe") is False or
+        any(unsigned(row["reported_counters"].get(key)) and row["reported_counters"][key]>0 for key in ("discarded_samples","queue_refused_blocks","acquisition_dropped_samples","source_rejected_samples","source_callback_failures","source_invalid_replies","process_failures","export_invalid_records")) or row.get("reported_cleanup_safe") is False or
         row.get("reported_finish_complete") is False for row in observations)
     status="IMPORTED_WITH_ADVERSE_OBSERVATIONS" if adverse else "IMPORTED" if observations else "IMPORTED_FRAMED_RECORDS_ONLY" if framed else "NO_RECOGNIZED_TELEMETRY"
     report={"schema":"sri-saved-target-report/1","classification":"IMPORTED_SAVED_TARGET_TELEMETRY",
@@ -223,7 +256,7 @@ def build_report(data,*,filename="saved-target-log.bin",receipt=None,image_sha25
             "The raw log is the primary artifact; parsed views and CRC-valid frame extraction do not replace it."]}
     return exact_json(report),framed
 
-CSV_FIELDS=("application_index","category","status","source_commit","source_dirty","profile","memory","rate_workload_hz","generation",
+CSV_FIELDS=("application_index","category","status","source_commit","source_dirty","profile","memory","source_generator","rate_workload_hz","generation",
     "kernel","fft_size","channels","decimation","repetitions","p50_us","p95_us","p99_us","max_us",
     "processing_p50_upper_us","processing_p95_upper_us","processing_p99_upper_us","processing_max_us",
     "generated_samples","processed_samples","discarded_samples","queue_refused_blocks","queue_high_water_blocks",

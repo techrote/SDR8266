@@ -92,7 +92,7 @@ def main(argv=None):
                 page.locator("[data-tab=activity]").click()
                 assert page.locator("#featureSnapshot option").count()>=4
                 page.locator("#featureSnapshot").select_option("0")
-                expect(page.locator("#activityDetail")).to_contain_text("Snapshot 1 /")
+                expect(page.locator("#activityDetail")).to_contain_text("Statistics 1 /")
                 expect(page.locator("#activitySummary")).to_contain_text("Native occupied-bin fraction")
                 expect(page.locator("#bandMeasurement")).to_contain_text("Band power")
                 page.locator("#tab-activity").screenshot(path=str(a.output/"06-resident-activity.png"))
