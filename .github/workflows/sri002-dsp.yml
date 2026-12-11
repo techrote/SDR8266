@@ -34,7 +34,10 @@ jobs:
           ./sri-alias-test | tee alias-holdout.json
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-resident-instrument/tests/test_fir_symmetry.c -lm -o sri-fir-symmetry-test
           ./sri-fir-symmetry-test | tee fir-symmetry.json
-          gcc -std=c11 -O2 -Wall -Wextra -Werror -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-sustained-pipeline/pipeline.c specimens/s3-resident-instrument/tests/bench_dsp.c -lm -o sri-dsp-bench
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -I specimens/s3-resident-instrument/common -c specimens/s3-resident-instrument/common/sri_measurements.c -o /tmp/sri-measurements.o
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_measurements.c specimens/s3-resident-instrument/tests/test_measurements.c -lm -o sri-measurements-test
+          ./sri-measurements-test | tee spectral-measurements.json
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-sustained-pipeline/pipeline.c specimens/s3-resident-instrument/tests/bench_dsp.c specimens/s3-resident-instrument/common/sri_measurements.c -lm -o sri-dsp-bench
           ./sri-dsp-bench | tee native-benchmark.jsonl
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
@@ -67,7 +70,12 @@ jobs:
           sri-fir-symmetry-test.exe > fir-symmetry.json
           if errorlevel 1 exit /b 1
           type fir-symmetry.json
-          cl /nologo /std:c11 /O2 /MT /I specimens\s3-resident-instrument\common /Fe:sri-dsp-bench.exe specimens\s3-resident-instrument\common\sri_dsp.c specimens\s3-resident-instrument\common\sri_multistage.c specimens\s3-sustained-pipeline\pipeline.c specimens\s3-resident-instrument\tests\bench_dsp.c
+          cl /nologo /std:c11 /O2 /MT /I specimens\s3-resident-instrument\common /Fe:sri-measurements-test.exe specimens\s3-resident-instrument\common\sri_dsp.c specimens\s3-resident-instrument\common\sri_measurements.c specimens\s3-resident-instrument\tests\test_measurements.c
+          if errorlevel 1 exit /b 1
+          sri-measurements-test.exe > spectral-measurements.json
+          if errorlevel 1 exit /b 1
+          type spectral-measurements.json
+          cl /nologo /std:c11 /O2 /MT /I specimens\s3-resident-instrument\common /Fe:sri-dsp-bench.exe specimens\s3-resident-instrument\common\sri_dsp.c specimens\s3-resident-instrument\common\sri_multistage.c specimens\s3-sustained-pipeline\pipeline.c specimens\s3-resident-instrument\tests\bench_dsp.c specimens\s3-resident-instrument\common\sri_measurements.c
           if errorlevel 1 exit /b 1
           sri-dsp-bench.exe > native-benchmark.jsonl
           if errorlevel 1 exit /b 1
@@ -80,6 +88,9 @@ jobs:
             dsp-oracle.json
             alias-holdout.json
             fir-symmetry.json
+            spectral-measurements.json
+            sri-measurements-test
+            sri-measurements-test.exe
             sri-fir-symmetry-test
             sri-fir-symmetry-test.exe
             sri-alias-test

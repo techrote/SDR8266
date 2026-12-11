@@ -61,3 +61,64 @@ The test deliberately retains the narrowest filter's amplitude distortion. None 
 bench_dsp.c runs finite per-block measurements at nominal workload labels 32/64/125/250/500 kcomplex/s, with percentile and maximum costs, actual produced payload counts and workspace requirements. Those rate labels do not pace or emulate physical acquisition. Every row is marked native-host-timing-not-S3. Compact-code and IQ16 output conversion occur inside measured callbacks. Raw-reference bytes are 2 per input complex IQ8 sample; channelized IQ16 bytes are 4 per emitted complex sample. Framing overhead is excluded and must be added by the integrated wire benchmark.
 
 The predecessor-FFT-only comparison excludes compression and resident averaging, which is stated in its profile name. It is useful for diagnosing coefficient-generation cost but is not a matched complete-instrument benchmark. Target service feasibility, cross-core contention and SRAM/PSRAM peaks remain for the finite local target instrument.
+
+## Selectable symmetric FIR evaluation
+
+The direct F32 and Q15 enum values remain 0 and 1. Values 2 and 3 explicitly
+select symmetric F32 and Q15 evaluation. The alternatives retain the same
+history, filter warmup, sample indices, group delays and workspace sizes. They
+pair mirrored history samples under identical coefficients, reducing a
+129-coefficient complex FIR from 258 real multiplies to 130. Extra additions
+and reverse ring traversal remain; operation counts are not target timing.
+
+The production Q15 pair is widened before addition, so even extreme int32
+history values cannot overflow a 32-bit addition. Float accumulation order
+changes. At source
+[`4f60b098`](https://github.com/techrote/SDR8266/commit/4f60b0985d8f44a646c2ce8205aa091b4a69e459),
+[native run 48694834218](https://github.com/techrote/SDR8266/actions/runs/48694834218)
+passed both hosted platforms. Independent tests expanded to 22,176 channel
+and 10,116 multistage reference outputs. The additional matched-path gate
+covered 24 generated production cases, 11,106 exactly matching Q15 components,
+a maximum float component difference of 4.17232513428e-07, and all 129 ring
+positions with extreme int32 input history. Direct evaluation remains the
+default until measured S3 costs justify a change. A later cache moves FM's
+radians-to-hertz scale into initialization; its motivation and original
+compiled evidence are in [COMPILED-DSP-F926.md](COMPILED-DSP-F926.md).
+
+## Bin-resolved spectral measurements
+
+`sri_measurements` consumes the spectrum's existing normalized power array;
+it does not allocate memory or perform another transform. A region is a
+contiguous selection in FFT-shifted order. The frequency selector includes
+bin centers in `[low_hz, high_hz)`. Full-band selection is the default supported
+geometry. Two float passes use compensated sums for raw band power, power
+above an explicit scalar noise floor, centroid and variance. Peak frequency
+is a bin center; centroid is an excess-power-weighted relative baseband
+frequency, not a calibrated oscillator or receiver-frequency measurement.
+
+Occupied intervals are **equal-tailed power intervals**, typically 90% or
+99%. They are not shortest possible occupied intervals. Their reported
+low/high frequencies are bin centers, and width includes both endpoint bins:
+`(last_bin - first_bin + 1) * sample_rate / fft_size`. Thus a single-bin
+population has one-bin width. A bin-centered Hann-windowed tone normally
+spans three bins at these fractions; window broadening is part of the
+observation. Noise-floor subtraction, FFT size, averaging and the selected
+region all affect these measurements.
+
+The measurement is linear in shifted frequency. A signal that wraps across
+the Nyquist seam can have a misleading linear centroid and a full-span
+interval. `spans_nyquist_seam` flags an interval touching both end bins;
+callers should request separate regions instead of reporting a circular
+center or bandwidth. Quiet bands return `signal_present=false`. Invalid
+selected powers, invalid geometry and arithmetic overflow are refused with
+a zeroed output.
+
+The independent test compares float measurements with double-precision
+distribution calculations, validates exact bin selection, and feeds actual
+production FFT results from quantized analytic tones. The weak/strong
+example uses amplitudes 6 and 100 codes: full-band centroid is dominated by
+the stronger tone, while selecting the weak tone's region recovers its
+local center. The tests retain the Nyquist-seam limitation explicitly.
+Host benchmarks compare cached spectra with and without the measurement
+callback; the finite target diagnostic also times the helper on the same
+retained power arrays. Target results require local execution.

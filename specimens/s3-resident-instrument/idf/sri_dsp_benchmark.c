@@ -1,6 +1,7 @@
 #include "sri_dsp_benchmark.h"
 #include "sri_dsp.h"
 #include "sri_multistage.h"
+#include "sri_measurements.h"
 #include "esp_cpu.h"
 #include "esp_err.h"
 #include "esp_heap_caps.h"
@@ -130,6 +131,17 @@ static bool fft_size(unsigned n,sri_iq8 *input) {
             }
             if(okay)print_timing(backend?"ESP-DSP-FFT-natural-order":"portable-cached-FFT-natural-order",n,0,0,backend?esp_bytes:portable_bytes,&t);
         }
+    }
+    if(okay) {
+        sri_band_config band={0,n,0,0.99f};sri_band_measurement measured;
+        timing t;memset(&t,0,sizeof(t));
+        for(unsigned rep=0;rep<REPETITIONS;++rep) {
+            int core=esp_cpu_get_core_id();int64_t start=esp_timer_get_time();uint32_t cycles=esp_cpu_get_cycle_count();
+            bool pass=sri_band_measure(ps->sum,n,125000,&band,&measured);
+            add_timing(&t,start,cycles,core);if(!pass){okay=false;break;}
+            witness_checksum^=measured.peak_bin;if((rep&7u)==7u)vTaskDelay(1);
+        }
+        if(okay)print_timing("band-measurement-full-range",n,0,0,0,&t);
     }
     free(pw);free(ew);free(ps);free(es);return okay;
 }
