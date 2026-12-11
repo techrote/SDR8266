@@ -1,0 +1,12 @@
+{
+  "schema": "sri-recovery/1",
+  "mission": "S3-RESIDENT-SIGNAL-PROCESSING-RENAISSANCE-002",
+  "predecessor": "5c583e74bfbd2381949a2be40b580195bcdc2028",
+  "branch": "renaissance/s3-resident-signal-processing-002",
+  "disposition": "EXPERIMENTAL_DRAFT_HOLD",
+  "checkpoint": "authenticated-intake",
+  "integrated": ["authenticated intake and predecessor regression reproduction"],
+  "in_progress": ["bounded acquisition and export", "spectral and channel DSP", "observation and workbench", "parent graph, target profiles, build and delivery"],
+  "physical_execution": "NOT_RUN",
+  "resume": "Read INTAKE.json and README.md, inspect live branch and PR, preserve specialist work, continue implementation and qualification. Do not merge or operate hardware."
+}
