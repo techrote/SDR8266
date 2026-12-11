@@ -1,0 +1,76 @@
+{
+  "schema": "sri-filter-platform-comparison/1",
+  "source_commit": "f15f518a78e121d7b95cabfe90a76232ff0d1a7c",
+  "status": "PASS",
+  "target_execution": false,
+  "workflow_run": 48706200052,
+  "float_coefficient_binary32_patterns_equal": 1556,
+  "q15_coefficients_equal": 778,
+  "maximum_printed_float_coefficient_delta": 0.0,
+  "workspace_requirements_equal": true,
+  "scope": "Twelve production-initialized filter candidates on the two named native CI platforms; not target execution or all possible parameter configurations.",
+  "artifacts": [
+    {
+      "id": 16484047277,
+      "sha256": "dcb9299815218f96eb39953b9ee638e0346fe7781e31d9fcfdee442bedeaa15e"
+    },
+    {
+      "id": 16483531991,
+      "sha256": "0dd446ad12231c650218e7ab0b86c5bc611522376a1e5d10034abc11d4ddd40b"
+    }
+  ],
+  "platforms": [
+    {
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "compiler_version": [
+        "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "Copyright (C) 2023 Free Software Foundation, Inc.",
+        "This is free software; see the source for copying conditions.  There is NO",
+        "warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      ],
+      "report_sha256": "fef21fa2680de5a0d40b250b0d948969cd61cd82e7950b85d3cf5cfa92502be7",
+      "coefficients_sha256": "f68ae4f296990ee27b6ec2d11ea033362201a93d15c1665739da2ef7fc686447",
+      "coefficient_exporter_sha256": "8399034008031581408a18d969bab8048705426ceecae3ed349a6e21d5c06016",
+      "independent_gates": {
+        "coefficient_prototype_comparisons": 1556,
+        "quantized_coefficient_comparisons": 778,
+        "direct_polynomial_points": 2458,
+        "composite_grid_points": 786444,
+        "maximum_float_coefficient_error": 8.329756634450902e-09,
+        "maximum_direct_polynomial_error": 6.127245028191006e-15,
+        "maximum_composite_response_error": 5.978733960281817e-16,
+        "maximum_passband_phase_error_radians": 2.322161385012902e-15
+      }
+    },
+    {
+      "platform": "Windows-2025Server-10.0.26100-SP0",
+      "compiler_version": [
+        "Microsoft (R) C/C++ Optimizing Compiler Version 19.52.37029 for x64",
+        "Copyright (C) Microsoft Corporation.  All rights reserved.",
+        "",
+        "Compiler Passes:",
+        " C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\cl.EXE:        Version 19.52.37029.0",
+        " C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\c1.dll:        Version 19.52.37029.0",
+        " C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\c1xx.dll:      Version 19.52.37029.0",
+        " C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\c2.dll:        Version 19.52.37029.0",
+        " C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\c1xx.dll:      Version 19.52.37029.0",
+        " C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\link.exe:      Version 14.52.37029.0",
+        " C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\mspdb140.dll:  Version 14.52.37029.0",
+        " C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\1033\\clui.dll: Version 19.52.37029.0"
+      ],
+      "report_sha256": "ab98aa01d3cba79705fb9e92926c58a592e0a3c748a77e407ec05ecb3afec038",
+      "coefficients_sha256": "4ca8e0ab0932c2a00bcb5dcaab92eaeba592d4423734df030e0c219c1f5da23b",
+      "coefficient_exporter_sha256": "5866bd3b1e3907a74179c06dde787deb9eef4a02e78ae1cd70a1f4992be8e1c4",
+      "independent_gates": {
+        "coefficient_prototype_comparisons": 1556,
+        "quantized_coefficient_comparisons": 778,
+        "direct_polynomial_points": 2458,
+        "composite_grid_points": 786444,
+        "maximum_float_coefficient_error": 8.329756634450902e-09,
+        "maximum_direct_polynomial_error": 6.065515833474729e-15,
+        "maximum_composite_response_error": 5.978733960281817e-16,
+        "maximum_passband_phase_error_radians": 2.1827467116825196e-15
+      }
+    }
+  ]
+}
