@@ -11,7 +11,8 @@
 typedef enum {
     SRI_IQS_OK=0, SRI_IQS_NEED_MORE, SRI_IQS_BACKPRESSURE,
     SRI_IQS_INVALID, SRI_IQS_CRC, SRI_IQS_UNSUPPORTED,
-    SRI_IQS_REORDERED, SRI_IQS_CONFIG_CHANGE, SRI_IQS_TRUNCATED
+    SRI_IQS_REORDERED, SRI_IQS_CONFIG_CHANGE, SRI_IQS_TRUNCATED,
+    SRI_IQS_EPOCH_OVERFLOW
 } sri_iqs_status;
 typedef struct {
     uint32_t sequence;
@@ -37,6 +38,7 @@ typedef struct {
     sri_iqs_stats stats;
     sri_iqs_frame previous;
     uint64_t next_index;
+    uint32_t current_epoch; /* accepted contiguous segment; config.epoch is initial */
     uint8_t bytes[SRI_IQS_MAX_FRAME_BYTES];
     sri_iq8 samples[SRI_IQS_MAX_PAIRS];
     size_t fill, wanted;
@@ -52,7 +54,9 @@ sri_iqs_status sri_iqs_decode_frame(const uint8_t *,size_t,sri_iqs_frame *,
 /* Streaming parser. consumed includes bytes retained by this reader, including
  * a complete frame refused by the sink. Retry with zero bytes to offer it
  * again. Sink false must mean no consumption/side effects. Pointers are borrowed.
- * All original IQ8 values and absolute first indices are preserved. */
+ * All original IQ8 values and absolute first indices are preserved. IQS1 has
+ * no epoch field: config.epoch names the first replay segment. A later explicit
+ * gap advances current_epoch only after sink acceptance; wrap is refused. */
 sri_iqs_status sri_iqs_feed(sri_iqs_reader *,const uint8_t *,size_t,size_t *consumed,
                            sri_iqs_sink,void *);
 sri_iqs_status sri_iqs_finish(sri_iqs_reader *); /* reject partial final frame */
