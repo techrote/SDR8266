@@ -1,0 +1,48 @@
+name: SRI002 DSP independent numerical qualification
+on:
+  push:
+    branches: ['mission/sri002-dsp-cloud']
+    paths: ['specimens/s3-resident-instrument/**', '.github/workflows/sri002-dsp.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Native production DSP and independent oracles (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -I specimens/s3-resident-instrument/common -c specimens/s3-resident-instrument/common/sri_dsp.c -o /tmp/sri-dsp.o
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/tests/test_dsp.c -lm -o sri-dsp-test
+          ./sri-dsp-test | tee dsp-oracle.json
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Native production DSP and independent oracles (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          cl /nologo /std:c11 /O2 /MT /I specimens\s3-resident-instrument\common /Fe:sri-dsp-test.exe specimens\s3-resident-instrument\common\sri_dsp.c specimens\s3-resident-instrument\tests\test_dsp.c
+          if errorlevel 1 exit /b 1
+          sri-dsp-test.exe > dsp-oracle.json
+          if errorlevel 1 exit /b 1
+          type dsp-oracle.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri002-dsp-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            dsp-oracle.json
+            sri-dsp-test
+            sri-dsp-test.exe
+          if-no-files-found: warn
+          retention-days: 30
