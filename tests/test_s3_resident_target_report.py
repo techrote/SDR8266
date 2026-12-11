@@ -14,9 +14,9 @@ from tools.s3_resident_decode import decode, MAX_FILE_BYTES
 
 COMMIT="a"*40
 
-def frame(payload,sequence=0):
+def frame(payload,sequence=0,flags=4,generation=1):
     if len(payload)%2:payload+=b"!"
-    prefix=struct.pack("<4sBBHHHIIIIIQQIII",b"SRI2",1,1,4,64,1,len(payload),sequence,1,1,7,0,0,125000,1,len(payload)//2)
+    prefix=struct.pack("<4sBBHHHIIIIIQQIII",b"SRI2",1,1,flags,64,1,len(payload),sequence,generation,1,7,0,0,125000,1,len(payload)//2)
     return prefix+struct.pack("<I",zlib.crc32(payload,zlib.crc32(prefix))&0xffffffff)+payload
 
 def line(prefix,value):
@@ -40,6 +40,15 @@ def service(driver=0,**kwargs):
 def bench(kernel="portable-cached-FFT-natural-order"):
     return line("SRI_BENCH",{"kind":"timing","status":"OBSERVED","source":"generated","kernel":kernel,
         "fft_size":128,"repetitions":33,"sum_us":330,"p50_us":10,"p95_us":11,"p99_us":12,"max_us":12})
+
+CAPTURE="0123456789abcdef0123456789abcdef"
+def replay_start(capture=CAPTURE,generation=3):
+    return ("SRI_REPLAY_BEGIN id="+capture+" profile=hybrid generation="+str(generation)+" source_config_id=7 original_iqs_bytes=1024 radio_off=1\n").encode()
+def replay_end(size,capture=CAPTURE,**kwargs):
+    return line("SRI_REPLAY_END",{"capture_id":capture,"complete":True,"source":"replay_of_physical_spool",
+        "input_status":"OK","processed_samples":"128","original_iqs_frames":"1","driver_accepted_bytes":str(size),
+        "accepted_records":"1","refused_records":"0","elapsed_us":"1000","allocation_refused":False,
+        "transport_incomplete":False,"deadline_exceeded":False,"process_failed":False,"spool_preserved":True,**kwargs})
 
 class TargetReportTests(unittest.TestCase):
     def test_mixed_binary_payload_never_becomes_console(self):
@@ -161,5 +170,57 @@ class TargetReportTests(unittest.TestCase):
             self.assertEqual(manifest["original-log.bin"]["sha256"],hashlib.sha256(raw).hexdigest())
             self.assertTrue((output/"report.html").is_file());self.assertTrue((output/"observations.csv").is_file())
             with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):main([str(source),"--output",str(output)])
+
+    def test_receiver_replay_envelope_extracts_original_frames(self):
+        payload=line("SRI_REPLAY_END",{"capture_id":"payload-spoof","complete":True})
+        binary=frame(payload,flags=8,generation=3)
+        moments=line("SRIRESULT",{"schema":"sri-rx-moments/1","source":"physical","generation":8,
+            "first_index":"18446744073709550000","state":"FINALIZED"})
+        raw=start()+replay_start()+binary+b"\n"+replay_end(len(binary))+moments
+        report,framed=build_report(raw)
+        self.assertEqual(framed,binary);self.assertEqual(len(report["receiver_replays"]),1)
+        replay=report["receiver_replays"][0]
+        self.assertEqual(replay["envelope_status"],"MATCHED_REPORTED_ENVELOPE")
+        self.assertEqual(replay["capture_id"],CAPTURE);self.assertEqual(replay["driver_minus_captured_bytes"],0)
+        self.assertEqual(replay["captured_crc_valid_sha256"],hashlib.sha256(binary).hexdigest())
+        end=next(row for row in report["observations"] if row["category"]=="RECEIVER_REPLAY_END")
+        self.assertEqual(end["identity"]["generation"],3)
+        self.assertEqual(end["identity_basis"]["profile"],"receiver_replay_begin")
+        self.assertIsNone(end["identity"]["source_commit"])
+        result=report["observations"][-1]
+        self.assertEqual(result["category"],"RECEIVER_MOMENTS")
+        self.assertIsNone(result["identity"]["profile"])
+        self.assertEqual(result["reported_value"]["first_index"],"18446744073709550000")
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);source=root/"capture.bin";source.write_bytes(raw)
+            with redirect_stdout(io.StringIO()):main([str(source),"--output",str(root/"report")])
+            self.assertEqual((root/"report"/"receiver-replay-0001.sri").read_bytes(),binary)
+            self.assertEqual((root/"report"/"original-log.bin").read_bytes(),raw)
+            self.assertEqual(decode(binary)["source_labels"],["REPLAY_RECORD"])
+
+    def test_receiver_replay_adverse_boundaries_are_not_joined(self):
+        first=frame(b"\x01\x02",flags=8,generation=3);second=frame(b"\x03\x04",flags=8,generation=4)
+        report,_=build_report(replay_start()+first+replay_start(generation=4)+second+replay_end(len(second)))
+        a,b=report["receiver_replays"]
+        self.assertIn("MISSING_END",a["issues"]);self.assertIsNone(a["end_offset"])
+        self.assertEqual(a["captured_crc_valid_bytes"],len(first));self.assertEqual(b["captured_crc_valid_bytes"],len(second))
+        bad,_=build_report(replay_start()+first+replay_end(len(first)+1,capture="f"*32,transport_incomplete=True))
+        self.assertIn("CAPTURE_ID_MISMATCH",bad["receiver_replays"][0]["issues"])
+        self.assertIn("DRIVER_CAPTURE_BYTE_MISMATCH",bad["receiver_replays"][0]["issues"])
+        self.assertEqual(bad["status"],"IMPORTED_WITH_ADVERSE_OBSERVATIONS")
+        orphan,_=build_report(start()+replay_end(0))
+        self.assertIn("MISSING_BEGIN",orphan["receiver_replays"][0]["issues"])
+        self.assertIsNone(orphan["observations"][-1]["identity"]["profile"])
+
+    def test_receiver_begin_and_generator_backend_identity_validation(self):
+        malformed=replay_start().replace(b"generation=3",b"generation=3 generation=4")
+        report,_=build_report(malformed)
+        self.assertEqual(report["console_counts"]["malformed_json_lines"],1)
+        self.assertIn("duplicate replay-begin",report["console_errors"][0]["message"])
+        raw=service(power_backend="log10",source_generator="lookup")+service(power_backend="threshold",source_generator="analytic")
+        report,_=build_report(raw)
+        self.assertEqual(len(report["groups"]),2)
+        self.assertEqual({row["identity"]["power_backend"] for row in report["observations"]},{"log10","threshold"})
+        self.assertIn("power_backend",csv_text(report))
 
 if __name__=="__main__":unittest.main()

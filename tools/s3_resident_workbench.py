@@ -90,6 +90,8 @@ def validated_settings(settings):
     if channel_backend not in ("float","q15","float-symmetric","q15-symmetric"):raise WorkbenchError("Unknown channel backend")
     window=settings.get("window","hann")
     if window not in ("hann","rect"):raise WorkbenchError("Unknown spectral window")
+    power_backend=settings.get("power_backend","log10")
+    if power_backend not in ("log10","threshold"):raise WorkbenchError("Unknown compact spectrum encoding backend")
     retrigger=settings.get("retrigger","extend")
     if retrigger not in ("extend","ignore"):raise WorkbenchError("Unknown retrigger policy")
     defaults=[rate*.113,-rate*.16,rate*.24] if profile=="multichannel" else [rate*.113]
@@ -97,7 +99,7 @@ def validated_settings(settings):
     if not isinstance(centers,list) or not 1<=len(centers)<=4:raise WorkbenchError("One to four channel centers required")
     if profile=="multichannel" and len(centers)<2:raise WorkbenchError("MULTICHANNEL requires at least two selected centers")
     centers=[real({"center":x},"center",0,-rate*.49,rate*.49) for x in centers]
-    result={"profile":profile,"fft":fft,"rate":rate,"window":window,
+    result={"profile":profile,"fft":fft,"rate":rate,"window":window,"power_backend":power_backend,
         "band_low_hz":real(settings,"band_low_hz",-rate/2,-rate/2,rate/2),
         "band_high_hz":real(settings,"band_high_hz",rate/2,-rate/2,rate/2),
         "occupied_fraction":real(settings,"occupied_fraction",.99,.01,1),
@@ -140,7 +142,7 @@ def validated_settings(settings):
 
 def command_for(engine,input_path,output_path,report_path,settings,generated,iqs=False):
     args=[str(engine),"--input-iqs" if iqs else "--input",str(input_path),"--output",str(output_path),"--report",str(report_path)]
-    flags={"profile":"--profile","rate":"--rate","fft":"--fft","hop":"--hop","average":"--average","window":"--window",
+    flags={"profile":"--profile","rate":"--rate","fft":"--fft","hop":"--hop","average":"--average","window":"--window","power_backend":"--power-backend",
         "band_low_hz":"--band-low-hz","band_high_hz":"--band-high-hz",
         "occupied_fraction":"--occupied-fraction","stats_every_samples":"--stats-every",
         "factor":"--factor","taps":"--taps","channel_cutoff":"--channel-cutoff","channel_backend":"--channel-backend",

@@ -206,7 +206,11 @@ class WorkbenchTests(unittest.TestCase):
         self.assertIn("--generated-input",command)
         self.assertEqual(command[command.index("--block")+1],"256")
         self.assertEqual(command.count("--center-hz"),1)
-        for bad in ({"fft":65},{"rate":True},{"centers_hz":[float("nan")]},{"profile":"other"},{"pre":-1}):
+        self.assertEqual(command[command.index("--power-backend")+1],"log10")
+        threshold=validated_settings({"power_backend":"threshold"})
+        args=command_for(Path("engine"),Path("in"),Path("out"),Path("report"),threshold,True)
+        self.assertEqual(args[args.index("--power-backend")+1],"threshold")
+        for bad in ({"fft":65},{"rate":True},{"centers_hz":[float("nan")]},{"profile":"other"},{"pre":-1},{"power_backend":"fast"}):
             with self.assertRaises(WorkbenchError):validated_settings(bad)
 
 

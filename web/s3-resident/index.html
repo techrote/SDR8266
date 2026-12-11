@@ -44,7 +44,10 @@
 <label>Rate-reduction stages<select id="stages"><option value="">Single FIR stage</option><option value="4,4" selected>4 × 4 · factor16</option><option value="4,8">4 × 8 · factor32</option><option value="4,4,4">4 × 4 × 4 · factor64</option></select></label>
 <div class="two"><label>Final-stage taps<select id="taps"><option>33</option><option selected>65</option><option>129</option></select></label><label>Arithmetic<select id="channelBackend"><option value="float">Float32</option><option value="q15">Q15 coefficients</option><option value="float-symmetric">Float symmetric FIR</option><option value="q15-symmetric">Q15 symmetric FIR</option></select></label></div>
 <label>Cutoff · cycles/original input sample<input id="channelCutoff" type="number" min="0" max=".249" step=".001" value="0"></label>
-<label>Spectral window<select id="window"><option value="hann">Periodic Hann</option><option value="rect">Rectangular reference</option></select></label><p id="channelBudget" class="hint">Zero cutoff selects the filter default.</p>
+<label>Spectral window<select id="window"><option value="hann">Periodic Hann</option><option value="rect">Rectangular reference</option></select></label>
+<label>Compact spectrum encoding<select id="powerBackend"><option value="log10">Reference log10</option><option value="threshold">Threshold lookup · experimental</option></select></label>
+<p class="hint">Encoding changes compressed spectral bins; native float powers remain available for measurements. Compare target timing before selecting for performance.</p>
+<p id="channelBudget" class="hint">Zero cutoff selects the filter default.</p>
 </details>
 <details><summary>Detector policy and capture capacity</summary>
 <div class="two"><label>Quiet warmup windows<input id="warmupWindows" type="number" min="1" max="64" value="8"></label><label>Release windows<input id="releaseWindows" type="number" min="1" max="4096" value="2"></label></div>

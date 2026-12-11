@@ -93,6 +93,7 @@ def main(argv=None):
                 assert page.locator("#featureSnapshot option").count()>=4
                 page.locator("#featureSnapshot").select_option("0")
                 expect(page.locator("#activityDetail")).to_contain_text("Statistics 1 /")
+                expect(page.locator("#activityDetail")).to_contain_text("averaged spectral rows")
                 expect(page.locator("#activitySummary")).to_contain_text("Native occupied-bin fraction")
                 expect(page.locator("#bandMeasurement")).to_contain_text("Band power")
                 page.locator("#tab-activity").screenshot(path=str(a.output/"06-resident-activity.png"))
@@ -112,6 +113,8 @@ def main(argv=None):
                 page.locator("#freeze").click()
                 page.locator("#signal").select_option("chirp")
                 page.locator("#fft").select_option("1024")
+                page.locator("summary").filter(has_text="Filter architecture and arithmetic").click()
+                page.locator("#powerBackend").select_option("threshold")
                 page.locator("summary").filter(has_text="Input identity").click()
                 page.locator("#firstIndex").fill("9007199254741999")
                 page.locator("#epoch").fill("9")
@@ -172,6 +175,9 @@ def main(argv=None):
                 expect(page.locator("#reportText")).to_be_visible()
                 expect(page.locator("#reportText")).to_contain_text('"diagnostics"')
                 receipt_text=page.locator("#reportText").inner_text()
+                receipt=json.loads(receipt_text)
+                assert any(item["value"].get("power_backend")=="threshold" for item in receipt["configs"])
+                steps.append("experimental threshold spectrum encoding is selected through the actual native CONFIG record")
                 page.screenshot(path=str(a.output/"03-record-replay-diagnostics.png"),full_page=True)
                 steps.append("exported binary records reimport through same strict decoder")
                 fixture_path=a.output/"synthetic-iqs-wire-fixture.iqs"
