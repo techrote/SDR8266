@@ -200,7 +200,8 @@ class WorkbenchTests(unittest.TestCase):
         self.assertLess(command.index("--factor"),command.index("--stages"))
         for bad in ({"stages":[8,8,8]},{"stages":[True]},{"first_index":9007199254740992.0},
                     {"release_ratio":8},{"pre":2048},{"gap_at":10},{"taps":64},
-                    {"profile":"multichannel","centers_hz":[1000]}):
+                    {"profile":"multichannel","centers_hz":[1000]},{"band_low_hz":1000,"band_high_hz":1000},
+                    {"band_high_hz":62501},{"occupied_fraction":0},{"stats_every_samples":0}):
             with self.assertRaises(WorkbenchError):validated_settings(bad)
         raw=b"\0"*128
         import hashlib

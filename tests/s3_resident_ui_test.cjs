@@ -16,6 +16,10 @@ const segments=[{first_index:"9007199254741999",count:12000,epoch:9},{first_inde
 assert.deepEqual(helper.locateInputSegment(segments,"9007199254755000",10),{index:1,offset:1});
 assert.equal(helper.locateInputSegment(segments,"9007199254754000",9),null);
 assert.equal(helper.locateInputSegment(segments,"9007199254755000",9),null);
+assert.equal(helper.strongestRow([{codes:[2,3]},{codes:[90,4]},{codes:[1,8]}]),1);
+assert.deepEqual(helper.shiftedRegions(Array.from({length:16},(_,i)=>i)),[8,9,10,11,12,13,14,15,0,1,2,3,4,5,6,7]);
+assert.equal(helper.relativeBinHz(32,64,64000),-32000);
+assert.equal(helper.relativeBinHz(63,64,64000),-1000);
 const html=fs.readFileSync(path.resolve(__dirname,"../web/s3-resident/index.html"),"utf8");
 const js=fs.readFileSync(path.resolve(__dirname,"../web/s3-resident/app.js"),"utf8");
 const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]));

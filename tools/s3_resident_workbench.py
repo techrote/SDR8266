@@ -98,6 +98,10 @@ def validated_settings(settings):
     if profile=="multichannel" and len(centers)<2:raise WorkbenchError("MULTICHANNEL requires at least two selected centers")
     centers=[real({"center":x},"center",0,-rate*.49,rate*.49) for x in centers]
     result={"profile":profile,"fft":fft,"rate":rate,"window":window,
+        "band_low_hz":real(settings,"band_low_hz",-rate/2,-rate/2,rate/2),
+        "band_high_hz":real(settings,"band_high_hz",rate/2,-rate/2,rate/2),
+        "occupied_fraction":real(settings,"occupied_fraction",.99,.01,1),
+        "stats_every_samples":integer(settings,"stats_every_samples",rate,1,4000000),
         "hop":integer(settings,"hop",fft,1,fft),"average":integer(settings,"average",4,1,1024),
         "factor":factor,"stages":stages,"taps":integer(settings,"taps",129,3,129),
         "channel_cutoff":real(settings,"channel_cutoff",0,0,.499/factor),
@@ -127,6 +131,7 @@ def validated_settings(settings):
         "stall_every":integer(settings,"stall_every",0,0,1000000),
         "stall_blocks":integer(settings,"stall_blocks",0,0,1000000)}
     if not result["taps"]%2:raise WorkbenchError("FIR taps must be odd")
+    if result["band_low_hz"]>=result["band_high_hz"]:raise WorkbenchError("Measurement band must have positive width")
     if result["release_ratio"]>=result["trigger_ratio"]:raise WorkbenchError("Release ratio must be lower than trigger ratio")
     if result["pre"]+result["post"]+1>result["capture_capacity"]:
         raise WorkbenchError("Capture capacity must cover pre-trigger, trigger and post-trigger samples")
@@ -136,6 +141,8 @@ def validated_settings(settings):
 def command_for(engine,input_path,output_path,report_path,settings,generated,iqs=False):
     args=[str(engine),"--input-iqs" if iqs else "--input",str(input_path),"--output",str(output_path),"--report",str(report_path)]
     flags={"profile":"--profile","rate":"--rate","fft":"--fft","hop":"--hop","average":"--average","window":"--window",
+        "band_low_hz":"--band-low-hz","band_high_hz":"--band-high-hz",
+        "occupied_fraction":"--occupied-fraction","stats_every_samples":"--stats-every",
         "factor":"--factor","taps":"--taps","channel_cutoff":"--channel-cutoff","channel_backend":"--channel-backend",
         "pre":"--pre","post":"--post","capture_capacity":"--capture-capacity","capture_slots":"--capture-slots",
         "trigger_ratio":"--trigger-ratio","trigger_floor":"--trigger-floor","trigger_window":"--trigger-window",
