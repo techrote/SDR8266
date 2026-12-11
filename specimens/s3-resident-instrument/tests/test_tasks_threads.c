@@ -94,7 +94,7 @@ void sri_test_sleep(unsigned ms) {
 }
 int64_t esp_timer_get_time(void) {
 #ifdef _WIN32
-    LARGE_INTEGER value,frequency;
+    LARGE_INTEGER value={0},frequency={0};
     assert(QueryPerformanceCounter(&value)&&QueryPerformanceFrequency(&frequency));
     return (value.QuadPart/frequency.QuadPart)*1000000+
         (value.QuadPart%frequency.QuadPart)*1000000/frequency.QuadPart;
