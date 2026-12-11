@@ -37,6 +37,9 @@ jobs:
           gcc -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -I specimens/s3-resident-instrument/common -c specimens/s3-resident-instrument/common/sri_measurements.c -o /tmp/sri-measurements.o
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_measurements.c specimens/s3-resident-instrument/tests/test_measurements.c -lm -o sri-measurements-test
           ./sri-measurements-test | tee spectral-measurements.json
+          python specimens/s3-resident-instrument/tests/generate_power_thresholds.py --check
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/tests/test_power_compression.c -lm -o sri-power-compression-test
+          ./sri-power-compression-test | tee power-compression.json
           gcc -std=c11 -O2 -Wall -Wextra -Werror -I specimens/s3-resident-instrument/common specimens/s3-resident-instrument/common/sri_dsp.c specimens/s3-resident-instrument/common/sri_multistage.c specimens/s3-sustained-pipeline/pipeline.c specimens/s3-resident-instrument/tests/bench_dsp.c specimens/s3-resident-instrument/common/sri_measurements.c -lm -o sri-dsp-bench
           ./sri-dsp-bench | tee native-benchmark.jsonl
       - uses: ilammy/msvc-dev-cmd@v1
@@ -75,6 +78,13 @@ jobs:
           sri-measurements-test.exe > spectral-measurements.json
           if errorlevel 1 exit /b 1
           type spectral-measurements.json
+          python specimens\s3-resident-instrument\tests\generate_power_thresholds.py --check
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c11 /O2 /MT /W4 /WX /I specimens\s3-resident-instrument\common /Fe:sri-power-compression-test.exe specimens\s3-resident-instrument\common\sri_dsp.c specimens\s3-resident-instrument\tests\test_power_compression.c
+          if errorlevel 1 exit /b 1
+          sri-power-compression-test.exe > power-compression.json
+          if errorlevel 1 exit /b 1
+          type power-compression.json
           cl /nologo /std:c11 /O2 /MT /I specimens\s3-resident-instrument\common /Fe:sri-dsp-bench.exe specimens\s3-resident-instrument\common\sri_dsp.c specimens\s3-resident-instrument\common\sri_multistage.c specimens\s3-sustained-pipeline\pipeline.c specimens\s3-resident-instrument\tests\bench_dsp.c specimens\s3-resident-instrument\common\sri_measurements.c
           if errorlevel 1 exit /b 1
           sri-dsp-bench.exe > native-benchmark.jsonl
@@ -89,6 +99,9 @@ jobs:
             alias-holdout.json
             fir-symmetry.json
             spectral-measurements.json
+            power-compression.json
+            sri-power-compression-test
+            sri-power-compression-test.exe
             sri-measurements-test
             sri-measurements-test.exe
             sri-fir-symmetry-test

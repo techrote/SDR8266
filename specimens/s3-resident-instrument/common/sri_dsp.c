@@ -1,5 +1,7 @@
 #include "sri_dsp.h"
 #include "sri_fir_kernels.h"
+#include "sri_power_thresholds.h"
+#include <float.h>
 #include <limits.h>
 #include <math.h>
 #include <string.h>
@@ -9,6 +11,8 @@
 
 _Static_assert(sizeof(sri_iq8) == 2, "IQ8 layout must remain two bytes");
 _Static_assert(sizeof(float) == sizeof(int32_t), "Workspaces require 32-bit float");
+_Static_assert(FLT_RADIX == 2 && FLT_MANT_DIG == 24 && FLT_MAX_EXP == 128,
+               "Threshold compression requires IEEE binary32");
 static size_t aligned_size(size_t n) { return (n + 15u) & ~(size_t)15u; }
 static void *take_space(unsigned char **cursor, size_t bytes) {
     void *p = *cursor;
@@ -61,6 +65,11 @@ bool sri_spectrum_init(sri_spectrum *s, const sri_spectrum_config *c,
     s->enbw = (float)(n * squares / (total * total));
     return true;
 }
+bool sri_spectrum_set_power_backend(sri_spectrum *s,sri_power_backend backend) {
+    if(!s||!s->ring||s->started||
+       (backend!=SRI_POWER_LOG10 && backend!=SRI_POWER_THRESHOLDS))return false;
+    s->power_backend=backend;return true;
+}
 void sri_spectrum_reset(sri_spectrum *s) {
     if (!s || !s->ring) return;
     s->ring_pos = s->filled = s->since_window = s->average_count = 0;
@@ -76,6 +85,17 @@ uint8_t sri_power_code(float power) {
     if (code <= 0.0f) return 0;
     if (code >= 255.0f) return 255;
     return (uint8_t)floorf(code + 0.5f);
+}
+uint8_t sri_power_code_threshold(float power) {
+    if(!(power>0.0f))return 0;
+    uint32_t bits;memcpy(&bits,&power,sizeof(bits));
+    unsigned lower=0,upper=255;
+    while(lower<upper) {
+        unsigned middle=lower+(upper-lower)/2u;
+        if(bits>=sri_power_threshold_bits[middle])lower=middle+1u;
+        else upper=middle;
+    }
+    return (uint8_t)lower;
 }
 bool sri_fft_portable_inplace(float *a, unsigned n, const float *twiddle) {
     if (!a || !twiddle || !sri_fft_valid_size(n)) return false;
@@ -167,7 +187,8 @@ static bool spectrum_window(sri_spectrum *s, sri_spectrum_sink sink, void *conte
     reciprocal = 1.0f / (float)s->average_count;
     for (unsigned k = 0; k < n; ++k) {
         float power = s->sum[k] *= reciprocal;
-        s->codes[k] = sri_power_code(power);
+        s->codes[k] = s->power_backend==SRI_POWER_THRESHOLDS?
+            sri_power_code_threshold(power):sri_power_code(power);
         result.total_power += power;
         if (power > result.peak_power) { result.peak_power = power; result.peak_bin = k; }
     }

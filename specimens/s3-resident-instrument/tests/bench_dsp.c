@@ -66,10 +66,11 @@ static void report(const char *profile,uint32_t rate,unsigned n,unsigned hop,uns
         profile,rate,input,n,hop,averages,channels,factor,workspace,state,bytes,rows,2*input,sum,
         input*1e9/(double)sum,times[ITERATIONS/2],times[(ITERATIONS*95)/100],times[(ITERATIONS*99)/100],times[ITERATIONS-1]);
 }
-static void benchmark_spectrum(uint32_t rate,unsigned n,unsigned overlap,unsigned averages,bool measure) {
+static void benchmark_spectrum(uint32_t rate,unsigned n,unsigned overlap,unsigned averages,bool measure,sri_power_backend compressor) {
     measurement_enabled=measure;
     sri_spectrum_config c={n,n>>overlap,averages,SRI_WINDOW_HANN,NULL,NULL};sri_spectrum s;
-    CHECK(sri_spectrum_init(&s,&c,work[0],sizeof(work[0])));payload=observations=0;
+    CHECK(sri_spectrum_init(&s,&c,work[0],sizeof(work[0])));
+    CHECK(sri_spectrum_set_power_backend(&s,compressor));payload=observations=0;
     uint64_t before_payload=0,before_rows=0;
     for(unsigned j=0;j<WARMUP+ITERATIONS;++j) {
         sri_sample_meta m=metadata(rate,j);uint64_t start=now_ns();
@@ -77,7 +78,10 @@ static void benchmark_spectrum(uint32_t rate,unsigned n,unsigned overlap,unsigne
         uint64_t elapsed=now_ns()-start;
         if(j>=WARMUP)times[j-WARMUP]=elapsed;else{before_payload=payload;before_rows=observations;}
     }
-    report(measure?"spectrum-with-band-measurements":"cached-spectrum",rate,n,c.hop_size,c.averages,0,0,sri_spectrum_workspace_size(&c),sizeof(s),payload-before_payload,observations-before_rows);
+    const char *label=compressor==SRI_POWER_THRESHOLDS?
+        (measure?"spectrum-with-band-measurements-threshold":"cached-spectrum-threshold"):
+        (measure?"spectrum-with-band-measurements":"cached-spectrum");
+    report(label,rate,n,c.hop_size,c.averages,0,0,sri_spectrum_workspace_size(&c),sizeof(s),payload-before_payload,observations-before_rows);
 }
 static void benchmark_channel(uint32_t rate,unsigned channels,sri_channel_backend backend,bool multi) {
     sri_channel cstate[4];sri_multistage mstate[4];size_t bytes=0,state=0;
@@ -124,12 +128,18 @@ int main(void) {
     predecessor(128);predecessor(512);
     const uint32_t rates[]={32000,64000,125000,250000,500000};
     for(unsigned k=0;k<5;++k) {
-        benchmark_spectrum(rates[k],128,0,16,false);
-        benchmark_spectrum(rates[k],512,0,16,false);
-        benchmark_spectrum(rates[k],2048,1,8,false);
-        benchmark_spectrum(rates[k],128,0,16,true);
-        benchmark_spectrum(rates[k],512,0,16,true);
-        benchmark_spectrum(rates[k],2048,1,8,true);
+        benchmark_spectrum(rates[k],128,0,16,false,SRI_POWER_LOG10);
+        benchmark_spectrum(rates[k],512,0,16,false,SRI_POWER_LOG10);
+        benchmark_spectrum(rates[k],2048,1,8,false,SRI_POWER_LOG10);
+        benchmark_spectrum(rates[k],128,0,16,true,SRI_POWER_LOG10);
+        benchmark_spectrum(rates[k],512,0,16,true,SRI_POWER_LOG10);
+        benchmark_spectrum(rates[k],2048,1,8,true,SRI_POWER_LOG10);
+        benchmark_spectrum(rates[k],128,0,16,false,SRI_POWER_THRESHOLDS);
+        benchmark_spectrum(rates[k],512,0,16,false,SRI_POWER_THRESHOLDS);
+        benchmark_spectrum(rates[k],2048,1,8,false,SRI_POWER_THRESHOLDS);
+        benchmark_spectrum(rates[k],128,0,16,true,SRI_POWER_THRESHOLDS);
+        benchmark_spectrum(rates[k],512,0,16,true,SRI_POWER_THRESHOLDS);
+        benchmark_spectrum(rates[k],2048,1,8,true,SRI_POWER_THRESHOLDS);
         benchmark_channel(rates[k],1,SRI_CHANNEL_F32,false);
         benchmark_channel(rates[k],1,SRI_CHANNEL_Q15,false);
         benchmark_channel(rates[k],4,SRI_CHANNEL_F32,false);
