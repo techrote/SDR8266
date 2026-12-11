@@ -115,6 +115,20 @@ class DecoderTests(unittest.TestCase):
         rejected=decode(partial)
         self.assertEqual(rejected["channels"],[])
 
+    def test_channel_refuses_zero_stride_count_and_wrong_lengths(self):
+        prefix=struct.pack("<IIffI",2,64,15000,15625,0)
+        payloads={3:struct.pack("<ff",.2,.3),6:prefix+struct.pack("<ffff",.2,.3,.36,99),
+                  7:prefix+struct.pack("<hh",100,-100),8:prefix+struct.pack("<Q",1)+struct.pack("<ffff",.2,.3,.36,99)}
+        for encoding,payload in payloads.items():
+            for count,stride,body in ((1,0,payload),(0,8,payload),(2,8,payload),(1,8,payload[:-1])):
+                with self.subTest(encoding=encoding,count=count,stride=stride,bytes=len(body)):
+                    result=decode(frame(3,encoding,body,count=count,stride=stride))
+                    self.assertEqual(result["channels"],[])
+                    self.assertEqual(result["diagnostics"]["invalid_payloads"],1)
+                    self.assertTrue(result["errors"])
+        wrong_kind=decode(frame(2,3,payloads[3],count=1))
+        self.assertEqual(wrong_kind["diagnostics"]["invalid_payloads"],1)
+
     def test_source_json_and_presentation_bounds(self):
         self.assertEqual(decode(frame(1,1,b"\0\0",flags=12))["diagnostics"]["invalid_records"],1)
         result=decode(frame(5,4,b'{"index":18446744073709551614}'))
