@@ -1,0 +1,689 @@
+{
+  "schema": "sri-compiled-dsp-inspection/1",
+  "classification": "TARGET_BUILD_CODE_INSPECTION",
+  "source_commit": "a04e4bef5903013c17abbd4ac6b548008c07891c",
+  "source_tree": "a99b9078ec7f5b4109e4a72b8b79651bd61b4b65",
+  "workflow_run": 48702059032,
+  "workflow_conclusion": "success",
+  "configuration": "diagnostic-sram-esp-dsp-lookup",
+  "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "esp_dsp_commit": "a53a0756833c045311ea1d79a2badf495cdfde4c",
+  "files": {
+    "s3_resident_instrument.elf": {
+      "bytes": 4265304,
+      "sha256": "ca2265e376ff1306c3603b40593c513433ea2e79fde08be31558a7670278d2b9"
+    },
+    "s3_resident_instrument.bin": {
+      "bytes": 280832,
+      "sha256": "5d865980cf71117a442985c76175271e47c11b2e791e25e74b347569da5afbcc"
+    },
+    "sdkconfig": {
+      "bytes": 47520,
+      "sha256": "a4c90e78e77e5b1a8726527d02bcda3ec110c6e9bba21a6f31f22ebacf7cf895"
+    },
+    "compile_commands.json": {
+      "bytes": 3052930,
+      "sha256": "dff46da0645bc5f51813395fdd0502f9096a44939be96c3f1d4d2182fa201129"
+    },
+    "sri_signal_fast.c.disassembly.txt": {
+      "bytes": 29115,
+      "sha256": "58050f304b2f0604bede498c4bce17acc9d01b68f23661506306a368be1fa02a"
+    },
+    "sri_measurements.c.disassembly.txt": {
+      "bytes": 34904,
+      "sha256": "82fabc7b878e35fe555158e01ab973c1a882380077e62ce450464879a73d230b"
+    },
+    "sri_dsp.c.disassembly.txt": {
+      "bytes": 132623,
+      "sha256": "a6b183765b519541de2e284b3749d594ee3e76964614caece204059586739283"
+    },
+    "sri_multistage.c.disassembly.txt": {
+      "bytes": 57368,
+      "sha256": "589c2fc730fde0be8a48f9d7d86d26d6e6f0df5eb1101fc81cc9b2203650856a"
+    },
+    "sri_source_benchmark.c.disassembly.txt": {
+      "bytes": 19881,
+      "sha256": "8e89fadf639f9f6fe3420c75f9a84be1d8141aa0d59605f3c95d4ebae16bad4d"
+    },
+    "size.txt": {
+      "bytes": 4296,
+      "sha256": "2b906743a4a8daa6dbc76a5efe8c262174c7efcae10950cd89ef5f02f8f68f87"
+    },
+    "compiled-types.json": {
+      "bytes": 2254,
+      "sha256": "00ed173be6a4bc6901c50fb772d621a2e876b9627a9a04945542307f69af147c"
+    }
+  },
+  "compiled_types": {
+    "schema": "sri-target-types/1",
+    "classification": "COMPILED_TYPE_SIZE_ONLY",
+    "source_commit": "a04e4bef5903013c17abbd4ac6b548008c07891c",
+    "source_tree": "a99b9078ec7f5b4109e4a72b8b79651bd61b4b65",
+    "elf_sha256": "ca2265e376ff1306c3603b40593c513433ea2e79fde08be31558a7670278d2b9",
+    "elf_class_bits": 32,
+    "elf_machine": 94,
+    "types": {
+      "sri_iq8": {
+        "status": "CONSISTENT",
+        "bytes": 2,
+        "all_observed_sizes": [
+          2
+        ],
+        "matching_declarations": 11
+      },
+      "sri_sample_meta": {
+        "status": "CONSISTENT",
+        "bytes": 40,
+        "all_observed_sizes": [
+          40
+        ],
+        "matching_declarations": 8
+      },
+      "sri_spectrum": {
+        "status": "CONSISTENT",
+        "bytes": 184,
+        "all_observed_sizes": [
+          184
+        ],
+        "matching_declarations": 4
+      },
+      "sri_channel": {
+        "status": "CONSISTENT",
+        "bytes": 192,
+        "all_observed_sizes": [
+          192
+        ],
+        "matching_declarations": 5
+      },
+      "sri_multistage": {
+        "status": "CONSISTENT",
+        "bytes": 400,
+        "all_observed_sizes": [
+          400
+        ],
+        "matching_declarations": 4
+      },
+      "sri_graph_channel_output": {
+        "status": "CONSISTENT",
+        "bytes": 88,
+        "all_observed_sizes": [
+          88
+        ],
+        "matching_declarations": 2
+      },
+      "sri_observer": {
+        "status": "CONSISTENT",
+        "bytes": 1192,
+        "all_observed_sizes": [
+          1192
+        ],
+        "matching_declarations": 3
+      },
+      "sri_graph": {
+        "status": "CONSISTENT",
+        "bytes": 8048,
+        "all_observed_sizes": [
+          8048
+        ],
+        "matching_declarations": 4
+      },
+      "sri_band_measurement": {
+        "status": "CONSISTENT",
+        "bytes": 64,
+        "all_observed_sizes": [
+          64
+        ],
+        "matching_declarations": 4
+      },
+      "sri_signal_fast": {
+        "status": "CONSISTENT",
+        "bytes": 1608,
+        "all_observed_sizes": [
+          1608
+        ],
+        "matching_declarations": 3
+      },
+      "sri_signal_quantizer": {
+        "status": "CONSISTENT",
+        "bytes": 16,
+        "all_observed_sizes": [
+          16
+        ],
+        "matching_declarations": 3
+      }
+    },
+    "target_execution": "NOT_RUN_BY_THIS_TOOL",
+    "dynamic_heap_peak": "NOT_MEASURED"
+  },
+  "section_bytes": {
+    ".flash.text": 147136,
+    ".flash.rodata": 61972,
+    ".flash.appdesc": 256,
+    ".dram0.data": 11460,
+    ".dram0.bss": 2232,
+    ".dram0.dummy": 43520,
+    ".iram0.text": 58827,
+    ".iram0.vectors": 1028,
+    ".iram0.text_end": 49
+  },
+  "functions": {
+    "sri_signal_fast_generate": {
+      "object_disassembly": "sri_signal_fast.c.disassembly.txt",
+      "text_bytes": 412,
+      "entry_frame_bytes": 64,
+      "external_call_relocations": [
+        "__umoddi3"
+      ],
+      "sample_loop_range": [
+        "0xba",
+        "0x184"
+      ],
+      "loop_calls": [],
+      "loop_floating_instructions": [],
+      "loop_division_instructions": [],
+      "preloop_modulo_call_offset": "0x83"
+    },
+    "sri_signal_fast_init": {
+      "object_disassembly": "sri_signal_fast.c.disassembly.txt",
+      "text_bytes": 589,
+      "entry_frame_bytes": 112,
+      "external_call_relocations": [
+        "memset",
+        "__floatunsidf",
+        "__muldf3",
+        "__divdf3",
+        "cos",
+        "__muldf3",
+        "sin",
+        "__muldf3",
+        "__muldf3",
+        "__divdf3",
+        "__adddf3",
+        "cos",
+        "__muldf3",
+        "cos",
+        "__muldf3",
+        "cos",
+        "__muldf3",
+        "__muldf3",
+        "__adddf3",
+        "__muldf3",
+        "__adddf3",
+        "sin",
+        "sin",
+        "sin",
+        "__muldf3",
+        "__muldf3",
+        "__adddf3",
+        "__muldf3",
+        "__adddf3",
+        ".text.prepare",
+        ".text.prepare"
+      ]
+    },
+    "sri_band_region_hz": {
+      "object_disassembly": "sri_measurements.c.disassembly.txt",
+      "text_bytes": 390,
+      "entry_frame_bytes": 64,
+      "external_call_relocations": [
+        "sri_fft_valid_size",
+        "__extendsfdf2",
+        "__floatunsidf",
+        "__muldf3",
+        "__ltdf2",
+        "__extendsfdf2",
+        "__gtdf2",
+        "__floatunsidf",
+        "__muldf3",
+        "__muldf3",
+        "__divdf3",
+        "__adddf3",
+        "ceil",
+        "__ltdf2",
+        "__muldf3",
+        "__divdf3",
+        "__adddf3",
+        "ceil",
+        "__ltdf2",
+        "__gedf2",
+        "__fixunsdfsi",
+        "__subdf3",
+        "__fixunsdfsi"
+      ]
+    },
+    "sri_band_measure": {
+      "object_disassembly": "sri_measurements.c.disassembly.txt",
+      "text_bytes": 1295,
+      "entry_frame_bytes": 192,
+      "external_call_relocations": [
+        "memset",
+        "sri_fft_valid_size",
+        "memset",
+        "__divsf3",
+        "fmaxf",
+        "memcpy",
+        "__divsf3",
+        "fmaxf",
+        "__divsf3",
+        "sqrtf"
+      ]
+    },
+    "sri_channel_feed": {
+      "object_disassembly": "sri_dsp.c.disassembly.txt",
+      "text_bytes": 2125,
+      "entry_frame_bytes": 160,
+      "external_call_relocations": [
+        ".text.feed_valid",
+        "memcpy",
+        "__floatunsidf",
+        "__muldf3",
+        "__muldf3",
+        "cos",
+        "__truncdfsf2",
+        "sin",
+        "__truncdfsf2",
+        "lroundf",
+        "lroundf",
+        "__floatunsidf",
+        "__muldf3",
+        "__muldf3",
+        "cos",
+        "__truncdfsf2",
+        "sin",
+        "__truncdfsf2",
+        "memset",
+        "sqrtf",
+        "atan2f"
+      ]
+    },
+    "sri_spectrum_feed": {
+      "object_disassembly": "sri_dsp.c.disassembly.txt",
+      "text_bytes": 1380,
+      "entry_frame_bytes": 176,
+      "external_call_relocations": [
+        ".text.feed_valid",
+        "memcpy",
+        "sri_fft_portable_inplace",
+        "memset",
+        "__divsf3",
+        "memset",
+        "memcpy",
+        "__umoddi3",
+        "__udivdi3",
+        "__udivdi3",
+        "__udivdi3",
+        "__divsf3",
+        "sri_power_code"
+      ]
+    },
+    "pass_first": {
+      "object_disassembly": "sri_multistage.c.disassembly.txt",
+      "text_bytes": 1386,
+      "entry_frame_bytes": 160,
+      "external_call_relocations": [
+        "lroundf",
+        "lroundf",
+        "memcpy",
+        "sqrtf",
+        "atan2f"
+      ]
+    }
+  },
+  "profiles": [
+    {
+      "configuration": "channel-sram-esp-dsp-lookup",
+      "receipt_sha256": "485842a5a6f1c7f1a977f0131331930155b8d7d6833b14d6b5bc79f1c95f2ebe",
+      "files_rehashed": 22,
+      "elf_sha256": "12dc8dc890b189ddc29b1f22e52b4e1abc33568dcef4ec5567b73b61959fd831",
+      "bin_bytes": 248112,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "diagnostic-sram-esp-dsp-lookup",
+      "receipt_sha256": "1dad6b64cd25c887dfc40b620c2e488df24f6fb96554731a940fa91eec77d580",
+      "files_rehashed": 24,
+      "elf_sha256": "ca2265e376ff1306c3603b40593c513433ea2e79fde08be31558a7670278d2b9",
+      "bin_bytes": 280832,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "event-sram-esp-dsp-lookup",
+      "receipt_sha256": "f4b89488b074e8efd72589eb49859ecc0436c7b07bc4edc23755e0a655cc9598",
+      "files_rehashed": 22,
+      "elf_sha256": "c9d9d116e2f3bbe62af53098d29d2ffa291c254e17dc3ddbe3b034592d66207d",
+      "bin_bytes": 248112,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "hybrid-sram-esp-dsp-lookup",
+      "receipt_sha256": "b8c0cc7c2bffd0861ee56ccfc466edc2c98ad412cbae5546e2c4d394f77c4929",
+      "files_rehashed": 22,
+      "elf_sha256": "ed7c7a867e6527bc29bbd335b8541fdc4b422800fc34adbe8b79ebb6560efe09",
+      "bin_bytes": 269232,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "multichannel-sram-esp-dsp-lookup",
+      "receipt_sha256": "838590994c50ecdf4da685b9f4cc5e0dfbb4a4d094fff61d2658fcc45053774c",
+      "files_rehashed": 22,
+      "elf_sha256": "45d39bb2fe046927c07fbc277cc2501490c39881b857534220448c4bd274c033",
+      "bin_bytes": 248112,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "raw-reference-sram-esp-dsp-lookup",
+      "receipt_sha256": "42988adf74d72e39f64f6d657b6b85bc0915b55d920c8e220eeba897981bbc72",
+      "files_rehashed": 22,
+      "elf_sha256": "dfabc50d4b8558e3733f4ee67c4d0848a0a2c0dfd2f80e864f3b073c3c6733fb",
+      "bin_bytes": 248128,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "spectral-fast-sram-esp-dsp-lookup",
+      "receipt_sha256": "b25cad0a2784f8fa2fb26ee5016b868e4a9f255e3d9dc5029b04c2d2a1932c50",
+      "files_rehashed": 22,
+      "elf_sha256": "907e98f62d433f49554e3c7d923e8321632c3bf86a82090676f021f9d87099ad",
+      "bin_bytes": 269232,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "spectral-hires-sram-esp-dsp-lookup",
+      "receipt_sha256": "26ea5b458dacd42309fb94dadd76f2acb8ad57e6c13706bf1e8b5c05550697c8",
+      "files_rehashed": 22,
+      "elf_sha256": "862c38d72196e0e10085b6ddd7304834ba685bfda7e9dac03ead94ebd639e413",
+      "bin_bytes": 269232,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "diagnostic-sram-portable-analytic",
+      "receipt_sha256": "9e9cfcc31908b1211e9afe17660258e7451cb60c06d71a5f52a5142ae01ea3a1",
+      "files_rehashed": 24,
+      "elf_sha256": "5db098af04ae45c714ccfcb1015bc7c91362f701b83c50e7fe20e2bae16ce5f6",
+      "bin_bytes": 280736,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "diagnostic-sram-portable-lookup",
+      "receipt_sha256": "b716ccefff4d90a2773865903416476c3c5c807c89ab5485ee702814bd5b20d8",
+      "files_rehashed": 24,
+      "elf_sha256": "9cd19e36f00738f882c844898508b81947fc09923e188b74421db738c35c98a8",
+      "bin_bytes": 280736,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "event-hybrid-esp-dsp-lookup",
+      "receipt_sha256": "72daf6e85246c06fca78cea0305183a74f7a2c9c68c0a11371911c2763197b34",
+      "files_rehashed": 22,
+      "elf_sha256": "c3720e61f06b5aba53981ce5efc8fc4831362c757bb12dfab28b6ab651f5e21f",
+      "bin_bytes": 252928,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "event-psram-esp-dsp-lookup",
+      "receipt_sha256": "d8bf6b68416d649d31c77fad15918b17da730024b5d913b6a121093c62bc6658",
+      "files_rehashed": 22,
+      "elf_sha256": "3c3abc8c5455ce206c81d903b64300307def66a31e14213077764ad3ad2d7215",
+      "bin_bytes": 252944,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "hybrid-hybrid-esp-dsp-lookup",
+      "receipt_sha256": "956947c9db2624f7d8d1b374daf917fea6c445c2c592a2dca7ab603ed08d7020",
+      "files_rehashed": 22,
+      "elf_sha256": "7d26e7ccd52b889d8a5022ec2e7b50f80d80b9c45e7c92846033c5d546bd7c47",
+      "bin_bytes": 274032,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "hybrid-psram-esp-dsp-lookup",
+      "receipt_sha256": "6e3b3433aeae370b21d440f39796aad3f65caae352b02cca5ef3b60140147c00",
+      "files_rehashed": 22,
+      "elf_sha256": "8fcca86f846112207d524b0c79b7a5df91e175c787b127f89744ae0b482822f5",
+      "bin_bytes": 274048,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    },
+    {
+      "configuration": "spectral-hires-sram-portable-lookup",
+      "receipt_sha256": "0ecf1412509d817bc193bc5b443cd62e1ff78a705dc5dc0fa75b898d21065bda",
+      "files_rehashed": 22,
+      "elf_sha256": "95a4bce88b5679dac341ec5fd49869fb6cd86bb5d40ad065cf442fea25e24532",
+      "bin_bytes": 248112,
+      "compiled_type_bytes": {
+        "sri_iq8": 2,
+        "sri_sample_meta": 40,
+        "sri_spectrum": 184,
+        "sri_channel": 192,
+        "sri_multistage": 400,
+        "sri_graph_channel_output": 88,
+        "sri_observer": 1192,
+        "sri_graph": 8048,
+        "sri_band_measurement": 64,
+        "sri_signal_fast": 1608,
+        "sri_signal_quantizer": 16
+      }
+    }
+  ],
+  "target_execution": "NOT_RUN",
+  "target_throughput": "NOT_MEASURED",
+  "dynamic_heap_peak": "NOT_MEASURED",
+  "artifact_archives": [
+    {
+      "artifact_id": 16482571091,
+      "name": "sri-targets-baseline-a04e4bef5903013c17abbd4ac6b548008c07891c",
+      "bytes": 16802861,
+      "sha256": "7508874f18f2727b1671db2a2ceb74baeee24648c8a15ff17647bf2b13b869fa"
+    },
+    {
+      "artifact_id": 16483140383,
+      "name": "sri-targets-memory-a04e4bef5903013c17abbd4ac6b548008c07891c",
+      "bytes": 15012801,
+      "sha256": "5cd8a297b417d72e483552b572b1fb7f2a949312da3925c05a0a96bc066df763"
+    }
+  ],
+  "esp_dsp_heap_payload_derived_from_pinned_source": [
+    {
+      "fft_size": 64,
+      "twiddle_bytes": 0,
+      "bitrev_bytes": 112,
+      "total_payload_bytes": 112
+    },
+    {
+      "fft_size": 128,
+      "twiddle_bytes": 0,
+      "bitrev_bytes": 224,
+      "total_payload_bytes": 224
+    },
+    {
+      "fft_size": 256,
+      "twiddle_bytes": 0,
+      "bitrev_bytes": 480,
+      "total_payload_bytes": 480
+    },
+    {
+      "fft_size": 512,
+      "twiddle_bytes": 0,
+      "bitrev_bytes": 960,
+      "total_payload_bytes": 960
+    },
+    {
+      "fft_size": 1024,
+      "twiddle_bytes": 0,
+      "bitrev_bytes": 1984,
+      "total_payload_bytes": 1984
+    },
+    {
+      "fft_size": 2048,
+      "twiddle_bytes": 8192,
+      "bitrev_bytes": 3968,
+      "total_payload_bytes": 12160
+    }
+  ]
+}
