@@ -22,6 +22,10 @@
 #define SRI_THREAD_LOCAL _Thread_local
 #endif
 static SRI_THREAD_LOCAL StaticTask_t *current_task;
+static unsigned host_wait_quantum_ms=1;
+static unsigned rounded_wait(unsigned ms) {
+    return ms?(ms+host_wait_quantum_ms-1u)/host_wait_quantum_ms*host_wait_quantum_ms:0;
+}
 
 void sri_test_mutex_init(sri_test_mutex *m) {
 #ifdef _WIN32
@@ -73,6 +77,7 @@ void sri_test_broadcast(sri_test_condition *c) {
 #endif
 }
 void sri_test_wait(sri_test_condition *c,sri_test_mutex *m,unsigned ms) {
+    ms=rounded_wait(ms);
 #ifdef _WIN32
     if(!SleepConditionVariableCS(c,m,ms)) assert(GetLastError()==ERROR_TIMEOUT);
 #else
@@ -85,6 +90,7 @@ void sri_test_wait(sri_test_condition *c,sri_test_mutex *m,unsigned ms) {
 #endif
 }
 void sri_test_sleep(unsigned ms) {
+    ms=rounded_wait(ms);
 #ifdef _WIN32
     Sleep(ms);
 #else
@@ -313,11 +319,16 @@ static size_t write_prefix(void *context,const uint8_t *bytes,size_t count) {
     return count;
 }
 static sri_tasks_config configuration(void) {
+#ifndef SRI_TEST_NORMAL_DRAIN_MS
+#define SRI_TEST_NORMAL_DRAIN_MS 2000u
+#endif
     sri_tasks_config c;sri_tasks_defaults(&c);
     c.concurrent=true;c.paced=true;c.pool_slots=128;c.internal_slots=8;
     c.block_pairs=61;c.total_samples=4099;c.first_index=(1ull<<53)+117;
     c.sample_rate_hz=64000;c.event_capacity=8192;c.summary_capacity=1024;c.raw_capacity=32768;
-    c.export_budget_bytes=65536;c.drain_timeout_ms=500;c.max_wall_ms=5000;
+    /* Normal runs exercise ownership, not an assumed one-millisecond native
+     * timer. Deliberate timeout cases below retain their own short deadlines. */
+    c.export_budget_bytes=65536;c.drain_timeout_ms=SRI_TEST_NORMAL_DRAIN_MS;c.max_wall_ms=5000;
     return c;
 }
 static sri_tasks_ops operations(fixture *f) {
@@ -374,6 +385,16 @@ static void record_case(const sri_tasks_report *r) {
     case_count++;generated_total+=r->generated_samples;processed_total+=r->processed_samples;
     dropped_total+=r->acquisition_producer.dropped_samples;
 }
+static void case_diagnostic(const fixture *f,const sri_tasks_config *c,const sri_tasks_report *r) {
+    fprintf(stderr,"SRI_TASK_CASE {\"mode\":%u,\"status\":\"%s\",\"host_wait_quantum_ms\":%u,"
+        "\"drain_timeout_ms\":%u,\"generated\":%" PRIu64 ",\"processed\":%" PRIu64 ","
+        "\"discarded\":%" PRIu64 ",\"acquisition_dropped\":%" PRIu64 ",\"finish_complete\":%s,"
+        "\"pending_bytes\":[%u,%u,%u],\"accounting_valid\":%s,\"wall_us\":%" PRIu64 "}\n",
+        (unsigned)f->mode,sri_run_status_name(r->status),host_wait_quantum_ms,c->drain_timeout_ms,
+        r->generated_samples,r->processed_samples,r->discarded_samples,r->acquisition_producer.dropped_samples,
+        r->finish_complete?"true":"false",r->export_pending_bytes[0],r->export_pending_bytes[1],
+        r->export_pending_bytes[2],r->accounting_valid?"true":"false",r->wall_us);
+}
 static void ordinary_cases(void) {
     const scenario modes[]={NORMAL,PAUSED_EXPORT,FINISH_RETRY,EXPLICIT_GAP,SOURCE_FAILURE,
         INVALID_SOURCE,PROCESS_FAILURE,INVALID_WRITE,PERMANENT_STALL,FINISH_NEVER,SLOW_PROCESS};
@@ -388,6 +409,7 @@ static void ordinary_cases(void) {
         sri_tasks_ops ops=operations(f);sri_tasks_report r;
         bool ok=sri_tasks_run(&f->tasks,&c,&ops,&r);
         check_conservation(&r);check_clean(f,&r);
+        case_diagnostic(f,&c,&r);
         if(f->mode==INVALID_WRITE) {
             assert(!ok&&!r.accounting_valid&&r.status==SRI_RUN_PROCESS_FAILED);
             assert(r.export_consumer[SRI_LANE_RAW].invalid_writes==1||r.export_consumer[SRI_LANE_EVENT].invalid_writes==1);
@@ -436,6 +458,7 @@ static void repeated_restart(void) {
             f->tasks.config.generation++;
             assert(sri_tasks_run(&f->tasks,&f->tasks.config,&f->tasks.ops,&r));
         } else assert(sri_tasks_run(&f->tasks,&c,&ops,&r));
+        if(r.status!=SRI_RUN_PASS)case_diagnostic(f,&f->tasks.config,&r);
         assert(r.status==SRI_RUN_PASS&&r.processed_samples==139);
         check_conservation(&r);check_clean(f,&r);assert(decode_stream(f,&r,true)==1);record_case(&r);
     }
@@ -462,7 +485,7 @@ static void worker_stack_allocation_refusal(void) {
 }
 static void genuine_held_callback(void) {
     reset_sdk();fixture *f=calloc(1,sizeof(*f));assert(f);f->mode=HELD_SOURCE;
-    sri_tasks_config c=configuration();c.max_wall_ms=15;c.drain_timeout_ms=20;c.paced=false;
+    sri_tasks_config c=configuration();c.max_wall_ms=200;c.drain_timeout_ms=20;c.paced=false;
     sri_tasks_ops ops=operations(f);sri_tasks_report r;
     assert(!sri_tasks_run(&f->tasks,&c,&ops,&r));
     assert(r.status==SRI_RUN_STUCK_HELD&&!r.completed&&!r.cleanup_safe&&!r.accounting_valid);
@@ -488,13 +511,17 @@ static void genuine_held_callback(void) {
     assert(sdk.used[0]+sdk.used[1]==0&&sdk.allocation_calls==sdk.free_calls);
     assert(sdk.task_deletions==3&&sdk.event_deletions==1);case_count++;(free)(f);
 }
-int main(void) {
+int main(int argc,char **argv) {
+    if(argc==2) {
+        char *end;unsigned long q=strtoul(argv[1],&end,10);
+        assert(*argv[1]&&!*end&&q>=1&&q<=64);host_wait_quantum_ms=(unsigned)q;
+    } else assert(argc==1);
     ordinary_cases();creation_refusal();repeated_restart();coordinator_deadline();
     worker_stack_allocation_refusal();genuine_held_callback();
     printf("SRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\","
         "\"status\":\"PASS\",\"cases\":%u,\"worker_threads_per_normal_run\":3,"
-        "\"safe_restarts\":48,\"generated_samples\":%" PRIu64 ",\"processed_samples\":%" PRIu64 ","
+        "\"safe_restarts\":48,\"host_wait_quantum_ms\":%u,\"generated_samples\":%" PRIu64 ",\"processed_samples\":%" PRIu64 ","
         "\"acquisition_dropped_samples\":%" PRIu64 ",\"held_callback_retains_storage\":true,"
-        "\"target_execution\":false}\n",case_count,generated_total,processed_total,dropped_total);
+        "\"target_execution\":false}\n",case_count,host_wait_quantum_ms,generated_total,processed_total,dropped_total);
     return 0;
 }

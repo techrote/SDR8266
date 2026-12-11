@@ -48,7 +48,8 @@ jobs:
           /tmp/sri-cooperative-test | tee -a acquisition-native.txt
           /tmp/sri-cooperative-threads | tee -a acquisition-native.txt
           /tmp/sri-tasks-policy-test | tee -a acquisition-native.txt
-          /tmp/sri-tasks-threads | tee -a acquisition-native.txt
+          /tmp/sri-tasks-threads 2>&1 | tee -a acquisition-native.txt
+          /tmp/sri-tasks-threads 16 2>&1 | tee -a acquisition-native.txt
           /tmp/sri-rx-replay-test | tee -a acquisition-native.txt
           git rev-parse HEAD > acquisition-source.txt
           sha256sum specimens/s3-resident-instrument/common/sri_types.h specimens/s3-resident-instrument/common/sri_atomic.h specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_pipeline.h specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/common/sri_wire.h specimens/s3-resident-instrument/tests/test_pipeline.c > acquisition-sha256.txt
@@ -92,7 +93,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\sri-tasks-policy-test.exe | Tee-Object -Append -FilePath acquisition-native.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\sri-tasks-threads.exe | Tee-Object -Append -FilePath acquisition-native.txt
+          .\sri-tasks-threads.exe 2>&1 | Tee-Object -Append -FilePath acquisition-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\sri-tasks-threads.exe 16 2>&1 | Tee-Object -Append -FilePath acquisition-native.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git rev-parse HEAD | Out-File acquisition-source.txt
           Get-FileHash sri-pipeline-test.exe -Algorithm SHA256 | Format-List | Out-File acquisition-sha256.txt
@@ -120,7 +123,8 @@ jobs:
           set -o pipefail
           /tmp/sri-pipeline-tsan | tee acquisition-tsan.txt
           /tmp/sri-cooperative-tsan | tee -a acquisition-tsan.txt
-          /tmp/sri-tasks-threads-tsan | tee -a acquisition-tsan.txt
+          /tmp/sri-tasks-threads-tsan 2>&1 | tee -a acquisition-tsan.txt
+          /tmp/sri-tasks-threads-tsan 16 2>&1 | tee -a acquisition-tsan.txt
           git rev-parse HEAD > acquisition-source.txt
       - uses: actions/upload-artifact@v4
         if: always()
