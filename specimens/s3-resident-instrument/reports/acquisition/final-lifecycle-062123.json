@@ -1,0 +1,560 @@
+{
+  "schema": "sri-host-task-lifecycle-hosted/1",
+  "classification": "HOST_CONCURRENCY_NOT_RTOS_TIMING",
+  "source_commit": "062123a97105ba2ab1595f95bd68c6a6e115a0b9",
+  "source_tree": "3ef5ab0e647795ab92b6659d0c4d61e219a48ff7",
+  "workflow_run": 48709853096,
+  "jobs": [
+    {
+      "job_id": 149730123777,
+      "name": "concurrency_sanitizer",
+      "status": "completed",
+      "conclusion": "success",
+      "whole_log_sha256": "908b076ac623af20a47c94b141ffe76ea20cb5db0de12acf4303d439d5f603f8",
+      "whole_log_bytes_utf8": 22668,
+      "observed_log_lines": [
+        "2026-12-11T03:59:34.7200089Z SRI_TASK_CASE {\"mode\":0,\"status\":\"PASS\",\"host_wait_quantum_ms\":1,\"drain_timeout_ms\":2000,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":true,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":66460}",
+        "2026-12-11T03:59:34.7869929Z SRI_TASK_CASE {\"mode\":1,\"status\":\"PASS\",\"host_wait_quantum_ms\":1,\"drain_timeout_ms\":2000,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":true,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":65399}",
+        "2026-12-11T03:59:34.8741345Z SRI_TASK_CASE {\"mode\":8,\"status\":\"PASS\",\"host_wait_quantum_ms\":1,\"drain_timeout_ms\":2000,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":true,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":85553}",
+        "2026-12-11T03:59:34.9412088Z SRI_TASK_CASE {\"mode\":10,\"status\":\"PASS\",\"host_wait_quantum_ms\":1,\"drain_timeout_ms\":2000,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":true,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":65515}",
+        "2026-12-11T03:59:34.9478852Z SRI_TASK_CASE {\"mode\":4,\"status\":\"SOURCE_FAILED\",\"host_wait_quantum_ms\":1,\"drain_timeout_ms\":2000,\"generated\":244,\"processed\":244,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":false,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":5290}",
+        "2026-12-11T03:59:34.9541582Z SRI_TASK_CASE {\"mode\":5,\"status\":\"SOURCE_FAILED\",\"host_wait_quantum_ms\":1,\"drain_timeout_ms\":2000,\"generated\":244,\"processed\":244,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":false,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":5255}",
+        "2026-12-11T03:59:34.9613222Z SRI_TASK_CASE {\"mode\":6,\"status\":\"PROCESS_FAILED\",\"host_wait_quantum_ms\":1,\"drain_timeout_ms\":2000,\"generated\":305,\"processed\":244,\"discarded\":61,\"acquisition_dropped\":0,\"finish_complete\":false,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":6301}",
+        "2026-12-11T03:59:34.9651821Z SRI_TASK_CASE {\"mode\":7,\"status\":\"PROCESS_FAILED\",\"host_wait_quantum_ms\":1,\"drain_timeout_ms\":2000,\"generated\":122,\"processed\":122,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":false,\"pending_bytes\":[0,0,372],\"accounting_valid\":false,\"wall_us\":3181}",
+        "2026-12-11T03:59:35.0736512Z SRI_TASK_CASE {\"mode\":2,\"status\":\"EXPORT_INCOMPLETE\",\"host_wait_quantum_ms\":1,\"drain_timeout_ms\":40,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":true,\"pending_bytes\":[1144,87,12550],\"accounting_valid\":true,\"wall_us\":107752}",
+        "2026-12-11T03:59:35.1803536Z SRI_TASK_CASE {\"mode\":9,\"status\":\"EXPORT_INCOMPLETE\",\"host_wait_quantum_ms\":1,\"drain_timeout_ms\":40,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":false,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":105671}",
+        "2026-12-11T03:59:35.1921784Z SRI_TASK_CASE {\"mode\":3,\"status\":\"ACCOUNTED_LOSS\",\"host_wait_quantum_ms\":1,\"drain_timeout_ms\":500,\"generated\":30013,\"processed\":244,\"discarded\":0,\"acquisition_dropped\":29769,\"finish_complete\":true,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":10580}",
+        "2026-12-11T03:59:37.2346066Z SRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":1,\"generated_samples\":62394,\"processed_samples\":32564,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}",
+        "2026-12-11T03:59:38.0156081Z SRI_TASK_CASE {\"mode\":0,\"status\":\"PASS\",\"host_wait_quantum_ms\":16,\"drain_timeout_ms\":2000,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":true,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":771310}",
+        "2026-12-11T03:59:38.8534661Z SRI_TASK_CASE {\"mode\":1,\"status\":\"PASS\",\"host_wait_quantum_ms\":16,\"drain_timeout_ms\":2000,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":true,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":835734}",
+        "2026-12-11T03:59:39.3376828Z SRI_TASK_CASE {\"mode\":8,\"status\":\"PASS\",\"host_wait_quantum_ms\":16,\"drain_timeout_ms\":2000,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":true,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":482189}",
+        "2026-12-11T03:59:40.1109100Z SRI_TASK_CASE {\"mode\":10,\"status\":\"PASS\",\"host_wait_quantum_ms\":16,\"drain_timeout_ms\":2000,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":true,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":771332}",
+        "2026-12-11T03:59:40.1608748Z SRI_TASK_CASE {\"mode\":4,\"status\":\"SOURCE_FAILED\",\"host_wait_quantum_ms\":16,\"drain_timeout_ms\":2000,\"generated\":244,\"processed\":61,\"discarded\":183,\"acquisition_dropped\":0,\"finish_complete\":false,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":48218}",
+        "2026-12-11T03:59:40.2103196Z SRI_TASK_CASE {\"mode\":5,\"status\":\"SOURCE_FAILED\",\"host_wait_quantum_ms\":16,\"drain_timeout_ms\":2000,\"generated\":244,\"processed\":61,\"discarded\":183,\"acquisition_dropped\":0,\"finish_complete\":false,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":48196}",
+        "2026-12-11T03:59:40.2757206Z SRI_TASK_CASE {\"mode\":6,\"status\":\"PROCESS_FAILED\",\"host_wait_quantum_ms\":16,\"drain_timeout_ms\":2000,\"generated\":488,\"processed\":244,\"discarded\":244,\"acquisition_dropped\":0,\"finish_complete\":false,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":64275}",
+        "2026-12-11T03:59:40.3250346Z SRI_TASK_CASE {\"mode\":7,\"status\":\"PROCESS_FAILED\",\"host_wait_quantum_ms\":16,\"drain_timeout_ms\":2000,\"generated\":488,\"processed\":488,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":false,\"pending_bytes\":[88,0,1488],\"accounting_valid\":false,\"wall_us\":48213}",
+        "2026-12-11T03:59:40.5512409Z SRI_TASK_CASE {\"mode\":2,\"status\":\"EXPORT_INCOMPLETE\",\"host_wait_quantum_ms\":16,\"drain_timeout_ms\":40,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":true,\"pending_bytes\":[1144,87,12550],\"accounting_valid\":true,\"wall_us\":225029}",
+        "2026-12-11T03:59:40.7611974Z SRI_TASK_CASE {\"mode\":9,\"status\":\"EXPORT_INCOMPLETE\",\"host_wait_quantum_ms\":16,\"drain_timeout_ms\":40,\"generated\":4099,\"processed\":4099,\"discarded\":0,\"acquisition_dropped\":0,\"finish_complete\":false,\"pending_bytes\":[0,0,8476],\"accounting_valid\":true,\"wall_us\":208898}",
+        "2026-12-11T03:59:40.8586745Z SRI_TASK_CASE {\"mode\":3,\"status\":\"ACCOUNTED_LOSS\",\"host_wait_quantum_ms\":16,\"drain_timeout_ms\":500,\"generated\":30013,\"processed\":244,\"discarded\":0,\"acquisition_dropped\":29769,\"finish_complete\":true,\"pending_bytes\":[0,0,0],\"accounting_valid\":true,\"wall_us\":96419}",
+        "2026-12-11T03:59:46.9742051Z SRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":16,\"generated_samples\":62943,\"processed_samples\":32503,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}"
+      ],
+      "cases": [
+        {
+          "classification": "HOST_CONCURRENCY_NOT_RTOS_TIMING",
+          "status": "PASS",
+          "cases": 69,
+          "worker_threads_per_normal_run": 3,
+          "safe_restarts": 48,
+          "host_wait_quantum_ms": 1,
+          "generated_samples": 62394,
+          "processed_samples": 32564,
+          "acquisition_dropped_samples": 29769,
+          "held_callback_retains_storage": true,
+          "target_execution": false
+        },
+        {
+          "classification": "HOST_CONCURRENCY_NOT_RTOS_TIMING",
+          "status": "PASS",
+          "cases": 69,
+          "worker_threads_per_normal_run": 3,
+          "safe_restarts": 48,
+          "host_wait_quantum_ms": 16,
+          "generated_samples": 62943,
+          "processed_samples": 32503,
+          "acquisition_dropped_samples": 29769,
+          "held_callback_retains_storage": true,
+          "target_execution": false
+        }
+      ]
+    },
+    {
+      "job_id": 149730123823,
+      "name": "native (windows-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "whole_log_sha256": "761c4fb3777782ce9b951ee3fd54af486e86fab16a173e85ea616b2544b8565f",
+      "whole_log_bytes_utf8": 254208,
+      "observed_log_lines": [
+        "2026-12-11T04:00:26.3862913Z SRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":1,\"generated_samples\":62638,\"processed_samples\":32259,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}",
+        "2026-12-11T04:00:26.3865317Z SRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":16,\"generated_samples\":62943,\"processed_samples\":32625,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}"
+      ],
+      "cases": [
+        {
+          "classification": "HOST_CONCURRENCY_NOT_RTOS_TIMING",
+          "status": "PASS",
+          "cases": 69,
+          "worker_threads_per_normal_run": 3,
+          "safe_restarts": 48,
+          "host_wait_quantum_ms": 1,
+          "generated_samples": 62638,
+          "processed_samples": 32259,
+          "acquisition_dropped_samples": 29769,
+          "held_callback_retains_storage": true,
+          "target_execution": false
+        },
+        {
+          "classification": "HOST_CONCURRENCY_NOT_RTOS_TIMING",
+          "status": "PASS",
+          "cases": 69,
+          "worker_threads_per_normal_run": 3,
+          "safe_restarts": 48,
+          "host_wait_quantum_ms": 16,
+          "generated_samples": 62943,
+          "processed_samples": 32625,
+          "acquisition_dropped_samples": 29769,
+          "held_callback_retains_storage": true,
+          "target_execution": false
+        }
+      ]
+    },
+    {
+      "job_id": 149730123853,
+      "name": "native (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "whole_log_sha256": "eab9b47855604721f2bc0a20c05cbbda8d1c13da2d91fe20baf292b57d08e433",
+      "whole_log_bytes_utf8": 95531,
+      "observed_log_lines": [
+        "2026-12-11T04:00:30.9843904Z SRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":1,\"generated_samples\":62333,\"processed_samples\":32503,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}",
+        "2026-12-11T04:00:30.9846514Z SRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":16,\"generated_samples\":62943,\"processed_samples\":32137,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}"
+      ],
+      "cases": [
+        {
+          "classification": "HOST_CONCURRENCY_NOT_RTOS_TIMING",
+          "status": "PASS",
+          "cases": 69,
+          "worker_threads_per_normal_run": 3,
+          "safe_restarts": 48,
+          "host_wait_quantum_ms": 1,
+          "generated_samples": 62333,
+          "processed_samples": 32503,
+          "acquisition_dropped_samples": 29769,
+          "held_callback_retains_storage": true,
+          "target_execution": false
+        },
+        {
+          "classification": "HOST_CONCURRENCY_NOT_RTOS_TIMING",
+          "status": "PASS",
+          "cases": 69,
+          "worker_threads_per_normal_run": 3,
+          "safe_restarts": 48,
+          "host_wait_quantum_ms": 16,
+          "generated_samples": 62943,
+          "processed_samples": 32137,
+          "acquisition_dropped_samples": 29769,
+          "held_callback_retains_storage": true,
+          "target_execution": false
+        }
+      ]
+    }
+  ],
+  "native_receipts": [
+    {
+      "origin": "linux-native-artifact",
+      "receipt_sha256": "249ce3ad5c956c87d2659df8fd64963010adfbc04f9ff2251a5a86517eac5a12",
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "compiler": "/usr/bin/cc",
+      "source_commit": "062123a97105ba2ab1595f95bd68c6a6e115a0b9",
+      "source_dirty": false,
+      "reviewed_dependencies": {
+        "specimens/s3-resident-instrument/common/sri_atomic.h": {
+          "git_canonical_sha256": "512c61c96ec2f0eaa149190efcf8fdcbc37c13e8850996949944a595cb34a47f",
+          "checked_out_sha256": "512c61c96ec2f0eaa149190efcf8fdcbc37c13e8850996949944a595cb34a47f",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/common/sri_pipeline.c": {
+          "git_canonical_sha256": "96a8c8cce36fa727653a6578abc4e81b9b3304ca47962efe433255873d9d5f89",
+          "checked_out_sha256": "96a8c8cce36fa727653a6578abc4e81b9b3304ca47962efe433255873d9d5f89",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/common/sri_pipeline.h": {
+          "git_canonical_sha256": "9964e753a44964a1ff3bca7fe61da57689c2ea46b3d5fd50da611b54f5394d99",
+          "checked_out_sha256": "9964e753a44964a1ff3bca7fe61da57689c2ea46b3d5fd50da611b54f5394d99",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/common/sri_types.h": {
+          "git_canonical_sha256": "638112ed170be62d10917ca5f424fe1cc49933d8dd07ceab78cbe8b001c3ba32",
+          "checked_out_sha256": "638112ed170be62d10917ca5f424fe1cc49933d8dd07ceab78cbe8b001c3ba32",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/common/sri_wire.c": {
+          "git_canonical_sha256": "6afe20e905d38ad7467fed658ad0705a11df0c85d2d631418e3b652bfc7bb1cd",
+          "checked_out_sha256": "6afe20e905d38ad7467fed658ad0705a11df0c85d2d631418e3b652bfc7bb1cd",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/common/sri_wire.h": {
+          "git_canonical_sha256": "3372a46453d9fc1363fab797b5008d60854951b13309562bcf12fbc491f3099a",
+          "checked_out_sha256": "3372a46453d9fc1363fab797b5008d60854951b13309562bcf12fbc491f3099a",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/idf/sri_tasks.c": {
+          "git_canonical_sha256": "58fa628f457bb316ba6b1e4a7ea7c011e71ca2301eab5ff7ffed9c25b8bee34f",
+          "checked_out_sha256": "58fa628f457bb316ba6b1e4a7ea7c011e71ca2301eab5ff7ffed9c25b8bee34f",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/idf/sri_tasks.h": {
+          "git_canonical_sha256": "0486e3e44b20e5059c3173740519e701f39f454906b516df3d03bbda11f89574",
+          "checked_out_sha256": "0486e3e44b20e5059c3173740519e701f39f454906b516df3d03bbda11f89574",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/esp_heap_caps.h": {
+          "git_canonical_sha256": "8d7f8fc3ca08188ec656d2ded449eaab45785f35b882335358e29e943ffc8d6f",
+          "checked_out_sha256": "8d7f8fc3ca08188ec656d2ded449eaab45785f35b882335358e29e943ffc8d6f",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/esp_psram.h": {
+          "git_canonical_sha256": "6b26aa6329682ad86ee5ab12101a8e9a315572e5f9a4ae94863cd963ba15605e",
+          "checked_out_sha256": "6b26aa6329682ad86ee5ab12101a8e9a315572e5f9a4ae94863cd963ba15605e",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/esp_timer.h": {
+          "git_canonical_sha256": "0707876e6e0e57c2cbec0f16fafc2ce67e3a0c258a5610659294be0999f3f0dd",
+          "checked_out_sha256": "0707876e6e0e57c2cbec0f16fafc2ce67e3a0c258a5610659294be0999f3f0dd",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/freertos/FreeRTOS.h": {
+          "git_canonical_sha256": "324c5b727d9df02090ed75f1198b9b3de3919cdc981777dd60f9e2412d74c9b2",
+          "checked_out_sha256": "324c5b727d9df02090ed75f1198b9b3de3919cdc981777dd60f9e2412d74c9b2",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/freertos/event_groups.h": {
+          "git_canonical_sha256": "a972d66775c85de1ee85fe0d051e84f926db5e357289a84fc7affa1ef2a5da18",
+          "checked_out_sha256": "a972d66775c85de1ee85fe0d051e84f926db5e357289a84fc7affa1ef2a5da18",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/freertos/task.h": {
+          "git_canonical_sha256": "98ccd788e45596710a602e84b3f57fc716683a91790464805edb8e1b68d981ae",
+          "checked_out_sha256": "98ccd788e45596710a602e84b3f57fc716683a91790464805edb8e1b68d981ae",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/native_threads.h": {
+          "git_canonical_sha256": "5ad664a67bc0f5e3945ce55aba7b4c671184b6b8d6873f96e2e1e5f91cbf17eb",
+          "checked_out_sha256": "5ad664a67bc0f5e3945ce55aba7b4c671184b6b8d6873f96e2e1e5f91cbf17eb",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/sdkconfig.h": {
+          "git_canonical_sha256": "ba4773359699dad0f03e4e86ee31982ce3ad0727305dc84839f38924676b129f",
+          "checked_out_sha256": "ba4773359699dad0f03e4e86ee31982ce3ad0727305dc84839f38924676b129f",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        },
+        "specimens/s3-resident-instrument/tests/test_tasks_threads.c": {
+          "git_canonical_sha256": "3e6e9fb701a6b23c70806382b78c6f18349a92bbc4ffe04f3dd1ab8fa4eda643",
+          "checked_out_sha256": "3e6e9fb701a6b23c70806382b78c6f18349a92bbc4ffe04f3dd1ab8fa4eda643",
+          "checkout_transform": "UNCHANGED_GIT_BYTES"
+        }
+      },
+      "checks": [
+        {
+          "name": "tasks_threads_test",
+          "stdout": "SRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":1,\"generated_samples\":62333,\"processed_samples\":32503,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}\n",
+          "status": "PASS",
+          "runtime_arguments": [],
+          "sanitizers": true,
+          "compile_command": [
+            "/usr/bin/cc",
+            "-fsanitize=address,undefined",
+            "-fno-omit-frame-pointer",
+            "-fno-pie",
+            "-no-pie",
+            "-std=c11",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-I",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/common",
+            "-I",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/tests/task-thread-shims",
+            "-include",
+            "/home/runner/work/SDR8266/SDR8266/build/sri-native/source_identity.h",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/common/sri_pipeline.c",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/common/sri_wire.c",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/common/../idf/sri_tasks.c",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/tests/test_tasks_threads.c",
+            "-pthread",
+            "-lm",
+            "-o",
+            "/home/runner/work/SDR8266/SDR8266/build/sri-native/tasks_threads_test"
+          ]
+        },
+        {
+          "name": "tasks_threads_test-coarse16",
+          "stdout": "SRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":16,\"generated_samples\":62943,\"processed_samples\":32137,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}\n",
+          "status": "PASS",
+          "runtime_arguments": [
+            "16"
+          ],
+          "sanitizers": true,
+          "compile_command": [
+            "/usr/bin/cc",
+            "-fsanitize=address,undefined",
+            "-fno-omit-frame-pointer",
+            "-fno-pie",
+            "-no-pie",
+            "-std=c11",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-I",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/common",
+            "-I",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/tests/task-thread-shims",
+            "-include",
+            "/home/runner/work/SDR8266/SDR8266/build/sri-native/source_identity.h",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/common/sri_pipeline.c",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/common/sri_wire.c",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/common/../idf/sri_tasks.c",
+            "/home/runner/work/SDR8266/SDR8266/specimens/s3-resident-instrument/tests/test_tasks_threads.c",
+            "-pthread",
+            "-lm",
+            "-o",
+            "/home/runner/work/SDR8266/SDR8266/build/sri-native/tasks_threads_test"
+          ]
+        }
+      ]
+    },
+    {
+      "origin": "windows-portable-included-native-receipt",
+      "receipt_sha256": "426b7835ea42b44c19751a4b30ba4e688aa1cd799d2adb5af30e5aee8b78e6cd",
+      "platform": "Windows-2025Server-10.0.26100-SP0",
+      "compiler": "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\cl.EXE",
+      "source_commit": "062123a97105ba2ab1595f95bd68c6a6e115a0b9",
+      "source_dirty": false,
+      "reviewed_dependencies": {
+        "specimens/s3-resident-instrument/common/sri_atomic.h": {
+          "git_canonical_sha256": "512c61c96ec2f0eaa149190efcf8fdcbc37c13e8850996949944a595cb34a47f",
+          "checked_out_sha256": "a720060e028eacb60b14822af4e20c236393a8d9e0682d16af607add0f249df2",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/common/sri_pipeline.c": {
+          "git_canonical_sha256": "96a8c8cce36fa727653a6578abc4e81b9b3304ca47962efe433255873d9d5f89",
+          "checked_out_sha256": "fc06120bb67414cfe21a66b3040c87a35c24d9ac08253ea025fcbe4c75788639",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/common/sri_pipeline.h": {
+          "git_canonical_sha256": "9964e753a44964a1ff3bca7fe61da57689c2ea46b3d5fd50da611b54f5394d99",
+          "checked_out_sha256": "4912e38bd296340193f9349b769bd5132a28811843112d90ae9ed6aad248fb0d",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/common/sri_types.h": {
+          "git_canonical_sha256": "638112ed170be62d10917ca5f424fe1cc49933d8dd07ceab78cbe8b001c3ba32",
+          "checked_out_sha256": "a71188f822a214bb3634d5e81626a2ab5d351766a7cfc1d74b1017a7de287a34",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/common/sri_wire.c": {
+          "git_canonical_sha256": "6afe20e905d38ad7467fed658ad0705a11df0c85d2d631418e3b652bfc7bb1cd",
+          "checked_out_sha256": "c96bc07ee7a7546569150e2a565b79589fe2f8328106552b21b84b840fd8622b",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/common/sri_wire.h": {
+          "git_canonical_sha256": "3372a46453d9fc1363fab797b5008d60854951b13309562bcf12fbc491f3099a",
+          "checked_out_sha256": "2fc51f8894a5aab87e42408194835da393f9bb2aef0bf34a40109c03d25d0c95",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/idf/sri_tasks.c": {
+          "git_canonical_sha256": "58fa628f457bb316ba6b1e4a7ea7c011e71ca2301eab5ff7ffed9c25b8bee34f",
+          "checked_out_sha256": "616ce3e550ee7a96ce7ccb4415187100d0b5d8b474a4a5d205ccdab36dd745c4",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/idf/sri_tasks.h": {
+          "git_canonical_sha256": "0486e3e44b20e5059c3173740519e701f39f454906b516df3d03bbda11f89574",
+          "checked_out_sha256": "97e3c8828056144614945fa73c5dca864c5342a6fd881f046f36eb43a19e7171",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/esp_heap_caps.h": {
+          "git_canonical_sha256": "8d7f8fc3ca08188ec656d2ded449eaab45785f35b882335358e29e943ffc8d6f",
+          "checked_out_sha256": "5b1269746126f0b7ea541fec3a70c1e0a522da72c1dd9cac048050949756682c",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/esp_psram.h": {
+          "git_canonical_sha256": "6b26aa6329682ad86ee5ab12101a8e9a315572e5f9a4ae94863cd963ba15605e",
+          "checked_out_sha256": "8162e585db1b6af880e80a0cb8504a475db8befbc28fedfaeb721ec8b6ce6458",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/esp_timer.h": {
+          "git_canonical_sha256": "0707876e6e0e57c2cbec0f16fafc2ce67e3a0c258a5610659294be0999f3f0dd",
+          "checked_out_sha256": "54e840eda102e353981b2429cb9cd81fe76af17acd79757a75b301bbaf07bd7f",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/freertos/event_groups.h": {
+          "git_canonical_sha256": "a972d66775c85de1ee85fe0d051e84f926db5e357289a84fc7affa1ef2a5da18",
+          "checked_out_sha256": "39e7723bdc3fb16da3a8b50088a129fdc4e45c6a917c16522477780a53fc3b7b",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/freertos/FreeRTOS.h": {
+          "git_canonical_sha256": "324c5b727d9df02090ed75f1198b9b3de3919cdc981777dd60f9e2412d74c9b2",
+          "checked_out_sha256": "6695c8342007e336fae389d7a77e7d1c9505b20fbcb5976547f7eb423d193859",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/freertos/task.h": {
+          "git_canonical_sha256": "98ccd788e45596710a602e84b3f57fc716683a91790464805edb8e1b68d981ae",
+          "checked_out_sha256": "78f2a456a1fac4cfc3accb14998bedc42efd860f63e3b5d568b75c518b35b127",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/native_threads.h": {
+          "git_canonical_sha256": "5ad664a67bc0f5e3945ce55aba7b4c671184b6b8d6873f96e2e1e5f91cbf17eb",
+          "checked_out_sha256": "26600a54765eb7e928e9ef576c4e0bd8739c4fbd3b7a5b07e41759ed95a56e64",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/tests/task-thread-shims/sdkconfig.h": {
+          "git_canonical_sha256": "ba4773359699dad0f03e4e86ee31982ce3ad0727305dc84839f38924676b129f",
+          "checked_out_sha256": "b108b5d834c2eafaafc0dc0b062305c7d35bcf79ef8a064c70170cb3e3e532f2",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        },
+        "specimens/s3-resident-instrument/tests/test_tasks_threads.c": {
+          "git_canonical_sha256": "3e6e9fb701a6b23c70806382b78c6f18349a92bbc4ffe04f3dd1ab8fa4eda643",
+          "checked_out_sha256": "759bc2b998761e5731d1c71baa45c513106f3f9d394f1d4064acad254a2b6832",
+          "checkout_transform": "LF_TO_CRLF_CHECKOUT"
+        }
+      },
+      "checks": [
+        {
+          "name": "tasks_threads_test",
+          "stdout": "SRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":1,\"generated_samples\":62638,\"processed_samples\":32259,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}\n",
+          "status": "PASS",
+          "runtime_arguments": [],
+          "sanitizers": false,
+          "compile_command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\cl.EXE",
+            "/nologo",
+            "/std:c11",
+            "/O2",
+            "/MT",
+            "/W4",
+            "/WX",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/ID:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\common",
+            "/ID:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\tests\\task-thread-shims",
+            "/FID:\\a\\SDR8266\\SDR8266\\build\\sri-native\\source_identity.h",
+            "/Fe:D:\\a\\SDR8266\\SDR8266\\build\\sri-native\\tasks_threads_test.exe",
+            "D:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\common\\sri_pipeline.c",
+            "D:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\common\\sri_wire.c",
+            "D:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\common\\..\\idf\\sri_tasks.c",
+            "D:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\tests\\test_tasks_threads.c"
+          ]
+        },
+        {
+          "name": "tasks_threads_test-coarse16",
+          "stdout": "SRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":16,\"generated_samples\":62943,\"processed_samples\":32625,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}\n",
+          "status": "PASS",
+          "runtime_arguments": [
+            "16"
+          ],
+          "sanitizers": false,
+          "compile_command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\cl.EXE",
+            "/nologo",
+            "/std:c11",
+            "/O2",
+            "/MT",
+            "/W4",
+            "/WX",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/ID:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\common",
+            "/ID:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\tests\\task-thread-shims",
+            "/FID:\\a\\SDR8266\\SDR8266\\build\\sri-native\\source_identity.h",
+            "/Fe:D:\\a\\SDR8266\\SDR8266\\build\\sri-native\\tasks_threads_test.exe",
+            "D:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\common\\sri_pipeline.c",
+            "D:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\common\\sri_wire.c",
+            "D:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\common\\..\\idf\\sri_tasks.c",
+            "D:\\a\\SDR8266\\SDR8266\\specimens\\s3-resident-instrument\\tests\\test_tasks_threads.c"
+          ]
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": 16484734194,
+      "name": "native Linux",
+      "archive_sha256": "1903dfc62548d51213221be1a38267e3d002bbc88a5cfb0022f9ad460add10c6",
+      "archive_bytes_verified": true,
+      "archive_bytes_verified_independently": true
+    },
+    {
+      "artifact_id": 16484664302,
+      "name": "portable Windows containing exact native receipt",
+      "archive_sha256": "cfe080b6bd78bb2b84d9ccfebf327255601dcb7f7de4b626234895fe3dcbdec9",
+      "inner_package_sha256": "0caf8897055a8abbd03ecd347f75629bf3b33a39dbeef07fa69f41ffe63d1733",
+      "archive_bytes_verified_by_parent": true,
+      "archive_bytes_verified_independently": true
+    },
+    {
+      "artifact_id": 16484589264,
+      "name": "ThreadSanitizer",
+      "archive_sha256": "7cc1f379afa1ae52f01f1b5360cb66e4c55f7f01880a3fc92f6178c529a99c27",
+      "archive_bytes_verified": true
+    }
+  ],
+  "thread_sanitizer_files": [
+    {
+      "name": "SOURCE.txt",
+      "bytes": 41,
+      "sha256": "8174a43745599f7b3a6105a04fdc52bc4be39bd2d675b5ee7f58430e3379e1ae"
+    },
+    {
+      "name": "cooperative",
+      "bytes": 46288,
+      "sha256": "f599601329ab396ebb6dd37da9db477a993bd8aa2102a63ae19255c29416f127"
+    },
+    {
+      "name": "pipeline",
+      "bytes": 140240,
+      "sha256": "006c2dc08d6eb1d16a248de471d6f1ba43681f0d35b0791922611902eba1a224"
+    },
+    {
+      "name": "results.txt",
+      "bytes": 1230,
+      "sha256": "ca3f0c4a3fa727e2990d1d84daf5e14fa0bedcc92b7c0fd81c71cf6d7bec9ad1"
+    },
+    {
+      "name": "tasks",
+      "bytes": 232520,
+      "sha256": "8eb6b7d89d64917716851b187534b29d6509a30009422e20a984980a659f51f9"
+    }
+  ],
+  "thread_sanitizer_results": "SRI_CONCURRENCY {\"source\":\"generated-host\",\"offered_blocks\":50000,\"consumed_blocks\":49515,\"refused_full\":485,\"sample_integrity\":true}\nSRI_EXPORT_CONCURRENCY {\"accepted_records\":2483,\"refused_records\":18871,\"crc_and_samples_valid\":true}\nSRI_PIPELINE_PASS: ownership, lifecycle, 32-bit wrap, host SPSC concurrency, CRC, priority reserve, partial writes, backpressure\nSRI_COOPERATIVE_THREADS {\"source\":\"generated-host\",\"offered_frames\":50000,\"offered_samples\":7128458,\"accepted_samples\":6773231,\"refused_samples\":355227,\"exact_moments_and_indices\":true,\"target_timing\":\"NOT_RUN\"}\nSRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":1,\"generated_samples\":62394,\"processed_samples\":32564,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}\nSRI_TASK_THREADS {\"classification\":\"HOST_CONCURRENCY_NOT_RTOS_TIMING\",\"status\":\"PASS\",\"cases\":69,\"worker_threads_per_normal_run\":3,\"safe_restarts\":48,\"host_wait_quantum_ms\":16,\"generated_samples\":62943,\"processed_samples\":32503,\"acquisition_dropped_samples\":29769,\"held_callback_retains_storage\":true,\"target_execution\":false}\n",
+  "linux_thread_test_executable": {
+    "bytes": 535592,
+    "sha256": "563695e1df657bf79734225b6e4735281872b37dd28043fd9218f2bc29a47573"
+  },
+  "windows_thread_test_executable": "Not independently downloaded; exact native receipt, compile command, source hashes and hosted successful executions inspected.",
+  "production_adapter_git_sha256": "58fa628f457bb316ba6b1e4a7ea7c011e71ca2301eab5ff7ffed9c25b8bee34f",
+  "scope_limits": [
+    "Native OS threads do not model FreeRTOS priorities, affinity, interrupts, stack use or cache/PSRAM contention.",
+    "Deadlines require finite callbacks; sequential execution cannot preempt a blocked callback.",
+    "Concurrent STUCK_HELD retains storage and refuses restart until external reset; test-only gate release is not a production recovery API.",
+    "Priority export changes lanes between complete records; a partial record remains active to preserve framing.",
+    "Passing host races/sanitizers does not establish target timing or physical USB delivery."
+  ],
+  "instrumented_executable_symbol_checks": [
+    {
+      "executable": "thread_sanitizer",
+      "required_symbols_present": [
+        "__tsan_read8",
+        "__tsan_atomic32_load",
+        "__tsan_atomic32_store",
+        "__tsan_write4",
+        "pthread_create",
+        "pthread_join",
+        "sri_tasks_run",
+        "source_task",
+        "processing_task",
+        "export_task"
+      ],
+      "symbol_table_sha256": "3267baa67d392fec84aff41befc584f077c7c6573892baf8914c6bafb98ffc6c"
+    },
+    {
+      "executable": "address_undefined_sanitizers",
+      "required_symbols_present": [
+        "__asan_init",
+        "__ubsan_handle_type_mismatch_v1",
+        "pthread_create",
+        "pthread_join",
+        "sri_tasks_run"
+      ],
+      "symbol_table_sha256": "01694452d411a00c7201fdd745dd5f93168bcc57bc3bcf9aa7911b3ccbc103c5"
+    }
+  ]
+}
