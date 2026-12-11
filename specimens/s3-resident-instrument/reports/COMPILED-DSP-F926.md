@@ -91,6 +91,28 @@ reservation associated with the instruction layout. Summing every section
 whose name starts with `.dram` would incorrectly call that reservation static
 data and risk double counting. Prefer the IDF memory-category report above.
 
+The ELF's DWARF types also provide actual compiled state sizes. The standalone
+`tools/s3_resident_elf_types.py` tool checks the ELF against the supplied
+receipt, resolves typedefs, and reports all duplicate declaration sizes. In
+this exact build they agree:
+
+| Compiled type | Bytes |
+|---|---:|
+| `sri_iq8` | 2 |
+| `sri_sample_meta` | 40 |
+| `sri_spectrum` | 184 |
+| `sri_channel` | 192 |
+| `sri_multistage` | 400 |
+| `sri_graph_channel_output` | 80 |
+| `sri_observer` | 1,192 |
+| `sri_graph` | 6,728 |
+
+These are Xtensa 32-bit object layouts. Native 64-bit state sizes differ.
+Later changes, including cached FM scale and new measurement fields, require
+fresh extraction from their own ELF. The extractor preserves `NOT_FOUND`
+and conflicting type declarations explicitly; it does not silently fill
+missing target values from host types.
+
 The diagnostic portable-backend image intentionally still links ESP-DSP for
 its comparison instrument. A production `spectral-hires-sram-portable` image
 does not link the ESP-DSP FFT. Backend selection and linked-library presence

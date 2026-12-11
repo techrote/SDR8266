@@ -1,0 +1,83 @@
+{
+  "schema": "sri-target-types/1",
+  "classification": "COMPILED_TYPE_SIZE_ONLY",
+  "source_commit": "f926965077145b957f8a0e1a7917b23ca6458b23",
+  "source_tree": "7f61fa2674e618c9e8f5da79b0c436904acb09a2",
+  "elf_sha256": "7e67911ec42e4c605815f887a89540abd1f372af52b5e1a1d3e83103f25c695f",
+  "elf_class_bits": 32,
+  "elf_machine": 94,
+  "types": {
+    "sri_iq8": {
+      "status": "CONSISTENT",
+      "bytes": 2,
+      "all_observed_sizes": [
+        2
+      ],
+      "matching_declarations": 9
+    },
+    "sri_sample_meta": {
+      "status": "CONSISTENT",
+      "bytes": 40,
+      "all_observed_sizes": [
+        40
+      ],
+      "matching_declarations": 8
+    },
+    "sri_spectrum": {
+      "status": "CONSISTENT",
+      "bytes": 184,
+      "all_observed_sizes": [
+        184
+      ],
+      "matching_declarations": 4
+    },
+    "sri_channel": {
+      "status": "CONSISTENT",
+      "bytes": 192,
+      "all_observed_sizes": [
+        192
+      ],
+      "matching_declarations": 5
+    },
+    "sri_multistage": {
+      "status": "CONSISTENT",
+      "bytes": 400,
+      "all_observed_sizes": [
+        400
+      ],
+      "matching_declarations": 4
+    },
+    "sri_graph_channel_output": {
+      "status": "CONSISTENT",
+      "bytes": 80,
+      "all_observed_sizes": [
+        80
+      ],
+      "matching_declarations": 2
+    },
+    "sri_observer": {
+      "status": "CONSISTENT",
+      "bytes": 1192,
+      "all_observed_sizes": [
+        1192
+      ],
+      "matching_declarations": 3
+    },
+    "sri_graph": {
+      "status": "CONSISTENT",
+      "bytes": 6728,
+      "all_observed_sizes": [
+        6728
+      ],
+      "matching_declarations": 4
+    },
+    "sri_band_measurement": {
+      "status": "NOT_FOUND",
+      "bytes": null,
+      "all_observed_sizes": [],
+      "matching_declarations": 0
+    }
+  },
+  "target_execution": "NOT_RUN_BY_THIS_TOOL",
+  "dynamic_heap_peak": "NOT_MEASURED"
+}
