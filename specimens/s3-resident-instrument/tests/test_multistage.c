@@ -15,6 +15,8 @@ static sri_iq8 input[COUNT];
 static alignas(16) unsigned char memory[2][8192];
 static double max_float_error,max_fixed_error;
 static unsigned total_samples,partitions;
+static unsigned periodic_demod_cases;
+static double periodic_max_rms,periodic_max_mean,periodic_max_envelope_error;
 static sri_multistage_config configs[3] = {
     {125000,5123.75f,2,{4,4,0},{33,65,0},{0,0,0},SRI_CHANNEL_F32,true},
     {125000,5123.75f,2,{4,8,0},{33,129,0},{0,0,0},SRI_CHANNEL_F32,true},
@@ -155,8 +157,43 @@ static void responses(void) {
     }
     printf("]");
 }
+typedef struct {unsigned outputs,valid;double error_sum,error_squares,envelope_sum;} demod_oracle;
+static bool periodic_demod_sink(void *context,const sri_channel_result *r) {
+    demod_oracle *o=context;
+    CHECK(isfinite(r->i)&&isfinite(r->q)&&isfinite(r->envelope)&&isfinite(r->fm_hz));
+    ++o->outputs;o->envelope_sum+=r->envelope;
+    if(r->fm_valid) {
+        double error=r->fm_hz-244.140625;
+        o->error_sum+=error;o->error_squares+=error*error;++o->valid;
+    }
+    return true;
+}
+static void periodic_demod(void) {
+    for(unsigned k=0;k<512;++k) {
+        double angle=2*PI*41*k/512;
+        input[k]=(sri_iq8){(int8_t)lround(89*cos(angle)),(int8_t)lround(89*sin(angle))};
+    }
+    for(unsigned k=512;k<COUNT;++k)input[k]=input[k%512];
+    for(unsigned profile=0;profile<2;++profile)for(unsigned backend=0;backend<4;++backend) {
+        sri_multistage_config c=configs[profile];c.center_hz=9765.625f;c.backend=(sri_channel_backend)backend;
+        sri_multistage s;CHECK(sri_multistage_init(&s,&c,memory[0],sizeof(memory[0])));
+        demod_oracle o={0,0,0,0,0};
+        for(unsigned first=0;first<COUNT;first+=512) {
+            sri_sample_meta m=metadata(first,512);
+            CHECK(sri_multistage_feed(&s,&m,input+first,periodic_demod_sink,&o)==SRI_DSP_OK);
+        }
+        CHECK(o.valid>100);
+        double mean=fabs(o.error_sum/o.valid),rms=sqrt(o.error_squares/o.valid);
+        double envelope=fabs(o.envelope_sum/o.outputs-89.0/128.0);
+        CHECK(mean<1 && rms<5 && envelope<0.01);
+        if(mean>periodic_max_mean)periodic_max_mean=mean;
+        if(rms>periodic_max_rms)periodic_max_rms=rms;
+        if(envelope>periodic_max_envelope_error)periodic_max_envelope_error=envelope;
+        ++periodic_demod_cases;
+    }
+}
 int main(void) {
-    oracle_campaign();lifecycle();
-    printf("{\"status\":\"PASS\",\"evidence_kind\":\"native-production-C-independent-multistage-oracles\",\"target_execution\":false,\"reference_samples\":%u,\"max_f32_error\":%.12g,\"max_q15_error\":%.12g,\"partition_comparisons\":%u,",total_samples,max_float_error,max_fixed_error,partitions);
+    oracle_campaign();lifecycle();periodic_demod();
+    printf("{\"status\":\"PASS\",\"evidence_kind\":\"native-production-C-independent-multistage-oracles\",\"target_execution\":false,\"reference_samples\":%u,\"max_f32_error\":%.12g,\"max_q15_error\":%.12g,\"partition_comparisons\":%u,\"periodic_demod_cases\":%u,\"periodic_max_mean_frequency_error_hz\":%.12g,\"periodic_max_rms_frequency_error_hz\":%.12g,\"periodic_max_mean_envelope_error\":%.12g,",total_samples,max_float_error,max_fixed_error,partitions,periodic_demod_cases,periodic_max_mean,periodic_max_rms,periodic_max_envelope_error);
     responses();puts("}");return 0;
 }

@@ -122,3 +122,26 @@ local center. The tests retain the Nyquist-seam limitation explicitly.
 Host benchmarks compare cached spectra with and without the measurement
 callback; the finite target diagnostic also times the helper on the same
 retained power arrays. Target results require local execution.
+
+## Finite target numerical and demodulation gates
+
+The target FFT comparison uses the same absolute power-error limit, 2e-6,
+as the native independent DFT gate and prints that limit alongside observed
+errors. Its all-bin portable/ESP-DSP comparison is supplemented by selected
+independent double-DFT bins; production profiles still execute one FFT backend.
+
+The diagnostic also exercises envelope and FM processing, which ordinary
+IQ16 export intentionally skips. Eight additional finite cases use D16/D32
+and all four FIR backends. A 512-sample periodic IQ8 tone at bin 41, mixed
+with an NCO at bin 40, has an analytic offset of 244.140625 Hz at the nominal
+125,000-sample/s workload. Repeating the exact quantized period preserves
+continuity. Gates require more than 100 valid phase differences, finite
+values, absolute mean frequency error below 1 Hz, RMS error below 5 Hz and
+mean envelope error below 0.01 in normalized code units. These are acceptance
+limits for this generated population; they are not receiver accuracy claims.
+
+The matching native multistage test validates the fixture independently and
+reports its measured errors. Target timing names explicitly include
+`checked-sink`: the IQ16 conversion, witness checksum and numerical summary
+callback are included in those intervals. This prevents interpreting the
+checked demodulation interval as a pure FIR or pure discriminator cost.

@@ -16,6 +16,7 @@
 
 #define PI 3.14159265358979323846264338327950288
 #define REPETITIONS 33u
+#define FFT_POWER_TOLERANCE 2e-6
 #define HOT_CAPS (MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)
 #define COLD_CAPS (MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
 typedef struct {
@@ -24,6 +25,11 @@ typedef struct {
     unsigned count, cycle_count, migrations, long_delays;
 } timing;
 static volatile uint32_t witness_checksum;
+typedef struct {
+    unsigned outputs,valid_fm;
+    float frequency_error_sum,frequency_error_squares,envelope_sum;
+    bool finite;
+} demod_result;
 static sri_sample_meta metadata(uint64_t first,unsigned count) {
     sri_sample_meta m;memset(&m,0,sizeof(m));m.first_index=first;m.count=(uint16_t)count;
     m.sample_rate_hz=125000;m.flags=SRI_FLAG_SYNTHETIC;m.generation=1;m.epoch=1;m.config_id=2;
@@ -56,9 +62,21 @@ static bool spectrum_sink(void *context,const sri_spectrum_result *r) {
     (void)context;witness_checksum=(witness_checksum^r->codes[r->peak_bin])*16777619u;return true;
 }
 static bool channel_sink(void *context,const sri_channel_result *r) {
-    (void)context;int16_t iq[2];sri_channel_iq16(r,iq,NULL);
+    int16_t iq[2];sri_channel_iq16(r,iq,NULL);
     witness_checksum=(witness_checksum^(uint16_t)iq[0])*16777619u;
-    witness_checksum=(witness_checksum^(uint16_t)iq[1])*16777619u;return true;
+    witness_checksum=(witness_checksum^(uint16_t)iq[1])*16777619u;
+    if(context) {
+        demod_result *result=context;++result->outputs;
+        if(!isfinite(r->i)||!isfinite(r->q)||!isfinite(r->envelope)||
+           r->envelope<0||!isfinite(r->fm_hz)){result->finite=false;return false;}
+        result->envelope_sum+=r->envelope;
+        if(r->fm_valid) {
+            float error=r->fm_hz-244.140625f;
+            result->frequency_error_sum+=error;
+            result->frequency_error_squares+=error*error;++result->valid_fm;
+        }
+    }
+    return true;
 }
 static int compare64(const void *a,const void *b){uint64_t x=*(const uint64_t*)a,y=*(const uint64_t*)b;return x<y?-1:x>y?1:0;}
 static int compare32(const void *a,const void *b){uint32_t x=*(const uint32_t*)a,y=*(const uint32_t*)b;return x<y?-1:x>y?1:0;}
@@ -102,7 +120,7 @@ static bool fft_size(unsigned n,sri_iq8 *input) {
            sri_spectrum_feed(es,&m,input,spectrum_sink,NULL)!=SRI_DSP_OK){okay=false;break;}
         for(unsigned k=0;k<n;++k) {
             double e=fabs((double)ps->sum[k]-es->sum[k]);if(e>max_backend_error)max_backend_error=e;
-            if(!isfinite(ps->sum[k])||!isfinite(es->sum[k])||e>1e-5){okay=false;}
+            if(!isfinite(ps->sum[k])||!isfinite(es->sum[k])||e>FFT_POWER_TOLERANCE){okay=false;}
             ++compared;
         }
         const unsigned bins[]={0,1,7,n/2,n-11,n-1};
@@ -110,13 +128,13 @@ static bool fft_size(unsigned n,sri_iq8 *input) {
             double ref=independent_dft(input,n,bins[k],(sri_window)w);
             double e=fmax(fabs(ref-ps->sum[bins[k]]),fabs(ref-es->sum[bins[k]]));
             if(e>max_dft_error)max_dft_error=e;
-            if(!isfinite(ref)||e>1e-5){okay=false;}
+            if(!isfinite(ref)||e>FFT_POWER_TOLERANCE){okay=false;}
             ++dft_bins;
         }
         vTaskDelay(1);
     }
-    printf("SRI_BENCH {\"kind\":\"fft_numerical\",\"status\":\"%s\",\"fft_size\":%u,\"full_backend_bin_comparisons\":%u,\"independent_dft_bins\":%u,\"max_backend_power_error\":%.12g,\"max_dft_power_error\":%.12g,\"portable_workspace_bytes\":%zu,\"esp_workspace_bytes\":%zu,\"state_bytes_each\":%zu,\"internal_free_before\":%zu,\"internal_free_allocated\":%zu}\n",
-        okay?"PASS":"FAIL",n,compared,dft_bins,max_backend_error,max_dft_error,portable_bytes,esp_bytes,sizeof(*ps),free_before,free_allocated);
+    printf("SRI_BENCH {\"kind\":\"fft_numerical\",\"status\":\"%s\",\"fft_size\":%u,\"full_backend_bin_comparisons\":%u,\"independent_dft_bins\":%u,\"max_backend_power_error\":%.12g,\"max_dft_power_error\":%.12g,\"max_allowed_abs_power_error\":%.12g,\"portable_workspace_bytes\":%zu,\"esp_workspace_bytes\":%zu,\"state_bytes_each\":%zu,\"internal_free_before\":%zu,\"internal_free_allocated\":%zu}\n",
+        okay?"PASS":"FAIL",n,compared,dft_bins,max_backend_error,max_dft_error,FFT_POWER_TOLERANCE,portable_bytes,esp_bytes,sizeof(*ps),free_before,free_allocated);
     if(okay) {
         fixture(input,n,0);
         for(unsigned backend=0;backend<2&&okay;++backend) {
@@ -145,7 +163,8 @@ static bool fft_size(unsigned n,sri_iq8 *input) {
     }
     free(pw);free(ew);free(ps);free(es);return okay;
 }
-static bool channels(sri_iq8 *input,unsigned channels_count,sri_channel_backend backend,unsigned factor) {
+static bool channels(sri_iq8 *input,unsigned channels_count,sri_channel_backend backend,
+                      unsigned factor,bool demodulate) {
     unsigned stages=factor==8?1u:factor==64?3u:2u;
     sri_channel *single=NULL;sri_multistage *multi=NULL;void *workspace[4]={NULL,NULL,NULL,NULL};
     size_t total_bytes=0;bool okay=true;
@@ -153,8 +172,9 @@ static bool channels(sri_iq8 *input,unsigned channels_count,sri_channel_backend 
     else multi=heap_caps_calloc(channels_count,sizeof(*multi),HOT_CAPS);
     if((stages==1&&!single)||(stages!=1&&!multi))okay=false;
     for(unsigned k=0;k<channels_count&&okay;++k) {
-        sri_channel_config c={125000,10000.0f+5000.0f*(float)k,8,129,0,backend,false};
-        sri_multistage_config m={125000,c.center_hz,2,{4,4,0},{33,65,0},{0,0,0},backend,false};
+        float center=demodulate?9765.625f:10000.0f+5000.0f*(float)k;
+        sri_channel_config c={125000,center,8,129,0,backend,demodulate};
+        sri_multistage_config m={125000,c.center_hz,2,{4,4,0},{33,65,0},{0,0,0},backend,demodulate};
         if(factor==32){m.decimation[1]=8;m.taps[1]=129;}
         if(factor==64){m.stages=3;m.decimation[2]=4;m.taps[1]=33;m.taps[2]=65;}
         size_t bytes=stages==1?sri_channel_workspace_size(&c):sri_multistage_workspace_size(&m);
@@ -164,17 +184,35 @@ static bool channels(sri_iq8 *input,unsigned channels_count,sri_channel_backend 
     if(!okay)printf("SRI_BENCH {\"kind\":\"channel\",\"status\":\"ALLOCATION_REFUSED\",\"channels\":%u,\"stages\":%u,\"requested_workspace_bytes\":%zu}\n",channels_count,stages,total_bytes);
     else {
         timing t;memset(&t,0,sizeof(t));fixture(input,512,1);
+        demod_result checked;memset(&checked,0,sizeof(checked));checked.finite=true;
+        if(demodulate)for(unsigned k=0;k<512;++k) {
+            double angle=2*PI*41*k/512;
+            input[k]=(sri_iq8){quantize(89*cos(angle)),quantize(89*sin(angle))};
+        }
         for(unsigned rep=0;rep<REPETITIONS&&okay;++rep) {
             sri_sample_meta m=metadata((uint64_t)rep*512,512);
             int core=esp_cpu_get_core_id();int64_t start=esp_timer_get_time();uint32_t cycles=esp_cpu_get_cycle_count();
             for(unsigned k=0;k<channels_count;++k) {
-                sri_dsp_status result=stages==1?sri_channel_feed(&single[k],&m,input,channel_sink,NULL):sri_multistage_feed(&multi[k],&m,input,channel_sink,NULL);
+                void *sink_context=demodulate?&checked:NULL;
+                sri_dsp_status result=stages==1?sri_channel_feed(&single[k],&m,input,channel_sink,sink_context):sri_multistage_feed(&multi[k],&m,input,channel_sink,sink_context);
                 if(result!=SRI_DSP_OK)okay=false;
             }
             add_timing(&t,start,cycles,core);if((rep&3u)==3u)vTaskDelay(1);
         }
         const char *names[2][4]={{"channel-F32-512-inputs","channel-Q15-512-inputs","channel-F32-symmetric-512-inputs","channel-Q15-symmetric-512-inputs"},{"cascade-F32-512-inputs","cascade-Q15-512-inputs","cascade-F32-symmetric-512-inputs","cascade-Q15-symmetric-512-inputs"}};
-        if(okay)print_timing(names[stages==1?0:1][(unsigned)backend],0,channels_count,factor,total_bytes,&t);
+        const char *demod_names[4]={"AMFM-F32-checked-sink-512-inputs","AMFM-Q15-checked-sink-512-inputs","AMFM-F32-symmetric-checked-sink-512-inputs","AMFM-Q15-symmetric-checked-sink-512-inputs"};
+        if(okay)print_timing(demodulate?demod_names[(unsigned)backend]:names[stages==1?0:1][(unsigned)backend],0,channels_count,factor,total_bytes,&t);
+        if(demodulate) {
+            float mean_error=checked.valid_fm?checked.frequency_error_sum/(float)checked.valid_fm:0;
+            float rms_error=checked.valid_fm?sqrtf(checked.frequency_error_squares/(float)checked.valid_fm):0;
+            float envelope=checked.outputs?checked.envelope_sum/(float)checked.outputs:0;
+            bool pass=checked.finite&&checked.valid_fm>100u&&fabsf(mean_error)<1.0f&&
+                rms_error<5.0f&&fabsf(envelope-89.0f/128.0f)<0.01f;
+            if(!pass)okay=false;
+            printf("SRI_BENCH {\"kind\":\"amfm_numerical\",\"status\":\"%s\",\"source\":\"generated-periodic-IQ8-tone\",\"backend\":%u,\"decimation\":%u,\"outputs\":%u,\"valid_fm\":%u,\"expected_offset_hz\":244.140625,\"mean_frequency_error_hz\":%.9g,\"rms_frequency_error_hz\":%.9g,\"mean_envelope\":%.9g,\"max_allowed_mean_error_hz\":1,\"max_allowed_rms_error_hz\":5,\"max_allowed_mean_envelope_error\":0.01,\"rf_calibration\":false}\n",
+                pass?"PASS":"FAIL",(unsigned)backend,factor,checked.outputs,checked.valid_fm,
+                (double)mean_error,(double)rms_error,(double)envelope);
+        }
     }
     for(unsigned k=0;k<4;++k){free(workspace[k]);}
     free(single);free(multi);return okay;
@@ -190,8 +228,12 @@ bool sri_dsp_benchmark_run(void) {
     if(okay&&input) {
         for(unsigned n=SRI_FFT_MIN;n<=SRI_FFT_MAX;n*=2)if(!fft_size(n,input))okay=false;
         for(unsigned factor=8;factor<=64;factor*=2)for(unsigned backend=0;backend<4;++backend) {
-            if(!channels(input,1,(sri_channel_backend)backend,factor))okay=false;
-            if(!channels(input,4,(sri_channel_backend)backend,factor))okay=false;
+            if(!channels(input,1,(sri_channel_backend)backend,factor,false))okay=false;
+            if(!channels(input,4,(sri_channel_backend)backend,factor,false))okay=false;
+            vTaskDelay(1);
+        }
+        for(unsigned factor=16;factor<=32;factor*=2)for(unsigned backend=0;backend<4;++backend) {
+            if(!channels(input,1,(sri_channel_backend)backend,factor,true))okay=false;
             vTaskDelay(1);
         }
     } else okay=false;
