@@ -34,7 +34,7 @@ bool sri_observer_init(sri_observer *s,const sri_observer_config *config,
  sri_iq8 *history,size_t history_pairs,sri_iq8 *capture,size_t capture_pairs) {
  if(!s)return false;
  /* Copy config first so explicit reinitialization from s->config is valid. */
- sri_observer_config c;
+ sri_observer_config c={0};
  bool valid=config&&sri_observer_config_valid(config);
  if(valid)c=*config;
  memset(s,0,sizeof(*s));s->active_slot=-1;

@@ -26,7 +26,7 @@ def quantise(value,step=1):
     return max(-128,min(127,int(rounded)))
 
 def generate(signal="bursts",count=65536,rate=125000,seed=TRAIN_SEED,
-             frequency_hz=None,amplitude=70.0,noise=2.0,offset_hz=0.0):
+             frequency_hz=None,amplitude=70.0,noise=2.0,offset_hz=0.0,event_offset=0):
     if signal not in SIGNALS or not 64<=count<=MAX_PAIRS or not 1000<=rate<=1000000:
         raise ValueError("invalid bounded signal configuration")
     for value in (amplitude,noise,offset_hz):
@@ -34,6 +34,7 @@ def generate(signal="bursts",count=65536,rate=125000,seed=TRAIN_SEED,
     if not 0<=amplitude<=256 or not 0<=noise<=64:raise ValueError("amplitude/noise bound")
     frequency_hz=rate*0.113 if frequency_hz is None else float(frequency_hz)
     if not math.isfinite(frequency_hz) or abs(frequency_hz+offset_hz)>=rate/2:raise ValueError("tone frequency outside Nyquist interval")
+    if isinstance(event_offset,bool) or not isinstance(event_offset,int) or abs(event_offset)>count//16:raise ValueError("event offset bound")
     rng=XorShift32(seed);out=bytearray();clipped=0;intervals=[]
     if signal in ("bursts","weak-adjacent"):
         width=max(96,count//16)
@@ -41,6 +42,7 @@ def generate(signal="bursts",count=65536,rate=125000,seed=TRAIN_SEED,
     elif signal=="intermittent":
         width=max(48,count//64)
         intervals=[(i,min(count,i+width)) for i in range(count//8,count-count//16,count//7)]
+    intervals=[(a+event_offset,b+event_offset) for a,b in intervals]
     band_i=[0.0]*7;band_q=[0.0]*7;weights=(1,2,3,4,3,2,1)
     for j in range(count):
         t=j/rate;phase=2*math.pi*(frequency_hz+offset_hz)*t
@@ -90,7 +92,7 @@ def generate(signal="bursts",count=65536,rate=125000,seed=TRAIN_SEED,
     data=bytes(out)
     return data,{"classification":"GENERATED_ANALYTIC_IQ8","generator":"sri-signal-lab/v1",
         "signal":signal,"pairs":count,"sample_rate_hz":rate,"seed":int(seed)&0xffffffff,
-        "frequency_hz":frequency_hz,"offset_hz":offset_hz,"amplitude_code":amplitude,"noise_scale_code":noise,
+        "frequency_hz":frequency_hz,"offset_hz":offset_hz,"event_offset_samples":event_offset,"amplitude_code":amplitude,"noise_scale_code":noise,
         "clipped_pairs":clipped,"input_sha256":hashlib.sha256(data).hexdigest(),
         "truth_intervals":[{"first":str(a),"end_exclusive":str(b),"class":"added_tone"} for a,b in intervals],
         "sample_format":"signed interleaved IQ8","rf_calibrated":False,

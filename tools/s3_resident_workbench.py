@@ -42,6 +42,7 @@ def real(settings,name,default,low,high):
 
 def engine_path(explicit=None):
     choices=[explicit,os.environ.get("SRI_HOST"),ROOT/"native"/"sri_host.exe",ROOT/"native"/"sri_host",
+             ROOT/"build"/"sri-native"/"sri_host.exe",ROOT/"build"/"sri-native"/"sri_host",
              ROOT/"build"/"sri_host.exe",ROOT/"build"/"sri_host",ROOT/"sri_host.exe",ROOT/"sri_host"]
     for choice in choices:
         if choice and Path(choice).is_file():return Path(choice).resolve()
@@ -102,6 +103,7 @@ def execute(request,engine):
     if source=="records":
         data=decode_upload(request,MAX_FILE_BYTES)
         result=decode(data)
+        if not result["diagnostics"].get("valid_frames"):raise WorkbenchError("No complete CRC-valid SRI2 records were found")
         return {"classification":"SAVED_RECORD_REPLAY","source":{"classification":"IMPORTED_SRI_RECORDS",
             "filename":str(request.get("filename","saved-records.sri"))[:256],"sha256":hashlib.sha256(data).hexdigest(),
             "note":"Header source flags are preserved; this import does not authenticate physical provenance."},

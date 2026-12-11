@@ -1,0 +1,67 @@
+# Resident SDR workbench
+
+The workbench runs finite generated or authorized replay populations through the **same production C graph used by the ESP32-S3 profiles**, then presents its framed output. The Python runtime uses only the standard library. The browser does not depend on a CDN.
+
+## Start on Windows
+
+Extract the complete evaluator archive and double-click **START-RESIDENT-SDR.cmd**. Python 3.10 or later is required; no pip install is needed for normal use. The launcher starts a loopback-only server and opens the default browser, including Firefox. Keep its console open while using the instrument; Ctrl+C stops the server.
+
+The compiled Windows engine belongs at **native/sri_host.exe** in the extracted archive. For a developer checkout, set SRI_HOST to the built executable or pass --engine:
+
+    python tools/s3_resident_workbench.py --engine build/sri-native/sri_host.exe
+
+Linux uses the same command with the corresponding executable. The default port is chosen automatically. --port and --no-browser are available for development.
+
+The default demonstration generates deterministic transient tone bursts and processes the HYBRID workload. A missing engine produces an explicit refusal; the UI still permits inspection of saved SRI records. It never substitutes a browser simulation for the native computation.
+
+## Work with the instrument
+
+- **Source and workload:** select deterministic generated signals, authorized signed interleaved IQ8 replay, or saved SRI record replay. Generated and replayed data remain conspicuously labelled. A physical source flag in an imported record is shown as a flag, not authenticated physical provenance.
+- **Spectrum:** change FFT size, overlap and averaging, then run the finite experiment. Drag across the plot to inspect a frequency region. The reported band sum is calculated from quantized compact bins and is labelled accordingly.
+- **Waterfall:** scrub individual observations, play the recorded sequence, or click a row. The canvas is shifted to negative/positive frequency order; retained records preserve ordinary unshifted FFT bin order.
+- **Selected channels:** transfer a selected region's center to the channel control, choose decimation and the record format, then rerun CHANNEL or MULTICHANNEL. The filter executes in production C. The controls do not retune physical RF hardware.
+- **Event retention:** inspect generated truth intervals and retained windows. Selecting a complete event opens its original IQ8 bytes in the time and I/Q views. Incomplete record delivery is explicit and cannot be downloaded as padded raw data.
+- **Comparison:** retain the current spectrum as an amber overlay, then change parameters and rerun. Each result retains its own source/configuration receipt.
+- **Resources and transport:** inspect native host timing, workspace requirements, lane capacities and refusal counters. Export service budgets and injected stalls are explicit models of servicing, not USB measurements.
+- **Save:** export the exact framed records, original IQ8 input, a complete selected event, and the receipt. The common decoder is used for fresh output and reimported records.
+
+The instrument preserves absolute sample indices as decimal strings in JSON and uses integer-relative arithmetic in the browser. Preview limits are labelled; they do not alter the original record counts.
+
+## Signal populations and limitations
+
+The analytical generator includes tones, multitone populations, chirps, AM, FM, band-limited noise, transient bursts, intermittent activity, weak signals beside stronger tones, varying frequency offsets, clipping and coarse quantisation. Every input has a seed, algorithm version, configuration and SHA-256 receipt.
+
+The resident energy detector uses finite mean-power decision windows, quiet-start floor initialization, bounded upward floor adaptation, attack/release hysteresis, holdoff and fixed pre/post retention. It is intentionally inexpensive. Whole-band energy can miss weak activity beside a strong continuous carrier; spectral features remain useful in that case. No generated result establishes calibrated RF amplitude, sensitivity, frequency accuracy or waveform fidelity.
+
+Capture buffers are caller supplied. A completed event remains immutable until its whole-event sink accepts it; backpressure does not silently recycle its storage. New events can use other free slots, and a full pool counts missed captures. Gaps and finite end truncate active retention explicitly. Retrigger extension respects a fixed hard capacity. Each chunk carries the original event ID, trigger index, total count, offset and status.
+
+## Reproduce qualification
+
+Native C tests belong in specimens/s3-resident-instrument/tests/observer_test.c. The independent cases cover exact trigger/index/raw-byte expectations, variable input partitions, stalled export, endpoint retrigger extension, capture exhaustion, holdoff, explicit and implicit gaps, allocation refusal, lifecycle ends, uint64 boundaries and spectral persistence.
+
+The Python decoder/server fixture suite:
+
+    python -m unittest tests.test_s3_resident_instrument
+    node tests/s3_resident_ui_test.cjs
+
+Actual browser qualification is separate from syntax or helper tests. Development/CI uses the explicitly pinned Playwright version:
+
+    python -m pip install -r specimens/s3-resident-instrument/browser-test-requirements.txt
+    python -m playwright install chromium
+    python tools/s3_resident_browser_smoke.py --engine native/sri_host.exe --output browser-evidence
+
+On Linux CI, use python -m playwright install --with-deps chromium. --browser firefox supports the owner's preferred browser after installing that browser with Playwright. Browser evidence contains screenshots, executed interactions, source hashes, native engine hash and an explicit no-hardware statement.
+
+The finite detector laboratory locks one configuration before both development and holdout populations:
+
+    python tools/s3_resident_detection_lab.py --engine native/sri_host.exe --output detection-evidence
+
+It retains every generated input, analytic event intervals, native records, reports, misses, false positives, detection latency distributions and a four-workload export comparison on one declared common input. Its HTML visualization is generated from the recorded measurements. Misses are not converted into a passing sensitivity claim.
+
+## Evidence boundaries
+
+A native host PASS establishes execution of the selected C implementation on that host. It does not establish ESP32-S3 throughput, real concurrent service, SRAM/PSRAM peaks, USB transport capacity or physical acquisition performance. The ordinary application contains no serial, flashing or radio control.
+
+Live RX requires the separately gated receiver integration and local approval. In particular, the historical receiver's IRQ-disabled acquisition interval cannot be assumed to permit ordinary FreeRTOS task concurrency. Imported physical records do not resolve that limitation.
+
+Disposition remains **Experimental / Draft / HOLD**.

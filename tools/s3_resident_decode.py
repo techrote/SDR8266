@@ -124,6 +124,12 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                     prefix=20;item_size=16 if encoding==6 else 4
                     if not math.isfinite(center) or not math.isfinite(output_rate) or output_rate<=0:raise ValueError("channel metadata")
                 if not count or pbytes!=prefix+item_size*count or first+count*stride>0xffffffffffffffff:raise ValueError("channel length/index span")
+                fmt={3:"<ff",6:"<ffff",7:"<hh"}[encoding]
+                parsed=[]
+                for values in struct.iter_unpack(fmt,payload[prefix:]):
+                    if encoding==7:values=(values[0]/32768,values[1]/32768)
+                    if any(not math.isfinite(v) for v in values):raise ValueError("nonfinite channel sample")
+                    parsed.append(list(values))
                 ckey=(generation,epoch,config_id,channel_id)
                 if ckey not in channels:
                     channels[ckey]={"channel_id":channel_id,"generation":generation,"epoch":epoch,"config_id":config_id,
@@ -133,12 +139,9 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                 channel=channels[ckey]
                 if channel["stride"]!=stride or channel["center_hz"]!=center or channel["encoding"]!=ENCODINGS[encoding]:
                     raise ValueError("channel configuration changed without identity change")
-                fmt={3:"<ff",6:"<ffff",7:"<hh"}[encoding]
-                for j,values in enumerate(struct.iter_unpack(fmt,payload[prefix:])):
-                    if encoding==7:values=(values[0]/32768,values[1]/32768)
-                    if any(not math.isfinite(v) for v in values):raise ValueError("nonfinite channel sample")
+                for j,values in enumerate(parsed):
                     if len(channel["samples"])<max_samples:
-                        channel["samples"].append(list(values));channel["input_indices"].append(str(first+j*stride))
+                        channel["samples"].append(values);channel["input_indices"].append(str(first+j*stride))
                 channel["pairs"]+=count;counters["channel_pairs"]+=count
             elif kind==4 and encoding==5:
                 if pbytes<28 or pbytes!=28+2*count or not count:raise ValueError("event chunk length")
@@ -171,7 +174,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                 counters["event_chunk_pairs"]+=count
             else:
                 raise ValueError("kind and encoding do not match schema")
-        except (ValueError,UnicodeDecodeError,struct.error,OverflowError) as exc:
+        except (ValueError,UnicodeDecodeError,struct.error,OverflowError,RecursionError) as exc:
             counters["invalid_payloads"]+=1;problem(str(exc),start)
     presented_events=[]
     for event in events.values():

@@ -81,6 +81,9 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual(result["channels"][1]["samples"][0][3],99)
         bad=frame(3,3,struct.pack("<ff",math.nan,0))
         self.assertEqual(decode(bad)["diagnostics"]["invalid_payloads"],1)
+        partial=frame(3,3,struct.pack("<ffff",.1,.2,math.nan,0),count=2)
+        rejected=decode(partial)
+        self.assertEqual(rejected["channels"],[])
 
     def test_source_json_and_presentation_bounds(self):
         self.assertEqual(decode(frame(1,1,b"\0\0",flags=12))["diagnostics"]["invalid_records"],1)
