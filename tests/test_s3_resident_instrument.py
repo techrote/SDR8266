@@ -11,7 +11,7 @@ import urllib.request
 import zlib
 from tools.s3_resident_decode import decode, HEADER
 from tools.s3_resident_signals import generate, SIGNALS, TRAIN_SEED, HOLDOUT_SEED, quantise
-from tools.s3_resident_workbench import validated_settings, command_for, execute, make_server, WorkbenchError, attach_identity
+from tools.s3_resident_workbench import validated_settings, command_for, execute, make_server, WorkbenchError, attach_identity, iqs_identity
 
 def frame(kind,encoding,payload,*,sequence=0,first=0,count=1,flags=4,generation=1,epoch=1,stride=1,rate=125000):
     prefix=struct.pack("<4sBBHHHIIIIIQQIII",b"SRI2",1,kind,flags,64,encoding,len(payload),sequence,generation,epoch,7,first,123,rate,stride,count)
@@ -98,6 +98,30 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual(result["diagnostics"]["omitted_spectral_rows"],7)
         self.assertEqual(result["spectra"][0]["codes"][0],7)
 
+    def test_per_output_fm_validity_and_output_gaps(self):
+        prefix=struct.pack("<IIffI",2,64,15000.0,15625.0,1)
+        values=b"".join(struct.pack("<ffff",.2,.1,.2236,float(j)) for j in range(4))
+        first=frame(3,8,prefix+struct.pack("<Q",0b1010)+values,count=4,stride=8)
+        second=frame(3,8,prefix+struct.pack("<Q",3)+values[:32],count=2,stride=8,first=40,sequence=1)
+        result=decode(first+second);channel=result["channels"][0]
+        self.assertEqual(channel["fm_valid"],[False,True,False,True,True,True])
+        self.assertEqual(channel["break_before"],[False,False,False,False,True,False])
+        self.assertEqual(channel["discontinuities"],1)
+        self.assertEqual(channel["input_indices"],["0","8","16","24","40","48"])
+        self.assertEqual(channel["fm_validity_semantics"],"PER_OUTPUT_VALIDITY_MASK")
+        bad=frame(3,8,prefix+struct.pack("<Q",16)+values,count=4,stride=8)
+        self.assertEqual(decode(bad)["diagnostics"]["invalid_payloads"],1)
+        self.assertEqual(decode(bad)["channels"],[])
+
+    def test_event_chunks_cannot_change_source_identity(self):
+        a=event(0,4)
+        payload=struct.pack("<QQIII",1,103,8,4,0)+bytes(range(8,16))
+        b=frame(4,5,payload,sequence=1,first=104,count=4,flags=8)
+        result=decode(a+b)
+        self.assertTrue(result["events"][0]["corrupt"])
+        self.assertFalse(result["events"][0]["complete"])
+        self.assertIsNone(result["events"][0]["iq8_b64"])
+
     def test_truncation_and_uint64_span(self):
         self.assertEqual(decode(frame(1,1,b"\0\0")[:-1])["diagnostics"]["truncated_payloads"],1)
         overflow=decode(frame(1,1,b"\0\0"*2,count=2,first=0xffffffffffffffff))
@@ -127,6 +151,35 @@ class SignalTests(unittest.TestCase):
         self.assertEqual([quantise(x) for x in (-200,-.5,.5,200)],[-128,-1,1,127])
 
 class WorkbenchTests(unittest.TestCase):
+    def test_iqs_frame_provenance_and_independent_crc(self):
+        origin=9007199254741001
+        descriptions=[(0xfffffffe,origin,0,7),(0xffffffff,origin+4,2,7),(1,origin+10,0,8)]
+        data=b"";native=[]
+        for sequence,first,flags,epoch in descriptions:
+            header=struct.pack("<4sIQHBBHBB",b"IQS1",sequence,first,4,8,flags,512,31,4)
+            payload=bytes(range(8));body=header+payload
+            data+=body+struct.pack("<I",zlib.crc32(body)&0xffffffff)
+            native.append({"sequence":sequence,"first_index":str(first),"count":4,"bits":8,"flags":flags,
+                "decimation":512,"gain":31,"shift":4,"mapped_epoch":epoch})
+        report={"source_kind":"ARCHIVED_IQS_REPLAY","input_samples":12,
+            "iqs_source":{"crc32":zlib.crc32(data)&0xffffffff,"frames":native}}
+        settings=validated_settings({"epoch":7})
+        identity=iqs_identity(data,settings,report,"authorized.iqs")
+        self.assertEqual(identity["first_index"],str(origin))
+        self.assertEqual([f["epoch"] for f in identity["frames"]],[7,7,8])
+        self.assertEqual([f["payload_offset"] for f in identity["frames"]],[24,60,96])
+        self.assertEqual(identity["index_semantics"],"ORIGINAL_IQS1_FRAME_IDENTITIES")
+        self.assertNotIn("segments",identity)
+        bad=bytearray(data);bad[25]^=1
+        with self.assertRaises(WorkbenchError):iqs_identity(bytes(bad),settings,report,"bad.iqs")
+        with self.assertRaises(WorkbenchError):iqs_identity(data[:-1],settings,report,"truncated.iqs")
+        wrong=json.loads(json.dumps(report));wrong["iqs_source"]["frames"][1]["mapped_epoch"]=8
+        with self.assertRaises(WorkbenchError):iqs_identity(data,settings,wrong,"wrong.iqs")
+        with self.assertRaises(WorkbenchError):iqs_identity(data,settings,report,"wrong.iqs",{"input_sha256":"0"*64})
+        args=command_for(Path("engine"),Path("input"),Path("out"),Path("report"),settings,False,True)
+        self.assertIn("--input-iqs",args);self.assertNotIn("--input",args);self.assertNotIn("--generated-input",args)
+        with self.assertRaises(WorkbenchError):execute({"source":"iqs","authorized":False},None)
+
     def test_configuration_and_argument_boundaries(self):
         settings=validated_settings({})
         command=command_for(Path("engine"),Path("input"),Path("output"),Path("report"),settings,True)

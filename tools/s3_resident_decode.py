@@ -14,7 +14,7 @@ MAX_FILE_BYTES = 32 * 1024 * 1024
 MAX_EVENT_PAIRS = 262144
 MAX_EVENT_BYTES = 8 * 1024 * 1024
 KINDS = {1:"raw",2:"spectrum",3:"channel",4:"event",5:"stats",6:"event_meta",7:"config",8:"gap"}
-ENCODINGS = {1:"iq8",2:"db_u8",3:"cf32_le",4:"json_utf8",5:"event_iq8",6:"channel_f32",7:"channel_iq16"}
+ENCODINGS = {1:"iq8",2:"db_u8",3:"cf32_le",4:"json_utf8",5:"event_iq8",6:"channel_f32",7:"channel_iq16",8:"channel_f32_valid"}
 SOURCES = {4:"GENERATED_RECORD",8:"REPLAY_RECORD",16:"PHYSICAL_RECORD_FLAG"}
 LANES = {1:"raw",2:"summary",3:"raw",4:"event",5:"summary",6:"event",7:"summary",8:"summary"}
 
@@ -115,16 +115,21 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                 if pbytes!=count or count<64 or count>2048 or count&(count-1):raise ValueError("spectrum length")
                 if len(spectra)==max_rows:counters["omitted_spectral_rows"]+=1
                 spectra.append({**common,"codes":list(payload)})
-            elif kind==3 and encoding in (3,6,7):
+            elif kind==3 and encoding in (3,6,7,8):
+                valid_mask=None
                 if encoding==3:
                     channel_id=0;delay=0;center=0.0;output_rate=rate/stride;channel_flags=0;prefix=0;item_size=8
                 else:
                     if pbytes<20:raise ValueError("channel prefix")
                     channel_id,delay,center,output_rate,channel_flags=struct.unpack_from("<IIffI",payload)
-                    prefix=20;item_size=16 if encoding==6 else 4
+                    prefix=28 if encoding==8 else 20;item_size=16 if encoding in (6,8) else 4
                     if not math.isfinite(center) or not math.isfinite(output_rate) or output_rate<=0:raise ValueError("channel metadata")
+                    if encoding==8:
+                        if pbytes<28 or count>64:raise ValueError("channel FM validity prefix or count")
+                        valid_mask=struct.unpack_from("<Q",payload,20)[0]
+                        if valid_mask>>count:raise ValueError("channel FM validity mask exceeds count")
                 if not count or pbytes!=prefix+item_size*count or first+count*stride>0xffffffffffffffff:raise ValueError("channel length/index span")
-                fmt={3:"<ff",6:"<ffff",7:"<hh"}[encoding]
+                fmt={3:"<ff",6:"<ffff",7:"<hh",8:"<ffff"}[encoding]
                 parsed=[]
                 for values in struct.iter_unpack(fmt,payload[prefix:]):
                     if encoding==7:values=(values[0]/32768,values[1]/32768)
@@ -135,13 +140,21 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                     channels[ckey]={"channel_id":channel_id,"generation":generation,"epoch":epoch,"config_id":config_id,
                         "first_index":str(first),"stride":stride,"center_hz":center,"output_rate_hz":output_rate,
                         "group_delay_input_samples":delay,"flags":channel_flags,"encoding":ENCODINGS[encoding],
-                        "pairs":0,"samples":[],"input_indices":[]}
+                        "pairs":0,"samples":[],"input_indices":[],"fm_valid":[],"break_before":[],
+                        "fm_validity_semantics":"PER_OUTPUT_VALIDITY_MASK" if encoding==8 else "LEGACY_FIRST_OUTPUT_FLAG" if encoding==6 else "NO_FM_RECORDS",
+                        "discontinuities":0,"next_input_index":None}
                 channel=channels[ckey]
-                if channel["stride"]!=stride or channel["center_hz"]!=center or channel["encoding"]!=ENCODINGS[encoding]:
+                if channel["stride"]!=stride or channel["center_hz"]!=center or channel["encoding"]!=ENCODINGS[encoding] or channel["output_rate_hz"]!=output_rate or channel["group_delay_input_samples"]!=delay:
                     raise ValueError("channel configuration changed without identity change")
+                broken=channel["next_input_index"] is not None and channel["next_input_index"]!=first
+                if broken:
+                    channel["discontinuities"]+=1;counters["channel_index_discontinuities"]+=1
                 for j,values in enumerate(parsed):
                     if len(channel["samples"])<max_samples:
                         channel["samples"].append(values);channel["input_indices"].append(str(first+j*stride))
+                        channel["break_before"].append(broken and j==0)
+                        channel["fm_valid"].append(bool(valid_mask&(1<<j)) if encoding==8 else encoding==6 and not (j==0 and channel_flags&1))
+                channel["next_input_index"]=first+count*stride
                 channel["pairs"]+=count;counters["channel_pairs"]+=count
             elif kind==4 and encoding==5:
                 if pbytes<28 or pbytes!=28+2*count or not count:raise ValueError("event chunk length")
@@ -159,7 +172,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                         "source":SOURCES[source],"flags":event_flags,"total_pairs":total,"received_pairs":0,
                         "corrupt":False,"data":bytearray(total*2),"covered":bytearray(total),"chunks":0}
                 event=events[ekey]
-                if event["total_pairs"]!=total or event["first_index"]!=str(origin) or event["trigger_index"]!=str(trigger) or event["flags"]!=event_flags:
+                if event["total_pairs"]!=total or event["first_index"]!=str(origin) or event["trigger_index"]!=str(trigger) or event["flags"]!=event_flags or event["sample_rate_hz"]!=rate or event["source"]!=SOURCES[source]:
                     event["corrupt"]=True;raise ValueError("event identity metadata mismatch")
                 chunk=payload[28:];event["chunks"]+=1
                 for j in range(count):
@@ -176,6 +189,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                 raise ValueError("kind and encoding do not match schema")
         except (ValueError,UnicodeDecodeError,struct.error,OverflowError,RecursionError) as exc:
             counters["invalid_payloads"]+=1;problem(str(exc),start)
+    for channel in channels.values():channel.pop("next_input_index")
     presented_events=[]
     for event in events.values():
         raw=bytes(event.pop("data"));covered=event.pop("covered")

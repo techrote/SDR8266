@@ -8,8 +8,8 @@
 <main class="shell">
 <aside class="controls" aria-label="Experiment configuration">
 <div class="section-heading"><h2>Experiment</h2><span class="small-label">Finite · radio disabled</span></div>
-<label>Source<select id="source"><option value="generated">Deterministic generated signals</option><option value="iq8">Authorized IQ8 replay</option><option value="records">Saved SRI records</option></select></label>
-<div id="fileControls" hidden><label>Local recording<input id="recording" type="file" accept=".iq8,.sri,.bin"></label><label id="authorizationLine" class="check"><input id="authorized" type="checkbox">I confirm this IQ8 recording is authorized</label></div>
+<label>Source<select id="source"><option value="generated">Deterministic generated signals</option><option value="iq8">Authorized IQ8 replay</option><option value="iqs">Authorized archived IQS1 replay</option><option value="records">Saved SRI records</option></select></label>
+<div id="fileControls" hidden><label>Local recording<input id="recording" type="file" accept=".iq8,.sri,.bin"></label><label id="authorizationLine" class="check"><input id="authorized" type="checkbox">I confirm this recording is authorized</label></div>
 <div id="generatorControls">
 <label>Signal population<select id="signal"><option value="bursts">Transient tone bursts</option><option value="tone">Single tone</option><option value="multitone">Multiple tones</option><option value="chirp">Linear chirp</option><option value="am">Amplitude modulation</option><option value="fm">Frequency modulation</option><option value="bandnoise">Band-limited noise</option><option value="weak-adjacent">Weak signal beside strong tone</option><option value="intermittent">Intermittent narrowband activity</option><option value="clipping">Clipping</option><option value="offset">Varying frequency offset</option><option value="quantised">Coarse quantisation</option></select></label>
 <div class="two"><label>Input pairs<select id="pairs"><option>16384</option><option selected>65536</option><option>131072</option><option>262144</option></select></label><label>Seed<input id="seed" type="number" value="85471234" min="0" max="4294967295"></label></div>
@@ -51,8 +51,8 @@
 <div class="two"><label>Acquisition epoch<input id="epoch" type="number" min="0" max="4294967295" value="1"></label><label>Lifecycle generation<input id="generation" type="number" min="1" max="4294967295" value="1"></label></div>
 <label>Original acquisition config ID<input id="sourceConfigId" type="number" min="0" max="4294967295" value="0"></label>
 <div id="gapControls"><div class="two"><label>Gap after N pairs<input id="gapAt" type="number" min="0" max="262144" value="0"></label><label>Missing sample count<input id="gapSize" type="number" min="0" max="4000000" value="0"></label></div></div>
-<label id="provenanceControls">Optional IQ8 provenance JSON<input id="provenanceFile" type="file" accept=".json"></label>
-<p class="hint">Unframed IQ8 starts at file-relative zero unless matching provenance supplies an origin. Generated gap injection starts a new epoch.</p>
+<label id="provenanceControls">Optional original-file provenance JSON<input id="provenanceFile" type="file" accept=".json"></label>
+<p class="hint">Unframed IQ8 starts at file-relative zero unless matching provenance supplies an origin. IQS1 retains original framed indices and gaps. Generated gap injection starts a new epoch.</p>
 </details>
 <details><summary>Service and backpressure experiment</summary>
 <div class="two"><label>Feed block pairs<input id="block" type="number" min="1" max="512" value="256"></label><label>Export bytes/service<input id="exportBudget" type="number" min="0" max="1048576" value="4096"></label></div>
@@ -82,7 +82,7 @@
 </article>
 <nav class="tabs" aria-label="Inspection views"><button data-tab="samples" class="active">Time & I/Q</button><button data-tab="events">Event timeline</button><button data-tab="channels">Selected channels</button><button data-tab="resources">Resources & transport</button></nav>
 <section id="tab-samples" class="tab-panel">
-<div class="plot-heading"><div><h2 id="sampleTitle">Original input</h2><p id="sampleDetail">Signed IQ8 samples retain their original identities.</p></div><div class="inline-actions"><select id="inputSegment" aria-label="Original contiguous input segment"></select><button id="saveInput" disabled>Save original IQ8</button></div></div>
+<div class="plot-heading"><div><h2 id="sampleTitle">Original input</h2><p id="sampleDetail">Signed IQ8 samples retain their original identities.</p></div><div class="inline-actions"><select id="inputSegment" aria-label="Original contiguous input segment"></select><label id="inputFrameControl" class="frame-control" hidden>IQS frame<input id="inputFrameNumber" type="number" min="1" max="1" value="1"><span id="inputFrameCount"></span></label><button id="saveInput" disabled>Save original IQ8</button></div></div>
 <div class="sample-plots"><canvas id="timePlot" width="800" height="230" role="img" aria-label="Original time domain I and Q"></canvas><canvas id="iqPlot" width="320" height="230" role="img" aria-label="Original IQ constellation"></canvas></div>
 <label class="scrubber"><span>First sample</span><input id="sampleOffset" type="range" min="0" max="0" value="0" disabled><output id="sampleOffsetValue">0</output></label>
 </section>

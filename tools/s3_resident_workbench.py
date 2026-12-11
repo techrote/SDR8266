@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 import threading
 import webbrowser
+import zlib
 try:
     from .s3_resident_decode import decode, MAX_FILE_BYTES
     from .s3_resident_signals import generate, SIGNALS, TRAIN_SEED, MAX_PAIRS
@@ -24,6 +25,8 @@ except ImportError:
 ROOT=Path(__file__).resolve().parents[1]
 PROFILES=("raw-reference","spectral-fast","spectral-hires","channel","multichannel","event","hybrid","diagnostic")
 MAX_REQUEST=48*1024*1024
+MAX_IQS_PAIRS=4000000
+MAX_IQS_FRAMES=65536
 
 class WorkbenchError(ValueError):
     pass
@@ -130,8 +133,8 @@ def validated_settings(settings):
     if bool(result["gap_at"])!=bool(result["gap_size"]):raise WorkbenchError("Set both gap location and gap size, or both zero")
     return result
 
-def command_for(engine,input_path,output_path,report_path,settings,generated):
-    args=[str(engine),"--input",str(input_path),"--output",str(output_path),"--report",str(report_path)]
+def command_for(engine,input_path,output_path,report_path,settings,generated,iqs=False):
+    args=[str(engine),"--input-iqs" if iqs else "--input",str(input_path),"--output",str(output_path),"--report",str(report_path)]
     flags={"profile":"--profile","rate":"--rate","fft":"--fft","hop":"--hop","average":"--average","window":"--window",
         "factor":"--factor","taps":"--taps","channel_cutoff":"--channel-cutoff","channel_backend":"--channel-backend",
         "pre":"--pre","post":"--post","capture_capacity":"--capture-capacity","capture_slots":"--capture-slots",
@@ -191,6 +194,58 @@ def attach_identity(identity,data,settings,manifest=None,generated=False):
     identity["truth_intervals"]=mapped
     return identity
 
+def iqs_identity(data,settings,report,filename,manifest=None):
+    """Cross-check native accepted frames against immutable uploaded IQS1 bytes.
+
+    Native C remains the processing reader. This independent structural check
+    supplies byte offsets for raw inspection, never a flattened replacement input.
+    """
+    if not isinstance(report,dict) or report.get("source_kind")!="ARCHIVED_IQS_REPLAY":
+        raise WorkbenchError("Native report does not identify strict IQS replay")
+    native=report.get("iqs_source",{});accepted=native.get("frames")
+    if not isinstance(accepted,list) or not 1<=len(accepted)<=MAX_IQS_FRAMES:
+        raise WorkbenchError("Native IQS frame provenance is absent or exceeds its bound")
+    frames=[];offset=0;total=0;previous=None;epoch=settings["epoch"]
+    header=struct.Struct("<4sIQHBBHBB")
+    for expected in accepted:
+        if len(data)-offset<header.size:raise WorkbenchError("IQS provenance reaches a truncated header")
+        magic,sequence,first,count,bits,flags,decimation,gain,shift=header.unpack_from(data,offset)
+        if magic!=b"IQS1" or bits!=8 or not 1<=count<=512 or flags&~3 or shift>24 or decimation not in (64,128,256,512,1024) or first+count>0xffffffffffffffff:
+            raise WorkbenchError("IQS raw-inspection header is invalid")
+        end=offset+24+2*count+4
+        if end>len(data) or zlib.crc32(data[offset:end-4])&0xffffffff!=struct.unpack_from("<I",data,end-4)[0]:
+            raise WorkbenchError("IQS raw-inspection CRC or payload is invalid")
+        if previous:
+            delta=(sequence-previous["sequence"])&0xffffffff
+            if not 1<=delta<=0x7fffffff or first<previous["first"]+previous["count"]:
+                raise WorkbenchError("IQS frames overlap or are reordered")
+            if decimation!=previous["decimation"] or shift!=previous["shift"]:
+                raise WorkbenchError("IQS acquisition configuration changes inside this recording")
+            if delta!=1 or first!=previous["first"]+previous["count"] or flags&1:epoch+=1
+        if epoch>0xffffffff:raise WorkbenchError("IQS mapped epoch overflows uint32")
+        metadata={"sequence":sequence,"first_index":str(first),"count":count,"bits":bits,"flags":flags,
+            "decimation":decimation,"gain":gain,"shift":shift,"mapped_epoch":epoch}
+        if not isinstance(expected,dict) or any(expected.get(key)!=value for key,value in metadata.items()):
+            raise WorkbenchError("Native IQS provenance disagrees with the original uploaded frame")
+        frames.append({**metadata,"epoch":epoch,"generation":settings["generation"],"payload_offset":offset+24})
+        previous={"sequence":sequence,"first":first,"count":count,"decimation":decimation,"shift":shift}
+        total+=count;offset=end
+        if total>MAX_IQS_PAIRS:raise WorkbenchError("IQS sample count exceeds the finite replay bound")
+    if offset!=len(data) or report.get("input_samples")!=total or native.get("crc32")!=zlib.crc32(data)&0xffffffff:
+        raise WorkbenchError("Native IQS report does not cover the complete original file")
+    digest=hashlib.sha256(data).hexdigest()
+    identity={"classification":"AUTHORIZED_IQS_REPLAY","filename":str(filename)[:256],
+        "pairs":total,"sample_rate_hz":settings["rate"],"input_sha256":digest,"original_file_bytes":len(data),
+        "first_index":frames[0]["first_index"],"generation":settings["generation"],"epoch":settings["epoch"],
+        "source_config_id":settings["source_config_id"],"index_semantics":"ORIGINAL_IQS1_FRAME_IDENTITIES",
+        "timestamp_semantics":"IQS1 has no acquisition timestamp; native replay uses unknown-zero",
+        "frames":frames,"truth_intervals":[],"note":"Authorized archived IQS1 replay through the production C reader. Original indices, flags, gain and frame identities are preserved; source provenance remains supplied, not authenticated."}
+    if manifest is not None:
+        if not isinstance(manifest,dict) or len(json.dumps(manifest))>16384 or manifest.get("input_sha256")!=digest:
+            raise WorkbenchError("IQS provenance must be bounded JSON matching the original file SHA-256")
+        identity["provided_manifest"]={k:manifest[k] for k in ("input_sha256","original_source","recording_id","notes") if k in manifest}
+    return identity
+
 def execute(request,engine):
     if not isinstance(request,dict):raise WorkbenchError("Request must be an object")
     source=request.get("source","generated")
@@ -214,6 +269,12 @@ def execute(request,engine):
         amplitude=real(generator,"amplitude",70,0,256)
         noise=real(generator,"noise",2,0,64)
         data,identity=generate(signal,count,settings["rate"],seed,frequency,amplitude,noise)
+    elif source=="iqs":
+        if request.get("authorized") is not True:raise WorkbenchError("Confirm this archived IQS recording is authorized before importing")
+        if settings["first_index"]!="0" or settings["gap_at"] or settings["gap_size"]:
+            raise WorkbenchError("IQS preserves recorded origins and gaps; leave the override origin and injected gap controls at zero")
+        data=decode_upload(request,MAX_FILE_BYTES)
+        identity=None
     elif source=="iq8":
         if request.get("authorized") is not True:raise WorkbenchError("Confirm this IQ8 recording is authorized before importing")
         data=decode_upload(request,MAX_PAIRS*2)
@@ -222,15 +283,15 @@ def execute(request,engine):
             "pairs":len(data)//2,"sample_rate_hz":settings["rate"],"input_sha256":hashlib.sha256(data).hexdigest(),
             "truth_intervals":[],"note":"The rate is the supplied replay label. No hardware is accessed."}
     else:raise WorkbenchError("Unknown source")
-    identity=attach_identity(identity,data,settings,request.get("provenance"),source=="generated")
+    if source!="iqs":identity=attach_identity(identity,data,settings,request.get("provenance"),source=="generated")
     if source!="generated" and settings["gap_at"]:
         raise WorkbenchError("Synthetic gap injection is available only for generated inputs; recorded gaps belong in SRI records")
     if not engine:
         raise WorkbenchError("The native sri_host engine is missing. Extract the complete evaluator archive, or set SRI_HOST to the built executable. Saved SRI records can still be inspected.")
     with tempfile.TemporaryDirectory(prefix="sri-workbench-") as temporary:
-        directory=Path(temporary);input_path=directory/"input.iq8";output_path=directory/"output.sri";report_path=directory/"report.json"
+        directory=Path(temporary);input_path=directory/("input.iqs" if source=="iqs" else "input.iq8");output_path=directory/"output.sri";report_path=directory/"report.json"
         input_path.write_bytes(data)
-        command=command_for(engine,input_path,output_path,report_path,settings,source=="generated")
+        command=command_for(engine,input_path,output_path,report_path,settings,source=="generated",source=="iqs")
         try:
             completed=subprocess.run(command,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=60,check=False)
         except subprocess.TimeoutExpired as exc:raise WorkbenchError("Finite native processing exceeded the60second bound") from exc
@@ -241,9 +302,11 @@ def execute(request,engine):
             raise WorkbenchError("Native output is absent or exceeds the finite record limit")
         recording=output_path.read_bytes();decoded=decode(recording)
         report=json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else None
-    return {"classification":"HOST_NATIVE_GENERATED_INPUT" if source=="generated" else "HOST_NATIVE_REPLAY",
+    if source=="iqs":identity=iqs_identity(data,settings,report,request.get("filename","input.iqs"),request.get("provenance"))
+    return {"classification":"HOST_NATIVE_GENERATED_INPUT" if source=="generated" else "HOST_NATIVE_IQS_REPLAY" if source=="iqs" else "HOST_NATIVE_REPLAY",
         "source":identity,"settings":settings,"decoded":decoded,"engine_report":report,
-        "input_iq8_b64":base64.b64encode(data).decode("ascii"),
+        "input_iq8_b64":base64.b64encode(data).decode("ascii") if source!="iqs" else None,
+        "input_iqs_b64":base64.b64encode(data).decode("ascii") if source=="iqs" else None,
         "recording_b64":base64.b64encode(recording).decode("ascii"),
         "note":"Native desktop execution measures host costs. ESP32-S3 runtime, memory peaks and RF behavior require separate local qualification."}
 
