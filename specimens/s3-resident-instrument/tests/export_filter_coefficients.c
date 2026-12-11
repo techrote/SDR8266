@@ -45,7 +45,7 @@ int main(void) {
     unsigned profile=0;
     for(unsigned choice=0;choice<sizeof(candidates)/sizeof(candidates[0]);++choice)
         for(unsigned fixed=0;fixed<2;++fixed) {
-            const candidate *item=&candidates[choice];sri_channel one;sri_multistage many;
+            const candidate *item=&candidates[choice];sri_channel one={0};sri_multistage many={0};
             sri_channel_backend backend=fixed?SRI_CHANNEL_Q15:SRI_CHANNEL_F32;
             size_t bytes,state_bytes;unsigned total=1,delay=0;double macs=0;
             for(unsigned s=0;s<item->stages;++s){delay+=total*(item->taps[s]/2u);total*=item->factor[s];macs+=(double)item->taps[s]/total;}
