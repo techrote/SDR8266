@@ -36,7 +36,7 @@ def _json_payload(payload):
         raise ValueError("JSON record must be an object or array")
     return _safe_json(result)
 
-def decode(data:bytes, *, max_rows=256, max_samples=8192):
+def decode(data:bytes, *, max_rows=256, max_samples=8192, include_ranges=False):
     if not isinstance(data,(bytes,bytearray)) or len(data)>MAX_FILE_BYTES:
         raise ValueError("SRI file exceeds 32 MiB bound")
     if not 1<=max_rows<=2048 or not 1<=max_samples<=262144:
@@ -45,6 +45,13 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
     raw_preview=[]; raw_windows=[]; configs=[]; stats=[]; gaps=[]; event_meta=[]
     events={}; source_labels=set(); lane_next={}; event_bytes=0
     raw_next={}; sequence_issues=[]; errors=[]; offset=0
+    frame_ranges=[];binary_ranges=[]
+    def retain_range(destination,first,last):
+        if not include_ranges:return
+        if destination and first<=destination[-1][1]:destination[-1][1]=max(last,destination[-1][1])
+        else:
+            if len(destination)>=65536:raise ValueError("Too many fragmented binary ranges")
+            destination.append([first,last])
     def problem(message, position):
         if len(errors)<64: errors.append({"offset":position,"message":message})
     while offset<len(data):
@@ -54,12 +61,15 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
             break
         counters["skipped_unframed_bytes"]+=start-offset
         if len(data)-start<HEADER.size:
+            if len(data)-start>=10 and data[start+4]==1 and struct.unpack_from("<H",data,start+8)[0]==64:
+                retain_range(binary_ranges,start,len(data))
             counters["truncated_headers"]+=1;problem("incomplete header",start);break
         fields=HEADER.unpack_from(data,start)
         magic,version,kind,flags,hbytes,encoding,pbytes,sequence,generation,epoch,config_id,first,timestamp,rate,stride,count,crc=fields
         if version!=1 or hbytes!=64 or pbytes>MAX_PAYLOAD:
             counters["invalid_headers"]+=1;problem("unsupported header/version/length",start);offset=start+4;continue
         end=start+64+pbytes
+        retain_range(binary_ranges,start,min(end,len(data)))
         if end>len(data):
             counters["truncated_payloads"]+=1;problem("incomplete record payload",start);break
         payload=data[start+64:end]
@@ -67,6 +77,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
         if calculated!=crc:
             counters["crc_errors"]+=1;problem("CRC mismatch",start);offset=start+4;continue
         offset=end
+        retain_range(frame_ranges,start,end)
         if kind not in KINDS or encoding not in ENCODINGS or not rate or not generation:
             counters["invalid_records"]+=1;problem("unknown kind/encoding or zero rate/generation",start);continue
         source=flags&28
@@ -170,10 +181,12 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                     event_bytes+=2*total
                     events[ekey]={"event_id":str(event_id),"first_index":str(origin),"trigger_index":str(trigger),
                         "generation":generation,"epoch":epoch,"config_id":config_id,"sample_rate_hz":rate,
+                        "timestamp_us":str(timestamp),
+                        "timestamp_semantics":"Timestamp of the input block containing the trigger, repeated across chunks; wire v1 does not identify that block's first index.",
                         "source":SOURCES[source],"flags":event_flags,"total_pairs":total,"received_pairs":0,
                         "corrupt":False,"data":bytearray(total*2),"covered":bytearray(total),"chunks":0}
                 event=events[ekey]
-                if event["total_pairs"]!=total or event["first_index"]!=str(origin) or event["trigger_index"]!=str(trigger) or event["flags"]!=event_flags or event["sample_rate_hz"]!=rate or event["source"]!=SOURCES[source]:
+                if event["total_pairs"]!=total or event["first_index"]!=str(origin) or event["trigger_index"]!=str(trigger) or event["flags"]!=event_flags or event["sample_rate_hz"]!=rate or event["source"]!=SOURCES[source] or event["timestamp_us"]!=str(timestamp):
                     event["corrupt"]=True;raise ValueError("event identity metadata mismatch")
                 chunk=payload[28:];event["chunks"]+=1
                 for j in range(count):
@@ -210,13 +223,17 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
         event["preview"]=_pairs(raw[:min(len(raw),max_samples*2)]) if event["complete"] else []
         presented_events.append(event)
     presented_events.sort(key=lambda e:(e["generation"],e["epoch"],int(e["event_id"])))
-    return {"schema":"sri-view-1","wire_schema":"SRI2/v1","file_sha256":hashlib.sha256(data).hexdigest(),
+    result={"schema":"sri-view-1","wire_schema":"SRI2/v1","file_sha256":hashlib.sha256(data).hexdigest(),
             "file_bytes":len(data),"source_labels":sorted(source_labels),
             "spectra":list(spectra),"channels":list(channels.values()),"events":presented_events,
             "raw_preview":raw_preview,"raw_windows":raw_windows,"configs":configs,"stats":stats,"gaps":gaps,"event_meta":event_meta,
             "diagnostics":dict(counters),"sequence_issues":sequence_issues,"errors":errors,
             "presentation":{"max_rows":max_rows,"max_samples":max_samples,
                 "note":"Preview limits never change retained record counts. Export sequence gaps are not acquisition gaps."}}
+    if include_ranges:
+        result["byte_ranges"]={"crc_valid_frames":frame_ranges,"binary_candidates":binary_ranges,
+            "semantics":"Half-open source byte ranges; candidates also exclude CRC-failed or truncated plausible frame payloads from console interpretation."}
+    return result
 
 def main(argv=None):
     import argparse
