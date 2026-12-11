@@ -405,7 +405,12 @@ static void ordinary_cases(void) {
             assert(r.generation_time.count==r.generated_blocks&&r.processing_time.count==r.acquisition_consumer.consumed_blocks);
         }
         if(f->mode==FINISH_RETRY) assert(r.finish_calls>=20&&f->tail_emitted);
-        unsigned tails=decode_stream(f,&r,f->mode!=INVALID_WRITE&&f->mode!=PERMANENT_STALL);
+        bool drained=true;
+        for(unsigned lane=0;lane<3;++lane) drained&=r.export_pending_bytes[lane]==0;
+        /* Native Windows waits may be coarser than one millisecond. A deliberately
+         * incomplete export can end inside a frame; validate its complete prefix
+         * and exact accepted-byte accounting instead of asserting false delivery. */
+        unsigned tails=decode_stream(f,&r,drained);
         if(r.status==SRI_RUN_PASS) assert(tails==1);
         record_case(&r);(free)(f);
     }
