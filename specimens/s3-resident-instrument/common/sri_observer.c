@@ -1,4 +1,5 @@
 #include "sri_observer.h"
+#include <float.h>
 #include <math.h>
 #include <string.h>
 static uint64_t add_clamped(uint64_t a,uint64_t b) {return UINT64_MAX-a<b?UINT64_MAX:a+b;}
@@ -14,7 +15,7 @@ bool sri_observer_config_valid(const sri_observer_config *c) {
  return c&&c->window_samples&&c->window_samples<=4096&&
  c->warmup_windows&&c->warmup_windows<=64&&c->attack_windows&&c->attack_windows<=4096&&
  c->release_windows&&c->release_windows<=4096&&
- isfinite(c->threshold_ratio)&&c->threshold_ratio>1&&
+ isfinite(c->threshold_ratio)&&c->threshold_ratio>1&&c->threshold_ratio<=FLT_MAX/32768.0f&&
  isfinite(c->release_ratio)&&c->release_ratio>=1&&c->release_ratio<c->threshold_ratio&&
  isfinite(c->minimum_power)&&c->minimum_power>0&&c->minimum_power<=32768&&
  isfinite(c->noise_alpha)&&c->noise_alpha>0&&c->noise_alpha<=1&&
@@ -83,6 +84,7 @@ static void reset_segment(sri_observer *s,const sri_sample_meta *m) {
  s->window_energy=0;s->noise_power=s->last_power=s->last_threshold=0;
  s->high=false;s->holdoff_valid=false;s->segment_ended=false;
  s->generation=m->generation;s->epoch=m->epoch;s->config_id=m->config_id;s->sample_rate_hz=m->sample_rate_hz;
+ s->source_flags=m->flags&SRI_SOURCE_FLAGS;
  s->next_index=m->first_index;s->started=true;
  s->spectral_n=0;s->spectral_noise=0;s->spectral_row=0;memset(s->tracks,0,sizeof(s->tracks));
 }
@@ -156,12 +158,12 @@ static bool energy_decision(sri_observer *s) {
 bool sri_observer_feed(sri_observer *s,const sri_sample_meta *m,
  const sri_iq8 *x,sri_event_sink sink,void *context) {
  if(!s)return false;
- if(!s->initialized||!m||!x||!m->count||!m->sample_rate_hz||!sri_source_flag_valid(m->flags)||
+ if(!s->initialized||!m||!x||!m->count||!m->generation||!m->sample_rate_hz||!sri_source_flag_valid(m->flags)||
  m->first_index>UINT64_MAX-m->count||s->stats.input_samples>UINT64_MAX-m->count) {
   s->stats.refused_feeds++;return false;
  }
  bool changed=s->started&&(s->generation!=m->generation||s->epoch!=m->epoch||
- s->config_id!=m->config_id||s->sample_rate_hz!=m->sample_rate_hz);
+ s->config_id!=m->config_id||s->sample_rate_hz!=m->sample_rate_hz||s->source_flags!=(m->flags&SRI_SOURCE_FLAGS));
  bool marked=(m->flags&SRI_FLAG_GAP_BEFORE)!=0;
  if(s->started&&((!marked&&(s->segment_ended||changed||m->first_index!=s->next_index))||
  (marked&&!changed&&m->first_index<s->next_index))){s->stats.refused_feeds++;return false;}
@@ -222,18 +224,22 @@ static float sampled_median(const float *power,unsigned n) {
   float v=sampled[i];unsigned j=i;
   while(j&&sampled[j-1]>v){sampled[j]=sampled[j-1];j--;}sampled[j]=v;
  }
- return fmaxf((sampled[15]+sampled[16])*0.5f,1e-12f);
+ return fmaxf(sampled[15]*0.5f+sampled[16]*0.5f,1e-12f);
 }
 bool sri_observer_spectrum(sri_observer *s,const float *power,unsigned n,
  uint64_t first,uint64_t end,uint32_t generation,uint32_t epoch,sri_spectral_features *out) {
- if(!s||!s->initialized||!power||!out||n<64||n>2048||(n&(n-1))||end<first||end-first<n)return false;
+ if(!s||!s->initialized||!power||!out||!generation||n<64||n>2048||(n&(n-1))||end<first||end-first<n||s->stats.spectral_rows==UINT64_MAX)return false;
  for(unsigned k=0;k<n;k++)if(!isfinite(power[k])||power[k]<0)return false;
  bool reset=s->spectral_n!=n||s->spectral_generation!=generation||s->spectral_epoch!=epoch;
- if(!reset&&end<=s->spectral_last_end)return false;
+ if(!reset&&(end<=s->spectral_last_end||s->spectral_row==UINT64_MAX))return false;
+ /* Refuse an unrepresentable threshold before changing tracks or counters.
+  * Ordinary normalized IQ8 spectra are many orders of magnitude smaller. */
+ float floor=sampled_median(power,n);
+ float noise=reset||!s->spectral_row?floor:s->spectral_noise+0.125f*(floor-s->spectral_noise);
+ if(!isfinite(noise)||noise>FLT_MAX/s->config.spectral_ratio)return false;
  if(reset){memset(s->tracks,0,sizeof(s->tracks));s->spectral_noise=0;s->spectral_row=0;}
  s->spectral_n=n;s->spectral_generation=generation;s->spectral_epoch=epoch;s->spectral_last_end=end;
- float floor=sampled_median(power,n);
- s->spectral_noise=s->spectral_row?s->spectral_noise+0.125f*(floor-s->spectral_noise):floor;
+ s->spectral_noise=noise;
  s->spectral_row++;s->stats.spectral_rows++;memset(out,0,sizeof(*out));
  out->first_index=first;out->end_index=end;out->row=s->spectral_row;out->generation=generation;out->epoch=epoch;out->fft_size=n;
  out->noise_power=s->spectral_noise;out->threshold_power=fmaxf(1e-12f,s->spectral_noise*s->config.spectral_ratio);
