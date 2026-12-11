@@ -119,6 +119,7 @@ typedef struct {
     unsigned history_pos, filled, decimation_phase;
     uint32_t phase, phase_step;
     float oscillator_i, oscillator_q, step_i, step_q, previous_i, previous_q;
+    float fm_scale;
     uint64_t next_index, seen, outputs, accepted, rejected, refused_feeds;
     bool started, previous_valid, ended;
 } sri_channel;

@@ -257,6 +257,7 @@ bool sri_channel_init(sri_channel *s, const sri_channel_config *c, void *workspa
     s->phase_step = (uint32_t)signed_step;
     double radians = 2.0 * SRI_PI * (double)signed_step / SRI_TURN;
     s->step_i = (float)cos(radians); s->step_q = (float)sin(radians);
+    s->fm_scale = (float)(c->sample_rate_hz / (2.0 * SRI_PI * c->decimation));
     return true;
 }
 void sri_channel_reset(sri_channel *s) {
@@ -328,7 +329,7 @@ static void channel_sample(sri_channel *s, sri_iq8 input, uint64_t index,
         if (s->previous_valid && power > 1e-20f) {
             float re = result.i * s->previous_i + result.q * s->previous_q;
             float im = result.q * s->previous_i - result.i * s->previous_q;
-            result.fm_hz = atan2f(im, re) * (float)(s->config.sample_rate_hz / (2.0 * SRI_PI * s->config.decimation));
+            result.fm_hz = atan2f(im, re) * s->fm_scale;
             result.fm_valid = true;
         }
         s->previous_i = result.i; s->previous_q = result.q;

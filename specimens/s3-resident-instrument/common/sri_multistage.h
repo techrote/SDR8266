@@ -26,7 +26,7 @@ typedef struct {
     sri_fir_stage later[SRI_MULTISTAGE_MAX - 1u];
     uint32_t total_decimation, group_delay;
     uint64_t outputs, accepted, rejected;
-    float previous_i, previous_q;
+    float previous_i, previous_q, fm_scale;
     bool previous_valid;
     sri_channel_sink sink;
     void *sink_context;

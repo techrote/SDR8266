@@ -87,6 +87,7 @@ bool sri_multistage_init(sri_multistage *s, const sri_multistage_config *c,
         s->group_delay += s->total_decimation * (c->taps[k] / 2u);
         s->total_decimation *= c->decimation[k];
     }
+    s->fm_scale = (float)(c->sample_rate_hz / (2.0 * SRI_PI * s->total_decimation));
     return true;
 }
 void sri_multistage_reset(sri_multistage *s) {
@@ -148,8 +149,7 @@ static bool pass_first(void *context, const sri_channel_result *first) {
         if (s->previous_valid && power > 1e-20f) {
             float re = i * s->previous_i + q * s->previous_q;
             float im = q * s->previous_i - i * s->previous_q;
-            result.fm_hz = atan2f(im, re) *
-                (float)(s->config.sample_rate_hz / (2.0 * SRI_PI * s->total_decimation));
+            result.fm_hz = atan2f(im, re) * s->fm_scale;
             result.fm_valid = true;
         }
         s->previous_i = i; s->previous_q = q; s->previous_valid = power > 1e-20f;
