@@ -42,7 +42,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
     if not 1<=max_rows<=2048 or not 1<=max_samples<=262144:
         raise ValueError("presentation bounds")
     counters=Counter(); spectra=deque(maxlen=max_rows); channels={}
-    raw_preview=[]; configs=[]; stats=[]; gaps=[]; event_meta=[]
+    raw_preview=[]; raw_windows=[]; configs=[]; stats=[]; gaps=[]; event_meta=[]
     events={}; source_labels=set(); lane_next={}; event_bytes=0
     raw_next={}; sequence_issues=[]; errors=[]; offset=0
     def problem(message, position):
@@ -99,7 +99,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                 else:counters["omitted_json_records"]+=1
                 continue
             if kind==1 and encoding==1:
-                if pbytes!=2*count or not count:raise ValueError("raw length")
+                if pbytes!=2*count or not count or first+count*stride>0xffffffffffffffff:raise ValueError("raw length/index span")
                 continuity=(generation,epoch,config_id)
                 expected=raw_next.get(continuity)
                 if expected is not None and first!=expected:
@@ -107,7 +107,9 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                     if len(gaps)<256:gaps.append({"record":common,"value":{"kind":"raw_index","expected":str(expected),"observed":str(first)}})
                 raw_next[continuity]=first+count*stride
                 available=max(0,max_samples-len(raw_preview))
-                raw_preview.extend(_pairs(payload[:2*available]))
+                shown=_pairs(payload[:2*available])
+                raw_preview.extend(shown)
+                if shown and len(raw_windows)<64:raw_windows.append({**common,"pairs":shown})
                 counters["raw_pairs"]+=count
             elif kind==2 and encoding==2:
                 if pbytes!=count or count<64 or count>2048 or count&(count-1):raise ValueError("spectrum length")
@@ -121,7 +123,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                     channel_id,delay,center,output_rate,channel_flags=struct.unpack_from("<IIffI",payload)
                     prefix=20;item_size=16 if encoding==6 else 4
                     if not math.isfinite(center) or not math.isfinite(output_rate) or output_rate<=0:raise ValueError("channel metadata")
-                if not count or pbytes!=prefix+item_size*count:raise ValueError("channel length")
+                if not count or pbytes!=prefix+item_size*count or first+count*stride>0xffffffffffffffff:raise ValueError("channel length/index span")
                 ckey=(generation,epoch,config_id,channel_id)
                 if ckey not in channels:
                     channels[ckey]={"channel_id":channel_id,"generation":generation,"epoch":epoch,"config_id":config_id,
@@ -143,7 +145,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
                 event_id,trigger,total,part,event_flags=struct.unpack_from("<QQIII",payload)
                 if not event_id or not total or part>total or count>total-part or first<part:raise ValueError("event bounds")
                 origin=first-part
-                if not origin<=trigger<origin+total:raise ValueError("event trigger outside retained span")
+                if origin+total>0xffffffffffffffff or not origin<=trigger<origin+total:raise ValueError("event trigger outside retained span")
                 ekey=(generation,epoch,config_id,event_id)
                 if ekey not in events:
                     if total>MAX_EVENT_PAIRS or event_bytes+total*2>MAX_EVENT_BYTES or len(events)>=256:
@@ -193,7 +195,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192):
     return {"schema":"sri-view-1","wire_schema":"SRI2/v1","file_sha256":hashlib.sha256(data).hexdigest(),
             "file_bytes":len(data),"source_labels":sorted(source_labels),
             "spectra":list(spectra),"channels":list(channels.values()),"events":presented_events,
-            "raw_preview":raw_preview,"configs":configs,"stats":stats,"gaps":gaps,"event_meta":event_meta,
+            "raw_preview":raw_preview,"raw_windows":raw_windows,"configs":configs,"stats":stats,"gaps":gaps,"event_meta":event_meta,
             "diagnostics":dict(counters),"sequence_issues":sequence_issues,"errors":errors,
             "presentation":{"max_rows":max_rows,"max_samples":max_samples,
                 "note":"Preview limits never change retained record counts. Export sequence gaps are not acquisition gaps."}}
