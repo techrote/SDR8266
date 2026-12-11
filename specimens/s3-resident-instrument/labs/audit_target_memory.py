@@ -124,8 +124,11 @@ def main() -> None:
             need("CONFIG_SPIRAM_MODE_QUAD=y\n" in sdk and "CONFIG_SPIRAM_SPEED=40\n" in sdk,
                  "Reviewed quad-PSRAM SDK configuration differs")
         hot, cold, n = graph_requests(receipt["profile"], receipt["backend"], sizes)
-        # app_main initializes ESP-DSP even for currently nonspectral profiles.
-        library_payload = {128: 224, 256: 480, 512: 960, 1024: 1984}[n] if receipt["backend"] == "esp-dsp" else 0
+        selected_esp_dsp = definitions["SRI_USE_ESP_DSP"] == "1"
+        need(selected_esp_dsp == receipt["esp_dsp_selected"], "Selected ESP-DSP compile guard differs")
+        # The backend request string remains esp-dsp for nonspectral images, but
+        # CMake turns off SRI_USE_ESP_DSP there. Charge only the actual init guard.
+        library_payload = {128: 224, 256: 480, 512: 960, 1024: 1984}[n] if selected_esp_dsp else 0
         static = {
             "dram_data_bss_noinit_bytes": sum(sections.get(k, 0) for k in (".dram0.data", ".dram0.bss", ".noinit")),
             "iram_vectors_text_data_bss_bytes": sum(sections.get(k, 0) for k in (".iram0.vectors", ".iram0.text", ".iram0.data", ".iram0.bss")),
@@ -144,7 +147,8 @@ def main() -> None:
                 continue
             cold_internal = cold if receipt["memory"] == "sram" else 0
             row = {"configuration": directory.name, "profile": receipt["profile"], "memory": receipt["memory"],
-                   "backend": receipt["backend"], "generator": receipt["generator"], "power_backend": receipt["power_backend"],
+                   "backend": receipt["backend"], "esp_dsp_selected": selected_esp_dsp,
+                   "generator": receipt["generator"], "power_backend": receipt["power_backend"],
                    "mode": task["mode"], "owner_internal_bytes": sizes["run_state"],
                    "task_internal_bytes": task["internal_request_bytes"], "task_psram_bytes": task["psram_request_bytes"],
                    "graph_hot_internal_bytes": hot, "graph_cold_internal_bytes": cold_internal,

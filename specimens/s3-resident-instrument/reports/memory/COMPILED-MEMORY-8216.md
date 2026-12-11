@@ -48,16 +48,16 @@ The following concurrent-mode totals add the actual 15,136-byte owner and review
 
 | Instrument | Layout | Graph hot bytes | Graph cold bytes | Explicit internal payload | Explicit PSRAM payload | Separate ESP-DSP heap payload |
 |---|---|---:|---:|---:|---:|---:|
-| RAW-REFERENCE | sram | 16 | 16 | 82,112 | 0 | 224 |
+| RAW-REFERENCE | sram | 16 | 16 | 82,112 | 0 | 0 |
 | SPECTRAL-FAST | sram | 2,448 | 16 | 84,544 | 0 | 224 |
 | SPECTRAL-HIRES | sram | 19,472 | 16 | 101,568 | 0 | 1,984 |
-| CHANNEL | sram | 2,016 | 16 | 84,112 | 0 | 224 |
-| MULTICHANNEL | sram | 8,304 | 16 | 90,400 | 0 | 224 |
-| EVENT | sram | 16 | 8,704 | 90,800 | 0 | 224 |
+| CHANNEL | sram | 2,016 | 16 | 84,112 | 0 | 0 |
+| MULTICHANNEL | sram | 8,304 | 16 | 90,400 | 0 | 0 |
+| EVENT | sram | 16 | 8,704 | 90,800 | 0 | 0 |
 | HYBRID | sram | 4,880 | 8,704 | 95,664 | 0 | 480 |
 | DIAGNOSTIC | sram | 9,744 | 8,704 | 100,528 | 0 | 960 |
-| EVENT | hybrid | 16 | 8,704 | 45,232 | 45,568 | 224 |
-| EVENT | psram | 16 | 8,704 | 32,944 | 57,856 | 224 |
+| EVENT | hybrid | 16 | 8,704 | 45,232 | 45,568 | 0 |
+| EVENT | psram | 16 | 8,704 | 32,944 | 57,856 | 0 |
 | HYBRID | hybrid | 4,880 | 8,704 | 50,096 | 45,568 | 480 |
 | HYBRID | psram | 4,880 | 8,704 | 37,808 | 57,856 | 480 |
 
@@ -67,7 +67,7 @@ The independently compiled portable HIRES alternative requests 105,664 internal 
 
 Spectrum workspace is `19*N` bytes for an external ESP-DSP backend and `23*N` for the cached portable backend, rounded for 16-byte alignment and accompanied by a 16-byte graph allocation offset. The multistage CHANNEL hot workspace is 2,016 bytes; three-channel MULTICHANNEL uses 8,304 bytes. Default event storage is 8,704 bytes: 256 prehistory pairs plus two bounded 2,048-pair capture slots, all IQ8.
 
-ESP-DSP's separate library allocations are kept explicit. The reviewed pinned implementation allocates 224, 480, 960 or 1,984 bit-reversal bytes for the ordinary configured FFT sizes 128, 256, 512 or 1,024. Small transforms use the static/ROM twiddle table rather than allocating another `N*4` heap buffer. Current `app_main` initializes the library in ESP-DSP builds even for nonspectral RAW/EVENT/CHANNEL profiles, so the corresponding 224-byte request is retained in the table. Its actual memory-domain effect must be checked with the emitted runtime heap deltas under the selected SDK policy.
+ESP-DSP's separate library allocations are kept explicit. The reviewed pinned implementation allocates 224, 480, 960 or 1,984 bit-reversal bytes for the ordinary configured FFT sizes 128, 256, 512 or 1,024. Small transforms use the static/ROM twiddle table rather than allocating another `N*4` heap buffer. The build preserves an `esp-dsp` backend request label for nonspectral RAW/EVENT/CHANNEL profiles, but their actual `SRI_USE_ESP_DSP=0` compile guard disables initialization and CMake omits the FFT component. Those images have zero library heap payload. The audit now checks the actual compile guard against `esp_dsp_selected` rather than inferring allocation from the request label. Its actual memory-domain effect must be checked with the emitted runtime heap deltas under the selected SDK policy.
 
 The DIAGNOSTIC pre-service benchmark separately initializes a 2,048-point library configuration, which requires 8,192 twiddle bytes plus 3,968 bit-reversal bytes, and allocates its own temporary test buffers. Those earlier finite benchmark allocations are not simultaneous with the normal service request table. They prevent this table from being mistaken for the diagnostic application's overall boot-to-return peak.
 
