@@ -105,6 +105,7 @@ def main(argv=None):
                 expect(page.locator("#sampleDetail")).to_contain_text("9007199254754999")
                 steps.append("uint64 sample origin and explicit generated discontinuity remain exact in separate raw windows")
 
+                page.locator("#spectrum").scroll_into_view_if_needed()
                 box=page.locator("#spectrum").bounding_box()
                 page.mouse.move(box["x"]+box["width"]*.55,box["y"]+box["height"]*.4)
                 page.mouse.down()
