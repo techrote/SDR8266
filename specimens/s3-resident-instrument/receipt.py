@@ -56,8 +56,10 @@ def main(profile,memory,backend,generator,power,build,idf,dsp,out):
         match=re.match(r"\s*\d+\s+(\S+)\s+([0-9a-fA-F]+)\s",line)
         if match:section_bytes[match.group(1)]=int(match.group(2),16)
     (out/"defined-symbols.txt").write_text(symbols);(out/"sections.txt").write_text(sections)
-    for unit in ("sri_dsp.c","sri_multistage.c","sri_measurements.c","sri_graph.c","sri_signal_fast.c","sri_dsp_benchmark.c","sri_source_benchmark.c"):
+    for unit in ("sri_dsp.c","sri_dsp_esp.c","sri_multistage.c","sri_measurements.c","sri_graph.c","sri_signal_fast.c","sri_dsp_benchmark.c","sri_source_benchmark.c"):
         objects=list(build.rglob(unit+".obj"))
+        if unit=="sri_dsp_esp.c" and not linked:
+            need(not objects,"unexpected accelerated wrapper object");continue
         if unit in ("sri_dsp_benchmark.c","sri_source_benchmark.c") and profile!="diagnostic":
             need(not objects,"unexpected diagnostic object");continue
         need(len(objects)==1,"missing or ambiguous object: "+unit)
@@ -69,6 +71,13 @@ def main(profile,memory,backend,generator,power,build,idf,dsp,out):
         "size.txt","bootloader/bootloader.bin","partition_table/partition-table.bin"):
         src=build/name;need(src.is_file(),"missing "+name)
         dst=out/name;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(src,dst)
+    # compile_commands references these response files; retain the effective
+    # flags so later disassembly analysis can authenticate the compilation.
+    need((build/"toolchain/cflags").is_file(),"missing compiler response flags")
+    for name in ("toolchain/cflags","toolchain/cxxflags"):
+        src=build/name
+        if src.is_file():
+            dst=out/name;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(src,dst)
     for label,directory in (("ESP-IDF",idf),("ESP-DSP",dsp)):
         licenses=[p for p in directory.glob("LICENSE*") if p.is_file()];need(licenses,"upstream license")
         for path in licenses:

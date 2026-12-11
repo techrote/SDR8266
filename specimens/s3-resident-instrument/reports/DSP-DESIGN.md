@@ -191,3 +191,40 @@ by repetition. The reported workspace is the N-byte output-code array; the
 immutable table is separately identified. Native full-spectrum benchmarks
 also compare both encoders, with and without band measurements. These remain
 host timing; no lower S3 cost is inferred from the removal of logarithms.
+
+## Production-coefficient response laboratory
+
+`tools/s3_resident_filter_report.py` compiles a finite native C exporter that
+calls the actual channel and multistage initializers. The independent Python
+analysis receives their float and Q15 coefficients; it does not substitute a
+separate filter design. Install the optional pinned requirements, then run:
+
+```sh
+python -m pip install -r specimens/s3-resident-instrument/filter-report-requirements.txt
+python tools/s3_resident_filter_report.py --require-clean --output /tmp/sri-filter-report
+```
+
+On Windows, run the same Python commands from an MSVC Developer Command Prompt
+and choose a Windows output path. The ordinary offline evaluator does not need
+NumPy or Matplotlib. The laboratory also supports `--no-plots` and configurable
+power-of-two response grids from 16,384 through 1,048,576 points.
+
+The twelve candidates cover float and Q15 coefficients for direct D8/D16/D32
+and cascades 4×4, 4×8 and 4×4×4. The direct D16 and D32 candidates remain in
+the report as weaker alternatives. Stage responses are evaluated at the
+correctly folded intermediate frequencies, independently compared with an
+upsampled-stage composite impulse response and direct complex-polynomial
+evaluation. Independent Hamming/sinc coefficient, Q15 quantization, group
+delay and passband phase checks are mandatory before figures are produced.
+
+The report contains a near-channel figure, a full-input-band figure, sampled
+response CSV, candidate metrics, compiler provenance, source hashes and file
+receipts. The passband evaluation region is |f| ≤ 0.2/D; the stop region is
+0.5/D ≤ |f| ≤ 0.5, where f is in cycles per original input sample. Stop
+metrics are maxima on the stated finite grid, not a continuous supremum proof.
+Q15 curves describe coefficient quantization only; intermediate runtime
+rounding, saturation, NCO error and actual acquisition remain separate tests.
+State sizes are labeled native ABI sizes. Workspace requirements are actual
+production initializer requirements, and algebraic MAC counts exclude NCO,
+task/queue service and housekeeping. None is an S3 throughput measurement or
+an RF rejection, sensitivity or calibration result.

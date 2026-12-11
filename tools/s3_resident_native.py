@@ -26,6 +26,7 @@ def build(output, sanitize=False, host=False):
         "cooperative_threads_test":(["sri_cooperative.c"],"test_cooperative_threads.c"),
         "signal_fast_test":(["sri_signal.c","sri_signal_fast.c"],"test_signal_fast.c"),
         "tasks_policy_test":(["sri_pipeline.c","sri_wire.c","../idf/sri_tasks.c"],"test_tasks_policy.c"),
+        "tasks_threads_test":(["sri_pipeline.c","sri_wire.c","../idf/sri_tasks.c"],"test_tasks_threads.c"),
         "measurements_test":(["sri_dsp.c","sri_measurements.c"],"test_measurements.c"),
         "demod_test":(["sri_dsp.c","sri_multistage.c"],"test_demod.c"),
         "observer_test":(["sri_observer.c"],"observer_test.c"),
@@ -46,6 +47,7 @@ def build(output, sanitize=False, host=False):
         includes=[COMMON]
         if name=="receiver_replay_test": includes.extend([SPEC/"receiver",SPEC/"receiver/shims"])
         if name=="tasks_policy_test": includes.append(SPEC/"tests/task-shims")
+        if name=="tasks_threads_test": includes.append(SPEC/"tests/task-thread-shims")
         if win:
             command=[compiler,"/nologo","/std:c11","/O2","/MT","/W4","/WX","/D_CRT_SECURE_NO_WARNINGS",
                      *["/I"+str(p) for p in includes],"/FI"+str(identity),"/Fe:"+str(executable),*source_files]

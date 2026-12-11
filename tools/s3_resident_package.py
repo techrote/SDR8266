@@ -46,6 +46,7 @@ def main():
     p.add_argument("--transport", type=Path)
     p.add_argument("--integration", type=Path)
     p.add_argument("--archived", type=Path)
+    p.add_argument("--filters", type=Path)
     p.add_argument("--output", type=Path, default=ROOT / "build/delivery")
     a = p.parse_args()
     head, tree = git(), git("HEAD^{tree}")
@@ -89,7 +90,8 @@ def main():
     if a.comparative and a.comparative.exists():
         shutil.copytree(a.comparative, stage / "reports/comparative-lab", dirs_exist_ok=True)
     for source,name in ((a.detectors,"detector-candidates"),(a.transport,"transport-lab"),
-                        (a.integration,"host-integration"),(a.archived,"archive-replay")):
+                        (a.integration,"host-integration"),(a.archived,"archive-replay"),
+                        (a.filters,"filter-lab")):
         if source:
             need(source.is_dir(),"missing evidence directory: "+str(source))
             shutil.copytree(source,stage/"reports"/name,dirs_exist_ok=True)

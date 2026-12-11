@@ -28,6 +28,23 @@ assert.equal(observed.mode,"LATEST_ROW_SNAPSHOT");
 const interval={...feature,rows:8,first_index:"9007199254740104",mean_region_occupancy:Array(16).fill(.125),max_region_occupancy:Array(16).fill(.5),mean_occupied_fraction:.125,maximum_occupied_fraction:.5,saturated:false};
 observed=helper.activityObservation({record:{sample_rate_hz:125000},value:{spectral_features:feature,spectral_interval:interval}});
 assert.equal(observed.mode,"INTERVAL_AGGREGATE");assert.equal(observed.rows,8);assert.equal(observed.maximum[0],.5);assert.equal(observed.first_index,"9007199254740104");
+const referenceInput={classification:"HOST_NATIVE_GENERATED_INPUT",source:{signal:"bursts",input_sha256:"a".repeat(64),frames:[{omitted:"bounded source view"}]},settings:{fft:64},engine_report:{source_commit:"b".repeat(40),source_dirty:false},decoded:{file_sha256:"c".repeat(64),file_bytes:4096,configs:[
+    {record:{generation:7,config_id:9,source_byte_offset:0},value:{window:"hann"}},
+    {record:{generation:7,config_id:9,source_byte_offset:2000},value:{window:"rect"}}
+]}};
+const referenceRow={codes:Array(64).fill(80),sample_rate_hz:125000,first_index:"18446744073709550000",generation:7,epoch:8,config_id:9,source_byte_offset:1000};
+const reference=helper.retainSpectrumReference(referenceRow,referenceInput);
+assert.equal(reference.metadata.first_index,"18446744073709550000");
+assert.equal(reference.native_config_receipt.value.window,"hann");
+assert.equal(reference.source_receipt.frames,undefined);
+referenceRow.codes[0]=0;referenceInput.decoded.configs[0].value.window="changed";referenceInput.source.signal="other";
+assert.equal(reference.codes[0],80);assert.equal(reference.native_config_receipt.value.window,"hann");assert.equal(reference.source_receipt.signal,"bursts");
+assert.equal(reference.native_source_dirty,false);
+assert.equal(helper.eventRetentionDescription({complete:true,flags:0x800}),"complete delivery · short pre-trigger history");
+assert.equal(helper.eventRetentionDescription({complete:false,flags:0x900,retention_truncated:true}),"delivery incomplete · short post-trigger retention · short pre-trigger history");
+const boundaryRow={codes:Array(64).fill(0),generation:1,epoch:2,config_id:3,sample_rate_hz:125000};
+const boundaries=helper.spectralBoundaries([boundaryRow,{...boundaryRow},{...boundaryRow,epoch:3},{...boundaryRow,epoch:3,sample_rate_hz:64000,codes:Array(128).fill(0)}]);
+assert.deepEqual(boundaries.map(item=>item.index),[2,3]);assert.deepEqual(boundaries[0].changed,["epoch"]);assert.deepEqual(boundaries[1].changed,["sample_rate_hz","fft_size"]);
 const html=fs.readFileSync(path.resolve(__dirname,"../web/s3-resident/index.html"),"utf8");
 const js=fs.readFileSync(path.resolve(__dirname,"../web/s3-resident/app.js"),"utf8");
 const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]));

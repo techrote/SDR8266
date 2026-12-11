@@ -67,7 +67,9 @@ def main():
         if digest(a.firmware/rel)!=h:raise RuntimeError("Guard changed: "+rel)
     selected=["esp_sdr.elf","esp_sdr.map","esp_sdr.bin","sdkconfig","project_description.json",
               "CMakeCache.txt","compile_commands.json",
-              "flasher_args.json","bootloader/bootloader.bin","partition_table/partition-table.bin"]
+              "flasher_args.json","bootloader/bootloader.bin","partition_table/partition-table.bin",
+              "toolchain/cflags"]
+    if (a.build/"toolchain/cxxflags").is_file():selected.append("toolchain/cxxflags")
     hashes={}
     for rel in selected:
         p=a.build/rel

@@ -68,16 +68,16 @@ images compare both generators with alternating timing order. Source generation
 cost is reported separately from graph processing. Native exhaustive comparisons
 do not replace the target preflight or measured target throughput.
 
-The existing qualified recovery checkpoint is `a04e4bef5903`, whose complete
-workflow built15 actual ordinary target configurations and four receiver gate
+The existing qualified recovery checkpoint is `8216a5c1d771`, whose complete
+workflow built 16 actual ordinary target configurations and four receiver gate
 combinations, and tested Linux/Windows native
 code, Chromium/Firefox interaction and clean extraction of the standalone
 Windows evaluator. Subsequent source must qualify independently; consult
 `RECOVERY-INDEX.json` and live CI rather than applying old results to a new head.
 No target throughput is inferred from desktop timing.
 
-The subsequent matrix adds a sixteenth ordinary image for explicitly selected
-threshold power compression. The reference `log10` compressor remains default.
+The matrix includes a separate ordinary image for explicitly selected threshold
+power compression. The reference `log10` compressor remains default.
 The experimental immutable table changes no FFT powers and can differ by one
 8-bit logarithmic code near a rounding boundary; its own numerical and timing
 rows remain separate from the Q15 amplitude-error comparisons.
@@ -110,12 +110,20 @@ python tools/s3_resident_targets.py --group memory --idf /path/to/pinned-idf --d
 ```
 
 These require a clean committed source. Each independent configuration retains
-its ELF/bin/map, SDK configuration, compiler commands/version, disassembly,
+its ELF/bin/map, SDK configuration, compiler commands/version/response flags, disassembly,
 compiled Xtensa type sizes, upstream notices and SHA-256 receipt. SRAM-only is
 the default; explicit quad-PSRAM and hybrid configurations retain runtime memory
 admission. `compiled-types.json` is actual compiled ABI evidence, not a dynamic
 heap measurement. Do not sum `.dram0.dummy` into data/BSS usage: that reserved
 alias is separately represented by IRAM usage; the IDF size report is retained.
+
+`tools/s3_resident_firmware_bundle.py` verifies already-built image receipts and
+packages the complete matrix from a clean matching source. It checks every
+declared file, actual Xtensa ELF headers and relative application/bootloader/
+partition image maps before writing the delivery index and archive. It never
+opens a device. The Windows evaluator has a separate clean-extraction gate that
+executes the packaged launcher, all eight workloads, both authenticated archived
+examples and saved-record round trips.
 
 The separately default-OFF `receiver/` candidate adapts the original guarded
 ESP-SDR source for bounded cooperative moments and post-stop spool processing.
@@ -132,10 +140,20 @@ Symmetric FIR backends remain selectable until target timing demonstrates their
 benefit. `reports/COMPILED-DSP-F926.md` is explicitly bound to its historical ELF;
 fresh compiled type/disassembly receipts supersede it for changed source.
 `reports/COMPILED-DSP-F34.md` records the later actual S3 instruction and memory
-inspection. `reports/acquisition/REPORT.md` independently reconciles twenty
+inspection. `reports/COMPILED-DSP-8216.md` verifies the later 16-image matrix,
+linked symbol changes and exact object/owner sizes. `reports/acquisition/REPORT.md` independently reconciles twenty
 archived physical runs; `reports/transport/REPORT.md` is a source-bound logical
 service experiment. Each report names its tested source rather than silently
 applying an older result to current code.
+
+`reports/filter-response-f15/report.html` provides the independent dense filter
+response figures and exact coefficient identities. Reproduce it with
+`tools/s3_resident_filter_report.py`; its optional NumPy/Matplotlib requirements
+are separate from the ordinary evaluator. Native qualification also runs the
+unchanged production task adapter through actual Linux/Windows worker threads,
+including stalled output, refused allocation/task creation, restart and a held
+callback. Sanitizers test host lifecycle correctness; they do not measure
+FreeRTOS scheduling or target stack margins.
 
 The native laboratory separates release host timing from sanitizer correctness.
 It retains per-case processing latency, framed export bytes, refusal accounting,

@@ -22,10 +22,17 @@ kernel comparisons.
 The default memory profile is SRAM-only. Explicit PSRAM and hybrid images
 require the applicable authenticated 2 MiB quad configuration and retain
 allocation/refusal gates. Placement changes do not silently increase sample
-capacity: the ordinary pool has4096 complex-pair slots in all three layouts.
-At125000 pairs/s that is32.768ms of nominal pool capacity, not an observed burst
-tolerance or deadline. The historical 16/32KiB transmit-queue experiment is a
+capacity: the ordinary pool has 4,096 complex-pair slots in all three layouts.
+At 125,000 pairs/s that is 32.768 ms of nominal pool capacity, not an observed burst
+tolerance or deadline. The historical 16/32 KiB transmit-queue experiment is a
 different queue and must not be substituted for this pool measurement.
+
+The hybrid pool alternates eight internal and eight external slots, so ordinary
+acquisition regularly accesses PSRAM. It is not an overflow-only spill tier.
+Hot graph workspaces remain internal; bounded event retention can use external
+memory. The actual compiled `run_state` is 15,136 bytes at source `8216a5c1d771`
+and already contains the 8,064-byte graph, task adapter state and report. Count
+that owner once when combining allocation requests; do not add its fields again.
 
 ## Processing choices
 
@@ -58,6 +65,15 @@ Keep the direct float default until observed target timings justify a change.
 The optimized ESP-DSP FFT has its S3-specific symbol and inspected implementation;
 linking that library does not make every processing function SIMD-accelerated.
 See[the source-bound compiled report](reports/COMPILED-DSP-F34.md).
+
+The later `8216a5c1d771` linked ELF reduces `sri_band_measure` from 1,295 to
+1,062 text bytes and its object entry frame from 192 to 144 bytes, with both
+per-bin `fmaxf` calls removed. The spectrum callback shrinks from 490 to 402
+linked bytes; it uses cached band geometry and no longer calls the region
+constructor or double division. These are inspection findings, not runtime
+speed measurements. The optional threshold compressor's representation transfer
+has a subsequent small C fix; its fresh target disassembly and numerical gate
+must qualify independently.
 
 ## What compact observations buy
 
@@ -131,3 +147,23 @@ loss, and host-verified CRC delivery. The target application emits these
 measurements; saved mixed logs can be parsed without opening any device.
 Use[CODEX-HANDOVER.md](../../CODEX-HANDOVER.md) for the finite staged sequence.
 No desktop timing extrapolation can close that qualification.
+
+## Original archived processing comparison
+
+The independently retained clean a04 campaign feeds all twenty original IQS
+captures through all eight production workloads: 160 cases pass source, epoch,
+index, CRC and original-byte checks. It covers 21,971 input frames and
+11,247,915 complex pairs, preserving nine original sample gaps representing
+4,608 absent pairs. Repeating the campaign reproduces all 160 output SHA-256
+identities. The cumulative 8216 workflow repeats this campaign on both Linux
+and Windows and passes 7,680 direct-DFT compressed-bin comparisons.
+
+Across these recorded samples, output reductions against raw IQ8 payload are
+16.97× for fast spectrum, 12.69× for high-resolution spectrum, 5.83× for one
+channel, 3.93× for three channels, 20.81× for event retention, 7.53× for hybrid
+and 2.97× for diagnostic. These are observed encoded byte counts for these
+finite recordings, not transport throughput or equivalent information content.
+The event-capable graphs retain 414 windows and 439,040 pairs per profile;
+window totals can overlap and are not unique coverage. These captures have no
+independent RF-event truth labels, so their events do not establish detection
+accuracy. See [the complete replay report](reports/archive-replay/REPORT.md).

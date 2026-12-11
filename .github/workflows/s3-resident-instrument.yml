@@ -55,6 +55,8 @@ jobs:
           git fetch --no-tags --depth=1 origin c3bc9bcd3965abac5e473c1eeee44645ece54b03
           if [ "$RUNNER_OS" = Windows ]; then engine=build/sri-native/sri_host.exe; else engine=build/sri-native/sri_host; fi
           python specimens/s3-resident-instrument/labs/replay_archived.py --engine "$engine" --expected-source "${{ github.event.pull_request.head.sha }}" --direct-dft --output build/archive-replay
+      - name: Independent original PSRAM, telemetry and spool evidence audit
+        run: python specimens/s3-resident-instrument/labs/audit_foundation.py --output build/foundation-audit
       - name: Comparative workload and framed traffic laboratory
         shell: bash
         run: |
@@ -62,6 +64,10 @@ jobs:
           python tools/s3_resident_comparative_lab.py --engine "$engine" --output build/comparative-lab
       - name: Production export queues under thirty-second logical link workloads
         run: python specimens/s3-resident-instrument/labs/run_transport_lab.py --seconds 30 --output build/transport-lab
+      - name: Independent filter-response figures from actual production coefficients
+        run: |
+          python -m pip install -r specimens/s3-resident-instrument/filter-report-requirements.txt
+          python tools/s3_resident_filter_report.py --require-clean --output build/filter-lab
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,6 +81,33 @@ jobs:
             build/host-checks/
             build/host-checks-sanitized/
             build/transport-lab/
+            build/filter-lab/
+            build/foundation-audit/
+          if-no-files-found: error
+  concurrency_sanitizer:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Actual native owner threads under ThreadSanitizer
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/sri-tsan
+          git rev-parse HEAD > build/sri-tsan/SOURCE.txt
+          gcc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/tests/test_pipeline.c -pthread -o build/sri-tsan/pipeline
+          gcc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-resident-instrument/common/sri_cooperative.c specimens/s3-resident-instrument/tests/test_cooperative_threads.c -pthread -o build/sri-tsan/cooperative
+          gcc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -fno-omit-frame-pointer -fno-pie -no-pie -I specimens/s3-resident-instrument/tests/task-thread-shims specimens/s3-resident-instrument/idf/sri_tasks.c specimens/s3-resident-instrument/common/sri_pipeline.c specimens/s3-resident-instrument/common/sri_wire.c specimens/s3-resident-instrument/tests/test_tasks_threads.c -pthread -o build/sri-tsan/tasks
+          build/sri-tsan/pipeline | tee build/sri-tsan/results.txt
+          build/sri-tsan/cooperative | tee -a build/sri-tsan/results.txt
+          build/sri-tsan/tasks | tee -a build/sri-tsan/results.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-thread-sanitizer-${{ github.event.pull_request.head.sha }}
+          path: build/sri-tsan/
           if-no-files-found: error
   target:
     strategy:
@@ -154,7 +187,7 @@ jobs:
           name: sri-native-windows-latest-${{ github.event.pull_request.head.sha }}
           path: incoming
       - name: Package pinned runtime and test clean Windows extraction
-        run: python tools/s3_resident_package.py --native incoming/sri-native --evidence incoming/detection-lab --comparative incoming/comparative-lab --detectors incoming/detector-candidates --transport incoming/transport-lab --integration incoming/host-checks --archived incoming/archive-replay --output build/delivery
+        run: python tools/s3_resident_package.py --native incoming/sri-native --evidence incoming/detection-lab --comparative incoming/comparative-lab --detectors incoming/detector-candidates --transport incoming/transport-lab --integration incoming/host-checks --archived incoming/archive-replay --filters incoming/filter-lab --output build/delivery
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -230,4 +263,37 @@ jobs:
             /tmp/sri-rx-preparation.json
             /tmp/sri-rx-build/log
           if-no-files-found: warn
+          retention-days: 30
+
+  firmware_delivery:
+    needs: [target, receiver, portable_windows, concurrency_sanitizer]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sri-targets-*-${{ github.event.pull_request.head.sha }}
+          path: build/firmware-input/ordinary
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sri-rx-*-${{ github.event.pull_request.head.sha }}
+          path: build/firmware-input/receiver
+      - name: Verify exact image identities and package all twenty configurations
+        shell: bash
+        run: |
+          python tools/s3_resident_firmware_bundle.py --source "${{ github.event.pull_request.head.sha }}" --tree "$(git rev-parse HEAD^{tree})" --ordinary build/firmware-input/ordinary --receiver build/firmware-input/receiver --output build/firmware-delivery
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sri-firmware-delivery-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/firmware-delivery/SDR8266-S3-Resident-002-Firmware-*.zip
+            build/firmware-delivery/FIRMWARE-DELIVERY-RECEIPT.json
+          if-no-files-found: error
           retention-days: 30

@@ -1,0 +1,2 @@
+#define SRI_SOURCE_COMMIT "f15f518a78e121d7b95cabfe90a76232ff0d1a7c"
+#define SRI_SOURCE_DIRTY 0

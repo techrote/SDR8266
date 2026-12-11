@@ -129,7 +129,7 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192, include_ranges=False):
         else:lane_next[key]=(sequence+1)&0xffffffff
         common={"first_index":str(first),"timestamp_us":str(timestamp),"generation":generation,"epoch":epoch,
                 "config_id":config_id,"sample_rate_hz":rate,"stride":stride,"sample_count":count,
-                "flags":flags,"sequence":sequence,"source":SOURCES[source]}
+                "flags":flags,"sequence":sequence,"source":SOURCES[source],"source_byte_offset":start}
         try:
             if encoding==4:
                 if kind not in (5,6,7,8):raise ValueError("JSON encoding on incompatible kind")
@@ -246,6 +246,8 @@ def decode(data:bytes, *, max_rows=256, max_samples=8192, include_ranges=False):
         raw=bytes(event.pop("data"));covered=event.pop("covered")
         event["complete"]=event["received_pairs"]==event["total_pairs"] and not event["corrupt"]
         event["retention_truncated"]=bool(event["flags"]&0x700)
+        event["short_prehistory"]=bool(event["flags"]&0x800)
+        event["retention_reasons"]=[label for mask,label in ((0x100,"acquisition gap"),(0x200,"end of input"),(0x400,"capture capacity"),(0x800,"short pre-trigger history")) if event["flags"]&mask]
         missing=[];begin=None
         for i,seen in enumerate(covered):
             if not seen and begin is None:begin=i
