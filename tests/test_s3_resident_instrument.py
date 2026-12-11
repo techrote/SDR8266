@@ -11,7 +11,7 @@ import urllib.request
 import zlib
 from tools.s3_resident_decode import decode, HEADER
 from tools.s3_resident_signals import generate, SIGNALS, TRAIN_SEED, HOLDOUT_SEED, quantise
-from tools.s3_resident_workbench import validated_settings, command_for, execute, make_server, WorkbenchError
+from tools.s3_resident_workbench import validated_settings, command_for, execute, make_server, WorkbenchError, attach_identity
 
 def frame(kind,encoding,payload,*,sequence=0,first=0,count=1,flags=4,generation=1,epoch=1,stride=1,rate=125000):
     prefix=struct.pack("<4sBBHHHIIIIIQQIII",b"SRI2",1,kind,flags,64,encoding,len(payload),sequence,generation,epoch,7,first,123,rate,stride,count)
@@ -135,6 +135,34 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual(command.count("--center-hz"),1)
         for bad in ({"fft":65},{"rate":True},{"centers_hz":[float("nan")]},{"profile":"other"},{"pre":-1}):
             with self.assertRaises(WorkbenchError):validated_settings(bad)
+
+
+    def test_extended_configuration_and_exact_origin(self):
+        settings=validated_settings({"stages":[4,8],"first_index":"18446744073709550000","window":"rect",
+            "channel_backend":"q15","centers_hz":[1000,-2000],"profile":"multichannel"})
+        self.assertEqual(settings["factor"],32)
+        command=command_for(Path("engine"),Path("in"),Path("out"),Path("report"),settings,True)
+        self.assertEqual(command[command.index("--stages")+1],"4,8")
+        self.assertEqual(command[command.index("--first-index")+1],"18446744073709550000")
+        self.assertLess(command.index("--factor"),command.index("--stages"))
+        for bad in ({"stages":[8,8,8]},{"stages":[True]},{"first_index":9007199254740992.0},
+                    {"release_ratio":8},{"pre":2048},{"gap_at":10},{"taps":64},
+                    {"profile":"multichannel","centers_hz":[1000]}):
+            with self.assertRaises(WorkbenchError):validated_settings(bad)
+        raw=b"\0"*128
+        import hashlib
+        digest=hashlib.sha256(raw).hexdigest()
+        exact=validated_settings({"first_index":"9007199254741001","epoch":7,"generation":8})
+        identity=attach_identity({"truth_intervals":[]},raw,exact,{"input_sha256":digest,
+            "first_index":"9007199254741001","epoch":7,"generation":8,"sample_rate_hz":125000})
+        self.assertEqual(identity["segments"][0]["first_index"],"9007199254741001")
+        self.assertEqual(identity["index_semantics"],"SHA256_MATCHED_SUPPLIED_ORIGIN")
+        with self.assertRaises(WorkbenchError):attach_identity({},raw,exact,{"input_sha256":"0"*64})
+        gaps=validated_settings({"first_index":"1000","gap_at":20,"gap_size":100})
+        identity=attach_identity({"truth_intervals":[{"first":"15","end_exclusive":"25"}]},raw,gaps,generated=True)
+        self.assertEqual([s["first_index"] for s in identity["segments"]],["1000","1120"])
+        self.assertEqual([(t["first"],t["end_exclusive"]) for t in identity["truth_intervals"]],
+            [("1015","1020"),("1120","1125")])
 
     def test_saved_records_available_without_engine(self):
         data=frame(1,1,b"\x01\xff")

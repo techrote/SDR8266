@@ -57,6 +57,15 @@ def decode_upload(request,limit):
     if not raw or len(raw)>limit:raise WorkbenchError("Empty or oversized input")
     return raw
 
+def decimal_index(value):
+    if isinstance(value,int) and not isinstance(value,bool):
+        value=str(value)
+    if not isinstance(value,str) or not value or len(value)>20 or any(c not in "0123456789" for c in value):
+        raise WorkbenchError("first_index must be an unsigned decimal integer string")
+    number=int(value)
+    if number>0xffffffffffffffff:raise WorkbenchError("first_index exceeds uint64")
+    return str(number)
+
 def validated_settings(settings):
     if not isinstance(settings,dict):raise WorkbenchError("Settings must be an object")
     profile=settings.get("profile","hybrid")
@@ -66,36 +75,120 @@ def validated_settings(settings):
     rate=integer(settings,"rate",125000,1000,1000000)
     factor=integer(settings,"factor",8,2,64)
     if factor not in (2,4,8,16,32,64):raise WorkbenchError("Unsupported decimation factor")
+    stages=settings.get("stages",[])
+    if not isinstance(stages,list) or len(stages)>3 or any(isinstance(x,bool) or x not in (2,4,8) for x in stages):
+        raise WorkbenchError("Stages must be up to three factors selected from2,4,8")
+    if stages:
+        factor=math.prod(stages)
+        if factor>64:raise WorkbenchError("Combined decimation exceeds64")
     channel_format=settings.get("channel_format","iq16")
     if channel_format not in ("iq16","f32"):raise WorkbenchError("Unknown channel format")
-    centers=settings.get("centers_hz",[rate*.113])
+    channel_backend=settings.get("channel_backend","float")
+    if channel_backend not in ("float","q15"):raise WorkbenchError("Unknown channel backend")
+    window=settings.get("window","hann")
+    if window not in ("hann","rect"):raise WorkbenchError("Unknown spectral window")
+    retrigger=settings.get("retrigger","extend")
+    if retrigger not in ("extend","ignore"):raise WorkbenchError("Unknown retrigger policy")
+    defaults=[rate*.113,-rate*.16,rate*.24] if profile=="multichannel" else [rate*.113]
+    centers=settings.get("centers_hz",defaults)
     if not isinstance(centers,list) or not 1<=len(centers)<=4:raise WorkbenchError("One to four channel centers required")
+    if profile=="multichannel" and len(centers)<2:raise WorkbenchError("MULTICHANNEL requires at least two selected centers")
     centers=[real({"center":x},"center",0,-rate*.49,rate*.49) for x in centers]
-    return {"profile":profile,"fft":fft,"rate":rate,
+    result={"profile":profile,"fft":fft,"rate":rate,"window":window,
         "hop":integer(settings,"hop",fft,1,fft),"average":integer(settings,"average",4,1,1024),
-        "factor":factor,"centers_hz":centers,"channel_format":channel_format,
+        "factor":factor,"stages":stages,"taps":integer(settings,"taps",129,3,129),
+        "channel_cutoff":real(settings,"channel_cutoff",0,0,.499/factor),
+        "centers_hz":centers,"channel_format":channel_format,"channel_backend":channel_backend,
         "pre":integer(settings,"pre",256,0,16384),"post":integer(settings,"post",512,0,16384),
+        "capture_capacity":integer(settings,"capture_capacity",2048,1,65536),
+        "capture_slots":integer(settings,"capture_slots",2,1,4),
         "trigger_ratio":real(settings,"trigger_ratio",8,1.001,10000),
         "trigger_floor":real(settings,"trigger_floor",64,.001,32768),
         "trigger_window":integer(settings,"trigger_window",32,1,4096),
+        "warmup_windows":integer(settings,"warmup_windows",8,1,64),
         "attack":integer(settings,"attack",2,1,4096),
+        "release_windows":integer(settings,"release_windows",2,1,4096),
+        "release_ratio":real(settings,"release_ratio",2,1,9999),
+        "noise_alpha":real(settings,"noise_alpha",.0625,.000001,1),
+        "retrigger":retrigger,"spectral_ratio":real(settings,"spectral_ratio",16,1.001,10000),
+        "peak_persistence":integer(settings,"peak_persistence",3,1,65535),
         "holdoff":integer(settings,"holdoff",256,0,1000000),
+        "first_index":decimal_index(settings.get("first_index","0")),
+        "epoch":integer(settings,"epoch",1,0,4294967295),
+        "generation":integer(settings,"generation",1,1,4294967295),
+        "gap_at":integer(settings,"gap_at",0,0,MAX_PAIRS),
+        "gap_size":integer(settings,"gap_size",0,0,4000000),
         "block":integer(settings,"block",256,1,512),
         "export_budget":integer(settings,"export_budget",4096,0,1048576),
         "stall_every":integer(settings,"stall_every",0,0,1000000),
         "stall_blocks":integer(settings,"stall_blocks",0,0,1000000)}
+    if not result["taps"]%2:raise WorkbenchError("FIR taps must be odd")
+    if result["release_ratio"]>=result["trigger_ratio"]:raise WorkbenchError("Release ratio must be lower than trigger ratio")
+    if result["pre"]+result["post"]+1>result["capture_capacity"]:
+        raise WorkbenchError("Capture capacity must cover pre-trigger, trigger and post-trigger samples")
+    if bool(result["gap_at"])!=bool(result["gap_size"]):raise WorkbenchError("Set both gap location and gap size, or both zero")
+    return result
 
 def command_for(engine,input_path,output_path,report_path,settings,generated):
     args=[str(engine),"--input",str(input_path),"--output",str(output_path),"--report",str(report_path)]
-    flags={"profile":"--profile","rate":"--rate","fft":"--fft","hop":"--hop","average":"--average",
-        "factor":"--factor","pre":"--pre","post":"--post","trigger_ratio":"--trigger-ratio",
-        "trigger_floor":"--trigger-floor","trigger_window":"--trigger-window","attack":"--attack",
+    flags={"profile":"--profile","rate":"--rate","fft":"--fft","hop":"--hop","average":"--average","window":"--window",
+        "factor":"--factor","taps":"--taps","channel_cutoff":"--channel-cutoff","channel_backend":"--channel-backend",
+        "pre":"--pre","post":"--post","capture_capacity":"--capture-capacity","capture_slots":"--capture-slots",
+        "trigger_ratio":"--trigger-ratio","trigger_floor":"--trigger-floor","trigger_window":"--trigger-window",
+        "warmup_windows":"--warmup-windows","attack":"--attack","release_windows":"--release-windows",
+        "release_ratio":"--release-ratio","noise_alpha":"--noise-alpha","retrigger":"--retrigger",
+        "spectral_ratio":"--spectral-ratio","peak_persistence":"--peak-persistence",
         "holdoff":"--holdoff","block":"--block","channel_format":"--channel-format",
+        "first_index":"--first-index","epoch":"--epoch","generation":"--generation",
+        "gap_at":"--gap-at","gap_size":"--gap-size",
         "export_budget":"--export-budget","stall_every":"--stall-every","stall_blocks":"--stall-blocks"}
     for name,flag in flags.items():args.extend((flag,str(settings[name])))
+    if settings["stages"]:args.extend(("--stages",",".join(str(x) for x in settings["stages"])))
     for center in settings["centers_hz"]:args.extend(("--center-hz",str(center)))
     if generated:args.append("--generated-input")
     return args
+
+def attach_identity(identity,data,settings,manifest=None,generated=False):
+    count=len(data)//2;origin=int(settings["first_index"]);gap_at=settings["gap_at"];gap_size=settings["gap_size"]
+    if gap_at>=count or origin+count+gap_size>0xffffffffffffffff:
+        raise WorkbenchError("Sample span or injected gap is outside its finite uint64 range")
+    if gap_at and settings["epoch"]==4294967295:raise WorkbenchError("Injected gap would overflow the epoch")
+    if manifest is not None:
+        if not isinstance(manifest,dict) or len(json.dumps(manifest))>16384:
+            raise WorkbenchError("Provenance manifest must be a bounded JSON object")
+        digest=manifest.get("input_sha256")
+        if digest!=hashlib.sha256(data).hexdigest():raise WorkbenchError("Provenance manifest SHA-256 does not match these original bytes")
+        checks={"first_index":settings["first_index"],"epoch":settings["epoch"],
+                "generation":settings["generation"],"sample_rate_hz":settings["rate"]}
+        for key,value in checks.items():
+            if key in manifest and str(manifest[key])!=str(value):
+                raise WorkbenchError("Provenance manifest disagrees with selected "+key)
+        identity["provided_manifest"]={k:manifest[k] for k in
+            ("input_sha256","first_index","epoch","generation","sample_rate_hz","original_source","recording_id","notes")
+            if k in manifest}
+    identity["first_index"]=settings["first_index"];identity["epoch"]=settings["epoch"]
+    identity["generation"]=settings["generation"]
+    identity["index_semantics"]="GENERATED_SAMPLE_IDENTITY" if generated else (
+        "SHA256_MATCHED_SUPPLIED_ORIGIN" if manifest else
+        "SUPPLIED_ORIGIN_UNAUTHENTICATED" if origin else "FILE_RELATIVE_IQ8_ORIGIN")
+    identity["timestamp_semantics"]="nominal generated workload timing" if generated else "no observed acquisition timestamp supplied"
+    segments=[]
+    first_count=gap_at or count
+    segments.append({"file_first":0,"count":first_count,"first_index":str(origin),"epoch":settings["epoch"]})
+    if gap_at:segments.append({"file_first":gap_at,"count":count-gap_at,
+        "first_index":str(origin+gap_at+gap_size),"epoch":settings["epoch"]+1})
+    identity["segments"]=segments
+    original_truth=identity.get("truth_intervals",[])
+    identity["file_truth_intervals"]=original_truth
+    mapped=[]
+    for interval in original_truth:
+        for segment in segments:
+            a=max(int(interval["first"]),segment["file_first"])
+            b=min(int(interval["end_exclusive"]),segment["file_first"]+segment["count"])
+            if b>a:mapped.append({**interval,"first":str(int(segment["first_index"])+a-segment["file_first"]),
+                "end_exclusive":str(int(segment["first_index"])+b-segment["file_first"]),"epoch":segment["epoch"]})
+    identity["truth_intervals"]=mapped
+    return identity
 
 def execute(request,engine):
     if not isinstance(request,dict):raise WorkbenchError("Request must be an object")
@@ -128,6 +221,9 @@ def execute(request,engine):
             "pairs":len(data)//2,"sample_rate_hz":settings["rate"],"input_sha256":hashlib.sha256(data).hexdigest(),
             "truth_intervals":[],"note":"The rate is the supplied replay label. No hardware is accessed."}
     else:raise WorkbenchError("Unknown source")
+    identity=attach_identity(identity,data,settings,request.get("provenance"),source=="generated")
+    if source!="generated" and settings["gap_at"]:
+        raise WorkbenchError("Synthetic gap injection is available only for generated inputs; recorded gaps belong in SRI records")
     if not engine:
         raise WorkbenchError("The native sri_host engine is missing. Extract the complete evaluator archive, or set SRI_HOST to the built executable. Saved SRI records can still be inspected.")
     with tempfile.TemporaryDirectory(prefix="sri-workbench-") as temporary:
