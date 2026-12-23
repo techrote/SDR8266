@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-23",
+  "scope": "Isolated Main target builds only",
+  "base": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
+  "tracked_patch_sha256": "aa59dd2faf3fb7230d46d46b4396db5d80504e80e61730d33c07da280e4f8718",
+  "physical_execution": "NOT-RUN",
+  "probe": {
+    "driver_instrumentation": true,
+    "gdma_instrumentation_source_sha256": {
+      "components/esp_hw_support/dma/async_memcpy_gdma.c": "5D8BB2F190DFDBEAFBFC8F6A16EF8DF6130CCD2CB0D5FBFEFE00AEEF6C09F12B",
+      "components/esp_hw_support/dma/esp_async_memcpy.c": "BD677D3016CE42EBA22400EF5E42AAB4435239D2CF33B3621EEBA5C5EA54C8F9",
+      "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "A2C024EE0CF43D1D3514AA84D6519DB5AB402B8880E1752CBF6460775AFFC26C",
+      "components/esp_hw_support/dma/gdma.c": "72BEEA5582D3B26E27AE6F49FAF9E9CACD0133E278E6AAC82A4C859C77F4EACE",
+      "components/esp_hw_support/dma/include/esp_private/gdma.h": "784D7E1A796A20F9A78204A0BE461C51817E55CD40D850D7A0C28F91F9DF8F21",
+      "components/esp_hw_support/include/esp_async_memcpy_debug.h": "C44D1DA25482AB3E0E7ED21719F8ADCD45E47678586A91A76D761B50AE5AAF9D"
+    },
+    "artifact": "s3-psram-spool-copybench-4.29.0-op651-runtime-history-window-crossover-v3.7-control.bin",
+    "bytes": 257984,
+    "sha256": "C907680BAC97CC9B908DBEAAD347B28EF7CFCFEE78A9257853828F2F17BFA7AC",
+    "sdkconfig_sha256": "9CE0290E457A97D9A53CC4D79F4174EB3FD7E52EF05A7E4CA122E17C341FA086",
+    "target": "esp32s3",
+    "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "profile": "s3-quad-psram-copybench-4.29.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-op651-runtime-history-window-crossover-v3.7-control",
+    "source_files_sha256": {
+      "CMakeLists.txt": "684486C072D0359685BBB53B7EA7AF0F796B4D16C78B1A40914E31B6766ED6A5",
+      "main/CMakeLists.txt": "6F7F8E09BA39445C6FAFC293A6BAF58AA38EF3D9B3C86E0002FB33CA92B20220",
+      "sdkconfig.defaults": "BEC29AB900EFDA905FD9CECF4A764F5E8D332425A0DD723295370C8EF8B1CDE9",
+      "main/copy_benchmark.c": "467FAE8A23FAF67F06013E0766F62DEAC24912002F9E5997011D464D815CA285"
+    },
+    "gdma_instrumentation_patch_sha256": "82AF810548255AA0B5D07B6157FCC2A66A219781EAD0944E3016E3B05D0C8581",
+    "transaction_geometry_compile_definition_verified": true,
+    "idf_submodule_check_skipped": true,
+    "build_script_sha256": "58f3a142ea3b7bb75f6e48bb188a9a95d35d79418ab756c223f7599b2d8dd926",
+    "historical_app_sha256": "F3ABD7102EB3262D77D9CA9CE716D89B76B9D4DEE8ED050B3C1F7102498EAD09",
+    "historical_bytes": 257968,
+    "sdkconfig_matches": true,
+    "appended_sha256_and_segment_checksum": "PASS",
+    "segments_equal_excluding_app_desc_time_date_and_elf_digest": false,
+    "flags": [
+      "-CopyBenchmark",
+      "-DriverInstrumentation",
+      "-Op651RuntimeHistoryWindowCrossoverControl"
+    ],
+    "source_matches_earlier_receipt": false,
+    "local_source_commit": "024d5693624eb241d1c267570f9d560a4b0566d9",
+    "local_compatibility_patch_sha256": "56f199f2da8f007c30a5981405b2ebb7de1720689f55ecd806caef3e135f2fcb"
+  },
+  "spool": {
+    "artifact": "esp-sdr-iqs-spool-gdma-quad-psram-250k2s-0.1.3.bin",
+    "bytes": 682800,
+    "sha256": "E4779670C4E2E30EB7CBF41D3CAB33C3E46C722625A446EDB5CB996B3C13A9CA",
+    "sdkconfig_sha256": "14BFC5C79FDB2510540DE89DC395221070504611E6A000EC0EC01DB011C9F9DD",
+    "target": "esp32s3",
+    "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "upstream_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+    "esp_dsp_commit": "a53a0756833c045311ea1d79a2badf495cdfde4c",
+    "source_patch_sha256_lf": "15F71F138ACC27B9B8699BE60DB45C73E1037D5B096C219AEFE2ADC6EA2BDCCD",
+    "base_spool_patch_sha256_lf": "506D108586E0DB8933941910CC96E340FFA9A39700CBE64842299C6EFDE750EE",
+    "profile_overlay_patch_sha256_lf": "8B9BDC75EBA348FB9CE154BE619D4EA218A24D2A49698D923CD386EE01007941",
+    "integration_patch_sha256_lf": "FEF94B2F1337C00C9E1A439B6B634B5163964874BF45985A28A6DB80FDA6699B",
+    "variant_source_files_sha256": {
+      "main/CMakeLists.txt": "536FA5F583BC5AFE9C95B750DBDD0A7AF99C203D030B0D51DF212C7950262988",
+      "main/common/ring_capture.c": "3FFB69DF9B60A863DAD150C0102318A85CD9C54868F9BDF13628DF8873E92292",
+      "main/common/ring_capture.h": "7F90E01398D9D9EBB121CE3B0DD17B5CE93449BDB26E2E6BFE57AF5E84711916",
+      "main/targets/esp32s3/receiver.c": "68B3F9F23B4CECA63439EE513C643A180936B51973E14195ED92C62144BE883F"
+    },
+    "gdma_live_service_elf": {
+      "symbol": "iqs_spool_gdma_service",
+      "address": "0x40377c58",
+      "section": ".iram0.text",
+      "contains_direct_calls": false
+    },
+    "linker_layout": {
+      "map": "esp_sdr.map",
+      "iram_end": "0x40388e00",
+      "iram_limit": "0x403a0000",
+      "iram_margin_bytes": 94720,
+      "data_end": "0x3fc9d280",
+      "data_limit": "0x3fcb0000",
+      "data_margin_bytes": 77184,
+      "bss_end": "0x3fcad7d0",
+      "bss_limit": "0x3fcb0000",
+      "bss_margin_bytes": 10288,
+      "guards_passed": true
+    },
+    "build_script_sha256": "9cb5fd26b05cedb6c5782158f2bff4df35a1d36b6c66e9a449e81da4c70fadb1",
+    "historical_app_sha256": "EA8865F2D0E3A99F45BBC72513EB3674803F5E66B5AFE2F195F524367EC68CED",
+    "historical_bytes": 682800,
+    "sdkconfig_matches": true,
+    "appended_sha256_and_segment_checksum": "PASS",
+    "segments_equal_excluding_app_desc_time_date_and_elf_digest": true
+  }
+}
