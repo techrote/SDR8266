@@ -4,9 +4,11 @@ param(
     [int]$TxQueueBytes,
     [ValidateSet('internal', 'hybrid')]
     [string]$MemoryLayout = 'internal',
-    [ValidateSet('r5', 'r6', 'r7', 'r8')]
+    [ValidateSet('r5', 'r6', 'r7', 'r8', 'r9', 'r10')]
     [string]$Revision = 'r5',
     [switch]$TimingTelemetry,
+    [switch]$EpochTelemetry,
+    [switch]$TargetClockBracket,
     [string]$BuildTimestamp = '2026-11-30T16:52:00Z',
     [string]$FirmwareRoot = 'C:/cyd-diviner/s3-spool-firmware-queue',
     [string]$IdfRoot = 'C:/Users/_/.codex/esp-idf-v5.5.5',
@@ -15,17 +17,23 @@ param(
     [string]$ArtifactOutputDirectory = ''
 )
 $ErrorActionPreference = 'Stop'
-if ($MemoryLayout -eq 'hybrid' -and ($TxQueueBytes -ne 32768 -or $Revision -notin @('r6', 'r7', 'r8'))) {
-    throw 'The hybrid memory layout requires a 32768-byte r6, r7 or r8 candidate'
+if ($MemoryLayout -eq 'hybrid' -and ($TxQueueBytes -ne 32768 -or $Revision -notin @('r6', 'r7', 'r8', 'r9', 'r10'))) {
+    throw 'The hybrid memory layout requires a 32768-byte r6, r7, r8, r9 or r10 candidate'
 }
 if ($MemoryLayout -eq 'internal' -and $Revision -ne 'r5') {
     throw 'The internal layout is the immutable r5 comparison profile'
 }
-if ($TimingTelemetry -and ($MemoryLayout -ne 'hybrid' -or $Revision -notin @('r7', 'r8'))) {
-    throw 'Timing telemetry is only available in a 32768-byte hybrid r7 or r8 profile'
+if ($TimingTelemetry -and ($MemoryLayout -ne 'hybrid' -or $Revision -notin @('r7', 'r8', 'r9', 'r10'))) {
+    throw 'Timing telemetry is only available in a 32768-byte hybrid r7, r8, r9 or r10 profile'
 }
-if ($Revision -in @('r7', 'r8') -and -not $TimingTelemetry) {
-    throw 'The r7 and r8 profiles require -TimingTelemetry'
+if ($Revision -in @('r7', 'r8', 'r9', 'r10') -and -not $TimingTelemetry) {
+    throw 'The r7, r8, r9 and r10 profiles require -TimingTelemetry'
+}
+if (($Revision -in @('r9', 'r10')) -ne [bool]$EpochTelemetry) {
+    throw 'The r9 and r10 profiles require -EpochTelemetry'
+}
+if (($Revision -eq 'r10') -ne [bool]$TargetClockBracket) {
+    throw 'Only the r10 profile requires -TargetClockBracket'
 }
 $firmware = (Resolve-Path -LiteralPath $FirmwareRoot).Path
 if ((& git -C $IdfRoot rev-parse HEAD).Trim() -ne 'b774170ff46c393eeb5e495ea37936038d3f4f4f') { throw 'Unexpected IDF revision' }
@@ -35,7 +43,11 @@ if ((& git -C "$firmware/components/esp-dsp" rev-parse HEAD).Trim() -ne 'a53a075
 if ($LASTEXITCODE -ne 0) { throw 'Firmware source has whitespace errors' }
 $untracked = (& git -C $firmware status --porcelain --untracked-files=normal | Where-Object { $_ -match '^\?\?' })
 if ($untracked) { throw "Unrecorded firmware source file: $untracked" }
-$patchName = if ($Revision -eq 'r8') {
+$patchName = if ($Revision -eq 'r10') {
+    'safe-rx-quad-psram-spool-txq-timing-r10.patch'
+} elseif ($Revision -eq 'r9') {
+    'safe-rx-quad-psram-spool-txq-timing-r9.patch'
+} elseif ($Revision -eq 'r8') {
     'safe-rx-quad-psram-spool-txq-timing-r8.patch'
 } elseif ($Revision -eq 'r7') {
     'safe-rx-quad-psram-spool-txq-timing-r7.patch'
@@ -67,6 +79,8 @@ $env:Path = (Split-Path -Parent $python) + ';' + $env:Path
 $build = Join-Path $BuildRoot "txq-$TxQueueBytes-$MemoryLayout-$Revision"
 $hybrid = if ($MemoryLayout -eq 'hybrid') { 'ON' } else { 'OFF' }
 $timing = if ($TimingTelemetry) { 'ON' } else { 'OFF' }
+$epoch = if ($EpochTelemetry) { 'ON' } else { 'OFF' }
+$targetClock = if ($TargetClockBracket) { 'ON' } else { 'OFF' }
 $defaults = "$firmware/sdkconfig.defaults.esp32s3;$PSScriptRoot/../s3-rabbit-hole/sdkconfig.psram.defaults"
 & $python "$IdfRoot/tools/idf.py" -C $firmware -B $build `
     -D IDF_TARGET=esp32s3 -D "SDKCONFIG=$build/sdkconfig" `
@@ -74,12 +88,15 @@ $defaults = "$firmware/sdkconfig.defaults.esp32s3;$PSScriptRoot/../s3-rabbit-hol
     -D RING_PROBE=OFF -D SAMPLE_RATE_PROBE=OFF -D FILTER_REGISTER_PROBE=OFF `
     -D S3_RF_PROBE=OFF -D S3_IQS_TELEMETRY=ON -D S3_IQS_SPOOL=ON `
     -D "S3_IQS_TXQ_BYTES:STRING=$TxQueueBytes" -D "S3_IQS_TXQ_HYBRID:BOOL=$hybrid" `
-    -D "S3_IQS_TXQ_TIMING:BOOL=$timing" build
+    -D "S3_IQS_TXQ_TIMING:BOOL=$timing" -D "S3_IQS_EPOCH_TELEMETRY:BOOL=$epoch" `
+    -D "S3_TARGET_CLOCK_BRACKET:BOOL=$targetClock" build
 if ($LASTEXITCODE -ne 0) { throw 'Queue profile build failed; do not flash' }
 $cache = Get-Content -LiteralPath "$build/CMakeCache.txt"
 if ($cache -notcontains "S3_IQS_TXQ_BYTES:STRING=$TxQueueBytes") { throw 'CMake did not retain the requested TX queue capacity' }
 if ($cache -notcontains "S3_IQS_TXQ_HYBRID:BOOL=$hybrid") { throw 'CMake did not retain the requested queue memory layout' }
 if ($cache -notcontains "S3_IQS_TXQ_TIMING:BOOL=$timing") { throw 'CMake did not retain the requested timing telemetry mode' }
+if ($cache -notcontains "S3_IQS_EPOCH_TELEMETRY:BOOL=$epoch") { throw 'CMake did not retain the requested epoch telemetry mode' }
+if ($cache -notcontains "S3_TARGET_CLOCK_BRACKET:BOOL=$targetClock") { throw 'CMake did not retain the requested target clock bracket mode' }
 $config = Get-Content -LiteralPath "$build/sdkconfig"
 foreach ($required in @('CONFIG_SPIRAM_MODE_QUAD=y','CONFIG_SPIRAM_SPEED_40M=y',
     'CONFIG_SPIRAM_USE_CAPS_ALLOC=y','# CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY is not set',
@@ -128,11 +145,12 @@ $receipt = Join-Path $artifactDirectory "psram-spool-build-receipt-$variant.json
 if ((Test-Path -LiteralPath $artifact) -or (Test-Path -LiteralPath $receipt)) {
     throw 'Refusing to overwrite a prior queue-profile artifact or receipt'
 }
+$builtAtUtc = (Get-Item -LiteralPath "$build/esp_sdr.bin").LastWriteTimeUtc.ToString('yyyy-MM-ddTHH:mm:ss.fffffffZ')
 New-Item -ItemType Directory -Path (Split-Path -Parent $artifact) -Force | Out-Null
 Copy-Item -LiteralPath "$build/esp_sdr.bin" -Destination $artifact
 $segmentCount = [int]($TxQueueBytes / [Math]::Min($TxQueueBytes, 16384))
 $segmentMemory = if ($MemoryLayout -eq 'hybrid') { @('internal', 'psram') } else { @('internal') * $segmentCount }
-$schema = if ($TimingTelemetry) { 's3-psram-spool-build/3' } elseif ($MemoryLayout -eq 'hybrid') { 's3-psram-spool-build/2' } else { 's3-psram-spool-build/1' }
+$schema = if ($TargetClockBracket) { 's3-psram-spool-build/5' } elseif ($EpochTelemetry) { 's3-psram-spool-build/4' } elseif ($TimingTelemetry) { 's3-psram-spool-build/3' } elseif ($MemoryLayout -eq 'hybrid') { 's3-psram-spool-build/2' } else { 's3-psram-spool-build/1' }
 $record = [ordered]@{
     schema = $schema
     source_patch_sha256_lf = $expected
@@ -160,10 +178,20 @@ $record = [ordered]@{
     queue_admission_schema = 's3-iqs-queue-admission/1'
     spool_capacity_bytes = 1262400
     spool_guard_bytes_each = 32
-    telemetry_reserve_bytes = 14536
+    telemetry_reserve_bytes = $(if ($EpochTelemetry) { 14636 } else { 14536 })
     static_layout_guards = 'linker-enforced; unchanged'
     linker_layout = $linkerLayout
     physical_execution = 'NOT-RUN'
+}
+if ($EpochTelemetry) {
+    $record.Remove('build_timestamp')
+    $record.source_profile_timestamp = $env:ESP_SDR_BUILD_TIMESTAMP
+    $record.built_at_utc = $builtAtUtc
+    $record.linker_layout['map_sha256'] = (Get-FileHash -Algorithm SHA256 -LiteralPath $mapPath).Hash
+    $record.iqs_epoch_telemetry = $true
+}
+if ($TargetClockBracket) {
+    $record.target_clock_bracket = $true
 }
 $record | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $receipt -Encoding utf8
 Write-Output ($record | ConvertTo-Json -Depth 6 -Compress)

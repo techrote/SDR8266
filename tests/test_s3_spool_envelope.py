@@ -21,9 +21,9 @@ CAPTURE_ID = "0123456789abcdef0123456789abcdef"
 IQS_HEADER = struct.Struct("<4sIQHBBHBB")
 
 
-def make_iqs_frame(sequence: int, sample_index: int, count: int) -> bytes:
+def make_iqs_frame(sequence: int, sample_index: int, count: int, decimation: int = 128) -> bytes:
     payload = bytes((sequence + sample_index + i) & 0xFF for i in range(count * 2))
-    header = IQS_HEADER.pack(b"IQS1", sequence, sample_index, count, 8, 0, 128, 73, 7)
+    header = IQS_HEADER.pack(b"IQS1", sequence, sample_index, count, 8, 0, decimation, 73, 7)
     framed = header + payload
     return framed + struct.pack("<I", zlib.crc32(framed) & 0xFFFFFFFF)
 
@@ -88,6 +88,42 @@ class SpoolEnvelopeTests(unittest.TestCase):
         self.assertEqual(result.header.sample_count, 8)
         self.assertEqual(result.header.stream_bytes, len(result.raw_iqs_stream))
         self.assertEqual(QUAL.parse_iqs(result.raw_iqs_stream), [(0, 0, 5), (1, 5, 3)])
+
+    def test_explicit_250k_two_second_profile_validates_its_own_frame_and_header_fields(self):
+        profile = ENV.PROFILE_250K_2S
+        fixture = ENV.encode_fixture(
+            [make_iqs_frame(0, 0, 5, decimation=64)], capture_id=CAPTURE_ID,
+            profile=profile, elapsed_us=2_000_031,
+        )
+        start, safe, ready, begin, body = fixture
+        result = ENV.decode_export(
+            start_line=start, safeinfo_line=safe, readiness_line=ready,
+            begin_line=begin, body=body, expected_capture_id=CAPTURE_ID,
+            profile=profile,
+        )
+        self.assertEqual(profile.expected_samples, 500_000)
+        self.assertEqual(profile.output_rate_hz, 250_000)
+        self.assertEqual(result.header.duration_ms, 2000)
+        self.assertEqual(result.header.decimation, 64)
+        self.assertEqual(result.frames[0].decimation, 64)
+        with self.assertRaises(ENV.EnvelopeError):
+            ENV.decode_export(
+                start_line=start, safeinfo_line=safe, readiness_line=ready,
+                begin_line=begin, body=body, expected_capture_id=CAPTURE_ID,
+            )
+
+    def test_profile_duration_bounds_are_not_interchangeable(self):
+        profile = ENV.PROFILE_250K_2S
+        start, safe, ready, begin, body = ENV.encode_fixture(
+            [make_iqs_frame(0, 0, 5, decimation=64)], capture_id=CAPTURE_ID,
+            profile=profile, elapsed_us=2_100_001,
+        )
+        with self.assertRaisesRegex(ENV.EnvelopeError, "elapsed capture time"):
+            ENV.decode_export(
+                start_line=start, safeinfo_line=safe, readiness_line=ready,
+                begin_line=begin, body=body, expected_capture_id=CAPTURE_ID,
+                profile=profile,
+            )
 
     def test_partial_header_stream_footer_and_trailing_bytes_fail(self):
         lines = valid_fixture()[:4]

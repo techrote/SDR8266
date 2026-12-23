@@ -53,6 +53,44 @@ MAX_FRAMES = 1200
 MAX_STREAM_BYTES = 1_262_400
 MAX_PAIRS_PER_FRAME = 512
 
+
+@dataclass(frozen=True)
+class SpoolProfile:
+    """One explicit finite-capture profile accepted by the pinned spool host."""
+
+    name: str
+    capture_ms: int
+    input_rate_hz: int
+    decimation: int
+    bits: int
+    shift: int
+    rate_code: int
+    mode: int
+    sample_tolerance: int
+    elapsed_tolerance_us: int
+    capability: str
+
+    @property
+    def expected_samples(self) -> int:
+        return self.input_rate_hz * self.capture_ms // (1000 * self.decimation)
+
+    @property
+    def output_rate_hz(self) -> int:
+        return self.input_rate_hz // self.decimation
+
+
+PROFILE_125K_45S = SpoolProfile(
+    name="125k-4.5s", capture_ms=4500, input_rate_hz=INPUT_RATE_HZ,
+    decimation=128, bits=BITS, shift=SHIFT, rate_code=RATE_CODE, mode=MODE,
+    sample_tolerance=2_000, elapsed_tolerance_us=100_000, capability="RX_IQS_SPOOL_V1",
+)
+PROFILE_250K_2S = SpoolProfile(
+    name="250k-2s", capture_ms=2000, input_rate_hz=INPUT_RATE_HZ,
+    decimation=64, bits=BITS, shift=SHIFT, rate_code=RATE_CODE, mode=MODE,
+    sample_tolerance=2_000, elapsed_tolerance_us=100_000, capability="RX_IQS_SPOOL_250K2S_V1",
+)
+PROFILES = {profile.name: profile for profile in (PROFILE_125K_45S, PROFILE_250K_2S)}
+
 # status_flags: complete, receiver shutdown verified, radio-off verified,
 # zero byte/frame overflows, zero drops, and guards valid, respectively.
 STATUS_REQUIRED = 0x3F
@@ -195,7 +233,7 @@ def parse_start(line: str) -> bytes:
     return bytes.fromhex(match.group(1))
 
 
-def _parse_iqs_stream(stream: bytes) -> tuple[IQSFrame, ...]:
+def _parse_iqs_stream(stream: bytes, profile: SpoolProfile = PROFILE_125K_45S) -> tuple[IQSFrame, ...]:
     frames: list[IQSFrame] = []
     offset = 0
     expected_sequence = 0
@@ -209,8 +247,9 @@ def _parse_iqs_stream(stream: bytes) -> tuple[IQSFrame, ...]:
             raise EnvelopeError("invalid IQS1 magic in spool stream")
         if not count or count > MAX_PAIRS_PER_FRAME:
             raise EnvelopeError("IQS1 frame sample count is empty or exceeds the fixed frame bound")
-        if bits != BITS or flags != 0 or decimation != DECIMATION or shift != SHIFT:
-            raise EnvelopeError("IQS1 frame settings/gap flags disagree with the fixed spool profile")
+        if (bits != profile.bits or flags != 0 or decimation != profile.decimation
+                or shift != profile.shift):
+            raise EnvelopeError(f"IQS1 frame settings/gap flags disagree with {profile.name}")
         if sequence != expected_sequence or sample_index != expected_index:
             raise EnvelopeError("IQS1 sequence or sample-index gap")
         frame_bytes = _IQS_HEADER.size + count * 2 + 4
@@ -239,6 +278,7 @@ def decode_export(
     begin_line: str,
     body: bytes,
     expected_capture_id: str | bytes,
+    profile: SpoolProfile = PROFILE_125K_45S,
 ) -> DecodedSpool:
     """Decode a complete export, requiring prior radio-off and readiness receipts.
 
@@ -280,11 +320,14 @@ def decode_export(
         raise EnvelopeError("SPH1 frame/sample count outside finite bounds")
     if not (0 < stream_bytes <= MAX_STREAM_BYTES):
         raise EnvelopeError("SPH1 stream byte count outside finite bounds")
-    if not (0 < elapsed_us <= 5_000_000):
-        raise EnvelopeError("SPH1 elapsed capture time exceeds the bounded RX window")
-    if (duration_ms != CAPTURE_MS or input_rate_hz != INPUT_RATE_HZ or decimation != DECIMATION
-            or bits != BITS or shift != SHIFT or rate_code != RATE_CODE or mode != MODE):
-        raise EnvelopeError("SPH1 profile fields do not match the fixed candidate")
+    elapsed_expected_us = profile.capture_ms * 1000
+    if not (elapsed_expected_us - profile.elapsed_tolerance_us <= elapsed_us
+            <= elapsed_expected_us + profile.elapsed_tolerance_us):
+        raise EnvelopeError(f"SPH1 elapsed capture time is outside {profile.name} bounds")
+    if (duration_ms != profile.capture_ms or input_rate_hz != profile.input_rate_hz
+            or decimation != profile.decimation or bits != profile.bits or shift != profile.shift
+            or rate_code != profile.rate_code or mode != profile.mode):
+        raise EnvelopeError(f"SPH1 profile fields do not match {profile.name}")
     if center_mhz not in tuple(range(2412, 2473, 5)) + (2484,):
         raise EnvelopeError("SPH1 center frequency is outside the receiver's accepted channels")
     if sample_count > frame_count * MAX_PAIRS_PER_FRAME:
@@ -304,7 +347,7 @@ def decode_export(
     stream = body[stream_start:stream_end]
     if zlib.crc32(stream) & 0xFFFFFFFF != stream_crc32:
         raise EnvelopeError("whole IQS1 stream CRC mismatch")
-    frames = _parse_iqs_stream(stream)
+    frames = _parse_iqs_stream(stream, profile)
     if len(frames) != frame_count or sum(frame.samples for frame in frames) != sample_count:
         raise EnvelopeError("IQS1 frame/sample totals disagree with SPH1")
 
@@ -336,18 +379,22 @@ def encode_fixture(
     center_mhz: int = 2412, status_flags: int = STATUS_REQUIRED,
     guard_flags: int = GUARDS_REQUIRED, overflow_count: int = 0, drop_count: int = 0,
     transfer_status: int = TRANSFER_COMPLETE,
-) -> tuple[str, str, str, bytes]:
+    profile: SpoolProfile = PROFILE_125K_45S,
+    elapsed_us: int | None = None,
+) -> tuple[str, str, str, str, bytes]:
     """Build deterministic valid or deliberately faulty protocol fixtures for host tests."""
     capture = _capture_id(capture_id)
     stream = b"".join(frames)
-    parsed = _parse_iqs_stream(stream)
+    parsed = _parse_iqs_stream(stream, profile)
     sample_count = sum(frame.samples for frame in parsed)
     frame_count = len(parsed)
     stream_crc = zlib.crc32(stream) & 0xFFFFFFFF
     header_prefix = HEADER.pack(
         HEADER_MAGIC, VERSION, HEADER_BYTES, capture, status_flags, frame_count, sample_count,
-        len(stream), overflow_count, drop_count, 4_500_000, CAPTURE_MS, center_mhz,
-        INPUT_RATE_HZ, DECIMATION, BITS, SHIFT, RATE_CODE, MODE, guard_flags, stream_crc, 0,
+        len(stream), overflow_count, drop_count,
+        profile.capture_ms * 1000 if elapsed_us is None else elapsed_us,
+        profile.capture_ms, center_mhz, profile.input_rate_hz, profile.decimation,
+        profile.bits, profile.shift, profile.rate_code, profile.mode, guard_flags, stream_crc, 0,
     )[:-4]
     header_crc = zlib.crc32(header_prefix) & 0xFFFFFFFF
     header = header_prefix + struct.pack("<I", header_crc)

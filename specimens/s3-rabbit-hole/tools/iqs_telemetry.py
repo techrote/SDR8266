@@ -7,6 +7,7 @@ import zlib
 
 HEADER_V2 = struct.Struct("<6sBBHHIIIIIIIHHIIIIIIHH16I")
 HEADER_V3 = struct.Struct("<6sBBHHIIIIIIIHHIIIIIIHH16I20I")
+HEADER_V4 = struct.Struct("<6sBBHHIIIIIIIHHIIIIIIHH16I20IQQI")
 # Backward-compatible alias for existing V2 fixtures and consumers.
 HEADER = HEADER_V2
 RECORD = struct.Struct("<IIHBB")
@@ -16,6 +17,10 @@ HEADER_BYTES = 136
 MAGIC_V3 = b"IQTEL3"
 VERSION_V3 = 3
 HEADER_BYTES_V3 = 216
+MAGIC_V4 = b"IQTEL4"
+VERSION_V4 = 4
+HEADER_BYTES_V4 = 236
+NO_IQS_INDEX0_TIMESTAMP = (1 << 64) - 1
 RECORD_BYTES = 12
 QUEUE_CAPACITY_BYTES = 16_384
 MAX_RECORDS = 1_200
@@ -27,6 +32,7 @@ KNOWN_FLAGS = FLAG_CAPTURE_OK | FLAG_OVERFLOW | FLAG_DRAIN_INCOMPLETE | FLAG_CAP
 
 assert HEADER_V2.size == HEADER_BYTES
 assert HEADER_V3.size == HEADER_BYTES_V3
+assert HEADER_V4.size == HEADER_BYTES_V4
 assert RECORD.size == RECORD_BYTES
 
 
@@ -39,6 +45,8 @@ def header_struct_for_prefix(prefix: bytes) -> struct.Struct:
         return HEADER_V2
     if (magic, version, header_bytes) == (MAGIC_V3, VERSION_V3, HEADER_BYTES_V3):
         return HEADER_V3
+    if (magic, version, header_bytes) == (MAGIC_V4, VERSION_V4, HEADER_BYTES_V4):
+        return HEADER_V4
     raise ValueError("unsupported IQTEL header identity or version")
 
 
@@ -57,7 +65,7 @@ class TelemetryBlock:
 
 
 def parse_block(raw: bytes, *, queue_capacity_bytes: int = QUEUE_CAPACITY_BYTES) -> TelemetryBlock:
-    """Validate an IQTEL2 or IQTEL3 block and reconstruct frame sequences."""
+    """Validate an IQTEL2/3/4 block and reconstruct frame sequences."""
     if queue_capacity_bytes not in (16_384, 32_768):
         raise ValueError("unsupported TX queue capacity")
     if len(raw) < 8:
@@ -66,7 +74,11 @@ def parse_block(raw: bytes, *, queue_capacity_bytes: int = QUEUE_CAPACITY_BYTES)
         header_struct = header_struct_for_prefix(raw[:8])
     except ValueError as exc:
         raise ValueError(f"unsupported IQTEL header identity or version: {exc}") from exc
-    version_name = "IQTEL3" if header_struct is HEADER_V3 else "IQTEL2"
+    version_name = {
+        HEADER_V2: "IQTEL2",
+        HEADER_V3: "IQTEL3",
+        HEADER_V4: "IQTEL4",
+    }[header_struct]
     header_length = header_struct.size
     if len(raw) < header_length:
         raise ValueError(f"short {version_name} header: {len(raw)}/{header_length} bytes")
@@ -96,16 +108,52 @@ def parse_block(raw: bytes, *, queue_capacity_bytes: int = QUEUE_CAPACITY_BYTES)
         reserved1,
     ) = values[:22]
     histograms = values[22:38]
-    timing_fields = values[38:58] if version == VERSION_V3 else None
+    timing_fields = values[38:58] if version in (VERSION_V3, VERSION_V4) else None
+    epoch_fields = values[58:61] if version == VERSION_V4 else None
     if (magic, version, header_bytes, record_bytes) not in (
         (MAGIC, VERSION, HEADER_BYTES, RECORD_BYTES),
         (MAGIC_V3, VERSION_V3, HEADER_BYTES_V3, RECORD_BYTES),
+        (MAGIC_V4, VERSION_V4, HEADER_BYTES_V4, RECORD_BYTES),
     ):
         raise ValueError(f"unsupported {version_name} header identity or version")
     if flags & ~KNOWN_FLAGS:
         raise ValueError(f"unknown {version_name} flags: 0x{flags:04X}")
     if reserved0 or reserved1:
         raise ValueError(f"{version_name} reserved header fields must be zero")
+    epoch = None
+    if epoch_fields is not None:
+        t_start_us, iqs_index0_materialized_us, epoch_fields_crc32 = epoch_fields
+        epoch_bytes = struct.pack("<QQ", t_start_us, iqs_index0_materialized_us)
+        actual_epoch_crc = zlib.crc32(epoch_bytes) & 0xFFFFFFFF
+        if actual_epoch_crc != epoch_fields_crc32:
+            raise ValueError(
+                f"IQTEL4 epoch fields CRC mismatch: {actual_epoch_crc:08X} != {epoch_fields_crc32:08X}"
+            )
+        if t_start_us == NO_IQS_INDEX0_TIMESTAMP:
+            raise ValueError("IQTEL4 capture t_start_us uses the no-timestamp sentinel")
+        if iqs_index0_materialized_us != NO_IQS_INDEX0_TIMESTAMP:
+            if iqs_index0_materialized_us < t_start_us:
+                raise ValueError("IQTEL4 index-zero materialization precedes t_start_us")
+            if iqs_index0_materialized_us - t_start_us > total_elapsed_us:
+                raise ValueError("IQTEL4 index-zero materialization occurs after the reported run end")
+        epoch = {
+            "timebase": "esp_timer_get_time_us_since_boot",
+            "t_start_us": t_start_us,
+            "iqs_index0_materialized_us": (
+                None
+                if iqs_index0_materialized_us == NO_IQS_INDEX0_TIMESTAMP
+                else iqs_index0_materialized_us
+            ),
+            "iqs_index0_materialized_offset_us": (
+                None
+                if iqs_index0_materialized_us == NO_IQS_INDEX0_TIMESTAMP
+                else iqs_index0_materialized_us - t_start_us
+            ),
+            "epoch_fields_crc32": f"{epoch_fields_crc32:08X}",
+            "sample_time_interpretation": (
+                "software time immediately after IQS output index zero was materialized; not an RF sample aperture"
+            ),
+        }
     if record_count > MAX_RECORDS or payload_bytes != record_count * RECORD_BYTES:
         raise ValueError(f"{version_name} record count/payload length mismatch")
     if len(raw) != header_length + payload_bytes:
@@ -138,19 +186,19 @@ def parse_block(raw: bytes, *, queue_capacity_bytes: int = QUEUE_CAPACITY_BYTES)
         pump_work_cycles_max = timing_fields[11]
         pump_work_hist = timing_fields[12:20]
         if cpu_frequency_hz == 0:
-            raise ValueError("IQTEL3 CPU frequency must be nonzero")
+            raise ValueError(f"{version_name} CPU frequency must be nonzero")
         if sum(pump_work_hist) != pump_nonempty_calls:
-            raise ValueError("IQTEL3 pump-work histogram count does not reconcile")
+            raise ValueError(f"{version_name} pump-work histogram count does not reconcile")
         if sum(fifo_block_hist) > zero_write_attempts:
-            raise ValueError("IQTEL3 FIFO interval histogram exceeds failed-write attempts")
+            raise ValueError(f"{version_name} FIFO interval histogram exceeds failed-write attempts")
         if pump_work_cycles_total < pump_work_cycles_max:
-            raise ValueError("IQTEL3 pump-work total is smaller than its maximum")
+            raise ValueError(f"{version_name} pump-work total is smaller than its maximum")
         if bool(sum(pump_work_hist)) != bool(pump_work_cycles_max) or bool(sum(pump_work_hist)) != bool(
             pump_work_cycles_total
         ):
-            raise ValueError("IQTEL3 pump-work summary disagrees with its histogram")
+            raise ValueError(f"{version_name} pump-work summary disagrees with its histogram")
         if bool(sum(fifo_block_hist)) != bool(fifo_block_max_cycles):
-            raise ValueError("IQTEL3 FIFO interval maximum disagrees with its histogram")
+            raise ValueError(f"{version_name} FIFO interval maximum disagrees with its histogram")
 
         def require_max_bin(histogram: tuple[int, ...], maximum: int, label: str) -> None:
             limits = (1000, 2000, 4000, 8000, 16000, 32000, 64000)
@@ -158,7 +206,7 @@ def parse_block(raw: bytes, *, queue_capacity_bytes: int = QUEUE_CAPACITY_BYTES)
             while max_bin < 7 and maximum > limits[max_bin]:
                 max_bin += 1
             if not histogram[max_bin] or any(histogram[max_bin + 1 :]):
-                raise ValueError(f"IQTEL3 {label} maximum disagrees with histogram bins")
+                raise ValueError(f"{version_name} {label} maximum disagrees with histogram bins")
 
         if sum(pump_work_hist):
             require_max_bin(pump_work_hist, pump_work_cycles_max, "pump-work")
@@ -245,4 +293,6 @@ def parse_block(raw: bytes, *, queue_capacity_bytes: int = QUEUE_CAPACITY_BYTES)
     }
     if timing is not None:
         header.update(timing)
+    if epoch is not None:
+        header.update(epoch)
     return TelemetryBlock(header=header, events=tuple(events), raw=raw)

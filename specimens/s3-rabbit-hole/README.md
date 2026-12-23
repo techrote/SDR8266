@@ -252,3 +252,247 @@ internal-memory image and V4-pinned source image remain separately retained.
 See the [offline replay](../s3-psram-probe/analyze_qualification.py) and
 [qualification receipt](../../evidence/physical/auxiliary/s3-psram-probe-20261130/qualification.json)
 for reproducible physical evidence and the journal for memory benchmark scope.
+
+## IQS 4-bit transport and capture — 2026-12-05
+
+The host runner rejects a nonzero first IQS sample index. The bounded receiver
+profile now has a measured 4-bit / 250 kcomplex-pair/s result on enrolled
+S3-A / COM16. The 16 MHz / 64 rate is the configured decimator rate, not an
+independently calibrated sample clock. The running firmware reported ESP-SDR
+`3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty`; the application image
+SHA-256 was not read. The previously recorded
+`E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA` is a
+separate IQTEL2 quad-PSRAM image and does not identify this running receiver.
+
+The enrolled [radio-off preflight](../../evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/preflight/s3-a-preflight.json)
+passed before the 3-second source-off capture. The [capture receipt](../../evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/capture/com16-iqs-baud2000000-experiment.json)
+records 733 valid frames and 750,206 pairs with zero CRC errors, sequence or
+sample-index gaps, gap flags or drops. Both before/after `SAFEINFO` checks
+reported radio off. The host delivered 750,206 payload bytes in 3.0448 s
+(246,386 B/s) and 770,730 framed bytes (253,127 B/s). The raw [IQS1 capture](../../evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/capture/com16-iqs-4b_250ksps_baud2000000.iqs)
+has SHA-256 `87E8411867E6E7884B01A04C51AC92A5C575A59C5DDB7D6C6A922293443AE631`;
+the offline [analysis](../../evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/capture/analysis/raw-iqs-analysis.md)
+validates frame lengths, CRCs, profile and sample continuity.
+
+Two additional source-off captures bracketed the repeated source-on pilot.
+They each passed with 733 frames, zero loss, and about 246 kB/s payload goodput.
+Their complex AC RMS values were 0.1763 and 0.1092 LSB; the first capture was
+0.1648 LSB. These low amplitudes occupy only two or three 4-bit component codes
+and are quantization-limited ambient records. They do not establish sensitivity
+or a noise floor.
+
+Repeat a source-off capture without flashing firmware:
+
+```powershell
+python specimens/s3-rabbit-hole/tools/run_rx_experiment.py `
+  --board-id S3-A --identity-map <private enrolled identity-map JSON path> `
+  --output-dir evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/repeat03 `
+  --duration-ms 3000 --baudrate 2000000 `
+  --iqs-only --iqs-decimation 64 --iqs-bits 4
+```
+
+### Enrolled radio-off preflight — 2026-12-05
+
+The new `--preflight-only` path resolved S3-A to COM16 and S3-B to COM27 from
+the private enrollment map, then queried only `SAFEINFO?`, `VERSION?`, and
+`CAPS`. Both returned radio off, Wi-Fi uninitialized/stopped, RX not ready,
+and TX not exposed; both report ESP-SDR revision
+`3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty` and the same receive-only
+capabilities. It did not tune, start RX, or transmit. The application image
+hash was not read from either target. See the [S3-A receipt](../../evidence/physical/auxiliary/s3-read-only-preflight-20261205/s3-a-preflight.json)
+and [S3-B receipt](../../evidence/physical/auxiliary/s3-read-only-preflight-20261205/s3-b-preflight.json).
+The later source-off 4-bit capture on S3-A passed and returned to radio-off.
+The exact application image hash remains unknown because the preflight reads
+live firmware identity, not target flash contents.
+
+## Controlled COM12 source pilot — 2026-12-05
+
+The source-only preflight on COM12 reports ESP8266EX / `sdr8266-tx-fixed-2412`
+0.1.18, 80 MHz, 4 MiB, radio off, and `TG 0 0 0 0`. Its live firmware identity
+does not attest the installed image hash. The COM21 and COM24 TX status-only
+probes did not receive a TX `INFO` response; neither sent ARM or START. Their
+receipts are retained under
+[`s3-4bit-source-preflight-20261205`](../../evidence/physical/auxiliary/s3-4bit-source-preflight-20261205/).
+
+The existing cross-family controller now accepts an explicit `--source-port`
+and allows the known optional `RX_IQS_TEL` capability while still requiring the
+full safe receive command set. The first run stopped before opening COM12
+because that optional capability was rejected; the [attempt01 receipt](../../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt01/run-receipt.json)
+records no source start. Attempt02 ran five counter-ordered 30 ms
+`RAWBURST_WINDOW` pulses from COM12 during one S3-A/COM16 4.5-second IQS capture
+at 8-bit / 125 kcomplex-pairs/s. All five starts passed active-gate readback,
+automatic `rawburst-window-complete` stop, operator stop, and final gate-off
+checks.
+
+The source safety gate **PASSed** 5/5 pulses and the independent source postflight
+reported radio off. The IQS continuity gate **FAILed**: 1,098 CRC-valid frames
+contained 562,097 complex pairs, with zero sequence gaps and one known 512-pair
+sample-index gap flagged in the final frame. The firmware reported one drop and
+4,500,877 µs elapsed. From IQS configuration receipt to the last host frame
+completion (4.5785 s), framed host goodput was 252,251 B/s and payload goodput
+245,536 B/s. The gap-aware [raw-IQS analysis](../../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt02/raw-iqs-analysis/raw-iqs-analysis.md)
+records 4.5914 LSB complex AC RMS for received samples and omits PSD because of
+the discontinuity. This does not attribute sample magnitude to the source or
+measure RF power, carrier accuracy, spectrum, sensitivity, or compliance.
+
+The [physical receipt](../../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt02/run-receipt.json)
+and [raw IQS1 stream](../../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt02/com16-iqs.iqs)
+are retained; both COM12 and S3-A then passed independent read-only radio-off
+postflights. Attempt02 remains a continuity failure and is not superseded by
+later settings.
+
+The controller now accepts `--iqs-decimation` and `--iqs-bits`; its S3 reader
+continues consuming frames in a separate thread while the source controller
+executes the bounded schedule. Attempts03 and 04 used 4-bit / 250 kcomplex-pair/s
+for 4.5 seconds, with five explicit 30 ms `RAWBURST_WINDOW` pulses per run at
+channel 1 / 2412 MHz. Both passed receiver integrity with 1,099 frames,
+1,125,215 / 1,125,220 pairs, and zero CRC errors, sequence or index gaps,
+flags, or device drops. All five pulses in each attempt passed active-gate
+readback, automatic stop, operator stop and final `TG 0 0 0 0` checks. The final
+S3 and source status both reported radio off. Host payload goodput was 246,672 /
+246,650 B/s over 4.5616 / 4.5620 seconds; framed goodput was 253,418 / 253,395
+B/s.
+
+The two source-on offline spectra show a repeated candidate feature near
++110 kHz: +110,229 Hz / −21.153 dBFS/bin and +109,863 Hz / −20.997 dBFS/bin.
+The three surrounding source-off captures had complex AC RMS 0.1648, 0.1763
+and 0.1092 LSB, with strongest bins near ±122 Hz; source-on captures measured
+0.9531 and 1.1211 LSB. The configured sample rate is uncalibrated, and the
+source reports `measured_rf_power=false`.
+
+The offline [event-window replay](../../evidence/offline/s3-source-event-alignment-20261205/event-alignment.md)
+revalidates both raw IQS1 streams and assigns only complete 1,024-sample FFT
+frames wholly inside each 30 ms source-on interval and paired gate-off control.
+The event-specific TG-derived midpoint preceded the `TX_STARTING`
+acknowledgement by 0.573–1.204 ms / 0.439–1.148 ms. The analyzer compares both
+recorded onset markers across the signed hypothetical first-sample epoch sweep
+from −5 to +10 ms. All 5/5 paired source-on window medians exceed their
+gate-off median under both markers at all 16 offsets (320/320 paired
+comparisons). At zero offset using `TX_STARTING` timing, source-on window median
+target peaks range from 109,619 to 110,352 Hz and 10.96–20.31 LSB²/bin. The
+zero-offset source-on windows contain 5–7 wholly-contained frames with
+nonzero target-band peaks; the largest adjacent-control median is
+0.0191 LSB²/bin. The paired gate-off median is 0.0000 LSB²/bin after mean
+removal, not a calibrated noise floor. Host frame-completion receipts give
+one-sided sample-zero epoch upper bounds of ≤14.94 ms / ≤10.51 ms on the
+configured 250 kpair/s timebase; they do not measure the epoch or establish a
+lower bound. Host frame-completion lag relative to nominal sample ends has
+median 42.79 / 43.09 ms and
+95th percentile 64.12 / 64.22 ms; these host delays do not calibrate the target
+sample epoch.
+
+This strengthens the observation to a repeated sample-indexed source-window
+association, but the epoch sweep is a sensitivity analysis rather than clock
+synchronization. The TG midpoint is inferred from a host query interval and
+remaining-gate reply; its difference from `TX_STARTING` is not a bounded
+uncertainty estimate. Both markers are analyzed, but true source onset and pulse
+duration error remain unbounded. The result cannot
+distinguish radiated RF from board-level, serial, shared-power, or host-mediated
+coupling;
+it does not establish absolute output power, carrier accuracy, RF bandwidth,
+sensitivity, or compliance.
+
+The read-only [target-epoch hook audit](../../research/s3-iqs-target-epoch-hook-audit-20261205.md)
+traced the receiver path. It distinguishes the target's capture-enable request,
+first materialized IQS output index, and later frame-enqueue timestamps. None
+is a calibrated RF sample timestamp. A low-overhead, separately versioned
+telemetry sidecar could record the first two software events without changing
+IQS1 or startup order; it would still require justified host/target clock
+correlation to reduce the source-event epoch uncertainty.
+
+Reproduce the offline analysis from the retained pilot receipts and raw IQS1
+streams:
+
+```powershell
+python specimens/s3-rabbit-hole/tools/analyze_pilot_event_alignment.py `
+  --attempt-dir evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt03 `
+  --attempt-dir evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt04 `
+  --output-dir evidence/offline/s3-source-event-alignment-20261205 `
+  --force
+```
+
+The first source-on run's [receipt](../../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt03/run-receipt.json),
+[raw IQS1](../../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt03/com16-iqs.iqs)
+and [analysis](../../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt03/raw-iqs-analysis/raw-iqs-analysis.md)
+are preserved separately from the repeat's [receipt](../../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt04/run-receipt.json),
+[raw IQS1](../../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt04/com16-iqs.iqs)
+and [analysis](../../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt04/raw-iqs-analysis/raw-iqs-analysis.md).
+The three source-off captures and analyses are under
+[`s3-iqs-4b-sourceoff-20261205`](../../evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/).
+
+Reproduce the five-pulse 4-bit pilot only after the current source-only
+preflight passes:
+
+```powershell
+python specimens/s3-rabbit-hole/tools/cross_family_iqs_tx_pilot.py `
+  --preflight-source-only --source-port COM12 `
+  --output-dir evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt05-source-preflight
+
+python specimens/s3-rabbit-hole/tools/cross_family_iqs_tx_pilot.py `
+  --duration-ms 4500 --execute-authorized-pilot --source-port COM12 `
+  --iqs-decimation 64 --iqs-bits 4 `
+  --output-dir evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt05
+```
+
+### IQTEL4 target-side sample epoch candidate
+
+The r9 receive candidate adds an optional IQTEL4 extension while retaining the
+existing IQS1 sample-frame format and the IQTEL2/IQTEL3 parser paths. With
+`RX_IQS_TEL_EPOCH_V1`, the capture header records the target `t_start_us` and a
+one-shot `iqs_index0_materialized_us`, sampled immediately after the first
+output-index-zero IQS sample is materialized. The field is software event
+timing, not an RF ADC aperture timestamp or a calibrated sample epoch. The
+capture startup sequence is unchanged and no per-sample timer call is added.
+
+The candidate source patch is
+[`safe-rx-quad-psram-spool-txq-timing-r9.patch`](patches/safe-rx-quad-psram-spool-txq-timing-r9.patch).
+The pinned target build was physically exercised once on S3-B / COM27 in a
+bounded source-off 4.5 s receive capture. IQTEL4 parsed successfully and the
+IQS1 stream had 1,099 frames / 562,629 pairs with no observed CRC, sequence,
+sample-index, gap, or drop errors. The measured target software-event
+difference was 785 µs; it does not calibrate sample epoch or identify an RF
+aperture. S3-B was restored app-only to the qualified IQTEL2 baseline and both
+S3 boards passed radio-off preflight. See the
+[physical measurement](../../evidence/physical/auxiliary/s3-r9-epoch-20261205/measurement.md)
+and [offline replay](../../evidence/offline/s3-r9-epoch-20261205/S3-B/raw-iqs-analysis.md).
+The [counterbalanced two-board r8/r9 crossover](../../evidence/physical/auxiliary/s3-r8-r9-crossover-20261205/comparison.md)
+measured the same 785 µs software-event difference on all three r9 captures
+and no capture losses across the four matched runs. Its small sample does not
+attribute the slight transport variation to the timer hook or qualify rare
+failures.
+
+### r10 target/host software-clock brackets
+
+The r10 candidate adds a compile-gated `CLOCK? <sequence>` query for
+`esp_timer_get_time()`. The host records causal send/receive timestamps around
+each reply and takes 16 brackets before and after one bounded source-off RX
+capture. [`clock_brackets.py`](tools/clock_brackets.py) solves the exact
+feasible affine interval without assuming symmetric USB delay. IQS1 remains
+unchanged and the queries occur outside the receive interval.
+
+The pinned [r10 patch](patches/safe-rx-quad-psram-spool-txq-timing-r10.patch)
+is built by [`build-queue-profile.ps1`](../s3-spool/build-queue-profile.ps1)
+with r10, hybrid 32 KiB TX queue, timing telemetry, epoch telemetry, and
+target-clock bracket enabled. Its image and receipt are
+[here](../s3-spool/artifacts/esp-sdr-iqs-spool-quad-psram-txq32768-hybrid-r10-0.1.0.bin)
+and [here](../s3-spool/artifacts/psram-spool-build-receipt-txq32768-hybrid-r10.json).
+The physical [runner](run_target_clock_bracket.ps1) validates pinned inputs,
+checks the enrolled board, app-only installs r10, runs a 4.5 s source-off
+capture, and restores the IQTEL2 baseline in `finally`.
+
+Physical attempt01 passed on S3-B/COM27 with 1,099 contiguous frames,
+562,627 pairs, and no observed CRC, sequence, index, gap, drop, or configuration
+errors. Sixteen clock brackets on each side yielded a 787 µs target software
+event separation mapped to 786,863–787,055 ns on the host clock. The absolute
+event intervals remain about 796 µs wide. This is not RF aperture or sample
+rate calibration. Candidate, capture, restore, and final radio-off checks
+passed; S3-A/COM16 also passed its read-only final baseline check. See the
+[physical measurement](../../evidence/physical/auxiliary/s3-target-clock-brackets-20261205/S3-B/physical-attempt01/measurement.md),
+[attempt receipt](../../evidence/physical/auxiliary/s3-target-clock-brackets-20261205/S3-B/physical-attempt01/physical-receipt.json),
+and [research note](../../research/s3-target-host-clock-brackets-20261205.md).
+
+Revalidate inputs without device access using:
+
+```powershell
+.\specimens\s3-rabbit-hole\run_target_clock_bracket.ps1 -BoardId S3-B -ValidateOnly
+```

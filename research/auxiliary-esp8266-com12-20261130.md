@@ -182,3 +182,20 @@ records that only the allowlist changed. The numerical method and thresholds
 are unchanged. The requested PLL units and 40 MS/s conversion remain
 uncalibrated; this result does not establish absolute RF frequency, power,
 sensitivity, bandwidth or compliance.
+
+## Read-only source status — 2026-12-05
+
+COM12 reappeared in the Windows serial inventory as the CH340 bridge and was
+reidentified through read-only ROM queries as ESP8266EX, 26 MHz crystal and
+4 MiB flash (JEDEC `C4:6016`). A DTR/RTS-low 115200 8N1 `INFO` query reported
+`sdr8266-tx-fixed-2412` 0.1.18 on ESP8266EX / 80 MHz with radio off and all
+reported shutdown, tone-gate, PBUS and Wi-Fi checks passing. `TX GATE?`
+returned `TG 0 0 0 0`. No flash or RF command was issued. The sanitized
+[read-only receipt](../evidence/physical/auxiliary/esp8266-com12-source-readonly-20261205.json)
+omits unique chip identifiers.
+
+This is a new current-state observation; it does not change the historical
+2026-11-30 receive and source records. The runtime INFO identity is not a
+flash-image hash. Before a later source-on experiment, bind the installed
+source to the exact artifact and verify the fixed bounded LOW_POWER_ISM_2412
+command admission. RF power and spectrum remain unmeasured.

@@ -38,7 +38,7 @@ The first campaign implementation is in Draft/HOLD. Qualification is deliberatel
 | Synthetic BPSK link | #6 | [offline qualification](../evidence/offline/transmission-link.json), [canonical CF32](../evidence/offline/transmission-link.cf32), [replay sidecar](../evidence/offline/transmission-link.cf32.json), [short-frame simulation](../evidence/offline/bpsk-sync-cfo-replay-20261128T131130Z.simulation.json), [short-frame replay](../evidence/offline/bpsk-sync-cfo-replay-20261128T131130Z.replay.json) | PASS for generated/replayed CRC-valid frames and explicit error accounting | N/A | NOT-RUN for physical BPSK | Synthetic CF32 only. BER uses CRC-valid compared payload bits; missing/CRC-failed frames count as frame errors and payload-bit erasures. A separate fixed ASK frame is physically decoded as documented below; this does not qualify physical BPSK |
 | Windows workbench | #7 | [workbench](../tools/workbench.py), [CAP20 replay validator](../python/sdr8266/rawburst_replay.py), [receiver-only capture helper](../python/sdr8266/workbench_capture.py), [UI-state tests](../tests/test_workbench_ui_state.py), [CAP20 tests](../tests/test_rawburst_replay.py), [layout runner](../tools/qualify_workbench_layout.py), [hosted layout receipt](../evidence/ui/workbench-cap20-replay-ci-46315252565.json), [local layout receipt](../evidence/ui/workbench-cap20-replay-4d6e567.json), [physical GUI capture](../evidence/physical/rx/workbench-board-a-owned-ap-from-b-ch13-k12-20261128T072414878488Z.capture.json) | PASS for replay/DSP/finite GUI capture, direct CAP20 receipt/hash validation, 10 UI-state tests, 337 hosted tests and hosted geometry/replay-state qualification at 960×700 / 900×580; local geometry also passes at 1180×760 / 900×580 | N/A | PASS for finite receiver capture and replay integration; source active during capture is time-scoped by the external UART-held session receipt; signal-specific detection INCONCLUSIVE; continuous streaming NOT-RUN | Sample rate is marked assumed; unknown gaps/drop counts remain unknown; screenshot-level visual QA NOT-RUN |
 | ESP8266 / ESP32-S3 comparison | #8 | [dossier](COMPARATIVE-INVESTIGATION.md), [comparison receipt](../evidence/comparison/esp8266-vs-esp32s3-20261128.json), [ESP8266 A/B FIR report](COMPUTE-PHYSICAL-TEST.md), [S3 FIR receipt](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/results.json), [S3 receive journal](../research/esp32s3-sdr-rabbit-holes-20261130.md) | PASS for clean external I/Q conversion/replay and matched 17-tap FIR oracle checks | PASS for imported CF32 analysis; radio-off S3 FIR target run passed | PARTIAL: same-kernel cross-family compute is measured for one batch; calibrated same-stimulus RF and directly comparable memory remain NOT-RUN | ESP8266 estimator windows and S3 decimated IQ have different meanings; the FIR result is workload-specific, not general DSP throughput |
-| Direct low-IF receiver candidate RX 0.1.15 | #3/#5/#6 | [firmware](../specimens/rx), [build](../evidence/build/rx-iqest-0.1.15.json), [image](../dist/sdr8266-rx-iqest-0.1.15.bin), [physical report](RX-PHYSICAL-TEST.md#direct-low-if-reconstruction-candidate--rx-0113-0115--2026-11-29), [arithmetic oracle](../tests/test_rx_lowif_math.py) | PASS for bounded CIC arithmetic/reference checks | PASS; pinned ESP8266 target image | INCONCLUSIVE for physical low-IF ASK reception: RX 0.1.15 decoded 0/2 fixed-gain and 0/2 AGC active frames at 100 kHz / D=256; captures and bounded source shutdown passed | RX 0.1.13's first 1/1 result was invalidated by a later-discovered CIC overflow; RX 0.1.15 cadence was about 983 output records/s. Separate legacy IQ_EST/E4 control decoded 2/2. Absolute RF sensitivity/bandwidth NOT-RUN |
+| Direct low-IF receiver candidate RX 0.1.15 | #3/#5/#6 | [firmware source](../specimens/rx), [build receipt; image artifact absent](../evidence/build/rx-iqest-0.1.15.json), [physical report](RX-PHYSICAL-TEST.md#direct-low-if-reconstruction-candidate--rx-0113-0115--2026-11-29), [arithmetic oracle](../tests/test_rx_lowif_math.py) | PASS for bounded CIC arithmetic/reference checks | PASS; pinned ESP8266 target image (292,720 bytes; SHA-256 in receipt; binary not present in current checkout) | INCONCLUSIVE for physical low-IF ASK reception: RX 0.1.15 decoded 0/2 fixed-gain and 0/2 AGC active frames at 100 kHz / D=256; captures and bounded source shutdown passed | RX 0.1.13's first 1/1 result was invalidated by a later-discovered CIC overflow; RX 0.1.15 cadence was about 983 output records/s. Separate legacy IQ_EST/E4 control decoded 2/2. Absolute RF sensitivity/bandwidth NOT-RUN |
 | Synthetic RX low-IF reference model | #3/#4/#6 | [model](../research/lowif_model.py), [fixture tool](../tools/simulate_lowif.py), [CF32 fixture](../evidence/offline/lowif-model-profile0-100k-d256.cf32), [simulation receipt](../evidence/offline/lowif-model-profile0-100k-d256.simulation.json) | PASS: modeled fixed-frame CRC decode and 40 kHz residual-IF negative control | N/A | NOT-RUN; no hardware accessed or RF emitted | DERIVED/SIMULATED only; 1,464 CF32 outputs at 976.5625/s. Model verifies DSP path interoperation, not the analog radio or physical low-IF reception |
 | Synthetic-versus-physical low-IF spectral comparison | #3/#4 | [analysis tool](../tools/compare_lowif_model_spectra.py), [hash-linked receipt](../evidence/offline/lowif-model-vs-physical-spectra-20261129.json) | PASS: model, analysis, capture, CF32 and sidecar hashes verified; spectral summaries computed | N/A | Re-analysis only; no hardware access or RF emission | DESCRIPTIVE_ONLY: synthetic magnitude energy is 92.3% below 1× symbol rate; RX 0.1.15 active median 10.9% and paired radio-off median 13.6%. Four physical pairs only; no cause or physical gate inferred |
 | SP8ESA IQLIF arithmetic model and RX 0.1.16 D=15 physical screen | #3/#5/#6 | [independent arithmetic model](../research/sp8esa_iqlif_reference.py), [qualification receipt](../evidence/offline/sp8esa-iqlif-reference-20261129.json), [RX image](../dist/rx-0.1.16/sdr8266-rx-iqest-0.1.16.bin), [1,024-sample screen](../evidence/physical/link/board-b-to-board-a-lowif-d15-toneburst-20261129T161117Z.comparison.json), [512-sample repeat](../evidence/physical/link/board-b-to-board-a-lowif-d15-short-window-20261129T161249Z.comparison.json), [physical report](RX-PHYSICAL-TEST.md#d15-low-if-peer-contrast-and-cadence--2026-11-29-1611-1613-utc) | PASS for independent host arithmetic oracle and deterministic synthetic tests | PASS; pinned ESP8266 image built and write-verified on Board A | PASS for finite I/Q/E4 framing and repeated relative contrast; no low-IF frame decode | D=15 cadence 13.8–14.4k records/s; conservative active/source-off RMS contrast 7.70× across six pairs; all 144 IQ and 144 E4 frames valid. Source stop arrived after the fixed burst, so active-gate ESTOP NOT-RUN. ASK/APWR uncalibrated; RF power, frequency, spectrum, sensitivity, EIRP and compliance NOT-RUN |
@@ -55,6 +55,9 @@ The first campaign implementation is in Draft/HOLD. Qualification is deliberatel
 | COM12 matched rawburst 0.1.5 source-off baud comparison | #2/#3/#8 | [hash-validating analysis](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-analysis.json), [AB/BA/AB order](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json), [captures and status receipts](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130), [specimen instructions](../specimens/rawburst/README.md) | PASS for 9 analyzer tests including run-order and capture-receipt hash gates | PASS; rawburst 0.1.5 at 160 MHz built and flashed in both 115200 and 460800 profiles; final high-rate image write verification passed | PASS for all six source-off captures: 2,048 words, CRC/count/guard checks and radio-off teardown | Median request-to-payload times were 569.4525 ms / 232.9957 ms; effective payload rates 71.9287 / 175.7972 kbit/s; 2.4440× end-to-end ratio. Same firmware, CPU, channel, count and source-off condition. Not pure UART goodput; 40 MHz is user-supplied, CAP20 samples were not interpreted, and ambient RF was not characterized |
 | ESP8266-to-S3 source association V3 / V4 | #5/#8 | [V3 timing audit](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-timing-audit-final.json), [research note](../research/cross-family-iqs-source-on-20261130.md), [V4 frozen preregistration](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json), [V4 mock receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/offline-mock-rehearsal-v4.json) | PASS for exact V3 schedule/recovery receipt validation, V4 source-off admission and schema-v3 mock rehearsal | Receive-only target build; COM16 restored to WiDAC app and COM24 remained fixed source firmware | V3 physical source attribution INCONCLUSIVE; V4 source-on NOT-RUN and gated | V3 post-hoc origin sensitivities are non-confirmatory and V3 permits no retry. No calibrated RF amplitude, waveform, spectrum, sensitivity or compliance result |
 | ESP8266 versus ESP32-S3 scalar FIR comparison | #4/#8 | [S3 firmware](../specimens/s3-dspbench), [build receipt](../evidence/build/s3-dspbench-0.1.0.json), [physical results](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/results.json), [restore verification](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/restore-verification.json), [specimen journal](../research/additional-specimens-20261129.md) | PASS for deterministic host oracle, CRCs and float-to-Q15 numeric error | PASS, pinned ESP-IDF 5.5.5 S3 image; existing WiDAC partition table matched | PASS for identical radio-off workload on COM16/COM27; both restored to original WiDAC app bytes and safe idle startup | For 8×256 outputs × 17 taps, S3 float/Q15 medians were 441,409/353,974 cycles on COM16 and 441,461/355,248 on COM27; Q15 error 0.354208 RMS / 0.962891 peak LSB. This specific batch is not a general modem benchmark; whole-runtime ESP8266/S3 heap figures are not directly comparable |
+| Raw IQS1 multi-width decoder and synthetic tone | #3/#7 | [analyzer](../specimens/s3-spool/analyze_iqs_samples.py), [fixture generator](../specimens/s3-spool/generate_iqs1_fixture.py), [4-bit receipt](../evidence/offline/s3-iqs1-4bit-tone-20261205.iqs.json), [8-bit receipt](../evidence/offline/s3-iqs1-8bit-tone-20261205.iqs.json), [16-bit receipt](../evidence/offline/s3-iqs1-16bit-tone-20261205.iqs.json), [analysis reports](../specimens/s3-spool/README.md) | PASS for 4/8/16-bit signed decoding, IQS1 framing/CRC/continuity checks, and exact known-tone recovery; 54 focused tests passed | N/A | NOT-RUN; synthetic host fixtures only | 4,096 complex samples per width; all recovered 16,601.5625 Hz. Configured rate is not calibrated; digital dBFS is not RF power. |
+| Raw IQS1 replay of paired physical spool exports | #3/#8 | [raw analyzer](../specimens/s3-spool/analyze_iqs_samples.py), [physical comparison receipt](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/physical-attempt01/comparison.json), [S3-A report](../evidence/offline/s3-paired-physical-raw-decode-20261205/S3-A/raw-iqs-analysis.md), [S3-B report](../evidence/offline/s3-paired-physical-raw-decode-20261205/S3-B/raw-iqs-analysis.md) | PASS for raw framing/CRC/continuity and exact agreement with previous paired sample counts and statistics | N/A | Source files are prior physical S3-A/B finite source-off captures; this reanalysis was offline | 1,099 frames each; 562,617 / 562,616 pairs. The +61.035 Hz near-DC bins are ambient content, not identified RF signals or a valid board-noise comparison. |
+| Gap-aware raw IQS1 diagnostic replay | #3/#7 | [loss analyzer](../specimens/s3-spool/analyze_iqs_samples.py), [original COM16 receipt](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com16/com16-experiment.json), [8-bit/250k report](../evidence/offline/s3-iqs-loss-replay-20261205/COM16-8bit-250k/raw-iqs-analysis.md), [16-bit/125k report](../evidence/offline/s3-iqs-loss-replay-20261205/COM16-16bit-125k/raw-iqs-analysis.md), [16-bit/250k stress report](../evidence/offline/s3-iqs-loss-replay-20261205/COM16-16bit-250k-stress/raw-iqs-analysis.md) | PASS for CRC-valid frame decoding and loss accounting; PSD correctly omitted on discontinuous streams | N/A | Inputs are earlier physical COM16 receiver captures; this replay was offline | 219 / 222 / 116 sample gaps and drop-flag frames; 118,784 / 59,392 / 90,368 missing pairs from indexes. Terminal counters are kept distinct. |
 
 ## Initial matched-duration receive-estimator screen — 2026-11-28 12:33 UTC
 
@@ -986,3 +989,2374 @@ The next discriminator requires visibility below `esp_async_memcpy`: count RX
 normal/abnormal EOF, RX descriptor error, TX EOF/descriptor error, `gdma_start`
 results and driver state transitions in a reproducible pinned-IDF copy or
 direct-GDMA diagnostic. The public wrapper does not expose those events.
+
+## S3 same-group GDMA channel-recreation control — 2026-12-01
+
+The v3.3 radio-off run on S3-B / COM27 passed 4,396 spool-shaped PSRAM copies
+in four trials, recreating the RX/TX copy-channel pair at each 1,099-copy idle
+barrier while retaining the async-memcpy context and transaction pool. A
+separate unconnected RX-only keeper channel on pair 1 held the GDMA group
+initialized through all three recreations. The group reference count stayed
+at 2, init count at 1, and deinit count at 0. Guards and contents passed, with zero
+reported data, descriptor, start, or EXTMEM-reject errors. Throughput was
+6.125368–6.133981 MB/s (median 6.133461 MB/s).
+
+Together with v3.2, this shows that the tested workload does not require
+async-memcpy context/pool reinstall or GDMA group teardown/reset. The v3.2/v3.3
+channel-pair recreation path also calls `gdma_connect()`, which resets each
+channel FSM/FIFO on ESP32-S3. Their contrast with v2.9 therefore does not
+isolate an effect beyond reset; interrupt and channel-object replacement remain
+bundled. v3.4 separately establishes that reset at each 1,099-copy barrier is
+sufficient on the same channel objects. The next discriminator is the reset
+interval near the earlier 1,755-submission stall. These short runs do not
+qualify sustained SDR streaming or establish a throughput improvement. COM27
+was restored app-only to IQTEL2 and verified radio-off; no RF commands were
+sent.
+
+Exact evidence includes the [physical benchmark receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261201-phasecycle-gap32-source1-rotate8-v3.3.0-groupkeeper-attempt03/copy-benchmark.json),
+[restore receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261201-phasecycle-gap32-source1-rotate8-v3.3.0-groupkeeper-attempt03/restore-S3-B-baseline.json),
+[209,536-byte image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-3.3.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-channelrecreate-groupkeeper-backlog4-control.bin)
+(SHA-256 `B49EBB0079869C7CCF6240AB9374635CD45083C70040947FE383A986A3D7E7B1`),
+and [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-3.3.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-channelrecreate-groupkeeper-backlog4-control.json).
+The [specimen record](../specimens/s3-psram-probe/README.md#v33-same-group-keeper-control)
+and [follow-up research note](../research/S3-SPOOL-FOLLOWUP.md#v33-same-group-keeper-control)
+include v3.1/v3.2 context and both pre-copy validation failures. All three
+v3.3 attempts retained passing radio-off restores; only attempt 3 ran the full
+copy discriminator.
+
+## S3 same-channel GDMA reset-each-epoch control — 2026-12-01
+
+The v3.4 radio-off run on S3-B / COM27 passed 4,396 spool-shaped PSRAM copies
+in four 1,099-copy trials. It reset the same RX/TX channels after trials 0, 1,
+and 2 while retaining channel allocation, callbacks, async-memcpy context/pool,
+and the transfer mapping. Contents and guards passed with zero data,
+descriptor, start, or EXTMEM-reject errors. CRC32 was `76505282` then
+`A712CD20` for trials 1–3. Throughput was 6.123486–6.126569 MB/s (median
+6.126147 MB/s). Reset calls returned zero and the FSM remained idle at all
+three barriers; cumulative RX/TX start, EOF, and callback counts matched
+1,099/2,198/3,297.
+
+This establishes that a reset at every 1,099-copy barrier is sufficient for
+this specific radio-off memory-copy workload. It does not show reset is
+necessary, determine the minimum cadence, or qualify SDR capture/streaming.
+TX pending raw status was `0x9` before and after each reset while masked status
+was zero; RX pending status remained zero. In pinned ESP-IDF 5.5.5's S3
+`gdma_ll.h`, bits 0 and 3 are `TX_DONE` and `TX_TOTAL_EOF`; this normal
+completion latch is consistent with the zero TX error count and successful
+subsequent epochs. No status clearing was attempted.
+
+The first run stopped after trial 0 because the host treated the `channel_reset`
+intertrial record as a completion marker. This was a host parser false-stop,
+not a target/DMA failure. The runner now requires a separate validated `done`
+record. Both the [initial stopped receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261201-channelreset-each-backlog4-v3.4.0/copy-benchmark.json)
+and [PASS baseline restore](../evidence/physical/auxiliary/s3-psram-copybench-20261201-channelreset-each-backlog4-v3.4.0/restore-S3-B-baseline.json)
+and the corrected [full physical receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261201-channelreset-each-backlog4-v3.4.0-attempt02/copy-benchmark.json)
+and [PASS restore](../evidence/physical/auxiliary/s3-psram-copybench-20261201-channelreset-each-backlog4-v3.4.0-attempt02/restore-S3-B-baseline.json)
+are retained. The [208,464-byte firmware image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-3.4.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-channelreset-each-backlog4-control.bin)
+has SHA-256 `25BE65A0B3BFF9D6D5F1F31DA4B7B7D05C7A482E7CDF04871398018C07E015A7`;
+see its [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-3.4.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-channelreset-each-backlog4-control.json).
+The pinned base is ESP-IDF 5.5.5 commit
+`b774170ff46c393eeb5e495ea37936038d3f4f4f`; the diagnostic patch hash is
+`E437930853F546332B5FBBF12CA4F58CBBF1488C87FC136E98C03C26731B4C75`.
+COM27 was restored app-only to IQTEL2 with radio-off SAFEINFO before and after;
+no RF commands were sent.
+
+Pinned ESP-IDF 5.5.5 source review corrected the route hypothesis:
+`gdma_connect()` resets the S3 channel FSM/FIFO before restoring the route.
+Therefore v3.2/v3.3 channel recreation included a reset on each new pair, and
+ordinary disconnect/reconnect cannot isolate route changes from reset. A true
+reset-free route control would require custom GDMA-internal LL programming.
+The v3.5 same-channel interval bracket is now complete; see the [v3.5 evidence
+record](#s3-same-channel-gdma-reset-interval-bracket--2026-12-01),
+[specimen record](../specimens/s3-psram-probe/README.md#v35-same-channel-reset-interval-bracket--scoped-boundary-reproduced),
+and [S3 follow-up note](../research/S3-SPOOL-FOLLOWUP.md#reset-interval-bracket-v35-result).
+
+## S3 same-channel GDMA reset-interval bracket — 2026-12-01
+
+The radio-off v3.5 experiment on S3-B / COM27 bracketed the v2.9 post-reset
+stall while preserving the v3.4 mapping, backlog-4 setup, channel objects,
+callbacks, async-memcpy context/pool, and same-object resets at idle barriers.
+The board was identified as ESP32-S3 with 4 MiB flash and 2 MiB quad PSRAM at
+40 MHz. The firmware did not initialize the radio; SAFEINFO was radio-off
+before and after; no RF commands were sent.
+
+The **1,754-operation arm passed**: one 1,099-operation baseline followed by
+three 1,754-operation epochs, each moving 1,845,064 bytes. CRC32 was `76505282`
+for every trial, guards/content passed, and data, descriptor, start, and
+EXTMEM-reject error counts were zero. Cumulative callbacks at the reset
+barriers were 1,099, 2,853, and 4,607; final callbacks were 6,361. Mean
+reported internal-copy throughput was 6.143 MB/s across four trials.
+
+The **1,755-operation arm remains INCONCLUSIVE** for copy integrity and is
+classified as the preregistered `expected_boundary_timeout`. After the
+1,099-operation baseline passed and reset, trial 1 timed out at zero-based
+`operation_index=1754` (submission 1,755 since reset), on a 1,052-byte copy at
+destination phase 28, after 2,853 callbacks. The preserved snapshot showed
+2,854 RX/TX start attempts and 2,853 normal RX/TX EOFs, with zero abnormal EOF,
+descriptor, or start errors. RX/TX raw pending status was `0x21`/`0x09`, masked
+status was zero, FSM state was 3, RX was unparked and TX parked, and
+EXTMEM_REJECT raw/status/address were zero. Register decoding identifies RX
+raw `0x21` as `IN_DONE` plus `INFIFO_FULL_WM`, and TX raw `0x09` as `OUT_DONE`
+plus `OUT_TOTAL_EOF`; no latched FIFO overflow/underflow, descriptor error or
+empty, RX success/error EOF, or TX EOF bits were present. `INT_ST` masked zero
+means those raw causes were not asserting through the enabled/masked path.
+RX's descriptor FSM was working/unparked; TX's was idle/parked. RX FIFO level
+counts were L1/L2/L3 = 20/16/16 bytes, with L2/L3 reporting full; TX levels
+were 16/16/16 bytes and all reported full. The register snapshot is not a
+coherent freeze; zero EXTMEM_REJECT readout cannot rule out transient/cleared
+status or other memory/cache faults.
+
+The [v2.9 receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261201-channelreset-backlog4-v2.9.0/copy-benchmark.json)
+independently shows the same reset-age boundary: after a 1,099-copy epoch it
+timed out at operation index 655 of the next epoch, also
+after 1,754 completed submissions since the previous reset. Its recorded
+raw/FIFO/FSM/parked/EXTMEM signature matches v3.5. Thus the tested
+configuration supports a scoped boundary of 1,754 completed submissions per
+same-channel reset, with the next submission stalling; the mechanism is not
+yet established and this is not a universal DMA limit.
+
+Both arms restored S3-B app-only to IQTEL2. Both restore receipts are PASS,
+record the same baseline SHA-256
+`E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`, and
+verify radio off. The 241,120-byte [v3.5 firmware image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-3.5.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-channelreset-interval-backlog4-control.bin)
+has SHA-256 `EE3FE432D6D36EFA03141768EACDF627E00CFD5EA598A24266F586D1750365A1`.
+Its [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-3.5.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-channelreset-interval-backlog4-control.json)
+records ESP-IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`, patch
+SHA-256 `8E72822C70B5F1FA10D36DFA38DB0D7E138C944188B825CFEA56FD4623F389BA`,
+`idf_submodule_check_skipped: true`, and radio initialization absent.
+
+The [1,754 physical receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261201-v3.5-flash-retry/reset-interval-1754/copy-benchmark.json)
+and [PASS restore](../evidence/physical/auxiliary/s3-psram-copybench-20261201-v3.5-flash-retry/reset-interval-1754/restore-S3-B-baseline.json),
+and the [1,755 physical receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261201-v3.5-flash-retry/reset-interval-1755/copy-benchmark.json)
+and [PASS restore](../evidence/physical/auxiliary/s3-psram-copybench-20261201-v3.5-flash-retry/reset-interval-1755/restore-S3-B-baseline.json)
+preserve the outcomes. A preceding wrapper attempt failed admission because
+the app-flash CLI lacked the new v3.5 profile mapping. It stopped before
+candidate flash, ran no copy trial, and restored the IQTEL2 baseline with
+PASS/radio-off verification; see its [restore receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261130-phasecycle-gap32-source1-rotate8-1084-v3.5.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-channelreset-interval-1754-backlog4-control/restore-S3-B-baseline.json).
+The capability mapping and focused flash CLI tests were then corrected before
+the completed physical runs.
+
+The planned selective-reset discriminator was completed on S3-B; the RX-only
+and TX-only outcomes are recorded in the following [v3.6 evidence
+section](#s3-selective-gdma-channel-reset-arms--2026-12-02). Keep radio
+initialization off and do not infer SDR reception, USB streaming, or general
+PSRAM-DMA limits from this memory-copy work.
+
+## S3 selective GDMA channel-reset arms — 2026-12-02
+
+The radio-off v3.6 selective-reset pair ran on S3-B / COM27 using the same
+source/destination geometry and a fresh 1,099-copy control in each arm. The
+board reported 240 MHz CPU, 40 MHz PSRAM, 2 MiB PSRAM, and
+`radio_initialized=false`. Both baseline trials transferred 1,156,004 bytes,
+passed content and guards with CRC32 `76505282`, and reported 1,099 callbacks
+at about 6.095 MB/s. The 213,152-byte candidate image SHA-256 is
+`443F7CA233CD0C340CAA99EB7A78788FAE07CC0FBFEB4B40D4F6A48C198BA13B`. The
+build script enforced and re-read `CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192`; the
+[build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-3.6.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-selective-channelreset-backlog4-control.json)
+binds sdkconfig SHA-256
+`9CE0290E457A97D9A53CC4D79F4174EB3FD7E52EF05A7E4CA122E17C341FA086`. The
+minimum measured task-stack watermark was 4,332 bytes free.
+
+The [RX-only arm](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.6-rx-retry5/selective-reset-RX/copy-benchmark.json)
+passed its reset and did not stall at the first snapshot (global start attempt
+1,755). It timed out at attempt 2,854 / operation index 1,754, after 2,853
+callbacks and 2,853 RX/TX EOFs. The [TX-only arm](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.6-tx-retry1/selective-reset-TX/copy-benchmark.json)
+timed out at the first snapshot, attempt 1,755 / operation index 655, after
+1,754 callbacks and 1,754 RX/TX EOFs. Both timeouts had zero descriptor,
+start, or abnormal-EOF errors, no EXTMEM_REJECT readout, RX/TX raw pending
+status `0x21`/`0x09` with masks zero, FSM state 3, RX unparked, and TX parked.
+Both results are **INCONCLUSIVE** for copy integrity. Complete timestamped
+UART event transcripts are retained for [RX](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.6-rx-retry5/selective-reset-RX/copy-benchmark.uart.jsonl)
+and [TX](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.6-tx-retry1/selective-reset-TX/copy-benchmark.uart.jsonl).
+
+This is an observed one-mapping-cycle difference between the two selected-reset
+arms, not proof that RX reset caused the difference. The reported channel-age
+fields are derived from application callback/reset bookkeeping, not independent
+hardware counters; both channels remain coupled through the GDMA M2M trigger,
+and timeout snapshots are not coherent freezes. Both wrappers restored the
+same IQTEL2 app-only image with PASS and radio-off verification: [RX restore](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.6-rx-retry5/selective-reset-RX/restore-S3-B-baseline.json)
+and [TX restore](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.6-tx-retry1/selective-reset-TX/restore-S3-B-baseline.json).
+
+The first corrected RX repeat exposed a host validator error: its expected
+source offset used the raw operation index instead of the 1,099-slot mapping
+cycle. The firmware and captured physical timeout used the mapped slot. The
+validator/test fixture now encode that source-index wrap, and all 61 focused
+runner/flash-cli tests pass. Retry4 remains preserved; retry5 is the accepted
+machine-checked RX receipt. The order-reversed replication below reproduced
+the same outcomes. The next discriminator is a matched v3.6 no-reset arm;
+v3.5 already tested paired RX/TX resets. This is memory-copy evidence and does
+not qualify SDR reception or USB capture.
+
+### Order-reversed replication
+
+The TX-only arm ran first and again timed out at global attempt 1,755 / local
+operation 655, after 1,754 callbacks and RX/TX EOFs. Its baseline passed at
+CRC32 `76505282` and 6,094,817 B/s. The RX-only arm ran second, passed the
+1,755 boundary and again timed out at attempt 2,854 / operation 1,754, after
+2,853 callbacks and RX/TX EOFs. Its baseline passed with the same CRC at
+6,095,042 B/s. Both timeout snapshots matched the earlier raw `0x21`/`0x09`
+signature, with no descriptor/start/abnormal-EOF errors or EXTMEM_REJECT; both
+integrity results are **INCONCLUSIVE**.
+
+Receipts: [TX first](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.6-reverse-order-tx1/selective-reset-TX/copy-benchmark.json),
+[RX second](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.6-reverse-order-rx1/selective-reset-RX/copy-benchmark.json).
+Both wrappers restored IQTEL2 with PASS and radio-off verification: [TX restore](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.6-reverse-order-tx1/selective-reset-TX/restore-S3-B-baseline.json),
+[RX restore](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.6-reverse-order-rx1/selective-reset-RX/restore-S3-B-baseline.json).
+The reversed order makes a simple run-order explanation less likely but does
+not prove reset causality. The next control should use the same v3.6 image,
+baseline, mapping, backlog, and instrumentation while explicitly making zero
+reset API calls.
+
+See the [v3.6 follow-up journal](../research/S3-SPOOL-FOLLOWUP.md#v36-selective-reset-directional-pair)
+and [specimen record](../specimens/s3-psram-probe/README.md#v36-selective-channel-reset--scoped-directional-observation).
+
+### Additional order-reversed repeat — S3-B — 2026-12-03
+
+A fresh TX-first/RX-second repeat used the same 213,152-byte image and fixed
+mapping on S3-B / COM27. The baseline passed in each arm with CRC32
+`76505282`, zero data/guard errors, and 6,094,495 B/s (TX first) and
+6,094,720 B/s (RX second). Both candidates reported
+`radio_initialized=false`; the image SHA-256 remains
+`443F7CA233CD0C340CAA99EB7A78788FAE07CC0FBFEB4B40D4F6A48C198BA13B`.
+
+The [TX-only arm](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v3.6-order-reversed-repeat/tx-first/selective-reset-TX/copy-benchmark.json)
+stalled at the unreset RX boundary, global attempt 1,755 / operation 655,
+after 1,754 callbacks and matching RX/TX EOFs. The [RX-only arm](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v3.6-order-reversed-repeat/rx-second/selective-reset-RX/copy-benchmark.json)
+crossed the unreset TX boundary at attempt 1,755, then stalled at the selected
+RX boundary, attempt 2,854 / operation 1,754, after 2,853 callbacks and
+matching RX/TX EOFs. Both snapshots had zero descriptor/start/abnormal-EOF
+errors, RX/TX pending raw status `0x21`/`0x09` with masks zero, FSM state 3,
+RX unparked and TX parked. Both mapped-copy results are **INCONCLUSIVE**.
+
+Each arm's app-only IQTEL2 restore passed and verified SAFEINFO radio-off:
+[TX restore](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v3.6-order-reversed-repeat/tx-first/selective-reset-TX/restore-S3-B-baseline.json),
+[RX restore](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v3.6-order-reversed-repeat/rx-second/selective-reset-RX/restore-S3-B-baseline.json).
+The [machine-checked paired summary](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v3.6-order-reversed-repeat/order-reversed-repeat-summary.md)
+is generated by
+[`summarize_v36_order_reversed_repeat.py`](../specimens/s3-psram-probe/summarize_v36_order_reversed_repeat.py)
+and validates the candidate, baseline, timeout, flash, build, UART, and restore receipts.
+The [build receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v3.6-order-reversed-repeat/tx-first/selective-reset-TX/build-receipt.json)
+and corresponding RX receipt bind both arms to the same image. The repeat
+reproduces the prior directional association under reversed run order, but
+remains one S3-B schedule and does not establish reset causality, independent
+channel age, SDR acquisition capability, or a general GDMA limit.
+
+### v3.7 matched no-reset control — two radio-off repeats
+
+The v3.7 image uses the same v3.6 selective-reset instrumentation and workload,
+with an explicit `NONE` command that emits a strict post-baseline checkpoint
+and does not call either GDMA channel-reset API. The exact 215,136-byte image
+SHA-256 is
+`0D0BF5BDBCE35B4C82E5FC7CA7AF40DB03DACB48480E5B8DCAFE4853F4DFA914`; its
+[build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-3.7.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-no-reset-control.json)
+binds IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`, quad PSRAM at
+40 MHz, a separate profile, and absent radio initialization.
+
+Two runs on S3-B / COM27 used that same image. The [first receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-phasecycle-gap32-source1-rotate8-1084-v3.7.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-no-reset-control/copy-benchmark.json)
+and [repeat receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.7-no-reset-retry1/no-reset-control/copy-benchmark.json)
+each show a passing 1,099-copy baseline, CRC32 `76505282`, no content or guard
+errors, and respectively 6,095,363 and 6,095,588 B/s. Each strict checkpoint
+reports `reset_api_calls=0`, both directions `NOT_ATTEMPTED`, unchanged counters,
+and FSM idle before and after. Both no-reset epochs completed 655 mapped DMA
+copies and then timed out at global start attempt 1,755 / operation index 655.
+At timeout the raw pending RX/TX statuses were `0x21`/`0x09`, FSM state was 3,
+both EOF counts were 1,754, descriptor/start/abnormal-EOF error counts were
+zero, and EXTMEM_REJECT readout remained zero. Copy integrity is **INCONCLUSIVE**.
+
+Both runs restored the qualified IQTEL2 app-only image with PASS and radio-off
+verification: [first restore](../evidence/physical/auxiliary/s3-psram-copybench-20261202-phasecycle-gap32-source1-rotate8-1084-v3.7.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-no-reset-control/restore-S3-B-baseline.json)
+and [repeat restore](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.7-no-reset-retry1/no-reset-control/restore-S3-B-baseline.json).
+The first wrapper revision returned nonzero because it did not yet admit the
+new expected `NO_RESET_BOUNDARY_TIMEOUT` disposition; its host receipt was
+valid and its `finally` restoration passed. The admission check was tightened
+to require the validated timeout, `NONE`, zero reset records, one passing
+checkpoint, and attempt 1,755 or 2,854. The repeat then completed through the
+wrapper with exit 0. See the consolidated
+[comparison summary](../evidence/physical/auxiliary/s3-psram-copybench-20261202-phasecycle-gap32-source1-rotate8-1084-v3.7.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-no-reset-control/comparison-summary.json).
+
+The two no-reset runs reproduce the first-boundary stall on one board. Combined
+with the two earlier pairs, the observed pattern is no-reset and TX-only reset
+at attempt 1,755, while RX-only reset passes that boundary and stalls at 2,854.
+This is not causal proof: channel-age figures derive from application
+bookkeeping, RX/TX remain coupled through the M2M trigger, and timeout snapshots
+are not coherent freezes. No RF command was used; this is not receiver or
+capture-to-USB qualification. Next, compare the raw pre-start snapshots across
+all six selective/no-reset arms before designing another intervention.
+
+### S3 v3.8 boundary selective reset — 2026-12-02
+
+Count clarification: the reported 1,755 operations are the entire second
+trial, including the 655 mapped copies before the reset at operation index
+655. Successful arms completed 1,100 mapped copies after reset. Interpret
+earlier descriptions of a “1,755-operation epoch” as a total-trial count.
+
+The 214,160-byte v3.8 firmware image is SHA-256
+`3A4B3F8986838300E81499DFDB8C870B903E72C2C2CB4B06A08C92F8401CA7A4`; its
+[build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-3.8.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-selective-reset-control.json)
+records the pinned IDF commit, quad PSRAM at 40 MHz, and absent radio
+initialization. Four physical arms on S3-B / COM27 repeated the paired
+RX-only/TX-only reset intervention in both run orders.
+
+All four 1,099-copy baselines passed with CRC32 `76505282`, zero data/guard
+errors, and about 6.095 MB/s. At attempt 1,755, each strict software-idle gate
+passed with 1,754 callbacks/starts/EOFs, no reported errors, and the selected
+reset API returned 0. RX pending raw/masked status was `0/0`; TX was `9/0`.
+The [TX-first receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.8-TX-retry4/boundary-selective-reset-TX/copy-benchmark.json)
+and [order-reversed TX receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.8-order-reversal-TX/boundary-selective-reset-TX/copy-benchmark.json)
+both show 655 mapped completions before operation 655 timed out at attempt
+1,755. Both mapped-copy dispositions are **INCONCLUSIVE**.
+
+The [RX-second receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.8-RX-retry1/boundary-selective-reset-RX/copy-benchmark.json)
+and [order-reversed RX receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.8-order-reversal-RX/boundary-selective-reset-RX/copy-benchmark.json)
+show completion of all 1,755 mapped operations / 1,846,116 bytes (655 before
+reset and 1,100 after), CRC32
+`76505282`, zero data errors, and intact guards. They captured pre-start
+snapshots at attempts 1,755 and 2,854. All four wrappers restored app-only
+IQTEL2 with PASS and verified radio off: [TX-first restore](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.8-TX-retry4/boundary-selective-reset-TX/restore-S3-B-baseline.json),
+[RX-second restore](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.8-RX-retry1/boundary-selective-reset-RX/restore-S3-B-baseline.json),
+[RX-first restore](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.8-order-reversal-RX/boundary-selective-reset-RX/restore-S3-B-baseline.json),
+and [TX-second restore](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.8-order-reversal-TX/boundary-selective-reset-TX/restore-S3-B-baseline.json).
+No RF command was issued.
+
+Pinned IDF source inspection shows `gdma_reset()` calls the low-level reset for
+only the selected direction, whose ESP32-S3 helper resets that channel's FSM
+and FIFO pointer. The directional difference repeated under order reversal on
+this specimen. This is **INCONCLUSIVE** for root cause: the software idle gate
+and driver counters are not independent channel-age counters, live hardware
+register snapshots can race, and this does not qualify radio or host capture.
+The next experiment was v3.9; its results and receipts follow.
+
+### S3 v3.9 boundary-reset hardware snapshots — 2026-12-02
+
+The 215,152-byte v3.9 image is SHA-256
+`00C20F87FE2B2F1569D145A5D5AA2089EB89A481DAFD9FDEB17EF57CF58D3EBA`; its
+[build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-3.9.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-state-snapshot-control.json)
+pins IDF `b774170ff46c393eeb5e495ea37936038d3f4f4f`, the v3.6 GDMA patch,
+quad PSRAM at 40 MHz, and absent radio initialization.
+
+The accepted [RX-first receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.9-RX-attempt03/boundary-selective-reset-RX/copy-benchmark.json)
+passed the first-boundary RX reset, then completed all 1,755 mapped operations
+with CRC32 `76505282`, no data errors, and intact guards. The reversed
+[TX-second receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.9-TX-second/boundary-selective-reset-TX/copy-benchmark.json)
+passed the TX reset API, then timed out on mapped operation 655 after 655
+mapped completions. Its mapped-copy integrity is **INCONCLUSIVE**.
+
+Both reset gates passed with software FSM idle, unchanged counts of 1,754,
+zero errors, zero masked pending status, and both hardware links parked. The
+read-only before/after snapshots were identical within each arm: link heads
+and prefetch addresses were zero; parked bits were one; RX/TX interrupt
+enables were `0xe`/`0x6`; FIFO status was `0xf00003a`/`0x780002a`; RX/TX pending
+raw/masked status was `0/0` and `9/0`; EOF addresses and EXTMEM_REJECT values
+were unchanged. This only describes registers exposed by the pinned patch and
+is not a coherent hardware freeze or proof that reset had no internal effect.
+
+Each arm restored app-only IQTEL2 with radio-off verification; no RF command
+was issued. The [RX-arm preflight rejection](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.9-RX-first/boundary-selective-reset-RX/runner-preflight-failure.json)
+started no flash or benchmark. A later [INFO? preflight failure](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.9-RX-attempt02/boundary-selective-reset-RX/runner-info-preflight-failure.json)
+occurred after candidate app verification but before benchmark start; its
+baseline restoration passed. The [manual serial note](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v3.9-INFO-diagnostic/manual-serial-query.json)
+preserves the available summary but is not a raw transcript. These failures
+are excluded from the physical pair. The [specimen record](../specimens/s3-psram-probe/README.md#v39-boundary-reset-hardware-snapshots)
+and [research journal](../research/S3-SPOOL-FOLLOWUP.md#v39-boundary-reset-hardware-snapshots)
+include the scope and next canary experiment.
+
+### S3 v4.0 internal-canary replication — 2026-12-02
+
+The 217,376-byte radio-disabled candidate is SHA-256
+`C9AE37E4384648C7770079AD2644114222FA660001C42545F8915F5231DD2BDA` and
+uses pinned IDF `b774170ff46c393eeb5e495ea37936038d3f4f4f`, v3.6 patch SHA-256
+`2688AE1F1A43E353360C5148FFAD3BBCD5BC89F3037CEC259226D3096DB5B0F8`, and
+quad PSRAM at 40 MHz.
+
+Four counterbalanced S3-B / COM27 arms and four more S3-A / COM16 arms all
+passed the 1,099-copy baseline (CRC32 `76505282`) and the 1,052-byte
+internal-to-internal DMA canary (CRC32 `F45CB9A4`). In both orders on both
+boards, RX-selected reset completed 1,755 mapped operations with CRC32
+`76505282`, no data errors, and intact guards. TX-selected reset timed out on
+mapped operation 655 at global attempt 1,756 in all four arms; mapped-copy
+integrity is **INCONCLUSIVE**. All eight app-only IQTEL2 restorations returned
+PASS and verified `radio=off`; no RF command was issued.
+
+The [two-board summary](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.0.0-two-board-replication.json)
+links per-arm receipts and hashes. The [S3-B pair summary](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.0.0-paired-comparison.json)
+also records its first TX host-validator defect and the separate raw-UART
+revalidation. That defect was corrected to admit the v4-specific snapshot tag
+at attempt 1,755 while enforcing live timeout counts of 1,756 starts and 1,755
+EOF completions.
+
+This is a replicated reset-selection association for one instrumented workload
+across two S3 specimens, not identification of the GDMA/PSRAM mechanism or a
+general S3 limit. The TX timeout snapshot has RX/TX raw pending status
+`0x21`/`0x09`, masked status zero, FSM 3, RX link unparked/TX parked, and sampled
+EXTMEM_REJECT zero; reads are best-effort, not a coherent freeze. Next compare
+against a strict no-reset arm that performs the same internal canary before
+operation 655, then restore baseline as usual.
+
+### S3 v4.1 no-reset internal-canary control — 2026-12-02
+
+The 213,760-byte candidate is SHA-256
+`BCA49E62910B9A8F2C586673E975455F28DD0C0BF8A8CAA7DC442AF1F53A3A9C`; the
+[build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.1.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-internal-canary-no-reset-control.json)
+pins IDF `b774170ff46c393eeb5e495ea37936038d3f4f4f`, the v3.6 selective-reset
+patch, quad PSRAM at 40 MHz, and absent radio initialization.
+
+The [S3-B / COM27 receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-phasecycle-gap32-source1-rotate8-1084-v4.1.0-no-reset-canary-attempt02/copy-benchmark.json)
+and [S3-A / COM16 receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.1.0-s3a-no-reset-canary-replication-attempt01/copy-benchmark.json)
+both report `INCONCLUSIVE`: the 1,099-copy baseline passed (CRC32 `76505282`,
+about 6.094 MB/s), the before/after no-reset checkpoints passed, and the
+1,052-byte internal-memory DMA canary passed with CRC32 `F45CB9A4`. Both made
+zero reset API calls. Mapped operation 655 then timed out at global start
+attempt 1,756 after 655 mapped completions. The failure's copy integrity is
+**INCONCLUSIVE**; the run has no reported reset, start, descriptor, or EOF
+error that establishes a cause.
+
+The [comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.1.0-two-board-comparison.json)
+validates both arm records and stores hashes for each raw receipt, UART log,
+candidate flash, and baseline restore.
+
+Each accepted run's candidate app-write receipt is PASS and its app-only IQTEL2
+restoration verified post-flash status; `SAFEINFO` before and after reports
+radio off. The [S3-A restoration](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.1.0-s3a-no-reset-canary-replication-attempt01/restore-S3-A-baseline.json)
+and [S3-B restoration](../evidence/physical/auxiliary/s3-psram-copybench-20261202-phasecycle-gap32-source1-rotate8-1084-v4.1.0-no-reset-canary-attempt02/restore-S3-B-baseline.json)
+receipts are separate. An earlier S3-B runner preflight rejected the profile
+before candidate app write; that separate [restore receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-phasecycle-gap32-source1-rotate8-1084-v4.1.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-internal-canary-no-reset-control/restore-S3-B-baseline.json)
+passed and is excluded from the measured pair. No RF command was issued.
+
+Across both boards, the internal canary does not change the observed no-reset
+mapped timeout for this profile. The next comparison is a guarded RX→TX versus
+TX→RX sequential reset pair, with the same canary and mapped follow-up. See the
+[research journal](../research/S3-SPOOL-FOLLOWUP.md#v41-no-reset-internal-canary-control--replicated-on-both-s3-boards).
+
+### S3 v4.2 ordered dual-reset control — 2026-12-02
+
+The 231,248-byte radio-disabled candidate has SHA-256
+`7F2963A3143BD0385221F191E0FF41E16D2A02867B38F8BEED8965C68248464C`; its
+[build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.2.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-order-control.json)
+pins IDF `b774170ff46c393eeb5e495ea37936038d3f4f4f`, the v3.6 selective-reset
+patch, quad PSRAM at 40 MHz, and absent radio initialization.
+
+The [comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.2-dual-reset-order-comparison.json)
+binds all six arms to firmware, build, UART, candidate-install, and
+baseline-restore hashes. Four counterbalanced arms ran on S3-B / COM27; the
+execution-order-reversed pair ran on S3-A / COM16. In every arm, the 1,099-copy
+baseline passed, two separately guarded one-channel resets passed at global
+attempt 1,755, all four hardware snapshots showed valid parked RX/TX links with
+radio uninitialized, and the 1,052-byte internal-memory canary passed with
+CRC32 `F45CB9A4`. The second trial contains 1,755 mapped copies total, including
+655 copies before the reset boundary and 1,100 copies after the canary. Those
+1,100 resumed copies completed with CRC32 `76505282`, zero data errors, and
+intact guards.
+
+Both RX→TX and TX→RX completed on both boards. Median second-trial rates were
+2.5048 MB/s and 2.5050 MB/s; these include the prefix, reset calls, and canary.
+No order-dependent difference was observed in this six-run set. Candidate
+writes were enrolled-ROM identity verified and app-only; each wrapper restored the IQTEL2 baseline and verified
+`SAFEINFO radio=off`. No RF commands were sent. This does not isolate which
+reset is necessary, establish a mechanism, or qualify any radio acquisition.
+
+The next useful discriminator is to extend the post-canary segment from 1,100
+to 5,265 mapped operations, preserving the guards and stopping on any timeout
+without another reset. The detailed analysis is in the
+[S3 spool follow-up journal](../research/S3-SPOOL-FOLLOWUP.md#v42-ordered-dual-channel-reset-control--six-runs-on-both-s3-boards).
+
+### S3 v4.3.1 extended epoch, reversed reset order — 2026-12-02
+
+The 231,792-byte radio-disabled image has SHA-256
+`8EF636A5FD9709DA7E400A770AFFC69A3A01E9E245B92C20C1AE838BFB6793FE`; its
+[build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.3.1-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-control.json)
+identifies the pinned IDF `b774170ff46c393eeb5e495ea37936038d3f4f4f`, v3.6
+selective-reset patch, quad PSRAM at 40 MHz, and absent radio initialization.
+
+The [comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.3.1-extended-epoch-order-pair-attempt03/comparison-receipt.json)
+hash-binds both S3-B / COM27 arms to their firmware, build, raw UART, install,
+and restore evidence. Both arms passed the 1,099-copy baseline, two guarded
+one-channel resets at global attempt 1,755, four valid parked/radio-off reset
+snapshots, the 1,052-byte internal-memory canary (CRC32 `F45CB9A4`), and a
+second state snapshot at attempt 2,854. Both then timed out at global attempt
+3,514 on trial operation index 2,413, destination slot 215 / relative offset
+233,060, source offset 24,196. Before the timeout transfer, the run reported
+3,513 application callbacks and RX/TX EOFs. The driver FSM was still RUN, RX
+was not parked, TX was parked, and no descriptor errors or external-memory
+reject were reported. Copy integrity is **INCONCLUSIVE**.
+
+The repeated timeout in RX→TX and TX→RX shows no order-dependent difference in
+these two runs. It does not identify whether the failure follows the repeated
+destination slot, cumulative transaction count, or another interaction.
+Identity-verified app-only candidate installs were followed by
+identity-verified app-only IQTEL2 restores; each `SAFEINFO` verified
+`radio=off`. No RF command was issued. Earlier v4.3.0 and v4.3.1 runner/profile
+failures remain in their own evidence directories and are excluded from the
+accepted comparison.
+
+An independent RX→TX replication on S3-A / COM16 has since matched the S3-B
+signature at operation index 2,413, slot 215, and global attempt 3,514. The
+[three-arm receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.3.1-three-arm-replication-comparison.json)
+binds that arm to its own raw UART, candidate install, and app-only restore
+receipts. This makes a single-board anomaly less likely, but only one reset
+order has been tested on S3-A; it does not establish a general mechanism.
+
+The v4.3.1 close plan proposed rotating the entire destination mapping by one
+slot. The v4.4.0 attempt stalled before the reset/canary boundary, so the
+accepted follow-up instead preserved the original mapping through that
+boundary and applied rotation afterward; see the v4.4.1 result below.
+
+## S3 v4.4.1 post-canary destination rotation — 2026-12-02
+
+The 232,016-byte radio-disabled candidate has SHA-256
+`B492AEF74E6EFFB18094B6C6F0AE4CE221E770F08CAA9C94ADACBE5F65E1C558`; its
+[build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.4.1-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate1-control.json)
+pins ESP-IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`, the v3.6
+selective-reset GDMA patch, quad PSRAM at 40 MHz, and absent radio initialization.
+
+The [comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.4.1-post-canary-slot-rotation-control/rotation-comparison.json)
+hash-binds three accepted arms: RX→TX and TX→RX on S3-B / COM27, and TX→RX
+on S3-A / COM16. All passed the 1,099-copy baseline, two guarded one-channel
+resets, four valid parked-link snapshots, the 1,052-byte internal-memory
+canary (CRC32 `F45CB9A4`), and the second state snapshot at attempt 2,854.
+All three timed out at global attempt 3,513 / trial operation 2,412 while
+targeting slot 215, relative destination offset 233,060, absolute address
+`0x3C0696BC`, phase 28, from source offset 23,144. The transfer had 3,512
+callbacks and RX/TX EOFs against 3,513 starts; FSM remained RUN, RX was not
+parked, TX was parked, and no descriptor error or EXTMEM reject was reported.
+Copy integrity after the timeout is **INCONCLUSIVE**.
+
+Compared with accepted v4.3.1 arms, destination slot, relative offset, phase,
+and absolute address stay fixed while source offset changes by −1,052 bytes and
+operation/global start count each move by −1. This is stronger localization of
+the repeated destination mapping than the earlier unrotated result, and it
+replicates across both specimens and reset orders on S3-B. It does not prove a
+hardware cause or distinguish destination-slot bookkeeping from an absolute
+address, cache-line interaction, or another coupled effect. The earlier
+v4.4.0 whole-epoch rotation stalled at operation 654 before its canary boundary
+and is recorded only as context, not as a matched arm.
+
+Each candidate app write passed enrolled ROM identity and post-write checks;
+each app-only IQTEL2 restore passed and reported `SAFEINFO radio=off`. Firmware
+radio initialization was absent and no RF command was issued. The next
+radio-off discriminator shifts the second mapped trial's destination base by
+32 bytes, preserving phase modulo 32 while changing the absolute PSRAM address.
+
+## S3 v4.5.0 post-canary base shift — 2026-12-02
+
+The 232,176-byte radio-disabled image has SHA-256
+`20BE42D319EC02627293ADF826BBF5B3A58181B632B6C1DCCAF52ACAAEC44173`.
+Its [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.5.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-base-shift32-control.json)
+pins ESP-IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`, the v3.6
+selective-reset GDMA patch, quad PSRAM at 40 MHz, and absent radio initialization.
+
+The [hash-bound comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.5.0-base-shift32-attempt02/base-shift-comparison.json)
+validates the matched v4.4.1 TX→RX control and two v4.5.0 runs on S3-B / COM27:
+TX→RX and RX→TX. Both v4.5 arms passed the 1,099-copy baseline (CRC32
+`76505282`), both guarded channel resets, the 1,052-byte internal-memory
+canary (CRC32 `F45CB9A4`), and the boundary snapshot at attempt 2,854. Both
+then timed out at global attempt 3,513 / trial operation 2,412 / destination
+slot 215 / relative offset 233,060 / source offset 23,144 / phase 28. The
+absolute destination moved exactly +32 bytes, from `0x3C0696BC` to
+`0x3C0696DC`. Each run had 3,512 callbacks and RX/TX EOFs against 3,513 starts;
+the FSM remained RUN, RX was unparked, TX was parked, and no descriptor error
+or EXTMEM reject was reported. Copy integrity remains **INCONCLUSIVE**.
+
+Regenerate the receipt from its raw inputs with the
+[comparison script](../specimens/s3-psram-probe/compare_v450_destination_base_shift.py);
+the output records the script hash and hashes for each run, UART log, firmware,
+build receipt, candidate installation, and restoration.
+
+The same signature in both reset orders makes a reset-order-specific
+interpretation less likely. Its persistence at the shifted address weakens a
+fixed-absolute-address explanation for this one +32-byte move, while preserving
+the destination phase and relative slot mapping. It does not separate slot
+identity from operation/source age or other coupled effects. The comparison
+receipt binds each raw UART transcript, candidate image/build receipt,
+app-only installation, and app-only IQTEL2 restoration. All restores passed
+and verified `SAFEINFO radio=off`; firmware radio initialization was absent
+and no RF command was issued.
+
+The v4.6.0 two-slot rotation experiment is recorded below. It retained the
++32-byte shift and moved the repeated timeout one operation/source payload
+backward while holding destination slot 215 and its address fixed. The next
+radio-off discriminator increases rotation from two to three; either timeout
+remains **INCONCLUSIVE** pending full integrity or further replication. See the
+[v4.6.0 research journal](../research/S3-SPOOL-FOLLOWUP.md#v460-post-canary-two-slot-rotation--both-reset-orders-on-s3-b),
+[specimen record](../specimens/s3-psram-probe/README.md#v460-post-canary-two-slot-rotation--both-reset-orders-on-s3-b),
+and [roadmap](ROADMAP.md).
+
+## S3 v4.6.0 post-canary two-slot rotation — 2026-12-02
+
+The 232,192-byte radio-disabled image has SHA-256
+`48E2B846B6711A6C6755FBBAC6F87CAE30A0544A0FD2BD149E081FFC1CD8C73A`.
+Its [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.6.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate2-base-shift32-control.json)
+pins ESP-IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`, the v3.6
+selective-reset GDMA patch, quad PSRAM at 40 MHz, and absent radio initialization.
+Only post-canary rotation changed from one to two slots; the +32-byte base
+shift applied only to mapped trial 1.
+
+The [hash-bound comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.6-post-canary-rotate2-base-shift32-attempt02/rotation-comparison.json)
+validates S3-B / COM27 TX→RX and RX→TX arms against v4.5.0 and the v4.4.1
+control. Both v4.6.0 arms passed the 1,099-copy baseline (CRC32 `76505282`),
+both guarded channel resets, the 1,052-byte internal canary (CRC32 `F45CB9A4`),
+and both boundary snapshots. Both timed out at global attempt 3,512 / mapped
+operation 2,411 / slot 215 / source offset 22,092 / destination offset 233,060 /
+phase 28 / address `0x3C0696DC`. Each had 3,511 callbacks and RX/TX EOFs against
+3,512 starts; no descriptor error or EXTMEM reject was reported. The result
+and mapped-copy integrity are **INCONCLUSIVE**.
+
+Relative to v4.5.0's operation 2,412 / source offset 23,144 result, the timeout
+occurred one operation and one source payload earlier while staying on slot
+215 at the same shifted absolute destination address, offset, and phase. This
+matches the preregistered slot-following signature, not the operation/source-age
+signature. This is evidence for a slot-relative association in these tested
+mappings only; it neither establishes a DMA/PSRAM root cause nor validates
+completed data. Both restores passed app-only IQTEL2 verification and
+`SAFEINFO radio=off`; radio initialization was absent and no RF command was
+issued.
+
+The [comparison script](../specimens/s3-psram-probe/compare_v460_destination_rotate2.py)
+revalidates the v4.4.1/v4.5.0 arms and verifies both v4.6.0 raw UART traces,
+firmware, build receipts, candidate app writes, and app-only restores. The
+[attempt01 host-admission record](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.6-post-canary-rotate2-base-shift32-attempt01/dual-reset-order-TX-RX/host-admission-failure.json)
+captures the observed `ValueError` before serial acquisition, and links PASS
+candidate-install and restore receipts. Raw runner stdout was not retained;
+attempt01 is not a measurement. The next discriminator increases rotation from two to three while
+holding the base shift and all other parameters fixed. The preregistered
+slot-following and operation/source-age signatures are documented in the
+[specimen notes](../specimens/s3-psram-probe/README.md#v460-post-canary-two-slot-rotation--both-reset-orders-on-s3-b)
+and [research journal](../research/S3-SPOOL-FOLLOWUP.md#v460-post-canary-two-slot-rotation--both-reset-orders-on-s3-b).
+
+## S3 v4.7.0 post-canary three-slot rotation — 2026-12-02
+
+The 232,192-byte radio-disabled image has SHA-256
+`24AF17596ED5B75847132367C13E49720F6DC3DCFE8568AB364589AF74003E6F`. Its
+[build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.7.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate3-base-shift32-control.json)
+pins ESP-IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`, the v3.6
+selective-reset patch, quad PSRAM at 40 MHz, and absent radio initialization.
+It retains v4.6.0's mapped-trial-1 destination base shift of 32 bytes and
+changes only post-canary destination rotation from two to three slots beginning
+at operation 655.
+
+The [hash-bound comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.7-post-canary-rotate3-base-shift32-attempt02/rotation-comparison.json)
+validates S3-B / COM27 TX→RX and RX→TX arms and revalidates both v4.6.0 arms.
+Both v4.7 arms passed the 1,099-copy baseline (CRC32 `76505282`), both guarded
+channel resets, the internal-memory canary (CRC32 `F45CB9A4`), and both
+boundary snapshots. Both timed out at global attempt 3,511 / mapped operation
+2,410 / destination slot 215 / source offset 21,040 / destination offset
+233,060 / phase 28 / address `0x3C0696DC`. Each recorded 3,510 application
+callbacks and RX/TX EOFs against 3,511 start attempts, with no descriptor error
+or EXTMEM reject. The result and mapped-copy integrity are **INCONCLUSIVE**.
+
+Compared with v4.6.0, operation and source offset each moved back by one
+1,052-byte copy while slot, relative offset, absolute address, and phase stayed
+fixed. This matches the registered slot-following signature in both reset
+orders rather than the tested fixed operation/source-age signature. It still
+does not identify a GDMA/PSRAM cause: this pair does not independently vary
+destination address, modulo-32 phase, source payload, and slot identity. Both
+candidate app writes passed identity checks and both app-only IQTEL2 restores
+passed with `SAFEINFO radio=off`; no RF command was issued.
+
+An initial TX→RX attempt installed the candidate, then the Python host runner
+rejected the v4.7 profile before serial acquisition because its profile
+allowlist omitted that profile. The [failure record](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.7-post-canary-rotate3-base-shift32-attempt01/dual-reset-order-TX-RX/host-admission-failure.json)
+links the candidate install and successful IQTEL2 restore receipts; raw runner
+stdout was not retained, and this is not a measurement. The corrected run pair
+is independently validated by
+[`compare_v470_destination_rotate3.py`](../specimens/s3-psram-probe/compare_v470_destination_rotate3.py).
+
+Next keep rotation 3, source/operation schedule, reset/canary sequence, and
+logical slot fixed while increasing the destination base shift from +32 to
++36 bytes. The slot-following prediction is operation 2,410 / slot 215 /
+source 21,040 / destination offset 233,060 / address `0x3C0696E0` / phase 0;
+the operation/source-age alternative is operation 2,411 / slot 216 / source
+22,092 / destination 234,144 / address `0x3C069B1C` / phase 28. A +4 shift
+preserves four-byte alignment but changes both address and phase, so either
+result remains **INCONCLUSIVE** for mechanism attribution. See the
+[specimen record](../specimens/s3-psram-probe/README.md#v470-post-canary-three-slot-rotation--both-reset-orders-on-s3-b),
+[research journal](../research/S3-SPOOL-FOLLOWUP.md#v470-post-canary-three-slot-rotation--both-reset-orders-on-s3-b),
+and [roadmap](ROADMAP.md).
+
+## S3 v4.8.0 mapped-trial-1 destination base shift +36 — 2026-12-02
+
+The 232,192-byte radio-disabled image has SHA-256
+`052E2092985F9D007BC1A1B6370055D3A93BF5CFC27DBCBD322FE85FC46136AA`. Its
+[build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.8.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate3-base-shift36-control.json)
+pins ESP-IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`, the v3.6
+selective-reset patch, quad PSRAM at 40 MHz, and absent radio initialization.
+The v4.8.0 change retains v4.7.0's post-canary rotation=3 and advances only
+the mapped-trial-1 destination base shift from +32 to +36 bytes.
+
+The [hash-bound comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.8-post-canary-rotate3-base-shift36-attempt02/destination-base-shift-comparison.json)
+validates S3-B / COM27 TX→RX and RX→TX arms and revalidates both v4.7.0 arms.
+Both v4.8 arms passed the 1,099-copy baseline (CRC32 `76505282`), both guarded
+channel resets, the 1,052-byte internal-memory canary (CRC32 `F45CB9A4`), and
+both boundary snapshots. Both then timed out at global attempt 3,496 / mapped
+operation 2,395 / slot 200 / source offset 5,260 / destination offset 216,800 /
+phase 28 / address `0x3C06575C`. Each recorded 3,495 application callbacks and
+RX/TX EOFs against 3,496 start attempts, with no descriptor errors or EXTMEM
+reject. Both outcomes and mapped-copy integrity are **INCONCLUSIVE**.
+
+Compared with v4.7.0, the unexpected timeout moved 15 operations, slots, and
+source payloads earlier and to a different absolute address while retaining
+phase 28. The same result in both reset orders weakens a reset-order
+explanation. The cross-version phase match is a useful hypothesis for a
+controlled +40-byte shift, but phase remains correlated with other state and
+does not establish the GDMA/PSRAM cause. Both app-only IQTEL2 restores passed
+identity checks and `SAFEINFO radio=off`; no RF command was sent.
+
+The initial TX→RX attempt also recorded the raw timeout but its host runner
+raised `KeyError: expected_boundary_timeout_record` during receipt assembly.
+That install/restore attempt is preserved separately and excluded from the
+validated pair. The corrected pair is checked by
+[`compare_v480_destination_rotate3_base_shift36.py`](../specimens/s3-psram-probe/compare_v480_destination_rotate3_base_shift36.py).
+Continue with a +40-byte mapped-trial-1 shift: an operation/source-age repeat
+predicts operation 2,395 / slot 200 / source 5,260 / destination 216,800 /
+address `0x3C065760` / phase 0. A phase-28-following alternative predicts
+operation 2,396 / slot 201 / source 6,312 / destination 217,884 / address
+`0x3C065B9C` / phase 28. These signatures are preregistered alternatives;
+any timeout remains **INCONCLUSIVE**.
+### S3 v4.9.0 mapped-trial-1 base shift +40 — 2026-12-02
+
+The 232,224-byte radio-disabled image has SHA-256
+52984A4AEAB9EAE7E06B3E2A797C5D1674C79FBC7A6F107510B30F6A179D1D80.
+Its build receipt pins ESP-IDF commit b774170ff46c393eeb5e495ea37936038d3f4f4f,
+the v3.6 selective-reset patch, ESP32-S3 / 4 MiB flash, quad PSRAM at 40 MHz,
+and absent radio initialization. It preserves post-canary rotation=3 and
+changes only the mapped-trial-1 base shift from +36 to +40 bytes.
+
+The [hash-bound comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.9-post-canary-rotate3-base-shift40-attempt04/destination-base-shift-comparison.json)
+validates S3-B / COM27 in TX→RX and RX→TX order and revalidates v4.8. Both
+arms passed the 1,099-copy baseline (CRC32 76505282), two guarded channel
+resets, the 1,052-byte internal canary (CRC32 F45CB9A4), and both boundary
+snapshots. Both timed out unexpectedly at global attempt 3,513 / operation
+2,412 / slot 217 / source offset 23,144 / destination offset 235,228 / address
+0x3C069F5C / phase 28. Each recorded 3,512 callbacks and RX/TX EOFs against
+3,513 starts, with no descriptor errors or EXTMEM reject. Copy integrity is
+**INCONCLUSIVE**; the comparison validates the +17-operation, +17-slot shift
+from v4.8 while leaving cause unestablished.
+
+The separate [attempt receipts](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.9-post-canary-rotate3-base-shift40-attempt02/dual-reset-order-TX-RX/launch-status.json)
+record a Python profile-rejection after candidate install, and
+[attempt03](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.9-post-canary-rotate3-base-shift40-attempt03/dual-reset-order-TX-RX/launch-status.json)
+records a host validator rejection before any trial. Both restored radio-off.
+Attempt01 was blocked before candidate write and is
+[recorded separately](../evidence/physical/auxiliary/s3-psram-copybench-20261202-phasecycle-gap32-source1-rotate8-1084-v4.9.0-post-canary-rotate3-base-shift40-TX-RX/launch-status.json).
+
+### S3 v4.10.0 mapped-trial-1 base shift +44 — 2026-12-02
+
+The 232,224-byte radio-disabled image has SHA-256
+92FD5466702D46DFBCA28FEE32511569FD308050836A9D7BE01A4C862C1717C7.
+Its build receipt pins the same IDF, GDMA patch, flash configuration, and
+radio-off design. It preserves rotation=3 and changes only the mapped-trial-1
+base shift from +40 to +44 bytes.
+
+The [comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.10-post-canary-rotate3-base-shift44-attempt05-RX-TX/destination-base-shift-comparison.json)
+validates TX→RX and RX→TX on S3-B / COM27. Both arms passed the baseline
+(CRC32 76505282) and then timed out unexpectedly at global attempt 1,751 /
+operation 650 / slot 650 / source offset 10,520 / destination offset 704,600 /
+address 0x3C0DC8DC / phase 28. Both recorded 1,749 application callbacks
+and RX/TX EOFs against 1,750 starts; descriptor errors and EXTMEM reject were
+zero. The timeout preceded the first planned reset at attempt 1,755, leaving
+zero reset records, hardware snapshots, canaries, or boundary snapshots. Thus
+the configured reset order was not exercised. The preregistered timeout
+signatures at attempts 3,496 and 3,498 were not reached. Integrity and causal
+attribution remain **INCONCLUSIVE**.
+
+The initial v4.10 host failures are retained in
+[attempt01](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.10-post-canary-rotate3-base-shift44-attempt01-TX-RX/dual-reset-order-TX-RX/launch-status.json),
+[attempt02](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.10-post-canary-rotate3-base-shift44-attempt02-TX-RX/dual-reset-order-TX-RX/wrapper-status.json),
+and [attempt03](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.10-post-canary-rotate3-base-shift44-attempt03-RX-TX/dual-reset-order-RX-TX/wrapper-status.json).
+Attempt01 was rejected before candidate write; attempts02–03 retained valid
+radio-off physical receipts but were rejected by a stale PowerShell reset
+snapshot guard. Corrected-wrapper repeats in attempts04–05 produced the
+hash-validated comparison above. Every attempt restored the qualified IQTEL2
+baseline and verified radio off. No RF command was issued.
+
+Next hold operation 650 / slot 650 / source offset 10,520 / destination offset
+704,600 fixed and change only the base shift to +48. The predicted destination
+address is 0x3C0DC8E0, phase 0. A same-age timeout at phase 0 would show that
+phase 28 is not necessary for this failure. If the copy passes that point,
+address and phase remain coupled and require another discriminator.
+
+### S3 v4.11.0 mapped-trial-1 base shift +48 — 2026-12-02
+
+The 232,224-byte radio-disabled image has SHA-256
+`BADEF614D34CB936538B1EB60E4DF897E143B2F468D3F25A2555EDA789D21827`.
+The [paired comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v411-retry2/dual-reset-order-RX-TX/destination-base-shift-comparison.json)
+validates both reset-order configurations on S3-B / COM27. Each passed its
+1,099-copy baseline (CRC32 `76505282`) and then timed out before either planned
+reset, at global attempt 1,752 / operation 651 / slot 651 / source offset
+11,572 / destination offset 705,684 / address `0x3C0DCD1C` / phase 28. Both
+arms reported 1,750 callbacks and EOFs against 1,751 RX/TX starts, zero
+descriptor errors, and no EXTMEM reject. There are no reset records, snapshots
+or canaries; integrity remains **INCONCLUSIVE**. Restores to the qualified
+radio-off IQTEL2 baseline passed on both runs. No RF command was issued.
+
+Against v4.10, the +4-byte shift moved the timeout forward one operation while
+retaining phase 28. Operation, source payload and absolute address also
+changed, so this is a phase correlation and not causal attribution. The
+[comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v411-retry2/dual-reset-order-RX-TX/destination-base-shift-comparison.json)
+registers +52 bytes as the next single-variable discriminator. If the phase
+tracks again, predict attempt 1,753 / operation 652 / slot 652 / source 12,624
+/ destination 706,768 / address `0x3C0DD15C` / phase 28. The earlier host and
+wrapper failures are retained in [retry1](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v411-retry1/dual-reset-order-TX-RX/copy-benchmark.json)
+and the first [v4.11 attempt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-phasecycle-gap32-source1-rotate8-1084-v4.11.0-post-canary-rotate3-base-shift48-TX-RX/copy-benchmark.json).
+
+### S3 v4.12.0 mapped-trial-1 base shift +52 — 2026-12-02
+
+The 232,224-byte radio-disabled image has SHA-256
+`506C09F8CA604807E6F0A05BF4CDF8F74E1AF06A09A04EDCD3C60550C0C0D2DF`.
+Its [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.12.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate3-base-shift52-control.json)
+pins ESP-IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`, quad PSRAM at
+40 MHz, and absent radio initialization. The build passed.
+
+The [hash-bound paired comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4120-destination-rotate3-base-shift52-retry2/dual-reset-order-RX-TX/destination-base-shift-comparison.json)
+validates TX→RX and RX→TX on S3-B / COM27, including raw UART, exact firmware
+and build identity, candidate flash receipts, and app-only IQTEL2 restorations.
+Both arms passed the 1,099-copy baseline (CRC32 `76505282`) and then produced
+the preregistered timeout at attempt 1,753 / operation 652 / slot 652 / source
+12,624 / destination 706,768 / address `0x3C0DD15C` / phase 28. Each reported
+1,751 callbacks and RX/TX EOFs against 1,752 starts, zero descriptor errors,
+and no EXTMEM reject. No reset, hardware snapshot, or canary ran. Copy integrity
+remains **INCONCLUSIVE**; the configured reset order is not a tested factor.
+Both restores verified radio off; no RF command was issued.
+
+The initial host attempt flashed the same candidate but stopped before a trial
+because its shift allowlist ended at +48 bytes. It recorded zero trial/reset
+events and restored the qualified baseline; the failure and recovery are
+included in the paired comparison. The runner allowlist was then corrected.
+
+Against v4.11 (+48), v4.12 (+52) advanced the timeout by one operation while
+retaining phase 28. Across +44/+48/+52, each four-byte change corresponds to a
+one-operation advance, but operation, payload, destination offset, and absolute
+address all change. This is a repeatable association, not causal attribution.
+The [comparison tool](../specimens/s3-psram-probe/compare_v412_destination_rotate3_base_shift52.py)
+revalidates the v4.11 pair and enforces the v4.12 signature.
+
+Next change only the mapped-trial-1 base shift from +52 to +84 bytes. The +32
+displacement preserves phase at the same operation. If operation 652 again
+times out, predict attempt 1,753 / slot 652 / source 12,624 / destination
+706,768 / address `0x3C0DD17C` / phase 28. This compares a new absolute
+destination address at the same logical operation and phase; any other outcome
+remains **INCONCLUSIVE**. The reset-order factor remains untested until mapped
+work reaches the boundary reset.
+
+## S3-B mapped PSRAM destination shift +85 — physical pair PASS; cause INCONCLUSIVE — 2026-12-02
+
+The radio-disabled v4.14.0 image (`7647C03239BB6447A08F004502C0E382DD1F57CB5573E5787B799C4D44570307`)
+was built with pinned ESP-IDF `b774170ff46c393eeb5e495ea37936038d3f4f4f`, quad
+PSRAM at 40 MHz, and no radio initialization. On S3-B / COM27, both TX→RX and
+RX→TX arms passed the 1,099-copy baseline (CRC32 `76505282`), two boundary
+resets at operation 655, the internal-memory canary (CRC32 `F45CB9A4`), and the
+5,920-operation mapped trial (CRC32 `1A4E76D8`, 7,020 callbacks). Contents,
+guards, application callback counts and RX/TX EOF counts passed. Each run
+restored app-only to IQTEL2 and verified radio off.
+
+The [comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.14.0-final-host-fix/dual-reset-order-RX-TX/destination-base-shift-comparison.json)
+SHA-256 is `14B00D1608732F2E3531FBB5B27EED0B937F517482C9B3BE8D008C1AFC5C7495`;
+the [offline verifier](../specimens/s3-psram-probe/compare_v4140_destination_rotate3_base_shift85.py)
+validates report/UART agreement and the exact image, build, flash, reset,
+canary, and restoration identities.
+
+The corrected v4.13.1 +84 predecessor pair passed baseline then timed out before
+reset at attempt 1,753 / operation 652 / slot 652 / source offset 12,624 /
+destination offset 706,768 / address `0x3C0DD17C` / phase 28 in both
+configured orders. At +85, both arms passed that logical point and completed
+the reset/canary/epoch path. The +85 physical result is **PASS**; comparison of
+the two settings for mechanism is **INCONCLUSIVE**. The base shift and firmware
+image changed together on one board, so this does not establish a causal
+one-byte alignment effect or diagnose GDMA/PSRAM. This was internal synthetic
+memory traffic only: no RF capture or transmission occurred.
+
+The +86-byte follow-up is recorded below.
+
+## S3 mapped PSRAM destination shift +86 — two-board pair PASS; cause INCONCLUSIVE — 2026-12-02
+
+The 232,336-byte radio-disabled v4.15.0 image SHA-256 is
+`0563267E9C7EF61BF17A3AEA3FC4DCA3CACA2A3DD1DAF5980388D448A262AE62`. It was
+built against ESP-IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f` with
+the v3.6 selective-reset instrumentation, quad PSRAM at 40 MHz, and no radio
+initialization.
+
+Both reset orders passed on S3-B / COM27 and were repeated on S3-A / COM16.
+Each of the four physical arms passed the baseline (1,099 copies, CRC32
+`76505282`), applied RX and TX channel resets in its configured order at
+operation 655, passed the internal canary (CRC32 `F45CB9A4`), and completed
+the 5,920-operation mapped epoch (CRC32 `1A4E76D8`, 7,020 callbacks). Contents,
+guards, callback/EOF counts, and reset snapshots passed. Each candidate flash
+and app-only IQTEL2 restore was identity-verified; all four post-run status
+checks reported `SAFEINFO radio=off`. No RF command was sent.
+
+The [S3-B comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-phasecycle-gap32-source1-rotate8-1084-v4.15.0-shift86/dual-reset-order-RX-TX/destination-base-shift-comparison.json)
+SHA-256 is
+`452384241D74E7079C1FBD358D0922BDA4FE92A83045C44BC4C0DC5F1B5798E9`; the
+[cross-board receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-phasecycle-gap32-source1-rotate8-1084-v4.15.0-shift86-board-replication/dual-reset-order-RX-TX/destination-base-shift-comparison.json)
+SHA-256 is
+`EC3951D6AF61E736A54E1D26711A3B26259267622EBEAEA272A2DC348E89B1C1`. The
+[offline verifier](../specimens/s3-psram-probe/compare_v4150_destination_rotate3_base_shift86.py)
+checks the image/build identities, reports against raw UART streams, reset
+order, snapshots, canaries, enrolled board/port receipts, and safe restoration.
+
+The +84/+85/+86 comparison remains **INCONCLUSIVE** for cause. The +84 profile
+timed out before either reset; +85 and +86 completed the reset/canary/epoch
+path. Two-board replication establishes that +86 passed on both enrolled
+specimens, but the different shifts also use different firmware builds, and
+the four runs share the same +86 binary. This is not an alignment diagnosis or
+a population-wide reliability claim. The next discriminator is a preregistered
++87-byte mapped-trial-1 destination shift, with the same radio-off protocol.
+
+## S3 mapped PSRAM destination shift +87 — four-arm, two-board pair PASS; cause INCONCLUSIVE — 2026-12-02
+
+The v4.16.0 image is 232,336 bytes with SHA-256
+`9F6738E7061DE200768504A220E2D748289DFBDBB79C0F83074041B026231D64`.
+Its build receipt hashes to
+`DB060B6CD4F88178D3FB480E7275CEE4E24BF8131A0F216724E0D3FC6FB4EF4E` and pins
+ESP-IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`, quad PSRAM at
+40 MHz, and absent radio initialization.
+
+S3-B / COM27 passed RX→TX and TX→RX, followed by the same image on S3-A / COM16
+in both orders. All four arms passed baseline CRC32 `76505282`, internal
+canary CRC32 `F45CB9A4`, mapped-epoch CRC32 `1A4E76D8`, zero copy/guard errors,
+and the expected 7,020 callbacks. Each arm recorded two successful ordered
+resets, four valid hardware snapshots, and successful GDMA diagnostics.
+Candidate installation and IQTEL2 restoration passed ROM identity and app
+verification; all four restores reported radio off. RF command count was zero.
+
+The [offline comparison tool](../specimens/s3-psram-probe/compare_v4160_destination_rotate3_base_shift87.py)
+validates each JSON report against its raw UART stream, image/build receipt,
+reset order, canary, and install/restore receipts. It writes the
+[aggregate comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.16.0-shift87-cross-board-pair-comparison.json)
+with physical disposition `PASS_BOTH_RESET_ORDERS_ON_BOTH_BOARDS` and causal
+attribution `NOT_ESTABLISHED`.
+
+The +84/+85/+86/+87 comparison remains **INCONCLUSIVE** for mechanism. The
+v4.13.1 +84 profile timed out before the reset boundary; v4.14.0 +85, v4.15.0
++86, and v4.16.0 +87 completed. Each setting used a different firmware image
+and allocation slack, so the sequence does not isolate the byte offset. The
+next test uses one v4.17 image with a fixed-size allocation and a validated
+runtime-selected +84…+87 offset. Source mapping, reset order, canary, and
+5,920-operation epoch stay fixed; radio initialization remains absent.
+
+### v4.17 runtime-selected destination offset — eight arms, two boards
+
+The [v4.17 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.17.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate3-runtime-base-shift84-87-control.bin)
+is 251,136 bytes, SHA-256
+`236BB9E6FF05100D261371BD1B9FCA36E98D9F93E538DC7D2D2F4DE89D8AF134`. The
+build-receipt SHA-256 is
+`4B33386C06A0D21B4AB44AAB6EFD1CEB565584E79DAAB4C646F3C197F1D2DFC3`; it pins
+ESP-IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`, quad PSRAM at
+40 MHz, and absent radio initialization. Every arm used this exact image and
+the same 1,191,315-byte destination allocation with +87 bytes of shift slack.
+
+The [eight-arm comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.17-runtime-offset-cross-board-comparison.json)
+is regenerated and checked against raw UART by the
+[offline validator](../specimens/s3-psram-probe/compare_v4170_runtime_destination_shift.py).
+The arm roots are [attempt 11, S3-B +84 TX-RX](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.17-attempt11/runtime-shift-84-TX-RX),
+[attempt 12, S3-B +85 TX-RX](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.17-attempt12/runtime-shift-85-TX-RX),
+[attempt 13, S3-B +86 TX-RX](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.17-attempt13/runtime-shift-86-TX-RX),
+[attempt 14, S3-B +87 TX-RX](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.17-attempt14/runtime-shift-87-TX-RX),
+[attempt 15, S3-B +85 RX-TX](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.17-attempt15/runtime-shift-85-RX-TX),
+[attempt 16, S3-A +85 TX-RX](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.17-attempt16/runtime-shift-85-TX-RX),
+[attempt 17, S3-A +85 RX-TX](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.17-attempt17/runtime-shift-85-RX-TX), and
+[attempt 18, S3-A +84 TX-RX](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.17-attempt18/runtime-shift-84-TX-RX).
+
+Both +84 arms passed the baseline CRC32 `76505282`, then matched the
+preregistered timeout at global attempt 1,753 / mapped operation and slot 652 /
+destination offset 706,768 / address `0x3C0DD17C` / phase 28. Both are
+**INCONCLUSIVE** for mapped-copy integrity and did not reach the reset boundary.
+All four +85 arms passed baseline CRC32 `76505282`, the ordered channel resets,
+internal-memory canary CRC32 `F45CB9A4`, and the 5,920-operation epoch CRC32
+`1A4E76D8` with 7,020 callbacks. S3-B +86 and +87 also completed that epoch in
+TX-RX order. All eight flash and restore receipts passed board/port and ROM
+identity checks, restored the pinned IQTEL2 app, and verified radio off. No RF
+command was issued.
+
+The physical disposition is `PLUS84_REGISTERED_TIMEOUT_REPRODUCED_ON_BOTH_BOARDS;
+PLUS85_PASS_BOTH_ORDERS_ON_BOTH_BOARDS; PLUS86_AND_PLUS87_PASS_ON_S3_B_TX-RX`.
+The comparison remains **INCONCLUSIVE** for mechanism: the fixed binary and
+allocation now isolate the selected shift as the changed setting, but a
+one-byte offset changes absolute destination address and modulo-32 phase
+together. The +86 and +87 arms each have only one observation. The next
+discriminator holds each observed phase while changing absolute address by
+32 bytes (+84/+116 and +85/+117), using one fixed +117-byte allocation and
+explicit address readback.
+
+### v4.18 runtime equal-phase address pairs — two boards, both reset orders
+
+The [v4.18 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.18.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate3-runtime-phase-address-84-85-116-117-control.bin)
+is 251,296 bytes, SHA-256
+`B654D668869834DBA943E56B42815F7F196ED7FAB6D7C8E0355A08124195DC4C`. Its
+build-receipt SHA-256 is
+`53AFB753E68871C5991973D636161DD4C0FF83570107D34E6E8686F4E96B5AF3`; the
+receipt pins ESP-IDF `b774170ff46c393eeb5e495ea37936038d3f4f4f`, quad PSRAM at
+40 MHz, and no radio initialization. One fixed 1,191,345-byte destination
+allocation provided +117 bytes of runtime shift slack.
+
+The [offline validator and 16-arm comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.18-runtime-phase-address-discriminator.json)
+check S3-A / COM16 and S3-B / COM27 in both RX→TX and TX→RX orders. They include
+the accepted S3-B +84 RX→TX arm at
+[its separate retry root](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v418-84-casefold-fix/runtime-shift-84-RX-TX)
+and the other 15 arms under the four board/order roots. The validator compares
+raw UART against JSON receipts and checks exact image/build hashes,
+setup-reported addresses, timeout signatures and DMA snapshots, trial CRCs,
+reset records, four valid hardware snapshots, canary, board/port writes,
+IQTEL2 restore, and radio-off status.
+
++84 and +116 both timed out at attempt 1,753 / operation 652 / destination
+offset 706,768, at addresses `0x3C0DD17C` and `0x3C0DD19C` respectively; each
+address is phase 28 and the pair differs by 32 bytes. Both first passed the
+1,099-operation baseline (CRC32 `76505282`). The mapped epoch did not complete,
+so those copy-integrity dispositions remain **INCONCLUSIVE**.
+
++85 and +117 both completed the 5,920-operation mapped epoch at target phases
+29 and target addresses `0x3C0DD17D` / `0x3C0DD19D`, also 32 bytes apart. Both
+passed the baseline, two guarded resets, four parked-state snapshots, canary
+CRC32 `F45CB9A4`, mapped CRC32 `1A4E76D8`, 7,020 callbacks, and all data/guard
+checks. Each arm restored app-only to IQTEL2 and verified radio off. No RF
+command was sent.
+
+The same pattern held in every board/order matrix: phase 28 timed out at both
+addresses; phase 29 passed at both. All eight timeout DMA snapshots were
+identical in the checked status: 1,751 RX and TX EOFs against 1,752 starts,
+zero abnormal/descriptor errors, RX unparked, TX parked, and no EXTMEM_REJECT
+raw bit or address. This is a strong **ADDRESS_MOD32_ASSOCIATION** across the
+enrolled devices/orders, not a general root-cause proof; other 32-byte-periodic
+bus effects and the two-specimen scope remain. The aggregate report also
+preserves four v4.18 development retries and their successful restorations,
+separate from the 16 admitted arms.
+
+### v4.19 runtime destination phase sweep — S3-B RX→TX — 2026-12-02
+
+The [single radio-off v4.19 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.19.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate3-runtime-phase-sweep-84-117-control.bin)
+is 251,216 bytes, SHA-256
+`28B6AD6EE11F918EAD1D0D80D4403CD8F4D3826FD26997D7C7F3920D76F9D787`; build
+receipt SHA-256
+`A8A49378D5B62223C03A0A1B57D63D39D8D647F8248930E2448077D4C684A3C3`. It pins
+ESP-IDF commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`; radio initialization
+is absent. Destination allocation was fixed at 1,191,345 bytes with +117
+bytes of shift slack. Each physical arm used S3-B / COM27, radio-off startup,
+RX→TX reset order, and app-only restore followed by SAFEINFO verification.
+
+The [validated 34-arm comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v419-runtime-phase-sweep-summary.md)
+is produced by
+[`compare_v419_phase_sweep.py`](../specimens/s3-psram-probe/compare_v419_phase_sweep.py).
+The [JSON comparison receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v419-runtime-phase-sweep-summary.json)
+uses the [initial +84…+88 manifest](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.19-runtime-phase-sweep-S3-B-RX-TX/phase-sweep-manifest.jsonl),
+the [+88…+92 continuation](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.19-runtime-phase-sweep-S3-B-RX-TX-continuation-88-117/phase-sweep-manifest.jsonl),
+and the [+92…+117 continuation](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v4.19-runtime-phase-sweep-S3-B-RX-TX-continuation-92-117/phase-sweep-manifest.jsonl).
+The repeated +88 and +92 arms agree; the accepted 34-arm disposition is 25
+PASS, 9 INCONCLUSIVE, 0 FAIL. All 34 candidate flashes passed identity
+verification and all 34 app-only restores verified the qualified IQTEL2
+radio-off image.
+
+The 32 effective destination-base phases are covered once by +84…+115; +116
+and +117 repeat the +84 and +85 phases at addresses 32 bytes later. All nine
+timeouts ended at destination-address phase 28; no RX/TX descriptor error or
+EXTMEM_REJECT status was recorded. Their offsets and global attempts are
++84/1753, +88/1754, +92/1755, +96/3511, +100/3496, +104/3513, +108/1751,
++112/1752, and +116/1753. Other offsets completed both guarded reset steps,
+the internal canary, and the 5,920-operation mapped trial. A timeout remains
+INCONCLUSIVE for mapped-copy integrity. The repeated destination phase is an
+association in this instrumented experiment, not a causal finding: phase 28
+also occurs elsewhere in successful operation sequences.
+
+At +92, the summary fields report two reset API calls and a passing canary,
+but the corresponding raw reset, hardware snapshot, and canary arrays contain
+no records. The arm remains INCONCLUSIVE and both forms of evidence are kept
+visible. The initial v4.19 +84 protocol attempt is separately preserved; the
+image reported v4.19/CAPS, but its DSTSHIFT dispatch branch was inactive, so
+no trial was recorded. That image was restored successfully and is excluded
+from the 34-arm result. The corrected image fixes the v4.17–v4.19 version and
+offset dispatch branches. No radio or RF operation was invoked.
+
+### v4.19 selected reset-order comparison — S3-B — 2026-12-02
+
+The selected TX→RX run tested +84/+85, +88/+89, +92/+93, +96/+97, +100/+101,
++104/+105, +108/+109, +112/+113, and +116/+117 on S3-B / COM27. It used the
+same 251,216-byte image and fixed 1,191,345-byte destination allocation as the
+RX→TX full sweep. The
+[paired analysis receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v419-reset-order-paired-comparison.json)
+and [table](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v419-reset-order-paired-comparison.md)
+are reproducible with
+[`compare_v419_reset_order_pairs.py`](../specimens/s3-psram-probe/compare_v419_reset_order_pairs.py).
+
+All 18 selected dispositions match across reset order: nine offsets completed
+the 1,099-copy baseline, both ordered reset steps, the internal canary, and
+the 5,920-operation mapped epoch in each order; nine offsets remained
+INCONCLUSIVE after a phase-28 DMA completion timeout. For each timeout pair,
+the global attempt and destination address match across orders. Only +84 and
++116 validated against the registered signature in both orders; +88, +92,
++96, +100, +104, +108, and +112 remain unexpected INCONCLUSIVE timeouts even
+though their address phase and paired address/attempt reproduce. The +92
+RX→TX aggregate still reports reset/canary summary fields without corresponding
+raw records; that telemetry mismatch is not reconciled by the TX→RX run.
+
+Every TX→RX flash and app-only IQTEL2 restore passed, with radio-off verified
+after all 18 arms. No RF command or radio initialization was used. This
+selected sample shows no reset-order disposition reversal on S3-B; it does not
+establish general reset-order independence, copy integrity for timed-out
+arms, or a hardware cause. The planned S3-A full sweep was completed and is
+recorded in the following section.
+
+### v4.19 S3-A replication, selected four-way matrix and stride audit — 2026-12-02
+
+The S3-A / COM16 RX→TX full sweep used the same 251,216-byte v4.19 image
+(`28B6AD6EE11F918EAD1D0D80D4403CD8F4D3826FD26997D7C7F3920D76F9D787`) and
+fixed +117-byte allocation reserve as S3-B. The
+[validated S3-A summary](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v419-S3-A-RX-TX-summary.md)
+and [JSON receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v419-S3-A-RX-TX-summary.json)
+report 25 PASS, 9 INCONCLUSIVE, 0 FAIL, and 34 successful app-only IQTEL2
+radio-off restores. The
+[two-board comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v419-two-board-comparison.md)
+matches the S3-A and S3-B RX→TX signatures at all 34 shifts.
+
+S3-A's selected TX→RX run completed 18 arms with all 18 restores verified
+radio off; the
+[paired report](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v419-S3-A-reset-order-paired-comparison.md)
+has nine PASS/PASS and nine INCONCLUSIVE/INCONCLUSIVE pairs against its own
+RX→TX sweep. The
+[selected four-way comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v419-selected-four-way-comparison.md)
+then aligned 18 shifts across S3-A and S3-B in both RX→TX and TX→RX order:
+72/72 arms match their per-shift outcome, timeout attempt/address/phase, and
+recorded reset/canary signature; all 72 arms restored radio off. Only +84 and
++116 match the registered timeout signature in all four corresponding arms.
+The +92 summary/raw reset/canary telemetry mismatch remains visible and
+INCONCLUSIVE. No RF command or radio initialization was used.
+
+The
+[stride/alignment audit](../evidence/physical/auxiliary/s3-psram-copybench-20261202-v419-stride-alignment-analysis.md)
+is independently derived from the two full-sweep receipts with
+[`analyze_v419_stride_alignment.py`](../specimens/s3-psram-probe/analyze_v419_stride_alignment.py).
+Both boards have the same schedule: stride 1,084 bytes (28 mod 32, 0 mod 4),
+baseline origin phase 24, and mapped-trial post-boundary slot rotation 3 from
+operation 655. Every timeout base is divisible by four; every passing mapped
+base is not. The baseline passes after 137 phase-28 starts, and the mapped
+timeouts complete 81–302 earlier phase-28 starts before stalling. Passing
+mapped epochs have zero phase-28 starts. Therefore v4.19 does not control
+phase-28 visitation independently of mapped-base alignment.
+
+The next profile is a single radio-off v4.20 image with fixed allocation and
+runtime stride, base shift, and pre-boundary slot rotation. Size allocation
+for the maximum 1,085-byte stride plus shift slack: its logical span is 1,098
+bytes larger than the 1,084-byte profile, and trailing-guard checks must use
+the selected logical endpoint. It will retain the trial-0 baseline and mapped
+post-boundary rotation 3. Use a 1,085-byte stride to advance destination
+phase by 29 modulo 32; test phase-28 targets at
+operation 652 for base phases 12 and 15 (+84/+87), plus phase-31 controls that
+move the phase-28 target to operation 653. Include 1,084-byte v4.19-equivalent
+anchors in the same image. Keep timeout outcomes INCONCLUSIVE until mapped
+integrity completes. The
+[offline schedule plan](../evidence/offline/s3-psram-copybench-20261203-v420-stride-rotation-plan.md)
+is generated by
+[`plan_v420_stride_rotation_matrix.py`](../specimens/s3-psram-probe/plan_v420_stride_rotation_matrix.py)
+and validates the four primary cells, matched phase histories, guard sizing,
+and operation 650–654 address schedules before firmware implementation.
+
+### v4.20 runtime stride/rotation matrix — S3-B — 2026-12-03
+
+The preregistered six-cell matrix ran on S3-B / COM27 using one radio-off,
+252,032-byte image (SHA-256
+`75E8FF2A08A6A36FEFCE6C2FBD98F7A002868757C007B22910A07526DD40E6FE`), fixed
+1,192,443-byte allocation, ESP-IDF commit
+`b774170ff46c393eeb5e495ea37936038d3f4f4f`, and RX→TX reset order. All six
+candidate app installations and app-only IQTEL2 restorations passed with
+radio-off status verified. The reproducible
+[matrix summary](../evidence/physical/auxiliary/s3-psram-copybench-v420-stride-rotation/v420-matrix-summary.md)
+links every raw benchmark, UART, flash, and restore receipt.
+
+The +84/1084/0 v4.19-equivalent anchor timed out at mapped operation 652,
+slot 652, phase 28, address `0x3C0DD17C`; the mapped epoch did not complete,
+so mapped-copy integrity is **INCONCLUSIVE**. The +87/1084/0 anchor and all
+four 1085-byte stride cells completed 5,920 mapped operations with CRC
+`1A4E76D8`, guards, and internal canary passing: aggregate **5 PASS, 1
+INCONCLUSIVE, 0 FAIL**. The 1085-byte cells reached phase 28 at operation
+652 or 653 and passed, so phase 28 alone does not explain this one timeout.
+Stride, slot rotation, and absolute-address sequence changed together; this
+matrix identifies no cause. Each tuple ran once, and the diagnostic
+callbacks/register snapshots may affect timing. No RF operation was
+performed.
+
+Next, repeat the +84/1084/0 anchor in an interleaved order, then vary one of
+stride, pre-boundary slot rotation, or base/address sequence at a time while
+holding the others fixed. Preserve timeouts as INCONCLUSIVE unless mapped
+integrity checks complete.
+
+### v4.20 interleaved anchor/control repeatability — S3-B — 2026-12-03
+
+The same image and reset order were run in ABBA order: +84/1084/0,
++87/1084/0, +87/1084/0, +84/1084/0. Both +84 anchors passed the 1,099-copy
+baseline then timed out at mapped operation 652 / phase 28 / address
+`0x3C0DD17C`; their mapped integrity remains **INCONCLUSIVE**. Both +87
+controls passed the baseline and all 5,920 mapped operations with CRC
+`1A4E76D8`, guards, and canary passing. Each app-only candidate install and
+IQTEL2 radio-off restore passed; no RF command was issued.
+
+The [repeatability report](../evidence/physical/auxiliary/s3-psram-copybench-v420-repeatability-20261203/v420-repeatability-summary.md)
+is regenerated by
+[`summarize_v420_repeatability.py`](../specimens/s3-psram-probe/summarize_v420_repeatability.py)
+and validates all four run, flash, and restore receipts. Same-tuple outcomes
+matched in both repetitions (2 PASS, 2 INCONCLUSIVE, 0 FAIL). This supports
+repeatability of the selected contrast on S3-B under this instrumented
+profile; +84 and +87 still differ in base phase/address, so it does not
+identify a cause.
+
+The one-factor v4.21 discriminator is complete. It held base shift and
+1,084-byte stride fixed while varying pre-boundary slot rotation by eight.
+Since `8 × 1084 = 8672` is divisible by 32, this shifted the address sequence
+while preserving the phase history. Both +84 rotations timed out at operation
+652, phase 28; both +87 rotations passed 5,920 operations with matching CRCs,
+guards, and internal canary. The two rotation settings therefore had the same
+observed disposition within each base-shift pair. This shows that the tested
+8-slot address-sequence change alone did not change the outcome. It does not
+establish that phase causes the +84/+87 contrast, and the one-run-per-cell
+matrix does not estimate variability.
+
+The [v4.21 receipt summary](../evidence/physical/auxiliary/s3-psram-copybench-v421-phase-preserving-rotation/attempt02/v421-phase-preserving-rotation-summary.md)
+is generated by
+[`summarize_v421_phase_preserving_rotation.py`](../specimens/s3-psram-probe/summarize_v421_phase_preserving_rotation.py).
+It validates all four raw UART, benchmark, build, firmware, install, and
+restoration records, including the exact timeout geometry and runtime map
+acknowledgements. The
+[offline schedule](../evidence/offline/s3-psram-copybench-20261203-v421-phase-preserving-rotation-plan.md)
+contains the pre-registered tuples and expected phase/address calculations.
+All tests were radio-off memory-copy experiments; there was no RF acquisition
+or transmission. The +84 arms timed out before the first scheduled reset and
+executed none; the +87 passing arms executed and verified both RX-then-TX
+resets. Continue with a targeted failure-mechanism investigation using the
+captured GDMA snapshots and pinned ESP-IDF implementation before choosing
+another hardware matrix.
+
+An offline comparison of five retained +84 operation-652 timeouts is available
+in the [v4.20/v4.21 snapshot report](../evidence/physical/auxiliary/s3-psram-copybench-v421-phase-preserving-rotation/attempt02/v420-v421-timeout-snapshot-comparison.md).
+The exact GDMA snapshot fields match across the repeated v4.20 arms and both
+v4.21 address rotations. The report preserves the post-timeout sampling limits
+and identifies RX/TX descriptor-state skew without claiming a root cause.
+
+The [RX cache-split geometry comparison](../evidence/physical/auxiliary/s3-psram-copybench-v421-phase-preserving-rotation/attempt02/v420-v421-rx-cache-split-geometry.md)
+derives the 32-byte cache-line head/body/tail segmentation from the pinned IDF
+helper and the v4.21 build configuration. Phase 28 yields 4/1,024/24-byte
+segments; phase 31 yields 1/1,024/27 bytes. Both PASS and INCONCLUSIVE cases
+occur with phase-28 geometry, so segment lengths alone do not explain the
+timeout. The next useful step is passive per-transaction logging of the
+software-owned split pointers/lengths and link-list heads around operation 652;
+the present firmware does not expose those values.
+
+## v4.22 S3 transaction-geometry diagnostic — two-board replication — 2026-12-03
+
+The passive GDMA transaction-geometry capture completed on S3-B / COM27 using
+the radio-off v3.7-instrumented image. The image is 252,848 bytes, SHA-256
+A0F1D818444579A716FD4EF2CB5A63494C29DBF211FA782A542C34F61FECE9F0; its
+build receipt verifies PSRAM_COPY_BENCH_GDMA_TRANSACTION_GEOMETRY=1 in
+compile_commands.json. The [instrumentation manifest](../specimens/s3-psram-probe/patches/gdma-transaction-geometry-v3.7-manifest.json)
+records the cumulative IDF patch and build identity, and the
+[transaction-geometry journal](../research/S3-PSRAM-GDMA-TRANSACTION-GEOMETRY.md)
+summarizes the experiment.
+
+#### First pair: S3-B / COM27
+
+| Cell | Physical outcome | Captured pre-start geometry at attempt 1,752 | Copy integrity |
+|---|---|---|---|
+| +84 / 1084 / 0 | Timeout at operation 652, phase 28, 0x3C0DD17C | 1,052 B transfer; 32 B line; 1 TX / 1 RX node; 4 RX links; head/body/tail 4/1,024/24 B; RX/TX mount 0/0 | **INCONCLUSIVE** |
+| +87 / 1084 / 0 | All 5,920 mapped operations passed; CRC 1A4E76D8 | 1,052 B transfer; 32 B line; 1 TX / 1 RX node; 4 RX links; head/body/tail 1/1,024/27 B; RX/TX mount 0/0 | **PASS** |
+
+Both cells use the same source (0x3FCB0E50), stash (0x3FCEC4D4), and body
+DMA/recovery address (0x3C0DD180). The capture is software-owned setup
+metadata immediately before gdma_start(); no descriptor memory was read and
+no new MMIO, status clear, or DMA write was added. Candidate installation
+and app-only IQTEL2 restoration passed after each cell; both post-run SAFEINFO
+responses showed radio off.
+
+This is a direct measurement of transaction setup, not a cause test. The split
+geometry differs between the tested destination addresses and the two
+outcomes differ. Prior v4.20 phase-28 PASS cells at +84/1085 and +87/1085 were
+predicted by the pinned helper to have the same split lengths; those older
+captures did not record per-transaction geometry. Split length alone remains
+insufficient as an explanation, and the +84 timeout remains INCONCLUSIVE for
+mapped-copy integrity.
+
+Two rejected attempts are retained. Attempt 1 was stopped by host
+patch-manifest precedence before the benchmark; candidate install and restore
+passed. Attempt 2 ran without the compile definition despite a receipt flag,
+so its missing geometry was rejected by the host; it also restored
+successfully. The verified build now checks the generated compile command
+before writing its receipt. No RF was initialized or used.
+
+- [Exact verified image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.21.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate3-runtime-phase-preserving-rotation-1084-control-transaction-geometry-v3.7-verified.bin) · [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.21.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate3-runtime-phase-preserving-rotation-1084-control-transaction-geometry-v3.7-verified.json)
+- [+84 benchmark, UART, flash, and restore receipts](../evidence/physical/auxiliary/s3-psram-copybench-v422-transaction-geometry-v3.7/attempt03/v4.21.0-S3-B-shift84-stride1084-pre0-RX-TX)
+- [+87 benchmark, UART, flash, and restore receipts](../evidence/physical/auxiliary/s3-psram-copybench-v422-transaction-geometry-v3.7/attempt03/v4.21.0-S3-B-shift87-stride1084-pre0-RX-TX)
+
+#### Cross-board repeat: S3-A / COM16
+
+The identical image and both runtime cells were then run on the independently
+identified S3-A. The measured records match S3-B: +84 timed out at operation
+652 with the same destination and 4/1,024/24-byte split; mapped-copy integrity
+is **INCONCLUSIVE**. +87 passed all 5,920 mapped operations with CRC
+`1A4E76D8` and the same 1/1,024/27-byte split. Both candidate flashes and
+app-only IQTEL2 restores passed, and each post-run SAFEINFO showed radio off.
+
+- [+84 S3-A benchmark, UART, flash, and restore receipts](../evidence/physical/auxiliary/s3-psram-copybench-v422-transaction-geometry-v3.7/attempt04/v4.21.0-S3-A-shift84-stride1084-pre0-RX-TX)
+- [+87 S3-A benchmark, UART, flash, and restore receipts](../evidence/physical/auxiliary/s3-psram-copybench-v422-transaction-geometry-v3.7/attempt04/v4.21.0-S3-A-shift87-stride1084-pre0-RX-TX)
+
+The +84 timeout / +87 pass pairing and corresponding split records now
+replicate on both enrolled S3 boards. This makes a specimen-specific fault
+less likely, but does not identify a cause: destination address, phase, and
+split shape still covary. The subsequent same-image pass/timeout comparison
+is recorded below.
+
+## v4.20.1 same-image transaction-geometry comparison — 2026-12-03
+
+One v4.20.1 geometry image ran on S3-B / COM27 for +84/1085/4 and +84/1084/0.
+At global start attempt 1,752 both cells measured the same 1,052-byte transfer,
+32-byte line, source/stash, one TX node, one RX node, four RX links, zero mount
+errors, phase 28, and RX split 4/1,024/24 bytes. Their absolute destination
+addresses differ by 4,992 bytes. The +84/1085/4 control completed all 5,920
+mapped operations with CRC `1A4E76D8`, guards, and canary passing. The +84/1084/0
+cell timed out at operation 652; integrity remains **INCONCLUSIVE**.
+
+The timeout GDMA snapshot excluding geometry is field-for-field identical to
+the retained v4.21 +84 timeout, and its geometry object matches exactly. The
+pair demonstrates that split shape alone is insufficient to explain the
+timeout. Stride, pre-boundary rotation, absolute destination, and prior phase
+history still differ, so no root cause is isolated. Radio initialization was
+absent; candidate flashing and IQTEL2 app-only restoration passed, and each
+SAFEINFO check showed radio off.
+
+- [Comparison report](../evidence/offline/s3-psram-copybench-20261203-v4201-transaction-geometry-comparison.md) · [machine-readable comparison](../evidence/offline/s3-psram-copybench-20261203-v4201-transaction-geometry-comparison.json)
+- [Exact v4.20.1 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.20.1-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate3-runtime-stride-rotation-1084-1085-transaction-geometry-v3.7-control.bin) · [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.20.1-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-post-canary-destination-rotate3-runtime-stride-rotation-1084-1085-transaction-geometry-v3.7-control.json)
+- [PASS benchmark, UART, flash, and restoration receipts](../evidence/physical/auxiliary/s3-psram-copybench-v4201-transaction-geometry-v37-attempt04/v4.20.1-S3-B-shift84-stride1085-pre4-RX-TX)
+- [Timeout benchmark, UART, flash, and restoration receipts](../evidence/physical/auxiliary/s3-psram-copybench-v4201-transaction-geometry-v37-attempt05/v4.20.1-S3-B-shift84-stride1084-pre0-RX-TX)
+
+The pinned source trace is now recorded in the
+[research journal](../research/S3-PSRAM-GDMA-TRANSACTION-GEOMETRY.md). The
+measured operation-652 geometry is identical in these same-image PASS and
+timeout cells. The acknowledged application mapping projects different
+operation-651 predecessors: `0x3C0DCD40` / 0/1,024/28 bytes for the timeout
+tuple, and `0x3C0DE0BF` / 1/1,024/27 bytes for the passing tuple. These
+operation-651 values are source-derived, not physically captured. The
+[offline one-byte crossover plan](../evidence/offline/s3-psram-copybench-20261203-v4201-op651-alignment-crossover-plan.md)
+holds each measured operation-652 target fixed while moving its predecessor;
+the predecessor split and inter-write gap also change, so the test cannot
+isolate a particular cache or hardware cause.
+
+The v4.23 fail-closed ACK protocol and verified-prefix host path are now
+implemented and physically exercised on S3-B / COM27. The two 1084/rotation-0
+predecessor-bias cells timed out at mapped operation 652 and remain
+**INCONCLUSIVE** for copy integrity. The two 1085/rotation-4 cells passed and
+CRC-checked 653 mapped operations through operation index 652; neither is a
+full-epoch result. Candidate installations and app-only IQTEL2 restoration
+passed in all four cells, with radio-off SAFEINFO after each.
+
+The [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v423-op651-prefix-crossover-comparison.md)
+and [focused research journal](../research/S3-PSRAM-OP651-PREFIX-CROSSOVER.md)
+include the exact firmware hash, all physical receipts, transaction geometry,
+three retained pre-DMA protocol failures, the host completion-classifier fix,
+and the repeated PASS_PREFIX arm.
+
+The next offline design holds operation-652 address, phase, and split fixed
+while crossing stride and pre-rotation. The
+[v4.24 plan](../evidence/offline/s3-psram-copybench-20261203-v424-op652-fixed-target-plan.md)
+requires an enlarged destination allocation and an exact pre-DMA address
+check. Build and qualify those guards before another physical arm; restore
+IQTEL2 app-only and verify radio off after each run.
+
+The v4.24 physical comparison is now complete. Its
+[receipt-validated summary](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v424-op652-fixed-target-comparison.md)
+and [generator](../specimens/s3-psram-probe/summarize_v424_op652_fixed_target.py)
+validate all four S3-B / COM27 cells at fixed operation-652 destination
+`0x3C0DE4FC`, phase 28, and RX split 4/1024/24. Both stride-1085 cells passed
+the CRC-checked 653-operation prefix across rotations 0/4; both stride-1084
+cells timed out at operation 652 and remain **INCONCLUSIVE** for copy integrity.
+All arms restored the IQTEL2 baseline and verified radio off. The first stale
+allocation-capacity attempt is recorded as a successful pre-DMA rejection,
+with no mapped DMA started. The
+[focused journal](../research/S3-PSRAM-OP651-PREFIX-CROSSOVER.md) records the
+interpretation and remaining confounds.
+
+**v4.25 physical result:** the four-cell matched-predecessor experiment ran on
+S3-B / COM27 at the fixed operation-651 and operation-652 destinations
+`0x3C0DE0C0` and `0x3C0DE4FC`, with RX splits 0/1024/28 and 4/1024/24 and a
+32-byte gap. Both stride-1085 cells passed the CRC-checked 653-operation
+prefix across rotations 0/4; both stride-1084 cells timed out at operation 652
+and remain **INCONCLUSIVE** for copy integrity. All four arms restored the
+IQTEL2 image and verified radio off. The initial host validation error is
+recorded as pre-DMA/no-copy-test and was restored. See the
+[receipt-validated summary](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v425-op651-matched-predecessor-comparison.md),
+[validator](../specimens/s3-psram-probe/summarize_v425_op651_matched_predecessor.py),
+and [focused research journal](../research/S3-PSRAM-OP651-PREFIX-CROSSOVER.md).
+The result follows the tested stride-associated earlier history even when the
+immediate two-write destination geometry is matched; no low-level mechanism is
+established. The same four-cell disposition replicated on S3-A / COM16 after a
+read-only baseline preflight. See the [S3-A comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v425-op651-matched-predecessor-comparison-S3-A.md)
+and [two-board receipt comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v425-s3-pair-replication.md).
+Within each stride, pre-rotation 0/4 is canceled by the base adjustment needed
+to keep op651 fixed, so these are two board replicates of two distinct address
+schedules, not four distinct histories.
+
+**v4.26 physical result:** grouped and alternating local address histories
+both passed on S3-A / COM16 and S3-B / COM27. Operation 651 remained at
+`0x3C0DE0C0` (RX split 0/1024/28); operation 652 remained at
+`0x3C0DE4FC` (RX split 4/1024/24), with a 32-byte gap. The schedules differ
+only at mapped operation indices 622–634. Each cell checked the 1,099-operation
+baseline and 653 mapped operations through index 652 with CRC `76C6B656`; all
+data, guard, RX-start, and descriptor error counts were zero. Candidate app
+flashing, radio-off baseline preflight, IQTEL2 restore, and post-restore
+radio-off verification passed in every cell. The 14/19 μs paired elapsed-time
+deltas are single-run measurements and do not support a performance claim.
+See the [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v426-op651-local-history-order-comparison.md),
+[generator](../specimens/s3-psram-probe/summarize_v426_local_history_order.py),
+and [local history plan](../evidence/offline/s3-psram-copybench-20261203-v426-local-history-order-plan.md).
+
+The v4.26 prefix pass does not identify why the prior uniform 1,084-byte
+history timed out. Relative to that map, v4.26 shifted the earlier mapped
+addresses by eight bytes until its eight 1,085-byte increments caught up.
+The [v4.27 physical comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v427-op651-history-window-relocation-comparison.md)
+now compares that grouped window at pitch steps 620–635 against the same
+eight 1,085-byte pitches at steps 100–115. Both schedules passed on both S3
+boards, with all four mapped CRCs `76C6B656`, zero data/canary/GDMA errors,
+fixed operation-651/652 targets, and verified radio-off restores. The measured
+late-minus-early timing differences (-265/-270 μs) are descriptive single-run
+values. The
+[validator](../specimens/s3-psram-probe/summarize_v427_history_window_relocation.py)
+checks the exact build/restore hashes, board identity, live layout, host ACK,
+CRC, guards, transaction geometry, and retained failed attempts. The
+[v4.27 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.27.0-op651-history-window-relocation-v3.7-control.bin)
+is SHA-256 `B4498E9727FC60DE9DE8BA63A7B35FE9699F80BB76826FFB62230363E08BC3F7`;
+the [offline plan](../evidence/offline/s3-psram-copybench-20261203-v427-history-window-relocation-plan.md)
+contains the independent address oracle.
+
+The result does not isolate why v4.25's uniform 1,084-byte schedule timed out:
+the two v4.27 maps both retain an eight-byte cumulative change but place its
+history differently. The next bounded discriminator moves the 16-step window
+to steps 0–15, preserving both fixed endpoints, to test whether a short initial
+phase excursion is sufficient. The two failed S3-B attempts remain separately
+classified in the comparison: a post-flash verifier exception after a verified
+app write, then a no-DMA host-ack timeout; both restored the enrolled baseline.
+
+**v4.28 head-window result:** two repetitions on each S3 board completed the
+1,099-operation deterministic baseline with CRC `76505282`, then timed out at
+mapped operation 652, destination `0x3C0DE4FC`, phase 28. The four timeout
+records agree on 1,751 callbacks, zero semaphore-give failures, and a 5,000 ms
+callback timeout. The candidate flash, radio-off preflight, and IQTEL2 restore
+passed in all cells. No mapped-trial CRC or canary result was produced, so the
+physical disposition remains **INCONCLUSIVE**. The
+[receipt-validated four-run report](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v428-op651-head-pitch-window-comparison.md)
+links every run, UART transcript, and restore; its
+[generator](../specimens/s3-psram-probe/summarize_v428_head_pitch_window.py)
+checks the exact firmware, board/port, live setup/layout, GO acknowledgment,
+GDMA snapshot, and restoration receipts. The
+[v4.28 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.28.0-op651-head-pitch-window-v3.7-control.bin)
+has SHA-256 `8E1500B09B9DEE6ADED95732B8F06CAED746571C96FDD5E983BA35E4D42793CB`;
+the [offline plan](../evidence/offline/s3-psram-copybench-20261203-v428-head-pitch-window-plan.md)
+predicts the exact fixed targets and split geometry.
+
+The head schedule differs from the passing v4.27 early and late address
+histories at operations 9–115 and 9–635 respectively. This is a repeated
+schedule-associated contrast, not a causal result: the firmware images differ,
+and the v4.28 mapped attempt did not complete with an integrity receipt. The
+original v4.28 raw run records also set `history_window_relocation_control`
+true for head mode; the runner source now corrects this metadata for future
+runs without modifying the captured receipts. The next experiment should put
+head, early, and late schedule selection into one image and counterbalance
+repeated cells on both boards.
+
+**v4.29 same-image crossover:** all twelve cells passed the deterministic
+1,099-operation baseline (CRC 76505282), candidate app verification, and
+radio-off IQTEL2 restoration. Each of the early and late runtime histories
+passed the bounded 653-copy prefix through operation 652 on both boards and
+both repeats, with CRC 76C6B656 and intact prefix/trailing canaries. Each of
+the four head-history cells timed out at operation 652, destination
+0x3C0DE4FC / phase 28, after 1,751 callbacks and zero semaphore-give failures;
+the repeated GDMA snapshots had no abnormal RX EOF, descriptor error, or
+start failure. No mapped head trial or integrity result exists. The overall
+disposition is **INCONCLUSIVE** despite the repeated same-image association.
+In all four head cells, UART also records the firmware fail-safe software
+restart after FAIL and then a radio-off SAFEINFO response; the baseline restore
+passed afterward. The firmware restarts when DMA may still own buffers rather
+than freeing them under an active transaction.
+The [twelve-cell report](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v429-runtime-history-window-comparison.md)
+links every run, UART transcript, and restore; its
+[summarizer](../specimens/s3-psram-probe/summarize_v429_runtime_history_window.py)
+checks the exact image, board/port, runtime mode, live map, GO acknowledgment,
+prefix CRC/canaries, timeout signature, and restoration. The
+[v4.29 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.29.0-op651-runtime-history-window-crossover-v3.7-control.bin)
+has SHA-256 F3ABD7102EB3262D77D9CA9CE716D89B76B9D4DEE8ED050B3C1F7102498EAD09.
+The one-image comparison removes firmware image identity as the main
+v4.27/v4.28 contrast, but does not prove a causal mechanism. Only operations
+0–652 were qualified; no radio was initialized and no RF behavior was tested.
+The [terminal trace analysis](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v429-runtime-history-trace-analysis.md)
+shows that head remained in MCP_FSM_RUN with a current mounted transaction,
+RX pending raw status 0x21, and no descriptor errors. Successful early/late
+snapshots ended in MCP_FSM_IDLE. The 259 mount-result value in completed
+snapshots is an ESP_ERR_INVALID_STATE absence sentinel, not a mount failure.
+All three older snapshot slots were invalid in every cell because their
+capture points (attempts 1755, 1757, and 2854) follow the bounded prefix's last
+attempt, 1752.
+
+## S3 v4.30 attempt-1752 pre-start register crossover — INCONCLUSIVE mechanism — 2026-12-03
+
+The radio-off v4.30 image ran the same counterbalanced head/early/late
+operation-651 history crossover twice on each S3 board. All twelve
+1,099-operation baseline checks passed with CRC 76505282; all early and late
+cells passed the bounded mapped prefix through operation 652 with CRC
+76C6B656; all four head cells timed out at operation 652 and remain
+INCONCLUSIVE for copy integrity because no mapped trial CRC or canary result
+exists. Every cell passed candidate verification, radio-off preflight, and
+IQTEL2 baseline restoration.
+
+The new read-only snapshot immediately before start attempt 1752 was
+identical in all twelve cells. The driver FSM was 3, RX/TX raw interrupt
+status 0/9, masked status 0/0, FIFO status 0x0F00003A / 0x0780002A, both
+link FSMs parked, and both transaction mount results zero. All sampled
+registers and descriptor addresses had the same values across S3-A / COM16,
+S3-B / COM27, and head/early/late histories. This rules out a measured
+pre-start register-state difference in the captured fields as the explanation
+for the repeated head-vs-early/late disposition contrast. The snapshot does
+not establish what changes after start, prove causality, or identify a
+GDMA/PSRAM/cache/silicon mechanism. Only operations 0–652 were exercised;
+radio initialization was absent.
+
+The [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v430-runtime-history-prestart-1752-comparison.md)
+links the exact firmware and build receipt, preregistration, twelve per-cell
+UART/run/restore receipts, and snapshot fields. The
+[strict summarizer](../specimens/s3-psram-probe/summarize_v430_runtime_history_prestart_1752.py)
+recomputes the result. The first deployment attempt is retained as
+PREFLIGHT_BLOCKED_NO_WRITE: a helper CLI profile-registration defect rejected
+the candidate before opening a serial port; no device access or write occurred.
+The corrected retry used separate retry1 evidence roots.
+
+**Next:** add a read-only snapshot immediately after the RX and TX gdma_start()
+calls return for attempt 1752. Preserve the pre-start snapshot and the same
+runtime history selector, target, layout checks, prefix classification, and
+radio-off restore process.
+
+## S3 v4.31 attempt-1752 post-start register crossover — INCONCLUSIVE mechanism — 2026-12-03
+
+The exact radio-off v4.31 image retained the pre-start snapshot and captured
+the same register set immediately after both RX and TX `gdma_start()` calls
+returned for attempt 1752. The image SHA-256 is
+`ED33BC50DC66F8E3266DFB8F0B92A186C32051B0FEBDF37227DA7E4894310490`;
+the build receipt SHA-256 is
+`429FC9EA9FEF8575FCB8D90DAF469C8728C0D146F62686A234007154C0909A43`.
+Radio initialization is absent.
+
+All twelve counterbalanced cells passed candidate verification, radio-off
+preflight, and IQTEL2 restoration. Early and late each passed all four bounded
+prefixes through operation 652 with CRC `76C6B656`. All four head cells timed
+out at operation 652 and remain INCONCLUSIVE for mapped-copy integrity because
+there is no mapped trial CRC or canary result. All twelve pre-start register
+snapshots match.
+
+After both start calls, both return codes were zero. The sampled FSM, interrupt
+state, TX FIFO status, descriptor addresses, and parked flags matched across
+history modes. The RX FIFO status did not: head history consistently measured
+20 L1 FIFO bytes with full=0, while early/late consistently measured 24 bytes
+with full=1. This decode uses the ESP32-S3 GDMA register definitions in pinned
+ESP-IDF v5.5.5 `components/soc/esp32s3/register/soc/gdma_reg.h`: L1 byte count
+is bits [11:6], full is bit 0, and empty is bit 1. The sampled association
+locates a state difference after submission but does not establish that FIFO
+occupancy caused the later timeout.
+
+The [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v431-runtime-history-poststart-1752-retry2-comparison.md)
+contains the twelve per-cell run, UART, flash, restore, and session receipts.
+The [strict summarizer](../specimens/s3-psram-probe/summarize_v431_runtime_history_poststart_1752.py)
+revalidates them and decodes the FIFO fields. The first deployment attempt is
+retained as `PREFLIGHT_BLOCKED_NO_WRITE`: the flash helper CLI omitted v4.31
+from its choices and stopped before serial/device access. The corrected run
+uses separate retry2 evidence roots.
+
+**Next:** sample only RX `INFIFO_STATUS` immediately after the RX start call
+and before the TX start call, then retain the existing after-both snapshot.
+This should localize when the head versus early/late FIFO state appears. The
+extra register read may perturb asynchronous timing, so compare the full
+counterbalanced schedule and keep the result scoped to this instrumented
+prefix.
+
+## S3 v4.32 attempt-1752 pre-TX RX FIFO crossover — INCONCLUSIVE mechanism — 2026-12-03
+
+The exact radio-off v4.32 image (SHA-256 `9CB82C6344097D27E6F4F75253713479F7D0851ADB8F429BC11115B504555189`; build receipt SHA-256 `6DE473069FB117ACDAAD3F7D28F37D5B1A52BF3BA733D136F6D532B6641E0781`) retained the v4.30 pre-start and v4.31 after-both snapshots and added one read of RX `INFIFO_STATUS` immediately after RX `gdma_start()` returned and before TX `gdma_start()` was called. Radio initialization was absent.
+
+All twelve counterbalanced cells on S3-A/COM16 and S3-B/COM27 passed candidate identity, radio-off preflight, and IQTEL2 restoration. Early/late each passed all four bounded prefixes with CRC `76C6B656`; all four head cells timed out at operation 652 and remain INCONCLUSIVE because no mapped CRC/canary result exists. Every pre-start and pre-TX sample was identical: RX L1 FIFO 0 bytes, full=0, empty=1; RX start returned zero. After both starts, head read 20 bytes/full=0 and early/late 24 bytes/full=1.
+
+The v4.32 register value therefore does not distinguish the histories before TX start; the difference is visible by the after-both sample. This brackets the state association to the interval containing TX start, but does not establish causality. The one added MMIO read may itself perturb asynchronous timing. See the [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v432-runtime-history-pretx-rx-fifo-1752-retry1-comparison.md), [strict summarizer](../specimens/s3-psram-probe/summarize_v432_pretx_rx_fifo_1752.py), [offline plan](../evidence/offline/s3-psram-copybench-20261203-v432-pretx-rx-fifo-1752-plan.md), [image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.32.0-op651-runtime-history-window-pretx-rx-fifo-1752-capture-v3.10-control.bin), and [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.32.0-op651-runtime-history-window-pretx-rx-fifo-1752-capture-v3.10-control.json).
+
+The first deployment attempt is retained as `PREFLIGHT_BLOCKED_NO_WRITE`: the host helper omitted v4.32 from argparse choices and stopped before serial or device access. The corrected retry added the CLI choice and a regression test. This next capture was completed in v4.33.
+
+## S3 v4.33 attempt-1752 TX-start RX FIFO crossover — INCONCLUSIVE mechanism — 2026-12-03
+
+The exact radio-off v4.33 image (SHA-256 `1CAF410F6F2E6B09E598C147F39F0EB882F6833EB28CC82A23AE02A3E9A6CF24`; build receipt SHA-256 `30ABA9867A5AFF50FE2BF9B462F22CF69B12C617530E7919F45474F69EE6785B`) retained the v4.30 pre-start, v4.32 pre-TX, and after-both samples. It added one read of the paired RX `INFIFO_STATUS` immediately after the TX hardware start request inside `gdma_start_with_rx_fifo_status()`, before the TX channel critical section exits. Radio initialization is absent.
+
+All twelve counterbalanced cells on S3-A/COM16 and S3-B/COM27 passed candidate identity, radio-off preflight, and IQTEL2 restoration. Early and late histories each passed all four bounded prefixes with CRC `76C6B656`; all four head-history cells timed out at operation 652 and remain INCONCLUSIVE for mapped-copy integrity because no mapped CRC/canary result exists. Every pre-start and pre-TX sample was RX L1 FIFO 0 bytes, full=0, empty=1. The inside-TX-start sample was 24 bytes/full in all twelve cells. At the later after-both sample, head was 20 bytes/not-full in all four cells, while early/late remained 24 bytes/full in all eight.
+
+The first observed history separation is therefore between the inside-TX-start read and the after-both snapshot. This is a temporal bracket, not causal evidence: the FIFO can advance after the TX start request, and the added MMIO read may perturb timing. No radio initialization or RF operation occurred. The [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v433-runtime-history-tx-start-rx-fifo-1752-comparison.md) (Markdown SHA-256 `BB3B0AEAB7C057A4229A4EF75A834A39081FFE85B05F29F418191817F702F876`; JSON SHA-256 `83F4821CD8AD9101493DF7A586F62E2C302A15805F3AED596E476E1CB89B96CD`) links all twelve run receipts. The [strict summarizer](../specimens/s3-psram-probe/summarize_v433_tx_start_rx_fifo_1752.py), [offline plan](../evidence/offline/s3-psram-copybench-20261203-v433-tx-start-rx-fifo-1752-plan.md), [image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.33.0-op651-runtime-history-window-tx-start-rx-fifo-1752-capture-v3.11-control.bin), and [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.33.0-op651-runtime-history-window-tx-start-rx-fifo-1752-capture-v3.11-control.json) preserve implementation identity.
+
+**Next discriminator:** capture RX `INFIFO_STATUS` immediately after the TX channel critical section exits, but before the instrumented start function returns. Compare that stage with the existing inside-lock and after-both samples. This can separate state visible at unlock from state first visible later in the RX EOF callback interval; it remains temporal evidence only.
+
+## ESP32-S3 v4.34 post-unlock RX FIFO capture — 2026-12-03
+
+The radio-off v4.34 image adds a third attempt-1752 RX `INFIFO_STATUS` sample immediately after the TX channel critical section exits. Image SHA-256 is `40AE75D5E37B25A88F1FAE97C9B553822FF2294C7547DF12AD5E1A59FB2AFFF4`; build receipt SHA-256 is `E14F8CDD83DDC810E48F79DC1631F1E22DB0A7B0A6ABCFE33FD38A3108E8B682`. It was built against pinned ESP-IDF base `b774170ff46c393eeb5e495ea37936038d3f4f4f`, cumulative v3.12 patch SHA-256 `61D9ED703A5DE74EFE02B1601F0ED74788989A662E7C6B6976E24DAB22643414`; radio initialization is absent.
+
+Two setup-only attempts caught the v4.34 live mapped base at `0x3c041c24` on both boards, 65,536 bytes above v4.33's `0x3c031c24`. The host rejected the old fixed operation-652 target before sending GO; neither attempt ran DMA, and each radio-off baseline restore passed. The v4.34 pair was then preregistered at operation 651 `0x3c0ee0c0` and operation 652 `0x3c0ee4fc`, preserving RX splits 0/1024/28 and 4/1024/24, respectively, with a 32-byte gap.
+
+Across the twelve counterbalanced cells on S3-A/COM16 and S3-B/COM27, all early/late histories passed four bounded prefixes each with CRC `76C6B656`; all four head cells timed out on operation 652 after 1,751 mapped callbacks and remain **INCONCLUSIVE** because no mapped CRC/canary result exists. Stage 2 (inside TX start) and stage 3 (immediately after TX unlock) were 24 bytes/full in all twelve cells. Stage 4 (after both start calls returned) was 20 bytes/not-full for head and 24 bytes/full for early/late. The first observed history separation is therefore between stages 3 and 4. This is temporal localization only; asynchronous progress and instrumentation perturbation prevent causal attribution.
+
+All twelve final candidate flashes and radio-off IQTEL2 restores passed; the two setup-only candidate images were also restored and verified. No RF receive or transmit occurred. The [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v434-runtime-history-tx-unlock-rx-fifo-1752-rebased-target-comparison.md) has JSON SHA-256 `17B2C9EDA1960E53F07E17B4A648174BA5BC048FF11E4EC9898F692AE33FF88B` and Markdown SHA-256 `8D3668AA4EFECBD2C90104717090EE5FBC3C2B36D64E981CE35A86CAA4B87011`. See the [strict summarizer](../specimens/s3-psram-probe/summarize_v434_tx_unlock_rx_fifo_1752.py), [rebased plan](../evidence/offline/s3-psram-copybench-20261203-v434-tx-unlock-rx-fifo-1752-rebased-target-plan.md), [v4.34 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.34.0-op651-runtime-history-window-tx-unlock-rx-fifo-1752-capture-v3.12-control.bin), and [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.34.0-op651-runtime-history-window-tx-unlock-rx-fifo-1752-capture-v3.12-control.json).
+
+## ESP32-S3 v4.35 caller-return RX FIFO capture — 2026-12-03
+
+The exact radio-off v4.35 image (263,680 bytes; SHA-256 `67E2C503CEC7E703130FAF057D2CDED338F375EE4425B4C15DF7FB7DA00D0016`) retains the v4.33 inside-TX-start and v4.34 post-unlock reads, adds stage 4 immediately after the staged TX-start helper returns, and retains stage 5 after both start calls. The build receipt SHA-256 is `0BC6AFEBB7F50A8D1808EAB85CEE9AB2F0A5E447F17A55136AC2D7975C583FDC`; cumulative v3.13 patch SHA-256 is `CFA37CA73699C990DAE01B6749E6D6C9D54799D71B36D3DAD42C52EB3E9C8332`. ESP-IDF base is `b774170ff46c393eeb5e495ea37936038d3f4f4f`, PSRAM is quad at 40 MHz, and radio initialization is absent.
+
+Setup-only calibration on S3-A/COM16 and S3-B/COM27 matched mapped base `0x3c041c24`, operation 651 `0x3c0ee0c0`, operation 652 `0x3c0ee4fc`, RX splits 0/1024/28 and 4/1024/24, and a 32-byte gap. Each calibration withheld GO and ran zero DMA trials. The [calibration comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v435-runtime-history-tx-return-rx-fifo-1752-target-calibration.md) has JSON SHA-256 `3D2946FD8249DECA5B89AEAF9DC4033D404C540CE62665712F854B1262837219` and Markdown SHA-256 `0F1D43274078BEC71B0DBC3096A5C45D67B45911C95A1F12BF709B3C6A97FA3F`.
+
+The paired twelve-cell [capture comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v435-runtime-history-tx-return-rx-fifo-1752-confirmed-target-comparison.md) has JSON SHA-256 `FF507F45B1BE885946C9BAD4D62101A4F0DB81656430E9B9234FB757DAFED083` and Markdown SHA-256 `00EDFFBBF2A123A91B49A5FEB9FCD93242B4292E0F0C353C1E3B3CA7C57D6725`. Stage 2 and 3 were 24 bytes/full across all cells. Stage 4 immediately after helper return and stage 5 after both start calls were 20 bytes/not-full for head, 24 bytes/full for early/late. Early/late passed all eight mapped prefixes through operation 652 with CRC `76C6B656`, zero data errors, and intact canaries. Head timed out at operation 652 in all four cells after 1,751 callbacks and remains INCONCLUSIVE because no mapped CRC/canary result exists. All 12 candidate flashes and radio-off baseline restores passed. No RF operation occurred. The new observation narrows timing from stage 3 to stage 4 but does not establish causality.
+
+The [strict summarizer](../specimens/s3-psram-probe/summarize_v435_tx_return_rx_fifo_1752.py), [preregistered plan](../evidence/offline/s3-psram-copybench-20261203-v435-tx-return-rx-fifo-1752-plan.md), [v4.35 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.35.0-op651-runtime-history-window-tx-return-rx-fifo-1752-capture-v3.13-control.bin), and [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.35.0-op651-runtime-history-window-tx-return-rx-fifo-1752-capture-v3.13-control.json) preserve implementation identity.
+
+## ESP32-S3 v4.36 pre-return RX FIFO capture — 2026-12-03
+
+The exact radio-off v4.36 image is 264,144 bytes with SHA-256 `DC492597E96D83EF69264504231F71A249E036149880DBF5FAC4188D382728D5`; its build receipt SHA-256 is `8C69038119E86CEFF1CFF94181D66CD1F2562B95777CB1F37B2F86C314352405`. It uses pinned ESP-IDF base `b774170ff46c393eeb5e495ea37936038d3f4f4f`, cumulative v3.14 patch SHA-256 `45184C9498B57DC97F6BDB026B9F090E7F5978C9DCC084D77339C4078A0D5B87`, quad PSRAM at 40 MHz, and no radio initialization. Stage 4 is one RX `INFIFO_STATUS` read immediately before the staged TX-start helper returns. Stages 5 and 6 are the caller-return and after-both snapshots.
+
+Setup-only calibration passed on S3-A/COM16 and S3-B/COM27: mapped base `0x3c041c24`, operation 651/652 `0x3c0ee0c0` / `0x3c0ee4fc`, RX splits `[0,1024,28]` / `[4,1024,24]`, 32-byte gap, and 1,197,432-byte destination allocation. Both setup-only runs withheld GO and ran zero DMA trials, then restored the radio-off IQTEL2 baseline.
+
+The counterbalanced twelve-cell run returned 8 `PASS_PREFIX` and 4 `INCONCLUSIVE` head-history timeouts. Stage 2 was 24 bytes/full in every cell. At stage 3 after TX unlock, head measured 20 bytes/not-full in all four cells; early/late stayed 24 bytes/full in all eight. Stages 4–6 retained that split. Thus the new stage-4 observation did not narrow the interval in this build. The strict cross-build comparison finds v4.35/v4.36 match at stage 2, caller-return, and after-both for all cells; the four head cells differ at stage 3. Since firmware differs between builds, the stage-3 shift cannot be attributed to the new read alone.
+
+All eight early/late prefixes completed 653 mapped operations with CRC `76C6B656`, zero data errors, and intact canaries. All four head cells timed out at operation 652 after 1,751 callbacks; they produced no mapped CRC or canary result, so copy integrity is **INCONCLUSIVE**. All twelve candidate flashes and radio-off IQTEL2 restores passed. No RF receive or transmit occurred.
+
+The [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v436-runtime-history-tx-pre-return-rx-fifo-1752-confirmed-target-comparison.md) has JSON SHA-256 `7D25C7CAB04AF7B3FEDA8D6197B17FAE2AB8114DD54B0C55552BEA5DA5D0435E` and Markdown SHA-256 `68F4B725E89B6FAB031E4DB34209DEFDFEDE4F5A4A5FB09E39B860D22CE5FC26`. The [strict summarizer](../specimens/s3-psram-probe/summarize_v436_tx_pre_return_rx_fifo_1752.py), [calibrated plan](../evidence/offline/s3-psram-copybench-20261203-v436-tx-pre-return-rx-fifo-1752-plan.md), [candidate image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.36.0-op651-runtime-history-window-tx-pre-return-rx-fifo-1752-capture-v3.14-control.bin), [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.36.0-op651-runtime-history-window-tx-pre-return-rx-fifo-1752-capture-v3.14-control.json), and [v3.14 manifest](../specimens/s3-psram-probe/patches/gdma-transaction-geometry-v3.14-tx-pre-return-rx-fifo-1752-manifest.json) preserve implementation identity and per-cell evidence.
+
+The initial host preflight is retained as `PREFLIGHT_BLOCKED_NO_WRITE`: the flash utility did not yet register v4.36 and stopped before a flash attempt. After registering the capability profile and exact inherited CAPS checks, setup-only calibration and the twelve-cell run passed. The wrapper now emits the v4.36-specific session-summary schema; the original per-cell runner receipts already carried the correct v4.36 schema and were strictly validated.
+
+## ESP32-S3 v4.37 pre-unlock RX FIFO capture — 2026-12-03
+
+The radio-off v4.37 image is 264,640 bytes with SHA-256 `CC11C2CE47280092123DA7285946F8B0D3445B395F4E921E4BF477D5CAFEF4A2`; its build receipt SHA-256 is `9636F75DF648F6F16A96C3668524559665EB8B91A9BF30B1CC3C4BD955B5D3A5`. It uses ESP-IDF base `b774170ff46c393eeb5e495ea37936038d3f4f4f`, cumulative v3.15 patch SHA-256 `F9ABA3BAE4055E7A8C481FAF582D7543F1452609C55025CB00F30E1B1995DA6B`, quad PSRAM at 40 MHz, and no radio initialization. The new attempt-1752 RX `INFIFO_STATUS` read is immediately before TX lock exit and extends the critical section.
+
+Fresh setup-only calibration passed on both boards at mapped base `0x3c041c24`, operation 651/652 `0x3c0ee0c0` / `0x3c0ee4fc`, RX splits `[0,1024,28]` / `[4,1024,24]`, 32-byte gap, and 1,197,432-byte allocation. It withheld GO and started zero DMA trials. In the twelve counterbalanced capture cells, the first head-versus-early/late FIFO-state difference was at stage 4 (post-unlock), not the newly added stage 3 (pre-unlock): all stage-3 samples were 24 bytes/full; stage 4 was 20 bytes/not-full for head and 24 bytes/full for early/late.
+
+Eight early/late mapped prefixes passed with CRC `76C6B656`, zero data errors, and intact canaries. Four head cells timed out at operation 652 after 1,751 callbacks; they produced no mapped CRC/canary result and remain INCONCLUSIVE for copy integrity. All twelve candidate flashes and radio-off IQTEL2 restores passed. No RF operation occurred. Existing stage signatures matched v4.36 at corresponding stages, but the additional read is a timing perturbation and these measurements do not establish causality.
+
+The [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v437-runtime-history-tx-pre-unlock-rx-fifo-1752-confirmed-target-comparison.md) has JSON SHA-256 `8E222327C5E88C4D4C10F73C9E4D42BF3FDE79B63BC2B17BFE7A66EB477E9497` and Markdown SHA-256 `3EDDA7744E30EF7D028B4985199FC4E51F0B8A701E13DDDC537AB315201AC994`. The [strict summarizer](../specimens/s3-psram-probe/summarize_v437_tx_pre_unlock_rx_fifo_1752.py), [focused regression test](../tests/test_s3_psram_v437_tx_pre_unlock_rx_fifo.py), [preregistered plan](../evidence/offline/s3-psram-copybench-20261203-v437-tx-pre-unlock-rx-fifo-1752-plan.md), [firmware image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.37.0-op651-runtime-history-window-tx-pre-unlock-rx-fifo-1752-capture-v3.15-control.bin), and [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.37.0-op651-runtime-history-window-tx-pre-unlock-rx-fifo-1752-capture-v3.15-control.json) retain source, build, and per-cell evidence.
+
+The proposed same-image read-enabled/read-disabled observer control was completed in v4.38 below.
+
+## ESP32-S3 v4.38 pre-unlock observer A/B — 2026-12-03
+
+The v4.38 radio-off image is 265,632 bytes with SHA-256 `009BB18E86ACA1B2F17FE36798B72378B0CAEE054E5C6D624E54889700F144F8`; the build receipt SHA-256 is `C028AFB5B4A93D326AD6D4B65CDA19133B9A4F0D89B20D594AD0B5C8F0772118`. It uses ESP-IDF base `b774170ff46c393eeb5e495ea37936038d3f4f4f`, cumulative v3.16 patch SHA-256 `C6961574466893FF29907B6A1CCA891552DC8E8FFF499A8F784A202E1ADDEC45`, quad PSRAM at 40 MHz, and no radio initialization. The stage-3 pre-unlock RX FIFO read is independently controlled by an idle-only runtime setting, disabled by default.
+
+Fresh setup-only calibration passed on S3-A/COM16 and S3-B/COM27 before DMA. Both confirmed mapped base `0x3c041c24`, operation 651/652 at `0x3c0ee0c0` / `0x3c0ee4fc`, splits `[0,1024,28]` / `[4,1024,24]`, a 32-byte gap, 653 operations, and 1,197,432-byte allocation. Calibration withheld GO and ran zero DMA trials.
+
+The 24-cell same-image capture used two repeats for each of three history windows and observer states on both boards. Sixteen early/late cells passed 653 mapped operations with CRC `76C6B656`, zero data errors, and intact canaries. Eight head cells timed out at operation 652 after 1,751 callbacks; they have no mapped CRC/canary result and remain **INCONCLUSIVE** for copy integrity. All 24 candidate flashes and radio-off IQTEL2 restores passed.
+
+The enabled stage-3 read was valid in all 12 enabled cells and decoded to 24 bytes/full/non-empty. The disabled arm left stage 3 unread in all 12 cells. At retained stages 2 and 4–7, raw RX FIFO values, stage indices, and attempt indices matched between the two arms in all twelve paired comparisons. Copy disposition also matched in all twelve pairs. Across history, stage 4 read 20 bytes/not-full for head and 24 bytes/full for early/late. In the full stage-7 snapshot, raw RX `INFIFO_STATUS` was the only field that differed between head and early/late across all 16 board/repeat/observer comparisons; sampled FSM, interrupt, EOF descriptor, prefetch, parked, TX FIFO, and external-memory-rejection fields matched. The reported link-head fields are software link-list bases, not hardware progress cursors. Attempt-level timeout receipts show 1,752 starts, 1,751 RX/TX EOFs, and zero start or descriptor errors. This same-image A/B found no observer effect at retained samples or outcome; it does not exclude unobserved descriptor progress, timing changes between reads, or establish the DMA failure mechanism.
+
+The [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v438-tx-pre-unlock-observer-ab-1752-confirmed-target-comparison.md) has JSON SHA-256 `2262293A3A608E749F8C8DF35BB5509F054F4D3454F18F23642A24BFCA134C53` and Markdown SHA-256 `6AE3A5BE11C6705CBD79DF7C7243A0ED99B24AC1A6CAB727520860840A403BB7`. The [strict summarizer](../specimens/s3-psram-probe/summarize_v438_tx_pre_unlock_observer_ab_1752.py), [focused regression test](../tests/test_s3_psram_v438_observer_ab_summary.py), [preregistered plan](../evidence/offline/s3-psram-copybench-20261203-v438-tx-pre-unlock-observer-ab-1752-plan.md), [firmware image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.38.0-op651-tx-pre-unlock-observer-ab-1752-v3.16-control.bin), [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.38.0-op651-tx-pre-unlock-observer-ab-1752-v3.16-control.json), and [v3.16 manifest](../specimens/s3-psram-probe/patches/gdma-transaction-geometry-v3.16-tx-pre-unlock-observer-ab-1752-manifest.json) retain implementation identity and all per-cell receipts. No RF receive or transmit occurred.
+
+## ESP32-S3 v4.39 descriptor capture — 2026-12-03
+
+The [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v439-descriptor-ownership-1752-confirmed-target-comparison.md), [strict summarizer](../specimens/s3-psram-probe/summarize_v439_descriptor_ownership_1752.py), [focused receipt test](../tests/test_s3_psram_v439_descriptor_ownership_summary.py), [preregistered plan](../evidence/offline/s3-psram-copybench-20261203-v439-descriptor-ownership-1752-plan.md), and [v4.39 build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.39.0-descriptor-ownership-1752-v3.17-control.json) record the complete two-board, 12-cell capture. The v4.39 image SHA-256 is `AFE712D6BC0B2A1AAAA01FD8F12307B0F8602D2438B73275EEF668DB726392D8`; all cells restored the enrolled IQTEL2 baseline and verified radio off.
+
+Eight early/late cells passed the 653-operation mapped prefix with CRC `76C6B656`, zero data errors, and intact guards/canaries. Four head-history cells timed out at operation 652 after 1,751 RX/TX EOF callbacks from 1,752 starts; mapped-copy integrity remains **INCONCLUSIVE** in those cells. No RF receive or transmit occurred.
+
+The pinned ESP-IDF v5.5.5 `dma_types.h` descriptor layout (SHA-256 `29513EB49717FDA37F0693DDDCC958BB156CE16D1808FE129895F67D5445BCBF`) decodes owner bit 31 as CPU=0/DMA=1 and `suc_eof` bit 30. The completed captures show CPU-owned RX/TX descriptors and RX success EOF; active head-timeout captures show RX descriptor 0 CPU-owned, RX descriptors 1–2 and TX still DMA-owned, with RX tail success-EOF clear. The repeated descriptor addresses/buffers/links match across boards and history windows. This explains the observed completion-state distinction, not the cause of the timeout: active task-context reads are not frozen or atomic.
+
+The recommended v4.39 state-register snapshot was implemented and qualified in the v4.40.1 evidence below.
+
+## ESP32-S3 v4.40.1 attempt-1752 state-register capture — 2026-12-04
+
+The v4.40.1 radio-off image (`D9B8EEF6E732D2004A89DD23A1294C78CD88B0E7FC725F8FAF1072847E6FE737`, 266,544 bytes) adds the raw RX `IN_STATE` and TX `OUT_STATE` channel words to the v4.39 descriptor snapshot. It was built with pinned ESP-IDF base `b774170ff46c393eeb5e495ea37936038d3f4f4f` and the v3.18 state-register patch. The build receipt SHA-256 is `C73DFA09EBD7C2489E6BCB8F8B625824FEF53EE83DA2CB32CEB16A07C436209C`; radio initialization is absent.
+
+Fresh radio-off setup-only calibration passed on S3-A/COM16 and S3-B/COM27 before DMA. Each calibration verified the registered operation 651/652 target, mapped base, RX split/gap geometry, 653 operations, and 1,197,432-byte destination allocation; zero DMA trials ran. The 12-cell capture then produced eight `PASS_PREFIX` early/late cells and four `INCONCLUSIVE` head-history timeouts at operation 652. The passing prefixes had CRC32 `76C6B656`. All 12 candidate flash identities and IQTEL2 restores passed, with radio off verified after every cell. Radio initialization was absent, and no RF receive or transmit occurred.
+
+For every cell, the documented low 18 bits matched the corresponding RX/TX descriptor address in the captured inventory: RX `0x2CB28`, TX `0x2CAE8`. The raw words separated by result in all 12 observations: the four head timeouts retained RX `0x002ECB28` and TX `0x0022CAE8`; the eight completed prefixes retained RX `0x0002CB28` and TX `0x0002CAE8`. In the pinned GDMA register definition, bits 19:18 and 22:20 are reserved. They remain uninterpreted; their association with the timeout outcome does not identify a GDMA state or establish causality. These are task-context reads and do not freeze GDMA.
+
+The [receipt-validated comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261203-v440-state-registers-1752-confirmed-target-comparison.md) has JSON SHA-256 `5A9DF44EC52B42532361626751C28943842A0ABF33869BD28B0312D47880D017` and Markdown SHA-256 `E7E25186418228585F7369BF05894A3D97C8898A7CA6A89ED5277403DE1E12EF`. The [strict summarizer](../specimens/s3-psram-probe/summarize_v440_state_registers_1752.py), [focused tests](../tests/test_s3_psram_v440_state_registers.py), [preregistered plan](../evidence/offline/s3-psram-copybench-20261203-v440-state-registers-1752-plan.md), [image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.40.1-state-registers-1752-compact-caps-v3.18-control.bin), [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.40.1-state-registers-1752-compact-caps-v3.18-control.json), and [v3.18 manifest](../specimens/s3-psram-probe/patches/gdma-transaction-geometry-v3.18-state-registers-1752-manifest.json) retain source identity and per-cell evidence.
+
+**Next:** measure whether the raw state words and captured descriptor ownership persist or change after the head timeout. Use bounded repeated task-context snapshots at declared delays, with the attempt-1752 start/ISR path unchanged, paired head and early/late controls on both boards. Retain reserved bits raw and classify any additional timeout as **INCONCLUSIVE** for copy integrity.
+
+## ESP32-S3 v4.40.4 post-result state-only capture — 2026-12-04
+
+The radio-off [v4.40.4 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.40.4-state-registers-1752-post-result-ceil-delay-state-only-v3.18-control.bin) has SHA-256 `53AC2FE1860B692047E8CEF0BCAA07D1025DA55C11880057B37C6EE07131DB21`. Its [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.40.4-state-registers-1752-post-result-ceil-delay-state-only-v3.18-control.json) has SHA-256 `A4095ADEE41BB3A0CBAA144EF97218A3EB4DF811609FA93F428B98CBB84545D5`. It pins ESP-IDF base `b774170ff46c393eeb5e495ea37936038d3f4f4f`; radio initialization is absent.
+
+All 12 counterbalanced cells on S3-A/COM16 and S3-B/COM27 passed candidate identity and restored the enrolled IQTEL2 baseline with radio off. The eight early/late cells completed both bounded copy trials (16 trials total) through operation 652; the four head cells each completed one valid first trial, then timed out in the next trial at operation 652 (`0x3c0ee4fc`) after 1,751 of 1,752 expected callbacks. All 20 completed trials passed CRC, data-error and guard checks. The four second-trial timeouts remain **INCONCLUSIVE** for that operation's copy integrity. No RF operation occurred.
+
+The compact post-result path produced 48/48 valid samples at requested 0, 10, 100 and 1000 ms, with all actual times at or after their requested deadlines. At 1000 ms, all four head timeouts retained raw RX/TX words `0x002ECB28` / `0x0022CAE8`; all eight completed cells retained `0x0002CB28` / `0x0002CAE8`. In every cell the decoded low18 address was RX `0x2CB28`, TX `0x2CAE8`. The pinned register definition marks the raw upper fields reserved, so this is only a result-correlated raw observation, not a decoded GDMA state or causal explanation. It does not freeze GDMA.
+
+The [receipt-validated capture comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261204-v4404-post-result-ceil-delay-state-only-campaign-attempt01-comparison.md) is retained unchanged. The [expanded derived analysis](../evidence/physical/auxiliary/s3-psram-copybench-20261204-v4404-post-result-ceil-delay-state-only-campaign-attempt01-comparison-detail.md) includes per-trial rates and terminal timeout fields; its JSON SHA-256 is `6B9C9631CCF33CA3E0ECBDB30279C4DBE5AAF373ECBAD0DE372E17D1B7D53380`. The plan records the 12-cell capture as complete with mixed disposition. The focused v4.40 tests pass 16/16.
+
+## ESP32-S3 v4.41.0 delayed descriptor capture — 2026-12-04
+
+The radio-off [v4.41.0 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.41.0-state-registers-1752-post-result-ceil-delay-descriptors-v3.18-control.bin) is 267,664 bytes, SHA-256 `AD5477D62CE70C5D66981E08F12CA448BA197F66634F095F1843A07AA723700E`. The [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.41.0-state-registers-1752-post-result-ceil-delay-descriptors-v3.18-control.json) is SHA-256 `9855C5EED654D947EC410393B751B28F0A83C23C3F66EDDAC2149759E3822E48`. It pins ESP-IDF base `b774170ff46c393eeb5e495ea37936038d3f4f4f` and GDMA instrumentation patch SHA-256 `3FDC37CFCF049DFDD0959A97E644DFB9CA265863796F9C2BA4CC4437ED94D63B`; radio initialization is absent.
+
+Fresh setup-only calibration passed on S3-A/COM16 and S3-B/COM27 before DMA: the exact candidate identity, target geometry, radio-off behavior, all four delayed descriptor records, zero setup DMA trials, and IQTEL2 restoration were verified. The [12-cell comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261204-v4410-post-result-ceil-delay-descriptors-campaign-attempt01-comparison.md) completed with **8 `PASS_PREFIX_RESTORED` and 4 `INCONCLUSIVE_RESTORED`**. All 20 completed copies passed CRC, guards, and data-error checks. The four head-window cells each timed out on the second copy at operation 652 (`0x3c0ee4fc`) with 1,751/1,752 callbacks; their copy integrity remains **INCONCLUSIVE**. All twelve cells restored the IQTEL2 baseline and verified radio off. No RF receive or transmit occurred.
+
+Measured completed-copy throughput ranged from 1,606,937 to 6,069,759 bytes/s, with a median of 6,068,803.5 bytes/s. These are short-copy rates from this instrumented profile, not a sustained PSRAM bandwidth qualification.
+
+The descriptor-aware [expanded analysis](../evidence/physical/auxiliary/s3-psram-copybench-20261204-v4410-post-result-ceil-delay-descriptors-campaign-attempt01-comparison-descriptor-analysis-v2.md) validates 48 ordered 0/10/100/1000 ms post-result samples. Across these, 32 completed-operation-652 snapshots were valid and 16 driver-current snapshots were valid and marked as the attempt-1752 transaction. All 96 valid RX/TX descriptor-list observations were non-truncated, returned zero capture errors, and had matching two-pass comparisons. Completed cells repeated RX control words `0x00004004 / 0x00400400 / 0x40018018 / 0x00000000` and TX `0x4041C41C`. Head timeouts repeated RX `0x00004004 / 0x80400400 / 0x80018018 / 0x00000000` and TX `0xC041C41C`. Under the pinned descriptor layout, owner bit 31 decodes to CPU/DMA and `suc_eof` is bit 30. This reproduces the completion-versus-driver-current distinction across both boards and all four delays; the delayed task-context observations do not freeze GDMA or establish the cause of timeout.
+
+
+## ESP32-S3 v4.42.0 strict-idle RX-reset capture — 2026-12-04
+
+The radio-off [v4.42.0 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.42.0-state-registers-1752-post-result-strict-idle-rx-reset-descriptors-v3.18-control.bin) is 268,208 bytes with SHA-256 `2486B09FF2588BCA0DB8A00142C238DE49848F49E41009B4CE9C65F4895BFF53`. Its [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.42.0-state-registers-1752-post-result-strict-idle-rx-reset-descriptors-v3.18-control.json) is SHA-256 `1E0C5AEBF5F942B0DA5A48544DC40E7C5CF9D32FFBFF5D591942E358EFBC4334`; radio initialization is absent. The firmware adds one call to the existing selected RX reset API after the 1000 ms sample. It does not alter the attempt-1752 start or ISR path.
+
+The first S3-A setup-only attempt exposed a duplicate argparse option and stopped before the runner or any DMA operation; the candidate was restored and radio-off restoration verified. After correcting the parser, fresh exact-image setup-only checks passed on S3-A/COM16 and S3-B/COM27 with the registered geometry, four delayed descriptor samples, zero DMA trials, and IQTEL2 radio-off restoration. The [12-cell capture comparison](../evidence/physical/auxiliary/s3-psram-copybench-20261204-v4420-post-result-strict-idle-rx-reset-descriptors-campaign-attempt01-comparison.md) is **MIXED: 8 `PASS_PREFIX_RESTORED`; 4 `INCONCLUSIVE_RESTORED`**. All 20 completed copies passed CRC, guard, and data-error checks. Each head cell timed out on operation 652 (`0x3c0ee4fc`) after 1,751/1,752 callbacks; those copy results remain **INCONCLUSIVE**. Every cell restored the radio-off IQTEL2 baseline.
+
+The strict-idle API rejected all four head timeouts with result 259 (`ESP_ERR_INVALID_STATE`): no reset was issued, per-channel reset results stayed not-attempted, and the transaction remained active in the immediate post-call snapshot. In the eight completed early/late cells, the API returned zero, the selected RX `gdma_reset` result was zero, and the immediate snapshot had no active transaction. This validates the guard's observed behavior; it does not recover an active timeout or establish that resetting completed channels changes copy outcomes.
+
+The [comparison JSON](../evidence/physical/auxiliary/s3-psram-copybench-20261204-v4420-post-result-strict-idle-rx-reset-descriptors-campaign-attempt01-comparison.json) (SHA-256 `B1423867893E1A258E6A3290837AEE5A34A207C08C43E4489FF41BF7128F5CA6`) validates 48 ordered post-result samples and 96 valid, non-truncated, zero-error descriptor-list observations whose two internal reads matched. Completed RX/TX control words reproduce the v4.41 CPU-owned completion pattern; head-timeout driver-current words reproduce the DMA-owned active pattern. These are task-context observations and do not freeze GDMA, establish hardware ownership, or explain the timeout. Short completed-copy rates ranged from 1,607,147 to 6,072,438 bytes/s (median 6,071,194 bytes/s), not a sustained bandwidth qualification. No RF operation occurred.
+
+The [preregistered plan](../evidence/offline/s3-psram-copybench-20261204-v4420-post-result-descriptors-plan.md), [strict summarizer](../specimens/s3-psram-probe/summarize_v4420_post_result_descriptors.py), and [focused v4.42 test](../tests/test_s3_psram_v4420_strict_idle_rx_reset.py) preserve the gates and receipt checks. The v4.42 test passes 4/4; the v4.41 descriptor regression passes 5/5.
+
+### Callback-path source check
+
+All four head-timeout receipts show 1,752 RX/TX starts with zero start failures, but only 1,751 RX normal-EOF and TX-EOF callbacks. At the timeout snapshot, RX raw status was `33` (`IN_DONE` bit 0 plus FIFO watermark bit 5), masked status `0`, and enabled mask `0xE`; neither `RX_SUC_EOF` bit 1 nor `RX_ERR_EOF` bit 2 was pending. The last recorded RX EOF callback was from the preceding completion (`raw=35`, `masked=2`). The pinned `gdma_default_rx_isr()` clears raw status before dispatch and invokes the async-memcpy EOF callback only when a raw successful/error EOF bit is present. This evidence points to the required RX EOF event being absent at the timeout snapshot, rather than an EOF event being recorded and then lost in callback dispatch. The sample is taken after the bounded 5 s completion wait, so it does not show exactly when the status arose.
+
+TX pending raw status `9` (`OUT_DONE` plus `OUT_TOTAL_EOF`) was already present in the pre-start snapshot and had masked status `0`; it must not be attributed to attempt 1752. Successful cells reached 1,752 EOF callbacks, while all four head cells remained at 1,751. The [ESP32-S3 TRM](https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf#page=367) defines `IN_DONE` as completion of the data for a receive descriptor and `IN_SUC_EOF` as the successful receipt of a descriptor carrying `suc_eof`; the observed `IN_DONE` bit alone does not prove that the four-descriptor RX link completed.
+
+**Completed in v4.43.0:** the radio-off capture added raw/masked status, live enable masks, and EOF callback counts to all four delayed samples and the post-reset snapshot. The following section records the two-board result.
+
+## ESP32-S3 v4.43.0 post-result GDMA interrupt capture — 2026-12-04
+
+The [radio-off v4.43.0 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.43.0-post-result-gdma-interrupt-status-strict-idle-rx-reset-v3.18-control.bin) is 268,736 bytes with SHA-256 `5BCDB827E81C069C9A42384723E36DECD38D0B13B9ABDF3847D80A702C0E1191`. Its [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.43.0-post-result-gdma-interrupt-status-strict-idle-rx-reset-v3.18-control.json) has SHA-256 `4A666EA6ED76A9FF31E858D344BCA6DB7205C2E2744D6DCB00440BCD413C3C2E`; it pins ESP-IDF base `b774170ff46c393eeb5e495ea37936038d3f4f4f` and GDMA v3.18 patch SHA-256 `3FDC37CFCF049DFDD0959A97E644DFB9CA265863796F9C2BA4CC4437ED94D63B`. The build receipt identifies an ESP32-S3, quad PSRAM at 40 MHz, and no radio initialization.
+
+Fresh exact-image setup-only calibration passed on S3-A/COM16 and S3-B/COM27. Both validated the registered operation-651/652 geometry and four delayed samples with zero DMA trials, then restored the IQTEL2 baseline and verified radio off. The [12-cell capture](../evidence/physical/auxiliary/s3-psram-copybench-20261204-v4430-post-result-gdma-interrupt-status-strict-idle-rx-reset-campaign-attempt01-comparison.md) completed with **8 `PASS_PREFIX_RESTORED` and 4 `INCONCLUSIVE_RESTORED`**. All 20 completed copies passed CRC, guard, and data-error checks. Each of the four head-window cells completed one copy and timed out at operation 652 (`0x3c0ee4fc`) on the next after 1,751/1,752 RX and TX EOF callbacks. Their timeout-copy integrity remains **INCONCLUSIVE**. All 12 cells restored radio off; no RF receive or transmit occurred.
+
+The capture validated 48/48 ordered task-context samples at requested delays of 0, 10, 100, and 1000 ms, all at or after their deadlines. It retained 96 valid, non-truncated descriptor-list observations with zero read errors and equal two-pass reads. The four head timeouts showed the same interrupt state at every sample: RX raw `0x21` (`IN_DONE | INFIFO_FULL_WM`), masked `0`, enable `0x0E`; TX raw `0x09` (`OUT_DONE | OUT_TOTAL_EOF`), masked `0`, enable `0x06`. RX starts were 1,752 versus 1,751 normal EOF callbacks, with no abnormal EOF. The most recent RX EOF callback reported raw `0x23` / masked `0x02`, a historical event from before the timeout; the sampled pending RX state had neither `IN_SUC_EOF` nor `IN_ERR_EOF`. The TX raw `0x09` was already present before attempt 1752 and is not attributable to that attempt. The pinned register definitions and [ESP32-S3 TRM](https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf#page=367) define these bits; `IN_DONE` is completion of one receive descriptor and does not prove completion of the full four-descriptor link.
+
+The strict-idle RX reset was rejected with result 259 (`ESP_ERR_INVALID_STATE`) in all four still-active head cells; no reset was issued and the transaction remained active. In the eight completed early/late cells, the reset was accepted with RX result zero and the immediate snapshot was idle. This validates the guard response, not an active-timeout recovery method. At 1000 ms the raw state words remained `0x002ECB28` / `0x0022CAE8` for head timeouts and `0x0002CB28` / `0x0002CAE8` for completed cells; only the low18 descriptor-address fields are decoded. These and the interrupt samples are task-context observations, not a frozen or causal trace.
+
+Completed-copy rates ranged from 1,607,189 to 6,072,342 bytes/s (median 6,071,306 bytes/s). These short instrumented copies do not qualify sustained PSRAM bandwidth. The [comparison JSON](../evidence/physical/auxiliary/s3-psram-copybench-20261204-v4430-post-result-gdma-interrupt-status-strict-idle-rx-reset-campaign-attempt01-comparison.json) SHA-256 is `7E4C9A40E7F30942942288D428E79E556145C77FCB4E7D0C41914A82D885698C`; the [preregistered plan](../evidence/offline/s3-psram-copybench-20261204-v4430-post-result-gdma-interrupt-status-plan.md) records `CAPTURE_COMPLETE` with the mixed disposition. The focused v4.43 tests pass 5/5, and the flash CLI regression passes 32/32.
+
+**Completed by v4.44.0:** a bounded, idle-configured RX_DONE callback observer was enabled/disabled on the same radio-off image across both boards. The result is recorded below.
+
+## ESP32-S3 v4.44.0 RX_DONE observer A/B — 2026-12-04
+
+The radio-off [v4.44.0 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.44.0-rx-done-observer-ab-1752-v3.19-control.bin) is 270,400 bytes, SHA-256 `7000CA709B69E08B8CCF8F095B2D537B3D5D1881B80205B0F28BD40AF254EDE9`. The [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.44.0-rx-done-observer-ab-1752-v3.19-control.json) SHA-256 is `AA7D0E6D4C6FB922E6E060504AFF2AC64D5E075E4DD1CEEAE4B2F0691F4FE57C`; it pins the v3.19 GDMA patch, quad PSRAM at 40 MHz, and absent radio initialization.
+
+Both setup-only calibrations passed with zero DMA trials and verified IQTEL2 restoration. All eight counterbalanced radio-off captures restored successfully but remained `INCONCLUSIVE_RESTORED` for copy integrity: each timed out at attempt 1,752 after 1,751 RX/TX normal-EOF callbacks. The strict-idle reset returned 259 and issued no reset in all eight cells.
+
+Observer-disabled cells mask RX_DONE in the hardware interrupt enable, so zero recorded callbacks are expected and do not establish event absence. Each enabled cell recorded 3,285 descriptor-done callback invocations over the run and one callback tagged to attempt 1,752, with raw status `0x21` and masked status `0x01`. The timeout and EOF count were unchanged.
+
+The delayed active RX descriptor controls were stable across all cells/samples: `0x00004004 / 0x80400400 / 0x80018018 / 0x00000000`; TX was `0xC041C41C`. The first descriptor is CPU-owned while the next two active descriptors are DMA-owned; the fourth slot is unused. Given the 4/1,024/24-byte head/body/tail geometry and one callback at attempt 1,752, this is consistent with head-segment completion without full RX link completion. The callback did not capture a descriptor identity, so that association remains inferential.
+
+The [machine-readable plan and all eight capture summaries](../evidence/offline/s3-psram-copybench-20261204-v4440-rx-done-observer-ab-plan.json), [rendered plan](../evidence/offline/s3-psram-copybench-20261204-v4440-rx-done-observer-ab-plan.md), [specimen notes](../specimens/s3-psram-probe/README.md), and [research journal](../research/S3-SPOOL-FOLLOWUP.md) preserve the result. Focused host tests pass 8/8. No RF receive or transmission occurred.
+
+### GDMA descriptor-pointer semantics review
+
+The [ESP32-S3 TRM v1.8 GDMA register descriptions](https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf#page=390) distinguish the RX state pointer, EOF descriptor address, next descriptor pointer, current pre-read pointer, and previous pre-read pointer. However, the pinned [ESP-IDF v5.5.5 register header](https://github.com/espressif/esp-idf/blob/b774170ff46c393eeb5e495ea37936038d3f4f4f/components/soc/esp32s3/register/soc/gdma_reg.h) describes several corresponding pointer registers differently. The v4.44 callback used `rx_eof_desc_addr`, which IDF only populates when an EOF status is present; no descriptor address was captured for its RX_DONE-only event. The v4.45 event-time capture below adds one terminal-EOF datapoint consistent with the TRM's special final-descriptor case, but it does not establish intermediate-state semantics.
+
+## ESP32-S3 v4.45.0 RX_DONE pointer-capture A/B — 2026-12-04
+
+The radio-off [v4.45.0 image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.45.0-rx-done-pointer-capture-ab-1752-v3.20-control.bin) is 272,704 bytes, SHA-256 `49653F14799AAEEED20C8CBC8F325CF4A0D769C50E87F55C53AFA6151F2FAEC0`. Its [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.45.0-rx-done-pointer-capture-ab-1752-v3.20-control.json) SHA-256 is `C011BBDA0BFA7CC9340FDBCACAC0D94F8F0A3674A69724571F398F1C5478DFBE`; it pins ESP-IDF base `b774170ff46c393eeb5e495ea37936038d3f4f4f`, the v3.20 pointer-capture patch SHA-256 `6604417884C988B87E3A97EAB1E16C10C70DD7B50B7117FDB61A704350AA1A0E`, quad PSRAM at 40 MHz, and absent radio initialization.
+
+Fresh setup-only calibration passed on S3-A/COM16 and S3-B/COM27 with zero DMA trials and verified IQTEL2 radio-off restoration. The [eight-cell capture](../evidence/offline/s3-psram-copybench-20261204-v4450-rx-done-pointer-capture-ab-plan.md) kept RX_DONE enabled in both arms and changed only bounded pointer sampling. Each cell restored the radio-off baseline. All eight timed out at start attempt 1,752 after 1,751 normal RX EOF callbacks; each result is `INCONCLUSIVE_RESTORED` for copy integrity. The strict-idle reset returned 259 (`ESP_ERR_INVALID_STATE`) and issued no reset in all eight active timeout cells. No RF receive or transmission occurred.
+
+The observer counted 3,285 descriptor-done callbacks per cell and one callback at attempt 1,752 in every arm. Disabled pointer sampling recorded no raw pointer records; enabled sampling recorded two records for attempt 1 and one for attempt 1,752. Callback counts, timeout outcome, and the full active RX descriptor address list were unchanged across boards, states, and repeats. Thus the campaign detected no outcome change from the register reads, while its all-timeout disposition cannot rule out smaller timing effects.
+
+On the known successful attempt-1 terminal EOF event, raw/masked interrupt status was `0x23/0x03`; event EOF, `IN_SUC_EOF_DES_ADDR`, `IN_STATE` low 18 bits, and BF0 all identify `0x3FCECA80`; `IN_DSCR` is zero and BF1 is `0x3FCECA74`. The preceding callback has status `0x21/0x01` and zero event EOF address. These words are identical in all four pointer-enabled cells. The successful terminal-event pattern supports the TRM's special final-descriptor description over a literal reading of the pinned IDF comments, but does not validate intermediate descriptor states.
+
+At attempt 1,752, one callback had status `0x21/0x01`, zero event EOF address, raw `IN_STATE=0x2ECCA8` (low 18 bits `0x2CCA8`), `IN_DSCR=0`, BF0 `0x3FCECCA8`, and BF1 `0x3FCECC9C`. The active RX descriptor list was `0x3FCECC90 / 0x3FCECC9C / 0x3FCECCA8 / 0x3FCECCB4` in every cell. `IN_SUC_EOF_DES_ADDR=0x3FCECBE4` matched the recorded last-success and live-success address, and was absent from the current active list. These literal associations do not establish descriptor ownership, intermediate register semantics, or the timeout cause.
+
+The [machine-readable comparison](../evidence/offline/s3-psram-copybench-20261204-v4450-rx-done-pointer-capture-ab-comparison.json) SHA-256 is `11AFCD3426B423EFF459C0E156F1E1D092EE3B7EF76491DF56ABDBCABE0976F1`; the [comparison Markdown](../evidence/offline/s3-psram-copybench-20261204-v4450-rx-done-pointer-capture-ab-comparison.md) SHA-256 is `60B65951A207B1AE5B331059CA869F6D6AAB035B8B5AF1166C1599D93083DE62`. The [plan JSON](../evidence/offline/s3-psram-copybench-20261204-v4450-rx-done-pointer-capture-ab-plan.json) SHA-256 is `802C00529668DA8D8DACA269018C2857EDC9F9589B846A674B421A284D46033C`. The [summarizer](../specimens/s3-psram-probe/summarize_v4450_rx_done_pointer_capture.py), [firmware enrollment tests](../tests/test_s3_v4450_flash_enrollment.py), and [capture comparison tests](../tests/test_s3_v4450_pointer_capture_comparison.py) reproduce the registered checks. The initial setup attempt that stopped before flash because the v4.45 profile was missing from the enrollment tool is recorded as `PREFLIGHT_BLOCKED_NO_WRITE`; no candidate flash was attempted.
+
+**Next:** validate this terminal-event pattern with a minimal controlled GDMA chain that samples a known non-final EOF and the final EOF. Preserve the v4.45 timeout record as a separate condition; do not infer its cause from the pointer values.
+
+## Paired radio-off GDMA EOF descriptor probe — 2026-12-04
+
+The standalone [v0.1.1 firmware](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-probe-0.1.1.bin) (180,704 bytes, SHA-256 `B0C3666908D585ACA308C8CE7B545197B0A15568323157BF6F06516D9D4E361B`) uses ESP-IDF v5.5.5 base `b774170ff46c393eeb5e495ea37936038d3f4f4f` with GDMA patch SHA-256 `6604417884C988B87E3A97EAB1E16C10C70DD7B50B7117FDB61A704350AA1A0E`. It performs only internal-SRAM AHB-GDMA memory-to-memory copies; Wi-Fi/PHY and radio initialization are absent.
+
+| Specimen | Trial | Transfer | Callback association | Restore |
+|---|---|---|---|---|
+| S3-A / COM16 | EOF on middle descriptor 1, then descriptor 2 | 3/3 PASS; 96/96 bytes, owner mask 7, RX idle | 0/3 match expected descriptor; event/SUC_EOF/IN_STATE/BF0 map to terminal descriptor 2; BF1 to descriptor 1 | IQTEL2 baseline SHA `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`, PASS, radio off |
+| S3-A / COM16 | EOF on terminal descriptor 2 | 3/3 PASS; 96/96 bytes, owner mask 7, RX idle | 3/3 match descriptor 2; BF1 maps to descriptor 1 | Same baseline and radio-off verification |
+| S3-B / COM27 | EOF on middle descriptor 1, then descriptor 2 | 3/3 PASS; 96/96 bytes, owner mask 7, RX idle | 0/3 match expected descriptor; event/SUC_EOF/IN_STATE/BF0 map to terminal descriptor 2; BF1 to descriptor 1 | Same baseline and radio-off verification |
+| S3-B / COM27 | EOF on terminal descriptor 2 | 3/3 PASS; 96/96 bytes, owner mask 7, RX idle | 3/3 match descriptor 2; BF1 maps to descriptor 1 | Same baseline and radio-off verification |
+
+The receipt-checked [derived comparison](../evidence/physical/auxiliary/s3-gdma-eof-probe-20261204/physical-attempt02/derived-comparison.md) records the twelve raw-linked runs; its JSON SHA-256 is `AD693DF30CE20B33D084ED35CF8CB71B24A0E2AF8E6CE1095E533DB00EB19A17`. Candidate-flash, raw-capture, restore, and final-preflight receipts remain under [physical-attempt02](../evidence/physical/auxiliary/s3-gdma-eof-probe-20261204/physical-attempt02/). The original raw summaries label the six middle-EOF runs per board `FAIL` because the initial classifier incorrectly included pointer association in transfer integrity. The derived report corrects that classification while preserving all raw bytes and separately retaining the association mismatch. The capture analyzer and [focused tests](../tests/test_s3_gdma_eof_probe_capture.py) now report transfer PASS plus association MISMATCH for that measured condition.
+
+Scope: register-to-descriptor association at callback delivery for this exact 96-byte chain. The experiment does not sample an atomic EOF edge, establish universal register semantics, or explain the PSRAM timeout. The first v0.1.0 attempt is **INCONCLUSIVE** because its firmware callback-count gate prevented data and register snapshots. No RF, PSRAM, or Wi-Fi/PHY operation occurred.
+
+## Paired radio-off long-chain GDMA EOF probe — 2026-12-04
+
+The [v0.1.0 specimen](../specimens/s3-psram-probe/gdma-eof-long-chain/main/main.c) uses a 16 × 3,072-byte internal-SRAM RX chain (49,152 bytes). Its 278,992-byte app-only image SHA-256 is `B195A524AD0F81EE647D56DCFB7E79B023380833C420A92FEA72621FA25DEB33`; the [build receipt](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-long-chain-0.1.0.build.json) records ESP-IDF v5.5.5 base `b774170ff46c393eeb5e495ea37936038d3f4f4f`, GDMA patch SHA-256 `6604417884C988B87E3A97EAB1E16C10C70DD7B50B7117FDB61A704350AA1A0E`, no radio initialization, and no PSRAM/RF path.
+
+Attempt01 is **NOT-RUN** because the host command `RUN EARLY` was rejected with `ERR unsupported_command` before any GDMA transfer. The host was corrected to use `RUN NONFINAL`; attempt02 completed six trials each on S3-A/COM16 and S3-B/COM27. All 12 copies passed 49,152-byte content comparison, returned 16 RX descriptors to CPU ownership (`0xFFFF`), reported 16 RX_DONE, one RX EOF, one TX EOF, zero RX errors, and idle state. Non-final trials set EOF on descriptor 1; controls set it on descriptor 15.
+
+In all 12 callbacks, event address, `IN_SUC_EOF_DES_ADDR`, `IN_STATE` low18, and BF0 map to terminal descriptor 15; BF1 maps descriptor 14. Thus all six non-final marks differ from the descriptor observed at callback delivery despite transfers that later pass integrity, while all six terminal controls match. Transfer disposition is **PASS** and callback pointer association for the early marks is **MISMATCH**. Because register reads occur after dispatch begins, this does not identify the pointer values at the hardware EOF edge or establish general register semantics. The post-run completion record does not time full-chain completion relative to the callback snapshot.
+
+Both boards passed app-only restoration to IQTEL2 SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`; their final preflights verify radio off. No RF, Wi-Fi/PHY, or PSRAM operation occurred. The [derived comparison](../evidence/physical/auxiliary/s3-gdma-eof-long-chain-20261204/physical-attempt02/derived-comparison.md) is SHA-256 `437EDDAB6F2FC8E033578E0901D26EFA186B7246BFACCE51642B6BC3A61AF49E`; its [JSON](../evidence/physical/auxiliary/s3-gdma-eof-long-chain-20261204/physical-attempt02/derived-comparison.json) is `ED957D1A122789B5CF0E144B273963373BE04E3FC1AE253F5E9B9B287576EED0`. Both attempts retain candidate, capture, restore, and preflight receipts in [the evidence directory](../evidence/physical/auxiliary/s3-gdma-eof-long-chain-20261204/). The [summarizer](../specimens/s3-psram-probe/gdma-eof-long-chain/summarize_gdma_eof_long_chain.py) and focused [comparison](../tests/test_s3_gdma_eof_long_chain_comparison.py) and [capture](../tests/test_s3_gdma_eof_long_chain_capture.py) tests reproduce the checks.
+
+## Paired radio-off GDMA RX_DONE pointer progression — 2026-12-04
+
+The [v0.1.0 observer specimen](../specimens/s3-psram-probe/gdma-eof-progress/main/main.c) uses a 16 × 3,072-byte internal-SRAM AHB-GDMA chain. The 279,904-byte application image SHA-256 is `F08476B77CB8AA4FA13907CBA6E3A83AFF469F7366EA51743624FF52493FF459`. Its [build receipt](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-progress-0.1.0.build.json) pins ESP-IDF v5.5.5 base `b774170ff46c393eeb5e495ea37936038d3f4f4f` and the v3.20 GDMA patch SHA-256 `6604417884C988B87E3A97EAB1E16C10C70DD7B50B7117FDB61A704350AA1A0E`; radio initialization and PSRAM/RF paths are absent.
+
+S3-A/COM16 and S3-B/COM27 each ran three repeats for non-final and terminal EOF placement, with pointer sampling enabled and disabled: 24 physical transfers. All copies passed 49,152/49,152-byte comparison, 16 RX_DONE, one RX EOF, one TX EOF, zero RX errors, owner mask `0xFFFF`, and RX idle. The 12 observer-on runs each captured 16 pointer snapshots with no overflow. The 12 count-only controls captured zero snapshots while retaining 16 RX_DONE callbacks. This A/B detects no integrity or callback-count change; there was no duration or jitter measurement, so it does not bound timing effects.
+
+Across boards, EOF placements, and repeats the same callback-order trace appeared. `IN_STATE` low18 and BF0 mapped descriptors 2–15 at ordinals 1–14, then descriptor 15 at ordinals 15 and 16. BF1 mapped descriptors 1–14 and then 14 for the final two callbacks. `IN_DSCR` mapped descriptors 3–15 through ordinal 13 and then did not match a descriptor in this inventory. `IN_SUC_EOF_DES_ADDR` did not match a descriptor at ordinals 1–15 and mapped descriptor 15 at ordinal 16. Raw status included `IN_DONE` throughout, an additional `INFIFO_FULL_WM` bit at ordinal 5, and RX EOF at ordinal 16. These are callback-time address associations. The callback ordinal is not a descriptor identity; MMIO reads occur after callback dispatch starts and are not atomic hardware-edge samples.
+
+Both app-only installs passed and both boards restored to the IQTEL2 radio-off baseline SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`. No PSRAM, Wi-Fi/PHY, RF receive, or transmission was involved. The receipt-checked [derived Markdown](../evidence/physical/auxiliary/s3-gdma-eof-progress-20261204/physical-attempt01/derived-comparison.md) SHA-256 is `AE9AAEA8A7A4DD99F10EA66944486AB8057DC26BDF9C34CA8F1EFBF0C470352E`; its [JSON](../evidence/physical/auxiliary/s3-gdma-eof-progress-20261204/physical-attempt01/derived-comparison.json) SHA-256 is `78B49E0DA4A509CEEBF712700DCCC2B67C1707BCD51CCC040EEB9DA31D87E5F5`. The [summarizer](../specimens/s3-psram-probe/gdma-eof-progress/summarize_gdma_eof_progress.py) and [focused tests](../tests/test_s3_gdma_eof_progress_comparison.py) validate raw receipt identities, transfer checks, the trace, and restoration.
+
+Disposition: internal-SRAM transfer and restoration **PASS**; callback-order progression **REPRODUCED**; hardware-edge semantics and timing perturbation **INCONCLUSIVE**; mapped-PSRAM timeout explanation **NOT ESTABLISHED**.
+
+## Paired GDMA callback cycle-cost capture — 2026-12-04
+
+The radio-off `gdma-eof-cycle-cost` specimen measures `esp_cpu_get_cycle_count()` at callback entry and immediately after the optional pointer observer. Both arms execute the same two counter reads and save one delta per RX_DONE callback; the observe arm additionally reads pointer MMIO registers and stores the snapshot. The 16 × 3,072-byte transfers use internal SRAM only.
+
+S3-A/COM16 and S3-B/COM27 each completed three counterbalanced repeats for non-final and terminal EOF placement in both arms: 24 transfers total. All transfers passed 49,152-byte integrity, 16 RX_DONE callbacks, one RX EOF and TX EOF, zero RX errors, owner mask `0xFFFF`, and RX idle. All 192 matched callback samples were complete with no overflow. Count-only median was 7 cycles; pointer-observer median was 159 cycles; paired observer-minus-count median was **152 cycles** (range 152–153) in each board/EOF condition. At the configured 240 MHz this difference is approximately 0.63 μs, derived from the cycle count.
+
+This is elapsed CPU cycles over the exact callback-body interval, not full ISR latency or DMA transfer duration. The delta includes the observer branch, MMIO reads, snapshot stores, and any interrupt preemption during the interval. It excludes interrupt-dispatch delay before the entry sample and callback work after the exit sample. This measurement does not establish PSRAM timing or explain the mapped-PSRAM timeout. Both boards passed app-only IQTEL2 restoration and final radio-off preflight; no Wi-Fi/PHY, PSRAM, RF receive, or transmission path was used.
+
+The candidate image SHA-256 is `8BA90B1C3FFB04103541A59C315A716EA52D4C67F1C0525884200F07BC6A3A2A`; its build receipt SHA-256 is `837BCFEE8D6834E04A53F5B47A21C962C575FBC8DB59E8685F3B00FBBAC3A16C`. The [receipt-validated comparison](../evidence/physical/auxiliary/s3-gdma-eof-cycle-cost-20261204/physical-attempt01/derived-comparison.md) has SHA-256 `C7D8481CAA6A62004A55ED6CDE56D5394FA68BAB1076DE5CDE4E22FD943A8C04`; the [JSON comparison](../evidence/physical/auxiliary/s3-gdma-eof-cycle-cost-20261204/physical-attempt01/derived-comparison.json) has SHA-256 `975804714812BC1B9B58A793B2C61BB4CD87DE4FD9016A983EE275CC99B2DECC`. The [build script](../specimens/s3-psram-probe/gdma-eof-cycle-cost/build.ps1), [capture runner](../specimens/s3-psram-probe/gdma-eof-cycle-cost/run_physical_campaign.ps1), [strict summarizer](../specimens/s3-psram-probe/gdma-eof-cycle-cost/summarize_gdma_eof_cost.py), and focused tests reproduce build/capture enrollment and receipt checks.
+
+## Paired radio-off GDMA SRAM/PSRAM single-descriptor sweep — 2026-12-04
+
+The [v0.1.5 specimen](../specimens/s3-psram-probe/gdma-eof-memory-domain/main/main.c) uses one 1,024-byte internal-SRAM TX source and one terminal-EOF RX descriptor. It selects internal SRAM or PSRAM as the destination and runs configured bursts of 16, 32, and 64 bytes. The 197,888-byte app-only image SHA-256 is B5D6DF0A5FDE0329240D2A3093E8A4D0649CB4BD5BA3865A9AF7AF308219A67A; the [build receipt](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-memory-domain-0.1.5.build.json) SHA-256 is 09A60E627D3DBA47AC13971A6F5332BD2E57480719960769E5224E3405C5CCD0. It pins ESP-IDF v5.5.5 base b774170ff46c393eeb5e495ea37936038d3f4f4f, GDMA patch v3.20 SHA-256 6604417884C988B87E3A97EAB1E16C10C70DD7B50B7117FDB61A704350AA1A0E, quad PSRAM at 40 MHz, and absent radio initialization.
+
+S3-A/COM16 and S3-B/COM27 each passed three repeats for all six domain/burst combinations. All 36 transfers matched 1,024/1,024 bytes, had zero sentinel or other bytes, returned the single RX descriptor to CPU ownership, reported RX/TX EOF, zero errors, and idle engines. The [derived comparison](../evidence/physical/auxiliary/s3-gdma-eof-memory-domain-20261204/physical-attempt07/derived-comparison.md) is validated against raw captures and candidate/restore/final-preflight receipts; its JSON SHA-256 is 20847922152C59CC0B8862A4346E43248BEF8758E02CEEF59ED626818A3D5129 and Markdown SHA-256 is 674C365B7D5812B32DB252B9430473A4ED0D39552984188B9109CC4347484121. Both boards restored app-only to IQTEL2 SHA-256 E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA and passed final radio-off preflight. No RF receive or transmission occurred.
+
+Task-context elapsed values ranged 49–72 μs for SRAM and 90–124 μs for PSRAM. The timer spans from before RX start through task observation of both EOFs and idle engines. It is not isolated GDMA bus timing or sustained-throughput evidence. This establishes only the tested single-descriptor transfer, not continuous receiver streaming or general PSRAM DMA feasibility.
+
+Attempt05 is preserved as **INCONCLUSIVE** because the v0.1.3 host parser returned at a target error before consuming the matching completion. Attempt06 used command-aligned parsing and showed PSRAM cells passing, but SRAM controls failed before transfer because v0.1.4 still wrote SRAM descriptor slots 1 and 2 after reducing the arrays to one element. Those out-of-bounds writes overwrote pointer/size state. v0.1.5 removes the stale writes; the v0.1.3 and v0.1.4 source snapshots and both raw attempts remain unchanged.
+
+The [build and capture specimen](../specimens/s3-psram-probe/gdma-eof-memory-domain/), [receipt-checked summarizer](../specimens/s3-psram-probe/gdma-eof-memory-domain/summarize_gdma_psram_single_desc.py), [capture tests](../tests/test_s3_gdma_psram_single_desc_capture.py), and [summary tests](../tests/test_s3_gdma_psram_single_desc_summary.py) reproduce the identity, framing, integrity, and restoration checks.
+
+## Paired raw-byte GDMA descriptor geometry — 2026-12-04
+
+The corrected radio-off raw-byte v0.1.1 specimen captured every descriptor's data for a fixed 1,052-byte copy with configured 32-byte burst and terminal EOF. On S3-A/COM16 and S3-B/COM27, the matrix result was **FAIL** overall: 30/48 transfers passed and 18/48 failed. Every SRAM condition and the single-descriptor PSRAM condition passed 3/3 per board; PSRAM `[4,1048]`, `[1028,24]`, and `[4,1024,24]` failed 3/3 per board.
+
+Independent analysis verified 48/48 corresponding raw descriptor hashes equal between boards. In `[4,1048]` and `[4,1024,24]`, descriptor 1 matched 1,024 bytes of the zero-padded 4 KiB source buffer beginning at offset 32 on all three repeats for both boards. The original per-descriptor byte classification shows expected-position matches, other bytes, and untouched sentinel bytes separately. This is an observed byte-pattern association, not a proven GDMA root cause. `[1028,24]` copied the first 1,028 bytes and left the 24-byte tail sentinel and DMA-owned.
+
+Attempt02 is retained as **NOT-RUN** for DMA: host post-flash verification rejected the raw specimen's incorrect CAPS identity before any transfer, and S3-B passed app-only IQTEL2 restoration and final preflight. The corrected [attempt03 comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-20261204/physical-attempt03/derived-comparison-v2/derived-comparison.md) includes per-board receipts, raw hashes, byte classes, and source-buffer offset candidates. Both boards ended on radio-off baseline SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`; no RF operation occurred.
+
+**Completed below:** the paired 28/32-byte cut campaign reproduced a PSRAM pass at the 32-byte cut and failures at the tested non-32-byte multi-descriptor cuts.
+
+## Paired radio-off GDMA 28/32-byte descriptor-cut sweep — 2026-12-04
+
+The [cut32 specimen](../specimens/s3-psram-probe/gdma-eof-geometry-1052-cut32/) used a fixed 1,052-byte internal-SRAM source, 32-byte configured burst, terminal EOF, and raw post-transfer bytes from every RX descriptor. The app-only candidate image SHA-256 is `E57CAC6D4AA6B9A3316E7D8C02702DC6F90B934830E06843983D67D8C9E4B62B`; its [build receipt](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-geometry-1052-cut32-0.2.0.build.json) SHA-256 is `85F7C27A6BF0160864049470228765282DFC2E51B499273D90A987695A5A478E`. It pins ESP-IDF v5.5.5 base `b774170ff46c393eeb5e495ea37936038d3f4f4f`, GDMA patch SHA-256 `6604417884C988B87E3A97EAB1E16C10C70DD7B50B7117FDB61A704350AA1A0E`, quad PSRAM at 40 MHz, 240 MHz CPU, and no radio initialization or RF path.
+
+S3-A/COM16 and S3-B/COM27 completed 72 transfers: all 36 SRAM transfers passed; PSRAM passed 12/36 transfers and failed 24/36. On each board, `[1052]` and `[32,1020]` passed 3/3; `[4,1048]`, `[28,1024]`, `[4,24,1024]`, and `[4,28,1020]` failed 3/3. Thus the tested two-descriptor cut changed from 0/6 PASS at `[28,1024]` to 6/6 PASS at `[32,1020]`, while the tested SRAM controls remained clean. Independent analysis matched all 78 corresponding raw descriptor-segment hashes across boards.
+
+Raw bytes from the failed `[28,1024]` PSRAM cells associate the second descriptor with source-buffer offset 32 for 1,024/1,024 bytes. The three-descriptor failures also show offsets 32 and 64 in the observed byte patterns, with untouched sentinel tails. These are pattern associations from finite memory-to-memory copies, not an identified DMA or cache mechanism. The [receipt-checked comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cut32-20261204/physical-attempt01/derived-comparison/derived-comparison.md) SHA-256 is `0DD78BA442A7D6AE420F8345E1930D0F4C838474D61459900CF4970D5D19B57A`; its [JSON receipt](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cut32-20261204/physical-attempt01/derived-comparison/derived-comparison.json) SHA-256 is `2CF84F8B69E6155767B462477451E147EDD3385B8EB71FDFFF3B885336C66735`.
+
+Both boards were restored app-only to IQTEL2 radio-off image SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA` and passed final preflight. No Wi-Fi/PHY, RF receive, or transmission operation occurred.
+
+**Completed below:** the nine-geometry cut sweep reproduced PSRAM passes at 32- and 64-byte cuts and added a separate internal-SRAM timeout at the 31-byte cut.
+
+## Paired radio-off GDMA descriptor-cut sweep — 2026-12-04
+
+The [cutsweep specimen](../specimens/s3-psram-probe/gdma-eof-geometry-1052-cutsweep/) used a 1,052-byte internal-SRAM source, terminal EOF, raw per-descriptor readback, and a configured 32-byte GDMA burst. It tested single-descriptor `[1052]` and two-descriptor first cuts of 4, 28, 31, 32, 33, 36, 64, and 65 bytes. The app-only image SHA-256 is `CA8BA505438066864399BB308B6C13CA0D923183CDC1A7DB10DBE453CF0F92ED`; the [build receipt](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-geometry-1052-cutsweep-0.3.0.build.json) SHA-256 is `815EC696F81CB0824D6740056F29BB2F595C635DB3D5FC3ACD270C3FD469A862`.
+
+S3-A/COM16 and S3-B/COM27 completed 108 transfers: 66 passed and 42 failed. SRAM passed 48/54; the six `[31,1021]` SRAM trials returned target TIMEOUT with zero RX_DONE, RX EOF, and TX EOF, RX not idle, and no raw descriptor payload. Those timeout records are retained separately from byte-corruption results. PSRAM passed 18/54: all three repeats per board for the single-descriptor `[1052]` control and cuts `[32,1020]` and `[64,988]`. The other six two-descriptor cuts failed all 36 paired repeats.
+
+For failed PSRAM cuts, the second descriptor repeatedly matched the zero-padded 4 KiB source buffer beginning at the next 32-byte boundary: offsets 32 for cuts 4, 28, and 31; 64 for cuts 33 and 36; and 96 for cut 65. Aligned cuts 32 and 64 passed end to end. This cross-geometry byte association is consistent with a 32-byte boundary relation under the tested 32-byte burst; it does not identify a DMA, cache, or PSRAM mechanism. All 96 corresponding raw descriptor-segment hashes match across boards. Both boards restored app-only to IQTEL2 radio-off SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA` and passed final preflight; no RF path ran.
+
+The [receipt-checked comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cutsweep-20261204/physical-attempt01/derived-comparison/derived-comparison.md) SHA-256 is `4B7EFA1FBD7550D3EB3AC7A58FBC1D512657BC9FE2834D1E94D55B23D57337E5`; its [JSON comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cutsweep-20261204/physical-attempt01/derived-comparison/derived-comparison.json) SHA-256 is `FA77D06E495954646EA4D344200CDB1E5B08250C869D8DACD513C688046B61AA`.
+
+**Completed below:** the paired burst sweep varied configured burst while retaining multiple descriptor cuts and full raw readback.
+
+## Paired radio-off GDMA burst-size and descriptor-cut sweep — 2026-12-04
+
+The [v0.4.0 specimen](../specimens/s3-psram-probe/gdma-eof-geometry-1052-burst-sweep/) tested seven partitions of a 1,052-byte internal-SRAM source with 16-, 32-, and 64-byte configured burst, terminal EOF, internal-SRAM and PSRAM destinations, and three repeats on S3-A/COM16 and S3-B/COM27. It completed 252 transfers: 186 passed and 66 failed. All 126 SRAM transfers passed. Per board, PSRAM passed 15/21 trials at burst 16, 9/21 at burst 32, and 6/21 at burst 64. Every cell reproduced its result across all three repeats. The `[1052]` single-descriptor control passed at every burst setting.
+
+For each failed multi-descriptor PSRAM cell, the second descriptor's raw bytes associate with the statically initialized source backing buffer at the next configured burst boundary after the first cut. The 28-byte cut associated at offset 32 for bursts 16 and 32, then offset 64 at burst 64. The 33-byte cut associated at offsets 48, 64, and 64 for bursts 16, 32, and 64. Partial bodies left 11 untouched sentinel bytes for the 33-byte cut at burst 16 and 27 at burst 32. These are byte-level observations; they do not establish the mechanism. All 234 corresponding raw descriptor-segment hashes matched between boards.
+
+The app-only image is 238,912 bytes, SHA-256 `707AA5761D1559EF4ABA2DA84F0FA8F8ADA626B90160F4EBB89A2EC3E61D58BC`; the [build receipt](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-geometry-1052-burst-sweep-0.4.0.build.json) SHA-256 is `C0261697E63F4D9DEA7762870C85D3FEC230ADCAE8960917BD6F3955F8BF3CD9`. The [receipt-checked comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-burst-sweep-20261204/physical-attempt01/derived-comparison.md) SHA-256 is `7297B7E8D62DFD5C7399427B498C51B6A39ED358BA7C294CE4C0F73E777A8D27`; the [JSON comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-burst-sweep-20261204/physical-attempt01/derived-comparison.json) SHA-256 is `2E3E8BE71EB7D3DD1C9F0659D64B854B3E2680CB507F6942D45281B83975F455`. Both boards restored app-only to IQTEL2 baseline SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA` and passed final preflight. No Wi-Fi/PHY, RF receive, or transmission operation ran.
+
+The build used 16,384/16,384 IRAM bytes; this image leaves no IRAM headroom for additional interrupt-resident code. Focused capture, summary, prior-cut, and flash-enrollment tests passed 35/35. The next discriminator varies PSRAM destination address phase within the 64-byte cache line while respecting burst alignment, with matching SRAM phase controls and cache sync performed on the full aligned backing allocations.
+
+## Paired radio-off GDMA destination-phase sweep — 2026-12-04
+
+The [phase-sweep specimen](../specimens/s3-psram-probe/gdma-eof-geometry-1052-phase-sweep/) copied 1,052 bytes from an internal-SRAM source with terminal RX EOF. Five descriptor partitions were tested against SRAM/PSRAM destinations, configured 16/32/64-byte bursts, and three repeats on S3-A/COM16 and S3-B/COM27. PSRAM pointer phases were constrained by the measured external RX alignment: 0/16/32/48 for burst 16, 0/32 for burst 32, and 0 for burst 64. Cache synchronization used full aligned backing allocations; every case recorded and host-validated base and effective destination addresses. The image has application-only size 239,504 bytes and SHA-256 `566BE26727E264803A40855D31B2B7AB50F46C8F1287A6D52F09AE5BD8D93678`; the [build receipt](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-geometry-1052-phase-sweep-0.5.0.build.json) SHA-256 is `DC0202928500A26EE94CE6CE1D1FDBA4D08690C3648B9D575B56C51AFB6BA01D`.
+
+All 420 trials returned raw descriptor data: 312 PASS and 108 target-reported FAIL, with no inconclusive trial. Both boards completed 156 PASS and 54 FAIL. All 105 SRAM trials per board passed. PSRAM results were fully repeatable and followed cut/burst conditions independent of the destination phases tested. For each board, all 108/108 multi-phase raw-segment groups had identical hashes across legal phases; all 60/60 multi-phase trial groups had the same PASS/FAIL result. Burst 64 has only a single legal phase, so those 54 raw-segment groups and 30 outcome groups provide no phase contrast. All 378 corresponding raw descriptor hashes matched between boards.
+
+The [phase-invariance report](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-phase-sweep-20261204/physical-attempt01/derived-phase-invariance-v2/derived-comparison.md) SHA-256 is `32F69D9DF6EB8D5D41BCDE60C208B370A89F4B74FE427A4BF27DB9B918810803`; its [machine comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-phase-sweep-20261204/physical-attempt01/derived-phase-invariance-v2/derived-comparison.json) SHA-256 is `06C1597E42607AC5204A6B74D57CECF89E5D5D698923FB9223C1C702475DDC73`. The build reports the full 16 KiB IRAM region used. Both boards restored app-only to IQTEL2 baseline SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA` and passed final preflight; no Wi-Fi/PHY, RF receive, or transmission path ran.
+
+## Paired radio-off GDMA source-phase sweep — 2026-12-04
+
+The independently buildable [source-phase specimen](../specimens/s3-psram-probe/gdma-eof-geometry-1052-source-phase-sweep/) sends an identical 1,052-byte payload from selected offsets in a captured 4 KiB internal-SRAM backing region through one TX descriptor. Five terminal-EOF RX partitions, three configured bursts, SRAM/PSRAM destinations, and four burst-compatible source phases were tested with three repeats on S3-A/COM16 and S3-B/COM27. The destination phase remained zero. The 240,064-byte app-only image SHA-256 is `AE1DF29C3A7EFC4B587D6B6D5047D485BF0A051684F26FBBE143D273AC6629DB`; build-receipt SHA-256 is `3B950F83FCF6A9C5B92C6249950CDCACE4CAEB7E16A5DEE1022AA5EBD0CFEDA4`.
+
+All 720 trials produced validated records: 504 PASS and 216 target-reported FAIL. Each board produced 252 PASS and 108 FAIL. All 360 SRAM-destination transfers passed. PSRAM outcomes were unchanged across all selected source phases and three repetitions. The 180 matched phase families were outcome- and raw-segment-invariant; all 360 paired condition/repeat records had identical raw segment hashes, source-backing hashes, and outcomes across boards.
+
+In failed PSRAM splits, the second RX descriptor's bytes associate with the next configured burst boundary in logical TX-payload coordinates: first cut 28 maps to 32/32/64 at bursts 16/32/64; cut 32 fails only at burst 64 and maps to 64; cut 33 maps to 48/64/64; cut 48 fails at bursts 32/64 and maps to 64. The source-phase sweep verifies that these associations do not shift with the physical source pointer phase. This is strong repeatable byte evidence for a burst-rounded boundary association, not identification of the GDMA, cache, PSRAM, or silicon mechanism.
+
+The [receipt-checked comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-source-phase-sweep-20261204/source-phase-comparison/derived-comparison.md) SHA-256 is `DF308BE070B228D14E70801B9AFC049D4E73499FDAAD7690D677F3A042B5AE52`; its [JSON comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-source-phase-sweep-20261204/source-phase-comparison/derived-comparison.json) SHA-256 is `F2B68C33E81BC0A63A40943A54CAABE7C0D74A762201B8A1C34558A054E5B781`. Both boards passed app-only IQTEL2 radio-off restoration and final preflight. No RF path ran; focused host/enrollment validation passed 21/21 tests.
+
+**Completed below:** the pinned ESP-IDF cache-aligned split/stash helper was exercised directly with raw body, stash, and merged-payload verification.
+
+## Paired radio-off ESP-IDF cache-aligned RX split/stash — 2026-12-04
+
+The [v0.1.2 specimen](../specimens/s3-psram-probe/gdma-eof-geometry-1052-idf-cache-split/) tested a fixed 1,052-byte payload through direct AHB-GDMA at configured bursts of 16/32/64 bytes. The ESP-IDF helper split the cache-aligned PSRAM buffer into a 1,024-byte body and a 28-byte internal-SRAM stash tail; target raw body/stash data were captured before merge, and the host independently checked the merged logical buffer.
+
+The complete sequential S3-A/S3-B replication includes 108 analyzed trials: 90 PASS and 18 target-reported FAIL. Each board completed 54 trials with identical dispositions, and all 54 cross-board condition/repeat raw-segment hashes match. The helper passed all 18 trials and produced the same 1,052-byte merged payload hash `9CB0C7D0C2C053E5F0B44650C6926DA0C2EAEAD49EBD777879AD39D1E5588738`. Single-descriptor PSRAM and SRAM controls passed. Raw `[28,1024]` PSRAM failed in all 18 repeats.
+
+The raw failing trace shows that the second 1,024-byte segment associated with source offset 32 at bursts 16/32 (1,020 matching source bytes and four zero-filled bytes at the end), and offset 64 at burst 64 (988 matching bytes and 36 zero-filled bytes). This is consistent with a burst-dependent discontinuity after the 28-byte PSRAM segment. It does not identify a GDMA, cache, PSRAM, or silicon mechanism. An all-PSRAM `[1024,28]` geometry remains untested, so the internal stash effect is not isolated from descriptor order.
+
+S3-A's complete three-repeat matrix came from physical-attempt05; S3-B's complete three-repeat matrix came from physical-attempt06. These were separate sequential candidate-write/restore runs, not simultaneous acquisition. Attempt05's incomplete S3-B capture and earlier incomplete attempts remain preserved and are excluded from the 108-trial analysis. Both boards passed app-only restore to the IQTEL2 baseline SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA` and final preflight. No Wi-Fi/PHY, RF receive, or transmission path ran.
+
+The [receipt-checked comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-idf-cache-split-20261204/paired-sequential-attempt05-S3-A-attempt06-S3-B/derived-comparison-sequential/derived-comparison.md) SHA-256 is `54125C9D982915C495C15B8BE1F80DE693CE6A5808464393113F92BA939170D6`; the [machine comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-idf-cache-split-20261204/paired-sequential-attempt05-S3-A-attempt06-S3-B/derived-comparison-sequential/derived-comparison.json) SHA-256 is `37E76A9EA86333051BE107831FB99B7BF587976FD8F30585C25229D268588DE5`. The 242,704-byte app image SHA-256 is `3D7156604C9B1B989A324B5E3E34693B02DC8C921FE10FAC83963D0E88840A14`; its [build receipt](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-geometry-1052-idf-cache-split-0.1.2.build.json) SHA-256 is `D08E4D745EF2C6F70052B61785BCB8090723DFC7CF7E809E39C1A1D705230C63`. Focused capture, summary, enrollment, and IDF-helper tests passed 21/21.
+
+**Completed below:** compare raw all-PSRAM `[1024,28]` with the IDF mixed-domain helper at the same PSRAM base.
+
+## Paired radio-off IDF split/stash versus same-base raw PSRAM tail control — 2026-12-04
+
+The v0.1.3 specimen compared the IDF helper's `[1024,28]` split (1,024-byte PSRAM body plus 28-byte internal-SRAM stash) with a raw all-PSRAM `[1024,28]` chain. Within every board/burst/repeat pair, both used the same persistent 1,088-byte PSRAM body allocation. S3-A/COM16 and S3-B/COM27 each ran three repeats at configured bursts of 16, 32, and 64 bytes alongside five additional PSRAM/SRAM controls.
+
+All 126 trials were validated: 108 PASS and 18 target-reported FAIL. The failures were the three repeats of PSRAM `[28,1024]` at each burst on both boards. The helper and raw `[1024,28]` controls passed all 18 trials each; their base addresses and two raw segment hashes matched in all 18 paired trials. All other SRAM and single-descriptor controls passed. All 63 corresponding cross-board condition/repeat pairs had identical dispositions and raw segment hashes.
+
+For this exact buffer and tested settings, an internal-SRAM stash is not required to receive the 28-byte terminal tail correctly: the all-PSRAM chain returns identical segment bytes at the same PSRAM body base. This does not identify why `[28,1024]` fails or establish a GDMA/cache/PSRAM mechanism. The result is finite memory-to-memory evidence only.
+
+The [v0.1.3 paired comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-idf-cache-split-tail-control-20261204/physical-attempt02/derived-comparison-v2/derived-comparison.md) SHA-256 is `80848A88A767815526F1C6F9177BEFD8863C7131F5FDFBD4CF2EFEB49E050C1D`; the machine comparison is in the same directory. The 243,008-byte image SHA-256 is `26CAD20B0410FD9C0E460563A1BF1B42729772F13BF9F04CC2134C5151874FFA`; its [build receipt](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-geometry-1052-idf-cache-split-tail-control-0.1.3.build.json) SHA-256 is `CAB3E98234CE6B54B43449F6262B059F1E15E82F313311C1D3C7482E47E966E1`. Both boards were restored app-only to the IQTEL2 radio-off baseline and passed final preflight. No RF path ran. The build consumes all 16 KiB of IRAM.
+
+The one-repeat S3-A commissioning run is preserved separately in `physical-attempt01`; only the paired three-repeat `physical-attempt02` enters the summary. The [standalone specimen instructions and findings](../specimens/s3-psram-probe/gdma-eof-geometry-1052-idf-cache-split-tail-control/README.md) include reproduction commands. **Completed below:** the follow-up keeps the failing `[28,1024]` lengths, places the second descriptor inside the first descriptor's aligned PSRAM allocation, and captures the gap after full-allocation synchronization.
+
+## Paired radio-off shared-allocation gap control for `[28,1024]` — 2026-12-04
+
+The v0.1.4 candidate image is 245,008 bytes, SHA-256 `13B76E1A32C6B121B3EF0D88671828155EE7D22301AD77A6D86A983A30CBA785`; its [build receipt](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-geometry-1052-shared-gap-control-0.1.4.build.json) SHA-256 is `0CEB6DDCBEA7B2020812FE69DAA974587A9AF96E61FA89F5361533AA7AF358FF`. Attempt01 is preserved as a firmware command-registration mismatch; it did not run the matrix and both boards restored. Attempt02 completed 81 trials per board: 126 PASS and 36 target FAIL overall. All 81 cross-board condition/repeat pairs matched in disposition and raw segment hashes.
+
+Shared and separate allocation `[28,1024]` arms matched in result and raw segment hashes across all 36 board/domain/burst/repeat comparisons, so shared allocation did not rescue the tested PSRAM geometry. The shared PSRAM gap canary changed in 18/18 trials, while the SRAM canary remained intact in 18/18 controls. Each PSRAM gap contained `payload[28:offset]`; segment 2 contained `payload[offset:1052]` followed by zero padding to 1,024 bytes. Here `offset` was 32 at bursts 16/32 and 64 at burst 64. This repeated byte-level alignment pattern does not prove a descriptor overrun or identify a GDMA/cache/PSRAM/silicon mechanism.
+
+The stored S3-A capture classification is preserved. The original host analyzer assumed a zero phase for shared-SRAM segment 2, which is burst-aligned at offset 32 or 64; offline v3 reanalysis corrected 12 trial rows from the unchanged raw UART records and checks the PSRAM alignment byte pattern. The [receipt-checked v3 comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-shared-gap-control-20261204/physical-attempt02/derived-comparison-v3/derived-comparison.md) SHA-256 is `3A9F5B13B88C45494477F0DA56C50BB4C3159A978D4B8362C8EAF190B421C241`; its JSON SHA-256 is `8B3EFBC64B1DFF76DF33B45C2E4F6D2B0F9140A0DC932DB9D2561385772D124D`. See the [specimen reproduction record](../specimens/s3-psram-probe/gdma-eof-geometry-1052-shared-gap-control/README.md). Both boards restored app-only to IQTEL2 radio-off baseline SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA` and passed final preflight; no RF path ran.
+
+
+## Paired radio-off fixed-extent destination-offset sweep — 2026-12-04
+
+The [v0.2.1 specimen](../specimens/s3-psram-probe/gdma-eof-geometry-1052-destination-offset-sweep/README.md) held all shared backing allocations at 1,152 bytes and swept the second destination pointer across offsets 32/64/96 at burst 32. The paired ten-condition matrix ran three repeats on S3-A/COM16 and S3-B/COM27, for 60 copies total: 36 PASS and 24 target FAIL. All 30 cross-board paired raw-segment hashes and dispositions matched; 36 within-board/domain/repeat separate-versus-shared pairs matched in outcome and raw hashes.
+
+All shared SRAM conditions passed (18/18) and preserved the whole gap canary. All shared PSRAM conditions failed (18/18) with the same byte signature at each offset: the first four gap bytes equal source payload `[28:32]`; segment 2 equals source payload `[32:1052]` (1,020 bytes) followed by four zeros. At offsets 64/96, the remainder of the gap stayed canary. Thus the PSRAM segment transition was unchanged when its destination pointer moved, while matched SRAM stayed sequential. This is measured byte placement; it does not prove whether the four-byte advance is imposed by GDMA, cache handling, or another layer.
+
+The capture receipts were produced with host analyzer 0.2.1. The [receipt-checked derived comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-destination-offset-sweep-20261204/physical-attempt02/derived-comparison-v4/derived-comparison.md) reanalyzes the preserved raw UART records with offline analyzer 0.2.2, which corrects an expected-gap-length metadata field. No raw capture or target disposition was changed. Comparison Markdown SHA-256 `BE1C8B63EAEE1F8F509AE2D143C5FABCC66A48ADD306DF503F4620A86B5807A4`; JSON SHA-256 `43A2EB8A02C1F7677B59DD7DCB237E2C9B8C3F6D1641077375CDD50B954699C1`. Image SHA-256 `F14BEA7BAC0C6F5659E750B667345CF5892C320A6DC06D28A973E00D41016D3C`; build receipt SHA-256 `EDB8625D765908AF34D54919DFDF6A6A9F34DC386D9102D4BD73836AE4C5858F`.
+
+Both boards restored app-only to the IQTEL2 radio-off baseline and passed final preflight. No RF operation ran. Attempt01 is retained but not combined with this result because its PSRAM backing allocation changed with offset, unlike the SRAM allocation. **Completed below:** the follow-up held destination offset at 64 and varied configured burst 16/32/64 with matched SRAM controls.
+
+
+## Paired radio-off fixed-destination-offset burst sweep — 2026-12-04
+
+The [v0.1.0 standalone specimen](../specimens/s3-psram-probe/gdma-eof-geometry-1052-fixed-offset-burst-sweep/README.md) used a fixed 1,152-byte shared backing allocation, a second `[28,1024]` destination at offset 64, and configured bursts of 16/32/64. Separate-allocation `[28,1024]` and single-descriptor `[1052]` controls were captured in PSRAM and SRAM, three repetitions per condition on S3-A/COM16 and S3-B/COM27. The 108 validated trials produced 72 PASS and 36 target FAIL. All 54 cross-board raw-hash/disposition pairs matched. All 36 within-board separate/shared comparisons matched in raw segment hashes and outcome.
+
+Every SRAM cell and single-descriptor PSRAM cell passed. Both separate and shared PSRAM `[28,1024]` chains failed at every burst. In the shared PSRAM conditions, the observed source association changed from offset 32 at bursts 16/32 to offset 64 at burst 64, with destination offset fixed at 64. At bursts 16/32 the gap's first four bytes equaled source `[28:32]`, then remained canary; segment 2 equaled `[32:1052]` plus four zeros. At burst 64 the full gap equaled `[28:64]`, and segment 2 equaled `[64:1052]` plus 36 zeros. Shared SRAM gap canaries remained intact. This supports a configured-burst association for the byte transition in this bounded finite-copy setup, without identifying the internal DMA/cache/PSRAM cause.
+
+The app-only image is 245,104 bytes, SHA-256 `C1F86A8F4BCBA4236A84A8C61F485DDBE34172A87B7D5B7E48113946FA235265`; the [build receipt](../specimens/s3-psram-probe/artifacts/s3-gdma-eof-geometry-1052-fixed-offset-burst-sweep-0.1.0.build.json) SHA-256 is `53703E90FC15FBC43634C74CAC12C5C7F99B948250BF94BC8FA3DBF2C27E0682`. The [receipt-checked comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-fixed-offset-burst-sweep-20261204/physical-attempt01/derived-comparison/derived-comparison.md) SHA-256 is `51D8DFA2160B0185302B2AFB940A3EA538F963D332F2C1BAAFAC47F9BF07869D`; the [JSON comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-fixed-offset-burst-sweep-20261204/physical-attempt01/derived-comparison/derived-comparison.json) SHA-256 is `F6389AB2C1D508CB3E88D061B753D86521AD040F56CC91A1FFDE4954594383F1`. Both boards restored app-only to the IQTEL2 radio-off baseline and passed final preflight. No Wi-Fi/PHY, RF receive, transmission, or streaming path ran. The specimen consumes all 16 KiB of IRAM.
+
+**Completed below:** the fixed-offset descriptor-cut sweep tested cuts 24/28/32/33/36/40 in matched shared, separate, SRAM, and single-descriptor controls.
+
+## Paired radio-off fixed-offset descriptor-cut sweep — 2026-12-04
+
+The [standalone specimen](../specimens/s3-psram-probe/gdma-eof-geometry-1052-fixed-offset-cut-sweep/README.md) held burst at 32 bytes and the shared second destination at offset 64, then tested six first-descriptor cuts. Both boards completed the paired three-repeat matrix: 156 trials, 96 PASS and 60 target FAIL. All SRAM conditions passed. PSRAM passed single-descriptor transfers and the aligned 32-byte cut; the other five tested PSRAM cuts failed in both separate and shared forms. All 78 cross-board paired condition/repeat rows matched in raw segment hashes and disposition; all 72 separate/shared comparisons matched in outcome and raw hashes.
+
+At the shared destination, failing PSRAM segment 2 associated with source offset 32 for cuts 24/28 and offset 64 for cuts 33/36/40. Cut 32 passed with the full inter-segment gap unchanged. These are observed byte associations from finite radio-off memory copies, not proof of a specific hardware mechanism.
+
+Attempt01 completed candidate app deployment but produced no capture matrix; both boards restored. Attempt02 failed S3-A post-flash capability verification after its app write, restored S3-A, and did not modify S3-B. Attempt03 is an S3-A one-repeat smoke only and remains separate. Attempt04 is the receipt-checked paired result. The [comparison Markdown](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-fixed-offset-cut-sweep-20261204/physical-attempt04/derived-comparison/derived-comparison.md) SHA-256 is `44DA814F489361F7CBC104BB013FF23C4E40F4C81F73B2D989082FEA5BFD210A`; the [JSON comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-fixed-offset-cut-sweep-20261204/physical-attempt04/derived-comparison/derived-comparison.json) SHA-256 is `590EFF2C7BA5B144DCF149D2EA5049E879B50303582E988C941F607F196C4474`. Candidate image SHA-256 `054B55EB7AB00FDE1C502F3AF4BE27AD9AC4D7A4E9442CAA1AE301671FD8E1A9`; build receipt SHA-256 `EF055B27512971C1E5689ABD6B64B487DA1E27D18DEAEA60BC9DD2B8205237CC`. Both boards restored to radio-off IQTEL2 and passed final preflight; no RF path ran.
+
+**Completed below:** the paired 29–34-byte microcut sweep mapped the tested transition at one-byte spacing.
+
+## Paired radio-off GDMA boundary microcut — 2026-12-04
+
+The [standalone microcut specimen](../specimens/s3-psram-probe/gdma-eof-geometry-1052-boundary-microcut-sweep/README.md) held burst at 32 bytes and shared second destination at offset 64, testing first cuts 29–34 with separate/shared allocation, PSRAM/SRAM, and single-descriptor controls. Attempt04 completed 156 trials across S3-A/COM16 and S3-B/COM27: 60 PASS and 96 target FAIL.
+
+All 78 cross-board dispositions matched. Sixty pairs carried raw segment bytes and all 60 hash lists matched; 18 matching SRAM timeout pairs had no segment bytes. Separate/shared outcomes matched for 72/72 pairs; 54 byte-bearing pairs had matching raw hashes, while 18 timeout pairs had no bytes. There were no asymmetric raw-data pairs.
+
+Shared PSRAM cuts 29/30/31 failed 6/6 each, associated segment 2 with source offset 32, and matched the predicted gap/segment pattern exactly. Cut 32 passed 6/6 with intact gap. Cuts 33/34 failed 6/6 each, with segment-2 candidate offset 64 but no exact predicted-pattern match. Raw records show 988 payload bytes from source offset 64, followed by four zeros and 27/26 untouched `0xA5` bytes; the captured source backing at indices 1052–1055 was `7A FD 80 03`. This repeated result is a byte-level signature, not an explanation of the hardware mechanism. Shared SRAM cuts 29–31 timed out before callbacks/EOF and produced no raw data; cuts 32–34 passed.
+
+The [corrected receipt-checked comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-boundary-microcut-sweep-20261204/physical-attempt04/derived-comparison-corrected/derived-comparison.md) SHA-256 is `8E781CDF8A7C47C7D86D06FB4D38C4DBA42486E9073615FC4021A6119A24BCFF`; its JSON SHA-256 is `52725078CD32DE967EAEB20D32D9D2486AEAE2B3450815F85E65F127E4B5BA18`. The image SHA-256 is `7BA99B95B2A06B46048F93C304AB0D2C68DB44239C7A014750CD518DE54A4A3D`; build receipt SHA-256 is `6B6C0D79A0D9F692081FCCEC47701E23A407BBAA53204DB9B6445CBBAC1CA359`. Both boards restored app-only to IQTEL2 radio-off baseline and passed final preflight. No RF path ran. Attempts01–03 remain separately classified in the [attempt-dispositions record](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-boundary-microcut-sweep-20261204/attempt-dispositions.md).
+
+**Completed below:** source backing beyond the TX descriptor was patterned and captured on both boards; it was not visible in the RX output.
+
+## Paired GDMA source-tail boundary check — 2026-12-04
+
+The radio-off v0.1.0 candidate completed the paired 26-condition matrix on S3-A/COM16 and S3-B/COM27 with three repeats per condition: 156 trials, 60 PASS and 96 target FAIL. All 78 cross-board dispositions matched; all 60 byte-bearing cross-board segment-hash pairs matched. Both candidates were app-only installed and both boards were restored to IQTEL2 radio-off baseline with PASS final preflight.
+
+The raw capture verifies the complete 4 KiB source backing in every run. The TX descriptor length remained 1,052 bytes; therefore its D0..EF source-tail pattern at offsets 1052–1115 was outside the declared TX transfer. In 60 PSRAM split trials, 804 candidate-tail byte positions were inspected. None matched the pattern. At cuts 29–31 the candidate positions contained zeros; at cuts 33/34 they contained four zeros and then untouched 0xA5 sentinels. This establishes no visible read beyond the declared TX descriptor in this profile; it does not test a deliberately extended TX continuation or determine why the destination contains zeros/sentinels.
+
+The [authoritative v4 comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-source-tail-discriminator-20261204/physical-attempt01/derived-comparison-v4/derived-comparison.md) SHA-256 is 5A2073123247FA1E4A2ED24814C91F3BB390FD34C93C14856AE5F1EBEB9105E7; JSON SHA-256 is 900B54469DF0FEB2744858B9E44BCFC9F888B15ADBAEDB4C7C20DD842720084B. Candidate image SHA-256 is 754226840D39ED9652397BD50547BDECCC87A61F252032E16B30A7378E94A6DE; build receipt SHA-256 is 00215D0F00B866D0D6443E8DE98D689EBE29CC52241E45B80395DF49338F4FF8. The [attempt ledger](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-source-tail-discriminator-20261204/attempt-dispositions.md) distinguishes commissioning from paired evidence and marks earlier derived reports superseded.
+
+No Wi-Fi/PHY, RF receive, transmission, or streaming path ran.
+
+**Next:** keep the RX descriptor matrix and 1,052-byte accounting fixed, then explicitly extend TX by the burst-rounding shortfall for the PSRAM split cells. Matched zero-extension and SRAM controls will show whether a transmitted continuation fills the candidate offset span.
+
+## Fixed-RX TX-tail continuation specimen
+
+The new radio-off specimen preserves 1,052-byte RX lengths and extends TX only for PSRAM two-descriptor splits. S3-A/COM16 smoke and the paired S3-A/S3-B three-repeat campaign completed; both devices were restored to the IQTEL2 baseline and passed final preflight. Across the 60 nonzero-extension PSRAM split trials, 804/804 candidate-tail byte positions and all 60 marker sequences matched the independent source fixture. This shows that the added TX continuation supplies the candidate bytes in this finite-copy profile. The 96 target FAIL outcomes remain as observed; marker-delivery trials fail the original logical payload check by design. The result does not identify the GDMA/cache/PSRAM mechanism or qualify RF acquisition.
+
+The [v3 comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-continuation-20261204/physical-attempt01/derived-comparison-v3/derived-comparison.md) and [attempt dispositions](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-continuation-20261204/attempt-dispositions.md) retain the raw-receipt links and hashes. The source specimen and reproduction commands are in [gdma-eof-geometry-1052-tail-continuation](../specimens/s3-psram-probe/gdma-eof-geometry-1052-tail-continuation/README.md).
+
+## Fixed-cut TX-extension dose sweep — 2026-12-05
+
+Physical attempt: [physical-attempt01](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-dose-sweep-20261205/physical-attempt01/). S3-A/COM16 and S3-B/COM27 were independently preflighted as the enrolled 4 MiB-flash / 2 MiB-PSRAM specimens on the IQTEL2 radio-off baseline. Each board ran 108 conditions (36 conditions × 3 repetitions), then was restored app-only and passed final radio-off preflight.
+
+The fixed geometry used a 1,052-byte RX total, 33/1,019 RX cuts, shared PSRAM destination offset 64, and 32-byte configured burst. TX extension 0–31 was swept only in shared PSRAM; four controls retained TX length 1,052. Across 192 extension trials, all six trials at each extension e showed exactly e bytes of the D0..EF source-tail pattern as an ordered prefix at candidate source offset 1,052 / destination segment offset 988. The 31-byte observed span at extension 31 is D0..EE. Raw tails show a repeatable suffix transition: extensions 0–4 retain 0xA5 after zero fill up to the next four-byte boundary; extensions 5–31 retain zeros after the exact marker prefix. It appears when TX length crosses 1,056 to 1,057 bytes; mechanism is unresolved. All dose target results remained FAIL; the three single-descriptor PSRAM / separate SRAM / shared SRAM controls passed all repeats, while separate-allocation PSRAM cut-33 failed all repeats. Each board recorded 9 PASS and 99 FAIL. Cross-board condition dispositions matched 108/108 and byte-bearing raw-segment hashes matched 108/108.
+
+The [Markdown comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-dose-sweep-20261205/physical-attempt01/derived-comparison-v2/dose-sweep-comparison.md) SHA-256 is 9A77975FA2013179CD8DB31A4A157252E4CE3B20B6B443F2E56316C09358E55B; the [JSON comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-dose-sweep-20261205/physical-attempt01/derived-comparison-v2/dose-sweep-comparison.json) SHA-256 is F2D9EFD4A3EECE6EA1694441DAFB44766A456EE3EE92B92D187CB7C3EAA63114. Candidate image SHA-256: D4ED38D6E7EE00A79E70E155F5B51199CAFB7006FB91842388C2BE1A509979E7. Build receipt SHA-256: CE6E106F625A51C4558CE02D84EB672D063717A82A8FCADA2D9D40F4167F7670.
+
+This is finite radio-off memory-to-memory GDMA evidence only. It does not locate the mechanism in GDMA, cache handling, PSRAM, or silicon and does not qualify RF reception. The follow-up holds geometry fixed and changes the full-destination prefill between 0xA5 and 0x5A at extensions 0, 4, 5, and 31, testing whether the suffix follows the canary or remains zero.
+
+## GDMA destination-prefill crossover — 2026-12-05
+
+Physical [attempt01](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-crossover-20261205/physical-attempt01/) completed on S3-A/COM16 and S3-B/COM27. Each board ran three repeats of eight conditions: TX extensions 0/4/5/31 crossed with 0xA5/0x5A prefill. RX remained 1,052 bytes at cuts 33/1,019; shared PSRAM second-descriptor offset was 64; configured burst was 32. All 48 target dispositions were FAIL, and all host-side record/allocation checks passed.
+
+For each extension, all six trials across the boards showed an exact ordered marker prefix equal to the extension. The suffix follows the selected prefill at TX length 1,056 (27 bytes after extension 4), but contains 26 zeros at TX length 1,057 under both prefill patterns. Extension 0 has four zeros and 27 prefill bytes; extension 31 has no post-marker suffix. All 24 paired board/condition/repetition rows matched in the 31-byte candidate tail and SHA-256 of the full 1,152-byte destination allocation.
+
+The [Markdown comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-crossover-20261205/physical-attempt01/derived-comparison/comparison.md) SHA-256 is 2FA429A8926A2F24D7D4BBC529A225720471BAE7B1C752E45C0FCDEFCC878555; the [JSON comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-crossover-20261205/physical-attempt01/derived-comparison/comparison.json) SHA-256 is 6F36831309E07C9D64962462A1AD9C4412E3FA7AD65035A0AE84B68BFAD95125. Candidate image SHA-256: B8843FDCE3BA15F45706BD01E30155F0E87A6A2609BB642743D21D2509B87792. Build receipt SHA-256: E9572457535C5F14D8B0CC4E9A003A1874043380E7EE222C2C93F4C0E996A913. Both app-only restorations and final radio-off preflights passed. No RF path ran.
+
+The prefill comparison shows the zero suffix at TX=1,057 is not the original 0xA5 value and is not the alternate 0x5A value. It cannot distinguish active zero writes from cache visibility or another memory-path effect. Next compare no-DMA canary preservation, explicit CPU zero write plus the same cache-sync sequence, and DMA while retaining the full allocation.
+
+## GDMA destination-prefill controls — 2026-12-05
+
+The paired [physical attempt](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-controls-20261205/physical-attempt01/) used enrolled S3-A/COM16 and S3-B/COM27. Both passed preflight on the 4 MiB-flash / 2 MiB-PSRAM baseline. Each completed 24 records (eight cells × three repetitions), then restored the IQTEL2 application and passed final radio-off preflight. No Wi-Fi/PHY or RF path ran.
+
+The as-run capture receipts are retained with result `INCONCLUSIVE`: the original analyzer expected a prefill scalar on the `gap` row despite the correct wire schema carrying gap bytes directly. The immutable raw receipts are [S3-A](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-controls-20261205/physical-attempt01/S3-A/capture-S3-A.json) (SHA-256 `83211EA9EF983FA900E1A8CAF95F67ABB58C6EEC1CD5C760D8DA7730259D35F5`) and [S3-B](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-controls-20261205/physical-attempt01/S3-B/capture-S3-B.json) (SHA-256 `56D6210C715DC1AC6B6DA3E40F27E54E37B37EEE75EBC9B49263B16036161EF1`). Corrected offline reanalysis validated all 24 rows per board and found identical full-allocation SHA-256 in all 24 paired condition/repetition rows. Per board the DMA cells remained 12 target FAIL; six NO_DMA and six CPU_ZERO control cells passed.
+
+Read the [receipt-linked comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-controls-20261205/physical-attempt01/reanalysis/comparison.md) (Markdown SHA-256 `69E94AB6D6258F7F74550DF21C26A8D5391A7511DB4C37A3AFB08100009506D4`) and [machine comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-controls-20261205/physical-attempt01/reanalysis/comparison.json) (SHA-256 `0C6B4412FFADE1A56E19EA199E4E893564FEBFA39473A7D1F4898753F0119391`). Reanalysis receipts: [S3-A](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-controls-20261205/physical-attempt01/reanalysis/reanalysis-S3-A.json), SHA-256 `409188B71D9814235C9B7E80ACE7AFC4803151AC2F169E366AA74FB168DC18CA`; [S3-B](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-controls-20261205/physical-attempt01/reanalysis/reanalysis-S3-B.json), SHA-256 `61B850F2CDA821D9D70E4E9796B5C3CC21CB2AB08653F63AD21424A89E7AC576`.
+
+Candidate app image SHA-256 is `C3B0F2AE68D1ADB2C55A6414A292611319ACB65A2A85979C8B2DE27E9F6E7938`. The [build receipt preserved as flashed](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-controls-20261205/physical-attempt01/candidate-build-as-flashed.json) is SHA-256 `CEDD7CC035AE57F9CC1B579143EEA18BC4CF94ED07F9FC4CBD697742B8209F28`; the current regenerated receipt reflects the corrected host analyzer and is SHA-256 `8DC8BF2701DD425F0B68072DBFD578369D6D3CE5E3EB4276FBD132DE55B58D19`. Restore/final-preflight receipt pairs are retained for [S3-A](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-controls-20261205/physical-attempt01/S3-A/) and [S3-B](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-controls-20261205/physical-attempt01/S3-B/). The [attempt ledger](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-tail-prefill-controls-20261205/physical-attempt01/attempt-dispositions.md) records the original and corrected dispositions.
+
+## GDMA destination-cache residency — paired result, 2026-12-05
+
+The radio-off [cache-residency specimen](../specimens/s3-psram-probe/gdma-eof-geometry-1052-cache-residency/README.md) completed the preregistered eight-condition matrix three times on each enrolled board, S3-A/COM16 and S3-B/COM27: 24 records per board and 48 physical trials total. Each candidate passed its identity/capability check. Both boards were restored app-only to the IQTEL2 baseline and passed final radio-off preflight.
+
+For both boards, the 12 DMA target results remained FAIL, while six NO_DMA and six CPU_ZERO controls passed. All 24 paired board/condition/repetition rows matched in target disposition, warm/pre-M2C/post-M2C snapshots, and full 1,152-byte destination SHA-256. In DMA_WARM, all six pre-M2C windows retained their selected 0xA5/0x5A canary; post-M2C showed `D0 D1 D2 D3 D4` followed by 26 zero bytes. In DMA_COLD, each pre-M2C window already matched that post-M2C value. NO_DMA preserved the full canary window before and after sync; CPU_ZERO showed five canary bytes and 26 CPU-written zeros in both snapshots. These byte observations demonstrate a cache-residency effect on the CPU-visible pre-M2C view in this experiment. They do not identify the physical writer or the mechanism behind the zero suffix. The measured behavior agrees with Espressif's [ESP-IDF v5.5.5 ESP32-S3 memory synchronization contract](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/api-reference/system/mm_sync.html), and the pinned implementation's line-range checks are recorded in the paired report.
+
+The [Markdown report](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cache-residency-20261205/physical-attempt01/comparison.md) SHA-256 is `769BF7040CC942DB7514D51353BFBBA52C4377513AB838A467CA9C58DAD059FC`; the [machine comparison](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cache-residency-20261205/physical-attempt01/comparison.json) SHA-256 is `71FF8F0CAC10E860C8BDC640982E3F34F61204289D8D7A79B1D049BB63525454`. Raw capture hashes: [S3-A](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cache-residency-20261205/physical-attempt01/S3-A/capture-S3-A.json) `D0A43F01F0F48235127F71DBA750E513DF9220391690B8E8281C77929D7AB0C0`; [S3-B](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cache-residency-20261205/physical-attempt01/S3-B/capture-S3-B.json) `5497CC35F424005B68A737049F9ED805DF5D07189781A187DB6AA6B1A9603A56`.
+
+The [build receipt preserved as flashed](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cache-residency-20261205/physical-attempt01/candidate-build-as-flashed.json) SHA-256 is `4186C271D9CA3DBAB00C178F422D315ADF0071EEBB22DDE96CF963D4FCEDBC82`; candidate app image SHA-256 is `DF855DA37D28E6C466569EEBB6E15C5B023BA38C18A57D3A79CE17272391BA71`. Restore and final-preflight receipts are retained for [S3-A](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cache-residency-20261205/physical-attempt01/S3-A/) and [S3-B](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cache-residency-20261205/physical-attempt01/S3-B/); the [attempt ledger](../evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-cache-residency-20261205/attempt-dispositions.md) marks attempt01 authoritative. Focused tests passed 48/48; the pinned IDF build succeeded. No Wi-Fi/PHY or RF path ran.
+
+## Offline paired S3 IQS1 sample analysis - 2026-12-05
+
+The [dependency-free analyzer](../specimens/s3-spool/analyze_iqs_samples.py) read both retained `.iqs` files, verified their SHA-256 values against the paired comparison and per-board receipts, decoded both exported SPH1 envelopes again, and required matching IQS1 frame CRCs, whole-stream CRCs, contiguous frame/sample indexes, signed 8-bit I-then-Q profile, and radio-off/restoration receipts. The exact pinned [ESP-SDR `iqs_put()` source](https://github.com/ESPARGOS/esp-sdr/blob/3ab3b65bb62f2d9427ee33c2c3b627427e729294/main/common/ring_capture.c#L884-L903) confirms the signed clamp/shift and 8-bit I/Q byte order.
+
+Neither capture had a component at -128 or +127. Both had 21 occupied I codes and 20 occupied Q codes. S3-A means were -3.2192 / -0.8872 LSB (I/Q) with 2.6254 LSB complex AC RMS; S3-B means were +0.1566 / -1.5498 LSB with 2.4456 LSB complex AC RMS. On 2,048-point, 50%-overlapped Hann complex Welch spectra with per-window mean removed, the strongest non-DC bin was +61.035 Hz on each file, at -47.020 / -48.368 dBFS/bin. This normalization is digital full-scale per-bin power, not dBm. These are separate ambient captures with slightly different sample counts and cannot establish a board-to-board receiver difference. Code occupancy entropy is not an ENOB estimate; the nominal 125 kcomplex-pair/s rate remains configuration-derived, not calibrated.
+
+The [human report](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/physical-attempt01/sample-analysis/sample-analysis.md) SHA-256 is `D716BFE5B4443C389740FE290A71BB129E533F167B525B5B2B91613A4D5F1049`. The [machine report](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/physical-attempt01/sample-analysis/sample-analysis.json) SHA-256 is `FD6AC675216E2D09D30FB54FF8ECABAD127F0B994086BF24C387865A42AE68CB`. [S3-A spectrum](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/physical-attempt01/sample-analysis/S3-A-spectrum.csv): `44997A5F718F10331BE7A6A0F03DE1161A05F3EE19662E66A8E531A841EEB453`; [S3-B spectrum](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/physical-attempt01/sample-analysis/S3-B-spectrum.csv): `C3080B5FF361446F2B14F1342E6BF9F693A93B70FA04428A52E96DC135660A9C`. The [focused test module](../tests/test_s3_spool_iqs_sample_analysis.py) passed 4/4 synthetic checks; its SHA-256 is `DB7ADA2AC1449B8D8170AB08CF7C7119880348FF04C3F671B18ED87EC29A45AC`. Analyzer SHA-256 is `8180BD2119E89B735384D8EAD9B49672B02F192C62FBEFD99225C8A9866CA18B`. The existing envelope, paired-comparison, and new sample-analysis suites passed 18/18 together. No board was accessed for this analysis.
+
+The sample-level diagnostics contain no sequence gap or clipping indication that would justify the proposed bank-handoff trace. The next physical receive specimen should use a single repeatable, bounded ISM-band stimulus in source-off/source-on pairs and counterbalanced S3 order; keep conclusions relative unless the stimulus is independently measured.
+
+## Paired finite S3 PSRAM spool replication — 2026-12-05
+
+The [paired spool runner](../specimens/s3-spool/run_paired_replication.ps1) validated the pinned 675,936-byte app (SHA-256 `A3168167820BE9CB2C387A7C4DB43A0D0ACED4CE5622E08926E2B699E8CAC697`), preflighted both enrolled radio-off baselines, installed app-only on COM16/S3-A and COM27/S3-B, executed one bounded 4.5 s receive-only capture per board at 2.412 GHz, exported IQS1 after stopping RX, and restored each board to the app-only IQTEL2 baseline. Both post-capture SAFEINFO states reported radio off; each final preflight passed.
+
+S3-A captured 1,099 frames / 562,617 complex pairs in 4,500,947 µs; S3-B captured 1,099 frames / 562,616 pairs in 4,500,935 µs. Both reported zero drops and overflows, all guard checks and CRC validation passed, and the IQS1 artifacts matched their receipt lengths and SHA-256 values. Deferred export was 1,156,146 B in 4.594 s (251.7 kB/s apparent) on S3-A and 1,156,144 B in 4.609 s (250.8 kB/s apparent) on S3-B. The rate includes protocol and host handling; it is not continuous USB-IQ goodput. The configured 125 kcomplex-pair/s cadence and ambient sample codes are not calibrated time or RF measurements. These are separate ambient captures, not a matched waveform comparison.
+
+The [Markdown comparison](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/physical-attempt01/comparison.md) and [JSON comparison](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/physical-attempt01/comparison.json) were regenerated by the dependency-free [receipt analyzer](../specimens/s3-spool/analyze_paired_replication.py). The report contains hashes for candidate/build receipt, IQS1 and spool files, capture receipts, candidate writes, restores and final preflights. The [attempt ledger](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/attempt-dispositions.md) records attempt01 as PASS. Both boards are currently restored to baseline SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`; no external source or TX path was used.
+
+Source review of the pinned spool patch shows CPU `memcpy` into the PSRAM store, CPU CRC reads and CPU copies through the USB Serial/JTAG transmit FIFO. The spool pointer is not submitted to GDMA. The separate GDMA cache-residency experiment therefore does not establish a cache-sync need in this pipeline; M2C invalidation should be reserved for a future buffer that is actually written by DMA.
+
+The [live-I/Q source audit](../research/S3-LIVE-IQ-MEMORY-OWNERSHIP.md) traced the active S3 sample ring. It uses direct dump-register control and three banks at `0x3fcb0000`–`0x3fcdffff`; the official ESP32-S3 memory map places this range in Internal SRAM1. CPU code polls the write index, rotates banks and processes completed ranges. `receiver.c` declares `adctrig()` but the active S3 profile does not call it; no `gdma_*` or `esp_cache_msync()` call appears in the active capture files. This distinguishes the live acquisition memory path from the CPU-owned PSRAM spool and the separate GDMA-to-PSRAM probe. The firmware source diff SHA-256 is `506D108586E0DB8933941910CC96E340FFA9A39700CBE64842299C6EFDE750EE`; inspected file hashes and the official [ESP32-S3 TRM](https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf#page=403) are in the audit.
+
+The [Markdown comparison](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/physical-attempt01/comparison.md) SHA-256 is `59FF515D6115D1863913686843E53270A65BC7FE4D1FD92B93DF131D0F7546CC`; the [machine comparison](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/physical-attempt01/comparison.json) SHA-256 is `FC1E93C34E9401956797C59472AC96837FAF1933CA9DF950B79D044350F6BE20`. The [as-flashed candidate build receipt](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/physical-attempt01/candidate-build-as-flashed.json) SHA-256 is `8C152C358EE523713A316705D4D7E4AAC1961D1B01D02132E22E9BC690110512`; the [reproducible source build receipt](../evidence/physical/auxiliary/s3-spool-paired-replication-20261205/physical-attempt01/candidate-build-reproduction.json) SHA-256 is `C45A81F81E014040B389FD0F00487C2C0492D64837461F1C189884AC614B3CE7`. Candidate app image SHA-256 is `A3168167820BE9CB2C387A7C4DB43A0D0ACED4CE5622E08926E2B699E8CAC697`.
+
+## S3 shared-barrier source-off baseline — 2026-12-05
+
+The standalone [campaign runner](../specimens/s3-spool/run_concurrent_replication.ps1) positively enrolled COM16/S3-A and COM27/S3-B, preflighted both radio-off IQTEL2 baseline apps before writes, installed the pinned finite spool app-only on each board, and used a shared host barrier to start two bounded source-off capture transactions. Its `finally` path restored each attempted board and passed final radio-off preflight. The [attempt ledger](../evidence/physical/auxiliary/s3-spool-simultaneous-baseline-20261205/attempt-dispositions.md) records the disposition. COM12 was absent; all TX commands were absent and no transmission occurred.
+
+Both captures passed 1,099 frames, guards `7`, zero drops/overflow, frame and stream CRCs, deferred export and discard. S3-A recorded 562,617 complex pairs over 4,500,945 µs; S3-B recorded 562,616 over 4,500,938 µs. The [pair receipt](../evidence/physical/auxiliary/s3-spool-simultaneous-baseline-20261205/physical-attempt01/pair-receipt.json) reports host command-send skew 103.8 µs, start-ack receipt skew 104.5 µs, RXIDLE receipt skew 7,203.5 µs, firmware-duration difference 7 µs, and 4,663.720 ms host serial-transaction overlap. Because firmware emits `SPOOL CAPTURE_STARTED` before `rx_radio_start()` and `RXIDLE` after shutdown, exact RF sample-edge overlap and phase/index alignment are not proven.
+
+The [receipt-checked comparison](../evidence/physical/auxiliary/s3-spool-simultaneous-baseline-20261205/physical-attempt01/comparison.md) has SHA-256 `6BE513E78A6F4BC2B3E9D04CFB1C51CCF0BB5261C2196063AACCE7828DD8190B`; its [machine JSON](../evidence/physical/auxiliary/s3-spool-simultaneous-baseline-20261205/physical-attempt01/comparison.json) is `1DB0012CA4034142707CC13B99EC7B1561E97D6ABBFDEF81CED917ECDFCFC28A`; the rederived pair receipt is `22C83B0C7F859C02A00E62B52E6B2379B6C40EAA868E266E5B59DFA33487AF8C`.
+
+The [offline sample report](../evidence/physical/auxiliary/s3-spool-simultaneous-baseline-20261205/physical-attempt01/sample-analysis/sample-analysis.md) and [JSON](../evidence/physical/auxiliary/s3-spool-simultaneous-baseline-20261205/physical-attempt01/sample-analysis/sample-analysis.json) report complex AC RMS 3.129 LSB (S3-A) and 2.528 LSB (S3-B), plus strongest non-DC bins −61.035 Hz / −46.193 dBFS/bin and +61.035 Hz / −47.909 dBFS/bin. These are uncalibrated 8-bit ambient code statistics, not hardware mismatch or RF-level measurements. Sample clocks and phase were not aligned.
+
+The exact app image is 675,936 bytes, SHA-256 `A3168167820BE9CB2C387A7C4DB43A0D0ACED4CE5622E08926E2B699E8CAC697`; both boards were restored to baseline app SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`. Reproducible inputs and outputs are under `evidence/physical/auxiliary/s3-spool-simultaneous-baseline-20261205/physical-attempt01/`.
+
+## Finite S3 250k/2s spool capture — 2026-12-05
+
+The isolated [build script](../specimens/s3-spool/build-spool-250k2s.ps1) used pinned ESP-SDR `3ab3b65bb62f2d9427ee33c2c3b627427e729294`, ESP-DSP `a53a0756833c045311ea1d79a2badf495cdfde4c`, and ESP-IDF `b774170ff46c393eeb5e495ea37936038d3f4f4f`. Static IRAM/data/BSS guards passed. The [675,952-byte candidate](../specimens/s3-spool/artifacts/esp-sdr-iqs-spool-quad-psram-250k2s-0.1.0.bin) SHA-256 is `69A30EC12A6DDF069BE98D4A4395E43C2B31BD9E9361406359CC52EBD4F4AA69`; build-receipt SHA-256 is `B7E705FFBCB8F7275DD09BAF05AFE1FB1A39040D5C502B7A36382541C20C8BDF`. It configures 16 MHz / 64 = 250,000 nominal complex pairs/s for 2,000 ms and predicts 500,000 pairs / 977 IQS1 frames within 1,262,400 bytes. The source patch preserves the original telemetry profile and linker layout guards.
+
+The [COM27/S3-B physical attempt](../evidence/physical/auxiliary/s3-spool-250k2s-20261205/physical-attempt02/) passed the enrolled baseline preflight, ROM identity check, app-only candidate write at `0x10000`, IQS1 capture/export/discard, baseline restore and final read-only radio-off preflight. Firmware reported 500,273 complex pairs / 2,001,097 µs, 978 frames, 1,027,930 IQS1 bytes, zero drops/overflows, valid frame and stream CRCs, and guard flags `7`. The complete 1,028,070-byte SPH1 export took 4.094 s (about 251 kB/s apparent for this host-handled finite export). That is about half the 500 kB/s payload rate required for continuous signed 8-bit I/Q at 250 kpair/s; this deferred export does not demonstrate live-stream margin. Both runtime spool admissions allocated 1,262,400 bytes and left 793,012 bytes free against a 262,144-byte minimum-free reserve; each IQS1 stream occupied about 81.4% of that capacity.
+
+The S3-B physical and restore gates passed, but its first wrapper run exited `1` after restoration because the offline analyzer was invoked without its required `--attempt-dir`; manual reanalysis then passed. The [postprocessing amendment](../evidence/physical/auxiliary/s3-spool-250k2s-20261205/physical-attempt02/postprocessing-amendment.json) preserves this distinction. The CLI was corrected before the S3-A run, whose runner completed end-to-end.
+
+The [receipt-checked offline analysis](../evidence/physical/auxiliary/s3-spool-250k2s-20261205/physical-attempt02/sample-analysis/single-capture-analysis.md) SHA-256 is `F75D4336B45110BB604D352B4D4D4E8C194D42C1DE0F932679AE5314E1AE82A6`; machine JSON SHA-256 is `9722FE78BC600F3F9F0B0238A34A34E1A4BBA2FC1541DF0756A34BF35747E2D0`. IQS1 SHA-256 is `630DFB61DB5AF3F28D30E598B9AD6D843D2BFEBB336D4C2E98825B0B93132A98`; SPH1 SHA-256 is `12BD90BD536EF2E51EC3A0F1855C43176C4F730E4A3C75BD5A7EFC977DC0B12F`. Sample analysis found 3.051 LSB complex AC RMS, no rail components and strongest non-DC bin +122.070 Hz / −47.256 dBFS/bin. This is an uncontrolled source-off ambient record, not signal identification, calibrated RF amplitude/sensitivity, ENOB, or proof of receiver mismatch. The configured rate is uncalibrated; no TX command was issued. S3-B finished on radio-off IQTEL2 baseline SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`; S3-A was not touched.
+
+The [single-board campaign runner](../specimens/s3-spool/run_250k2s_capture.ps1) preserves the complete preflight/install/capture/restore chain. Attempt01 is retained as FAIL because its wrapper rejected the flash helper's string `0x10000` offset before capture. The candidate install and restore receipts passed, and a follow-up baseline preflight passed; the [amendment](../evidence/physical/auxiliary/s3-spool-250k2s-20261205/physical-attempt01/receipt-amendment.json) records capture/RX/TX as NOT-RUN. The runner and analysis receipt validation now accept this serialized offset form.
+
+The same exact app was independently installed/captured/restored on S3-A/COM16. It recorded 500,271 pairs / 2,001,092 µs and 1,027,926 IQS1 bytes. S3-B/COM27 recorded 500,273 / 2,001,097 and 1,027,930 bytes. Both had 978 frames, zero drops/overflows, guard flags `7`, successful export/discard, and passing radio-off restores. The [independent pair analyzer](../specimens/s3-spool/analyze_250k2s_pair.py) rechecks each physical, capture, sample-analysis, install and restore receipt, recomputes both raw capture analyses, then writes the [comparison JSON and Markdown](../evidence/physical/auxiliary/s3-spool-250k2s-20261205/pair-comparison02/). The pair differs by 2 samples and 5 µs; both are sequential, independent runs and cannot be used for sample-edge or phase alignment. Their ambient source-off RMS values (3.342 / 3.051 LSB) and strongest bins (+122.070 Hz at −46.455 / −47.256 dBFS/bin) are digital observations, not a receiver-mismatch or calibrated RF comparison. Both boards finished on the IQTEL2 baseline SHA-256 above. No source transmitter or TX command was used; COM12 was absent from the live port inventory.
+
+The pair comparison JSON SHA-256 is `AA95F5B78CBD65A921C710160E7EDF7307877AA527F9E35CE9FA21FAB553AC22`; Markdown SHA-256 is `40F624E57232EFDD5A8F62B4AD0DD47D7FBD0B71670FCE526B941B42D2383DB5`. The [attempt ledger](../evidence/physical/auxiliary/s3-spool-250k2s-20261205/attempt-dispositions.md) preserves corrected wrapper failures separately from passing physical captures/restores. The focused envelope, capture-chain, sample-analysis, paired-capture and pair-comparison suites passed 25/25 tests. Python compilation, PowerShell parser validation and `git diff --check` also passed. The candidate is a finite PSRAM spool with deferred USB export; continuous capture, calibrated RF response and source-on comparison remain unverified.
+
+## S3 spool-shaped PSRAM copy crossover — 2026-12-05
+
+The isolated ESP-IDF 5.5.5 build produced [candidate app](../specimens/s3-spool-copy-crossover/artifacts/s3-spool-copy-crossover-0.1.0.bin), 206,816 bytes, SHA-256 `1CDFBE63B43A3FFA4B8ED60A9ECC6CC579BCC2D987CE4D034757B37799592A9B`. Its [build receipt](../specimens/s3-spool-copy-crossover/artifacts/build-receipt.json) SHA-256 is `98D6A108680FF911F28423279B388551844FB4D01758CA72D88240F22D1159A0`; the source-manifest SHA-256 is `4AD7046A7A02DEF53A020EF115B4401F85837BABA018A70C68C78BEA3C8B4C48`. Six focused host tests passed.
+
+S3-A/COM16 physical-attempt02 passed 12 counterbalanced trials / 36 path rows at 240 MHz with 2 MiB quad PSRAM. Median results: CPU per-frame copies 354,385 µs / 3,261,995 B/s; per-frame AHB GDMA without bursts 385,841 µs / 2,996,062 B/s; eight-frame staging, 32-byte GDMA bursts and CPU tail 300,705 µs / 3,844,312 B/s. All data, frame CRC, stream CRC, guard and completion-callback checks passed. The staged path was 17.9% faster than CPU copies by median throughput in this one-board deterministic workload; no radio or RF path was initialized.
+
+The [physical receipt](../evidence/physical/auxiliary/s3-copy-crossover-20261205/S3-A/physical-attempt02/physical-receipt.json) SHA-256 is `F38673EB2BA6B8FBE263A7AF423F0A2AE9AE5A449AB441C1912A61F1522B2AD5`; the [serial transcript](../evidence/physical/auxiliary/s3-copy-crossover-20261205/S3-A/physical-attempt02/serial-transcript.log) SHA-256 is `C59209E04380BEAE384BD79832C013AF99B763E42E6F2A71F0B17859BFAF0E4F`. The [machine analysis](../evidence/physical/auxiliary/s3-copy-crossover-20261205/S3-A/physical-attempt02/analysis/copy-crossover-analysis.json) SHA-256 is `0922EAD443BD1A33B4208DA3626C4632E14C6044A14FA510FC9E8B7735A21E40`; its [Markdown report](../evidence/physical/auxiliary/s3-copy-crossover-20261205/S3-A/physical-attempt02/analysis/copy-crossover-analysis.md) SHA-256 is `BE1809AEFB71A63A2CA1B47CDC06EFE3943B4C6A47EFE9B49B4698123A8BE0D1`. The [attempt ledger](../evidence/physical/auxiliary/s3-copy-crossover-20261205/attempt-dispositions.md) records attempt01's re-enumeration failure before `RUN` and its passing restore/final radio-off check. At this initial entry S3-B had not yet run; the later paired-replication record below supersedes that scope.
+
+## COM12 read-only source reidentification — 2026-12-05
+
+COM12/Board C was again identified as ESP8266EX with 26 MHz crystal and 4 MiB flash. Read-only INFO reported TX firmware 0.1.18, 80 MHz and radio off; `TX GATE?` returned `TG 0 0 0 0`. The [sanitized receipt](../evidence/physical/auxiliary/esp8266-com12-source-readonly-20261205.json) records the current state. No flash or RF command was issued. This supersedes the earlier live-inventory absence only for the current observation; exact source-image identity and bounded source-on admission are still open.
+
+## S3 spool-shaped copy crossover — paired replication — 2026-12-05
+
+The finite synthetic copy matrix passed independently on S3-A/COM16 and S3-B/COM27: 12 counterbalanced trials per board, 72 path rows total. All copies passed byte, frame CRC, stream CRC, guard and callback checks. Median rates (A / B) were CPU per-frame copies 3,261,995 / 3,261,981 B/s; per-frame AHB GDMA without bursts 2,996,062 / 2,996,078 B/s; and eight-frame internal staging followed by 32-byte-burst GDMA and CPU tail 3,844,312 / 3,844,254 B/s. The path ranking repeated on both boards and staged throughput differed by less than 0.002% between them. Both boards restored the app-only IQTEL2 baseline and passed final radio-off preflight.
+
+The [receipt-checked paired report](../evidence/physical/auxiliary/s3-copy-crossover-20261205/pair-comparison02/comparison.md) SHA-256 is `9FF58C0363C99378A7728304D652EA0B6085088DB781EAC0FD4808D6F28C3F9F`; the [machine JSON](../evidence/physical/auxiliary/s3-copy-crossover-20261205/pair-comparison02/comparison.json) SHA-256 is `D0D2373DC447DCE021BC4FFB97F8D9B746805E9717AAD4D9D8038716AAF1E0D2`. It reanalyzes both raw logs and binds both candidate, build and restoration receipts. The [attempt ledger](../evidence/physical/auxiliary/s3-copy-crossover-20261205/attempt-dispositions.md) preserves the earlier S3-A pre-RUN enumeration failure. This replicated 17.9% staged-path advantage over CPU copying motivates a receive-spool prototype but does not prove receiver improvement or live-IQ continuity.
+
+## S3 USB Serial/JTAG driver-ring paired bench — 2026-12-05
+
+The isolated radio-off candidate was 157,136 bytes, SHA-256 `F85F7584F8B43B79393895D9A68A4856653E664B4F838E10C01DE06123520B76`. Its [build receipt](../specimens/s3-usb-driver-bench/artifacts/build-receipt.json) SHA-256 is `6AEB957CF28115E2D258002807AAEA88CF2E35B050A94039E12BCBC382ADE06E`. Both S3s passed enrolled IQTEL2 baseline preflight, ROM/flash identity, verified app-only candidate install at `0x10000`, READY/START/BEGIN handshake, host frame/data validation, IQTEL2 restore and final radio-off preflight. No RF command was issued.
+
+Each board transferred 1,024,000 deterministic payload bytes in 250 CRC-checked frames; both raw bulk streams matched SHA-256 `3FB9EFC40F60ABA57569E867D99ED6E12125A464DDD96C8A5E4100D07EA10FA1` and decoded payload SHA-256 `E7F192C60C3D923DBF09EE8FC1441C1341D4523079BF381D703B5966BA3BE4FE`. Payload goodput was 254,986.835 B/s on S3-A and 254,972.651 B/s on S3-B. Producer times were 3,887,926 / 3,887,915 µs; residual `wait_tx_done()` drain was 128,107 µs on both.
+
+The [paired Markdown report](../evidence/physical/auxiliary/s3-usb-driver-bench-20261205/pair-comparison02/comparison.md) SHA-256 is `9FF85467D0016F7D50A206BDEA54D375998FFF4DBB9512C3C3C6641183418DC4`; its [machine comparison](../evidence/physical/auxiliary/s3-usb-driver-bench-20261205/pair-comparison02/comparison.json) SHA-256 is `07AE2433E57F74BD76A2A3C1F3CF277B025E882DF609F29B0DA4841D8A52B53C`. The comparison analyzer SHA-256 is `35A8329A967E614AC42B62AF87C8AD53ADD91CA1A3BDC35E5F3509477454DF78`. See the [attempt ledger](../evidence/physical/auxiliary/s3-usb-driver-bench-20261205/attempt-dispositions.md) for per-board receipts and the raw completion-record retention limitation.
+
+The finite payload goodput is about half the nominal 500 kB/s raw-I/Q requirement at 250 kcomplex-pair/s. This does not establish a continuous-stream limit because the test generates deterministic data rather than acquiring IQ. The earlier low-level spool FIFO export was about 251 kB/s apparent, but the framing and timers differ, so these close rates do not prove a driver-ring speedup. Neither run initialized the PSRAM receiver or RF.
+
+## S3 callback-free raw-poll GDMA paired result — 2026-12-05
+
+The [standalone specimen](../specimens/s3-spool-gdma-poll/README.md) passed an ESP-IDF 5.5.5 radio-off physical campaign on S3-A/COM16 and S3-B/COM27 using identical 195,200-byte app image SHA-256 `C1196940EBF47175559D2BB07C02C8502DDFF0B5D7B860115FC7379DD9D529A9`. Each board completed 12 counterbalanced CPU/GDMA pairs across a 1,156,004-byte deterministic workload (24 path rows per board, 137 raw-poll GDMA transfers per GDMA trial). End-to-end median goodput, including both cache-sync calls, was 13,645,317 / 7,804,984 B/s on S3-A and 13,644,593 / 7,804,984 B/s on S3-B for GDMA / CPU (1.7483× / 1.7482×). Copy-only medians are retained separately in the report.
+
+Every GDMA trial showed 137 RX/TX DONE and EOF events, no DMA errors, returned CPU descriptor ownership, idle channels, valid bytes/CRC/guards, and zero terminal descriptor-empty status. Longest masked intervals were 0.743 ms for GDMA and 148.119 ms for the full CPU-copy path. Both candidate installs, transcript analyses, app-only IQTEL2 baseline restores, and final radio-off preflights passed; no RF command or Wi-Fi/PHY initialization occurred.
+
+The [paired Markdown](../evidence/physical/auxiliary/s3-gdma-raw-poll-20261205/pair-comparison03/comparison.md) SHA-256 is `F3138BA3D9520B99A8D4C142C1D308ACA6A678853C91E97064303A8A507CEA15`; [comparison JSON](../evidence/physical/auxiliary/s3-gdma-raw-poll-20261205/pair-comparison03/comparison.json) SHA-256 is `E3FE3ED3B2152F25D843838D95BA877F449BC03A2FE638CAEEE410D34ACB6794`. The [attempt ledger](../evidence/physical/auxiliary/s3-gdma-raw-poll-20261205/attempt-dispositions.md) preserves all results, including S3-A attempt01, which installed the candidate but withheld `RUN` because the serial monitor missed SAFEINFO; baseline restore and final radio-off checks passed. The response to `INFO?` now repeats both SAFEINFO and ready.
+
+Scope is synthetic internal-to-PSRAM memory copying, not I/Q capture or receiver performance. Next is a separate finite receive-spool implementation with a matched CPU-copy control and explicit cadence, loss, integrity, memory-reserve, and export measurements.
+
+## Raw-LL manual descriptor-rearm GDMA — paired physical result — 2026-12-05
+
+The independent [v0.1.0 specimen](../specimens/s3-spool-gdma-rawll/README.md) and watchdog-yield [v0.1.1 specimen](../specimens/s3-spool-gdma-rawll-0.1.1/README.md) each ran on S3-A/COM16 and S3-B/COM27. Both images were radio-off applications built with ESP-IDF 5.5.5 commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`; v0.1.1 is 195,824 bytes with image SHA-256 `5F1B7963E3E000E5F8190B29489156295A897D235CFD5CF9FA87A11C9AA8841E` and source-manifest SHA-256 `A2F6C9206ABE6BD5EC1956DD74ACD894E5BE7167E5B6D92D5F827E4F946D26E4`.
+
+All four physical attempts passed baseline preflight, ROM identity and flash checks, candidate verification, 12 counterbalanced trials / 24 path rows, app-only baseline restore, and final radio-off preflight. Each GDMA path moved a deterministic 1,156,004-byte internal-to-PSRAM workload using 137 transfers of 8,416 bytes plus a CPU tail. Every raw-LL transfer reported RX/TX DONE and EOF, zero DMA errors, no RX descriptor-empty events, terminal EOF descriptor addresses, CPU ownership restored, idle channels, matching CRC and exact bytes, and intact guards. No radio initialization or RF command occurred.
+
+Both boards reproduced median end-to-end goodput of 7,804,984 B/s for CPU per-frame copies and 13,935,986 B/s for raw-LL burst-32 GDMA including cache sync (1.785524×). Copy-only GDMA medians were 14,295,523.5 B/s (S3-A) and 14,295,519 B/s (S3-B). The median of each trial's maximum masked transfer was 135,555 cycles on S3-A and 135,552 cycles on S3-B (about 0.565 ms at 240 MHz). This extends the earlier raw-poll driver-wrapper test with descriptor rearm and raw MMIO start/status/stop under the masked path.
+
+The original v0.1.0 transcripts each contained three non-fatal CPU0 `IDLE0` task-watchdog trigger events. Version 0.1.1 adds a one-tick yield between completed path rows and records watchdog lines in analysis. Both v0.1.1 transcripts report zero such events while per-path medians remain unchanged. The receipt-checking [pair comparison](../evidence/physical/auxiliary/s3-gdma-rawll-v011-20261205/pair-comparison01/comparison.md) SHA-256 is `B98C3BB26F75DC5854731890BFE78485862BBD036E9AE0BB7F309DCF33DAA2EF`; machine JSON SHA-256 is `B863B7ACE972CD4BDA3A240B031CD6341118F0240BABA4BD247E5FA97A121E1F`.
+
+This satisfies the radio-off raw-LL specimen gate for synthetic M2M only. It does not show receiver-spool gain, core-1 worker safety, radio timing preservation, I/Q acquisition quality, continuous sample capture, or end-to-end SDR throughput. The separate receiver call-context audit remains binding: proceed with a bounded internal-DRAM staging queue and measured-slack core-0 service prototype, with failures invalidating capture; do not call GDMA driver wrappers, wait on an ISR, allocate, or synchronize cache inside the masked capture path.
+
+## Finite receiver IQ spool through GDMA to PSRAM — 2026-12-05
+
+Candidate 0.1.3 built successfully from pinned ESP-SDR `3ab3b65bb62f2d9427ee33c2c3b627427e729294`, ESP-DSP `a53a0756833c045311ea1d79a2badf495cdfde4c`, and ESP-IDF `b774170ff46c393eeb5e495ea37936038d3f4f4f`. Its 682,800-byte app image SHA-256 is `EA8865F2D0E3A99F45BBC72513EB3674803F5E66B5AFE2F195F524367EC68CED`; the hash-bound [build receipt](../specimens/s3-spool-gdma-rx/artifacts/build-receipt-0.1.3.json) records quad PSRAM at 40 MHz, a one-slot 8,416-byte GDMA batch, linker guards, and the IRAM service location.
+
+S3-A/COM16 and S3-B/COM27 passed enrolled baseline preflight, ROM identity, app-only install at `0x10000`, finite CPU reference, GDMA capture, deferred export, discard, app-only baseline restore, and final radio-off preflight using the same candidate image. S3-A recorded 500,082 complex pairs in 977 frames over 2,000,333 µs; S3-B recorded 500,086 in 977 frames over 2,000,348 µs. Both had zero overflows/drops, guard flags `7`, 122 live batches, queue HWM `1`, and no DMA failures. Maximum transfer cycles were 135,017 / 135,011 and CPU-tail bytes 768 / 776. The [receipt-checked paired comparison](../evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/paired-comparison01/comparison.md) preserves both runs and CPU-reference comparisons. S3-A admission measured 57,280 B internal heap before and 48,388 B after GDMA setup. Per-board [physical receipts](../evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/) and [sample analyses](../specimens/s3-spool-gdma-rx/README.md) retain detailed evidence.
+
+The progression preserves the failures: three-slot v0.1.0 required more internal heap than measured; two-slot v0.1.1 admitted GDMA but FIR setup failed with 39,940 B remaining; one-slot v0.1.2 performed 122 live batches and emitted a completion, but its 160-byte status buffer truncated the newline and the strict host parser rejected the fused line. Candidate 0.1.3 increased the buffer to 256 bytes and passed capture and export. All attempts restored the baseline and passed final radio-off preflight.
+
+The four sample analyses are separate uncontrolled source-off ambient records (complex AC RMS ranges were 1.941–1.956 LSB on S3-A and 3.394–3.435 LSB on S3-B; all strongest non-DC bins were near −122.070 Hz). These are not calibrated RF responses or a valid board-noise comparison. The [first paired comparison](../evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/paired-comparison01/comparison.md), [second paired comparison](../evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/paired-comparison02/comparison.md), and [receipt-checked repeatability analysis](../evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/repeatability-comparison01/comparison.md) validate two CPU/GDMA rounds per board. The repeated GDMA count deltas were +2 pairs on S3-A and −3 on S3-B; all four runs retained 977 frames, 122 live batches, queue HWM 1, zero drops/overflows/DMA failures, guards `7`, and verified restores/final radio-off preflights.
+
+Across the four deferred exports, raw IQS payload goodput was 250,982–251,905 B/s. The configured 250,000 complex-pairs/s signed-8-bit rate implies 500,000 B/s of raw payload, so the current export measurements do not support that rate as a live stream; no live continuous run was performed. A separate deterministic driver-ring benchmark observed about 255 kB/s but does not acquire IQ. The rate remains configured from 16 MHz / 64, not independently calibrated. No TX command or external source was used. See the [specimen record](../specimens/s3-spool-gdma-rx/README.md) for build recipes and continuation.
+
+## Enrolled S3 radio-off preflight — 2026-12-05
+
+The radio-off-only `--preflight-only` path positively resolved S3-A/COM16 and
+S3-B/COM27 through the private enrollment map. On both boards, `SAFEINFO?`
+reported radio off, Wi-Fi uninitialized/stopped, and TX not exposed; `VERSION?`
+reported ESP-SDR `3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty`; and `CAPS`
+listed the receive-only command set. Only `SAFEINFO?`, `VERSION?`, and `CAPS`
+were sent. No frequency tune, RX session, RF transmission, or firmware write
+occurred. The app image hash was not read from the targets. See the [S3-A
+receipt](../evidence/physical/auxiliary/s3-read-only-preflight-20261205/s3-a-preflight.json)
+(SHA-256 `6A8306C60B13E325F1B3B84F16A74FC8AA6426FD0C24D241B38005456FAED198`)
+and [S3-B receipt](../evidence/physical/auxiliary/s3-read-only-preflight-20261205/s3-b-preflight.json)
+(SHA-256 `A8563D39FC9AE3C65BC234F0BC6BC9983CD0FF929E4333B3C55A5185A37DA619`).
+
+## Cross-family S3 IQS with bounded ESP8266 source — 2026-12-05
+
+Read-only TX status probes on COM21 and COM24 timed out before identity; neither
+sent ARM or START. A source-only preflight then verified COM12 live firmware as
+ESP8266EX / `sdr8266-tx-fixed-2412` 0.1.18, 80 MHz, 4 MiB, radio off, with
+`TG 0 0 0 0`. The public receipt omits unique IDs; the application image SHA
+was not read. The [COM12 preflight](../evidence/physical/auxiliary/s3-4bit-source-preflight-20261205/board-c/source-preflight.json)
+SHA-256 is `83A080DCB1BCEADCFCA2316C3724255CD9D6A4DB5C2B146B9C41B45443F561E0`.
+
+The first cross-family run stopped at S3 receive admission because the existing
+validator rejected the known optional `RX_IQS_TEL` capability; it did not open
+the source port, and no RX/TX command ran. The [attempt01 receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt01/run-receipt.json)
+SHA-256 is `0A3E74974049223AF5F17986D67D2654D1C95AD899499555D6BE503C28B87A91`.
+The validator now requires all baseline capabilities and permits this one
+known optional capability. The existing controller also accepts an explicit
+`--source-port`, preserving its prior COM24 default.
+
+Attempt02 ran S3-A/COM16 at 8-bit / 125 kcomplex-pairs/s for 4,500 ms while
+COM12 sent five explicit 30 ms `RAWBURST_WINDOW` pulses on fixed channel 1 /
+2412 MHz. All 5/5 pulse starts passed active-gate readback, automatic
+`rawburst-window-complete`, operator-stop, and final `TG 0 0 0 0` checks. The
+source profile reports `measured_rf_power=false`; its APWR/ASK codes do not
+establish output power.
+
+The transmitter control gate **PASSed** and the IQS continuity gate **FAILed**.
+The receiver reported 1,098 CRC-valid frames / 562,097 received complex pairs
+over 4,500,877 µs, one dropped frame, zero sequence gaps, and a single 512-pair
+sample-index gap flagged on the final frame. From IQS configuration receipt to
+the last host frame completion (4.5785 s), framed delivery was 252,251 B/s and
+payload delivery 245,536 B/s. The [gap-aware analysis](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt02/raw-iqs-analysis/raw-iqs-analysis.md)
+reports complex AC RMS 4.5914 LSB over received samples and omits PSD because
+the stream is discontinuous. These values do not attribute signal response to
+the source and do not measure RF power, carrier accuracy, spectrum, sensitivity,
+or regulatory compliance.
+
+The hash-linked [run receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt02/run-receipt.json)
+is `6FE7B4E815E81D2EF0E01E889B6BF2001A2F9DF6C8963609F864BD04EDE29F38`; the
+raw [IQS1 stream](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt02/com16-iqs.iqs)
+is `29E95FBB8A1183934738B334DB9468980D18A44FB419ED7B4C3098706D1FFB2D`.
+Independent postflight queries confirmed COM12 and S3-A radio off: [source
+receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt02/postflight-source/source-preflight.json)
+(`23C909190307D3D0989F1377AD9BFAD376BF7C99CA0DC7FCE90E6B2C0632F920`) and
+[receiver receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt02/postflight-receiver/s3-a-preflight.json)
+(`50F8DE5A353EE15935CB54025D7E8222005F954A67F6B701B2BE56366433FA86`).
+The planned 4-bit / 250 kpair/s mode and coordinated source pulse have now run
+on S3-A/COM16. Their results and present timing limitations are recorded below.
+
+## S3 4-bit IQS and repeated ESP8266 source pilot — 2026-12-05
+
+The enrolled S3-A/COM16 radio-off preflight passed before a 3-second source-off
+`RX IQS 3000 64 4 6` capture. It returned 750,206 pairs in 733 CRC-valid frames,
+with zero sequence/index gaps, flags, or device drops. Payload / framed host
+goodput was 246,386 / 253,127 B/s over 3.0448 s. Both SAFEINFO checks reported
+radio off. The [preflight](../evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/preflight/s3-a-preflight.json)
+SHA-256 is `E4A8393B23430E60D8F7C966623FA3679194E846392E0F370500C5031AA99F37`;
+the [capture receipt](../evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/capture/com16-iqs-baud2000000-experiment.json)
+is `87CFA04FB984C23FC389580045AF1DB013F5EC4B6AEFDFEB658E9E9517884B1D`; raw
+[IQS1](../evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/capture/com16-iqs-4b_250ksps_baud2000000.iqs)
+is `87E8411867E6E7884B01A04C51AC92A5C575A59C5DDB7D6C6A922293443AE631`.
+Its [offline analysis](../evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/capture/analysis/raw-iqs-analysis.md)
+SHA-256 is `B35853A2B3B17C17B182693C99D6EBB9677C006BFF1AF01D8340957238499ACC`.
+
+Two more source-off captures bracketed the second bounded source-on run. They
+each passed with 733 frames, zero loss, and about 246 kB/s payload goodput.
+Across the three source-off captures, complex AC RMS was 0.1648, 0.1763 and
+0.1092 LSB. The [between-run receipt](../evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/post-pilot/com16-iqs-baud2000000-experiment.json)
+is `A132FB08E3B13EAE8FE3BD5BFCCA07D0C449BB205A3D2EDA19B0E2F12FA9C3D0`, with
+raw stream `86235498D36E069029EF39C29F51E097BAC8A9ADE50DB48A9A511B0283D3C8A6`;
+the [final control receipt](../evidence/physical/auxiliary/s3-iqs-4b-sourceoff-20261205/final-control/com16-iqs-baud2000000-experiment.json)
+is `DB76B9CFAFA80904197ECA33A1ED9334DDAB3FC04E59A649D058B7136763E6F7`, with
+raw stream `456652A3CFE39A666C56A5DDC05661E803F1E410F702494B735ACC2F55AA2663`.
+The initial, between-run, and final analyses are separately retained under the
+same evidence directory. These very low 4-bit ambient values occupy only two or
+three component codes and are quantization-limited; they are not a sensitivity
+or calibrated noise-floor result.
+
+The explicit source-only preflight passed on COM12 before each pilot. Live INFO
+reported ESP8266EX / `sdr8266-tx-fixed-2412` 0.1.18, 80 MHz, 4 MiB, radio off,
+and `TG 0 0 0 0`; neither preflight sent ARM or START. The
+[attempt03 preflight](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt03-source-preflight/source-preflight.json)
+SHA-256 is `E9D02AA378863DACAC78A42FD9396F6693B75B4AE6E5954550497F8F54BDCED8`;
+the [attempt04 preflight](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt04-source-preflight/source-preflight.json)
+is `704A75F0393B635D5AE14582BEB32EC8E2AB405CF6B2857C0A0D83BA2D3383EF`.
+Neither preflight reads the installed application image SHA-256.
+
+The coordinated controller accepted `--iqs-decimation 64 --iqs-bits 4` while
+keeping the sole S3 reader in its own thread. Attempts03 and 04 each ran a
+4.5-second 250 kcomplex-pair/s IQS stream with five explicit 30 ms
+`RAWBURST_WINDOW` pulses on channel 1 / 2412 MHz. Both transmitter controls
+passed 5/5 active-gate readbacks, automatic completion, operator stop, and
+final gate-off reads. Both IQS streams passed with 1,099 frames, 1,125,215 /
+1,125,220 pairs, and zero CRC errors, gaps, flags, or device drops; the final
+S3 and source status reported radio off. Host payload / framed goodput was
+246,672 / 253,418 B/s and 246,650 / 253,395 B/s. The
+[attempt03 receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt03/run-receipt.json)
+SHA-256 is `D4F07BA28A9C2A8D05CF13CA6262A92B2BDCEBAB4DB6736F4290E5703AB2655D`;
+its raw [IQS1](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt03/com16-iqs.iqs)
+is `5890136549FA112CAA8C1C424F66E0981EE005B586AA1060F2C6C89E852C6E13` and
+its [analysis](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt03/raw-iqs-analysis/raw-iqs-analysis.md)
+is `8B51E8F18AE9206B842D1540810B1973B0FCB73049DD9E6641C61E29A69DC744`. The
+[attempt04 receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt04/run-receipt.json)
+is `4E3BD939C3E9C9F4A4EDA0CBECC47C133D40B5CFB4378410E2E4796ECD7DD18B`;
+its raw [IQS1](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt04/com16-iqs.iqs)
+is `E971CD51D5FEBF20A017ABF78ABDBEE83B77ADD6C47BBFB531EBE5F1D1F804F0` and
+its [analysis](../evidence/physical/auxiliary/cross-family-iqs-com16-com12-20261205/attempt04/raw-iqs-analysis/raw-iqs-analysis.md)
+is `3690CFDEB1909479C887A0B639E95D5F3BF21C8E16B668B51D1511029F51D821`.
+
+The two source-on spectra repeat a candidate feature near +110 kHz: +110,229 Hz
+at −21.153 dBFS/bin and +109,863 Hz at −20.997 dBFS/bin. Their complex AC RMS
+was 0.9531 and 1.1211 LSB; the source-off controls were 0.1092–0.1763 LSB with
+strongest bins near ±122 Hz. This is a provisional source-associated digital
+response, not a confirmed carrier measurement. The sample rate is configured,
+not calibrated; COM12 reports `measured_rf_power=false`; no RF power, sensitivity
+or compliance claim follows.
+
+The offline [event-window replay](../evidence/offline/s3-source-event-alignment-20261205/event-alignment.md)
+revalidates the run receipts, input hashes, IQS1 framing, CRCs, sample-index
+continuity, per-pulse automatic/operator radio-off checks, final source-off gate
+state, paired gate-off controls, and receiver radio-off receipt. It computes
+per-frame 1,024-sample FFT metrics by sample index rather than treating host
+completion as sample time, and includes only whole FFT frames fully contained
+within each event window. The event-specific TG-derived midpoint preceded the
+`TX_STARTING` acknowledgement by 0.573–1.204 ms / 0.439–1.148 ms. The analyzer
+evaluates both recorded onset markers across each of 16 hypothetical signed
+first-sample offsets from −5 through +10 ms. All 5/5 source-on windows exceed
+their paired gate-off median in both runs for both markers (320/320 paired
+comparisons). At zero offset using `TX_STARTING` timing, source-on window
+median peaks span 109,619–110,352 Hz and 10.96–20.31 LSB²/bin; each pulse
+contains 5–7 fully-contained frames with nonzero target-band peak power. The
+largest adjacent-control median is 0.0191 LSB²/bin. The zero OFF-window median
+is an FFT metric after mean removal, not a calibrated noise floor.
+
+On the configured 250 kpair/s timebase, the first-frame host completion
+receipts give one-sided sample-zero epoch upper bounds of ≤14.9419 ms and
+≤10.5097 ms; they do not measure the epoch or establish a lower bound. Median /
+p95 host completion lag relative to nominal sample end was 42.7879 / 64.1170 ms
+and 43.0927 / 64.2222 ms; these are transport delays, not target timestamps.
+The offset sweep improves sample-domain event association but does not calibrate
+sample epoch. The TG midpoint is inferred from a host query interval and
+remaining-gate reply; its difference from the `TX_STARTING` acknowledgement is
+not a measured uncertainty bound. Both markers are analyzed, but actual source
+onset and pulse-duration error remain unbounded. The analysis does not
+distinguish radiated RF from board, serial, shared-power, or host-mediated
+coupling.
+
+The reproducible [analyzer](../specimens/s3-rabbit-hole/tools/analyze_pilot_event_alignment.py)
+produced [Markdown report](../evidence/offline/s3-source-event-alignment-20261205/event-alignment.md)
+(SHA-256 `4BBABE8B13AC74CE28FDCF5311B0CD52F219CEC32F772CB8A0FD7C5305CCCDD4`),
+[JSON](../evidence/offline/s3-source-event-alignment-20261205/event-alignment.json)
+(SHA-256 `1538AD0F6936DE68426C21AC3DB586F1AC6D2E83CCE3495508BA381292D97A74`),
+[event windows CSV](../evidence/offline/s3-source-event-alignment-20261205/event-windows.csv)
+(`728254F04F6AFD372F598B32C86AAD1139A6DB2CFBDBB424E9F682D11EE96165`),
+[per-frame CSV](../evidence/offline/s3-source-event-alignment-20261205/per-frame.csv)
+(`B8BD285B39FC98C00F05BB9FB34DB62D0E59FFDD6526CD4F19C9426835E8D6E4`), and
+[figure](../evidence/offline/s3-source-event-alignment-20261205/event-alignment.png)
+(`B6571B023F616E87027B329AD2BD420620ED390D96F0615B2C5F85B9DDD46E29`). The
+two input IQS1 SHA-256 values are `5890136549FA112CAA8C1C424F66E0981EE005B586AA1060F2C6C89E852C6E13`
+and `E971CD51D5FEBF20A017ABF78ABDBEE83B77ADD6C47BBFB531EBE5F1D1F804F0`.
+
+A separate read-only [source audit](../research/s3-iqs-target-epoch-hook-audit-20261205.md)
+traced the IQS1 path from RX start through first sample materialization and
+frame enqueue. It found no hardware sample-edge timestamp; the proposed
+one-shot target hook would identify a software event only. That dated audit
+was source-only; the later implementation and target results are recorded
+below. Audit SHA-256:
+`0305FFD83B3CE10DB26290140ACC830017D2F6617DEA62FC2FAEB5831D06D48A`.
+
+## S3 IQTEL4 sample-epoch software event — 2026-12-05
+
+The additive r9 image (`896711C5F90F0C91073AAD308D643B230174A40D3858DB66AA48D4FE057E266D`)
+was installed app-only on enrolled S3-B / COM27 at `0x10000`; ROM identity,
+4 MiB flash, image verification and post-install radio-off state passed. One
+4.5 s source-off `RX IQSTEL` capture delivered 1,099 IQTEL4 records and 562,629
+gap-free 8-bit I/Q pairs at the configured 125 kpair/s. IQTEL4 recorded
+`t_start_us=20507360`, `iqs_index0_materialized_us=20508145`, a 785 µs
+difference between target software events, with valid CRC and zero event drops.
+This difference does not identify an RF sample aperture. Offline IQS1 replay
+passed frame/CRC/index checks and found no loss. The strongest non-DC bin was
++61.035 Hz / −48.810 dBFS per bin on the configured rate axis; this is an
+uncalibrated digital-code result, not RF level or sensitivity.
+
+S3-B was then restored app-only to the qualified IQTEL2 baseline
+(`E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`). Final
+read-only checks passed radio-off on S3-A / COM16 and S3-B / COM27. No TX or
+external source transmission occurred. A subsequent counterbalanced two-board
+r8/r9 crossover recorded four more receives: all four were loss-free, and the
+same 785 µs software-event difference appeared on both r9 runs. Two runs per
+variant do not attribute small transport variation to the hook or qualify rare
+failure rates. See the [crossover comparison](../evidence/physical/auxiliary/s3-r8-r9-crossover-20261205/comparison.md),
+[initial physical measurement with artifact hashes](../evidence/physical/auxiliary/s3-r9-epoch-20261205/measurement.md),
+[capture receipt](../evidence/physical/auxiliary/s3-r9-epoch-20261205/capture-S3-B/com27-iqs-telemetry-experiment.json),
+[offline IQS1 replay](../evidence/offline/s3-r9-epoch-20261205/S3-B/raw-iqs-analysis.md),
+[install receipt](../evidence/physical/auxiliary/s3-r9-epoch-20261205/install-S3-B-candidate.json),
+[restore receipt](../evidence/physical/auxiliary/s3-r9-epoch-20261205/restore-S3-B-baseline.json),
+and [final board preflight](../evidence/physical/auxiliary/s3-r9-epoch-20261205/final-preflight-S3-B/s3-b-preflight.json).
+
+## S3 IQTEL4 host/target software-clock bracket — 2026-12-05
+
+Pinned r10 candidate (`742841F719F30828DEB7F80B922AC76D2A90F9D10FACC5153A7399CBA64AFE2C`)
+added a compile-gated sequenced target timer query. A host exact-rational solver
+retained all affine clock mappings consistent with 16 causal send/receive
+brackets before and after a 4.5 s source-off receive on S3-B/COM27. The capture
+passed with 1,099 frames / 562,627 contiguous 8-bit I/Q pairs, zero CRC/gap/drop
+errors, and a 15,418-byte TX-queue high-water mark. The 787 µs target software
+event interval maps to 786,863–787,055 ns host time; the two absolute host event
+intervals remain about 796 µs wide. This maps software timer events only and
+does not calibrate an RF/ADC aperture, sample rate, filter delay, or RF onset.
+
+Candidate install, capture, clock analysis, app-only baseline restore, and
+final radio-off preflight all passed. S3-A/COM16 passed a separate read-only
+final baseline preflight. No transmitter command or RF transmission occurred.
+See the [receipt-bound physical measurement](../evidence/physical/auxiliary/s3-target-clock-brackets-20261205/S3-B/physical-attempt01/measurement.md),
+[physical receipt](../evidence/physical/auxiliary/s3-target-clock-brackets-20261205/S3-B/physical-attempt01/physical-receipt.json),
+[r10 build receipt](../specimens/s3-spool/artifacts/psram-spool-build-receipt-txq32768-hybrid-r10.json),
+[r10 patch](../specimens/s3-rabbit-hole/patches/safe-rx-quad-psram-spool-txq-timing-r10.patch),
+and [research note](../research/s3-target-host-clock-brackets-20261205.md).
+Focused host tests passed (6 clock-bound tests and 37 IQTEL tests); the pinned
+ESP-IDF build and static memory guards passed. Repeat bounded source-off runs
+before making a repeatability claim; source-on sample epoch remains open.

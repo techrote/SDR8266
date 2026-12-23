@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Fail-closed COM16 IQS / COM24 bounded TX pilot controller.
+"""Fail-closed S3 IQS / ESP8266 bounded TX pilot controller.
 
-Default operation is receive-only on COM16.  TX requires the explicit
-``--execute-authorized-pilot`` option and is restricted to the recorded
-COM16/COM24 firmware and fixed 2412 MHz profile.  Importing this module never
-imports pyserial or opens a port.
+Default operation is receive-only on COM16. TX requires the explicit
+``--execute-authorized-pilot`` option, a verified S3 receiver, a verified
+fixed-profile ESP8266 source, and the existing 2412 MHz source controls.
+Importing this module never imports pyserial or opens a port.
 """
 from __future__ import annotations
 
@@ -179,13 +179,18 @@ def parse_iqs_config(line: str) -> dict[str, int]:
     return dict(zip(("input_rate_hz", "decimation", "bits", "shift", "mode", "center_mhz"), values))
 
 
-def validate_iqs_config(line: str) -> dict[str, int]:
+def validate_iqs_config(
+    line: str,
+    *,
+    decimation: int = IQS_DECIMATION,
+    bits: int = IQS_BITS,
+) -> dict[str, int]:
     config = parse_iqs_config(line)
     expected = {
         "input_rate_hz": IQS_INPUT_HZ,
-        "decimation": IQS_DECIMATION,
-        "bits": IQS_BITS,
-        "shift": IQS_SHIFT,
+        "decimation": decimation,
+        "bits": bits,
+        "shift": max(0, 15 - bits),
         "mode": IQS_MODE,
         "center_mhz": IQS_CENTER_MHZ,
     }
@@ -204,8 +209,9 @@ def validate_receiver_identity(version_line: str, caps_line: str, safeinfo_line:
     if version.get("revision") != SAFE_RX_REVISION or version.get("profile") != SAFE_RX_PROFILE:
         raise PilotError(f"receiver firmware identity mismatch: {version!r}")
     required_caps = {"VERSION", "SAFEINFO", "FREQ", "RX_CAP", "RX_SPEC", "RX_IQS", "RX_RINGCAP"}
+    optional_caps = {"RX_IQS_TEL"}
     caps = set(caps_line.split()[1:]) if caps_line.startswith("CAPS ") else set()
-    if caps != required_caps:
+    if not required_caps.issubset(caps) or not caps.issubset(required_caps | optional_caps):
         raise PilotError(f"receiver capabilities mismatch: {caps_line!r}")
     # ESP-IDF can leave the final, unterminated boot-log fragment in the USB
     # Serial/JTAG stream.  The command reply may therefore share that physical
@@ -349,6 +355,9 @@ class IqsStreamReader(threading.Thread):
         self.duration_ms = duration_ms
         self.command = command
         self.now_ns = now_ns
+        self.expected_bits = config["bits"]
+        self.expected_decimation = config["decimation"]
+        self.expected_shift = config["shift"]
         self.ready = threading.Event()
         self.done = threading.Event()
         self._lock = threading.Lock()
@@ -420,7 +429,8 @@ class IqsStreamReader(threading.Thread):
         issues: list[str] = []
         if magic != b"IQS1" or count <= 0:
             issues.append("invalid_magic_or_empty_frame")
-        if bits != IQS_BITS or decimation != IQS_DECIMATION or shift != IQS_SHIFT:
+        if (bits != self.expected_bits or decimation != self.expected_decimation
+                or shift != self.expected_shift):
             issues.append("frame_config_mismatch")
         if flags != 0:
             issues.append(f"frame_flags_nonzero:{flags}")
@@ -549,7 +559,7 @@ class IqsStreamReader(threading.Thread):
 
 
 class SourceController:
-    """Single-owner COM24 control path with fail-closed one-shot recovery."""
+    """Single-owner source control path with fail-closed one-shot recovery."""
 
     def __init__(
         self,
@@ -596,7 +606,7 @@ class SourceController:
         payload = (command + "\n").encode("ascii")
         written = self.port.write(payload)
         if written != len(payload):
-            raise PilotError(f"short COM24 write for {command!r}: {written}/{len(payload)}")
+            raise PilotError(f"short source write for {command!r}: {written}/{len(payload)}")
         return send_ns
 
     def _read_line(self, deadline_ns: int, *, check_iqs: bool = True) -> str:
@@ -608,7 +618,7 @@ class SourceController:
             if chunk:
                 data.extend(chunk)
                 if len(data) > MAX_LINE_BYTES:
-                    raise PilotError("COM24 line exceeded maximum length")
+                    raise PilotError("source line exceeded maximum length")
                 if data.endswith(b"\n"):
                     if check_iqs:
                         self._check_iqs()
@@ -617,7 +627,7 @@ class SourceController:
                 # The physical port has <=5 ms read timeout; this also advances
                 # deterministic mock clocks without a busy loop.
                 self.sleep(POLL_SLICE_MS / 1000)
-        raise TimeoutError("COM24 response timeout")
+        raise TimeoutError("source response timeout")
 
     def _response(
         self,
@@ -674,7 +684,7 @@ class SourceController:
         try:
             return json.loads(line)
         except json.JSONDecodeError as exc:
-            raise PilotError("COM24 INFO JSON malformed") from exc
+            raise PilotError("source INFO JSON malformed") from exc
 
     def verify_initial_off(self) -> dict[str, Any]:
         info_line, _, _ = self._response(
@@ -754,21 +764,23 @@ class SourceController:
             result["estop_readback"] = fields
         except Exception as exc:
             # Even a lost ESTOP ACK is followed by independent status queries.
-            result["estop_error"] = f"{type(exc).__name__}: {exc}"
+            result["estop_error_type"] = type(exc).__name__
+            result["estop_error_detail"] = "Raw serial response omitted."
             result["estop_command_attempted"] = estop_attempted
         try:
             off = self._verify_off_now("emergency_stop", check_iqs=False)
             info = self._query_info(check_iqs=False)
             if info.get("radio") != "off" or info.get("shutdown_checks_passed") is not True:
-                raise SafetyError(f"INFO did not confirm source off: {info!r}")
+                raise SafetyError("INFO did not confirm the source-off state")
             result["gate_off"] = off
             result["info_radio"] = info.get("radio")
             result["verified_off"] = True
             self.source_verified_off = True
         except Exception as exc:
-            result["readback_error"] = f"{type(exc).__name__}: {exc}"
+            result["readback_error_type"] = type(exc).__name__
+            result["readback_error_detail"] = "Raw serial response omitted."
             self.source_verified_off = False
-            raise SafetyError(f"cannot verify COM24 off after {cause}: {result!r}") from exc
+            raise SafetyError(f"cannot verify source off after {cause}: {result!r}") from exc
         return result
 
     def _wait_for_auto_stop(self, query_send_ns: int, remaining_us: int) -> tuple[dict[str, str], int]:
@@ -917,7 +929,7 @@ class SourceController:
 
     def run_pairs(self) -> list[dict[str, Any]]:
         if not self.source_verified_off:
-            raise PilotError("COM24 initial identity/off gate has not passed")
+            raise PilotError("initial source identity/off gate has not passed")
         pair_records: list[dict[str, Any]] = []
         try:
             for pair_index, order in enumerate(PAIR_ORDERS):
@@ -945,12 +957,13 @@ class SourceController:
             if self.in_flight_on_event is not None:
                 self.events.append({
                     "incomplete_on_event": self.in_flight_on_event,
-                    "error": f"{type(exc).__name__}: {exc}",
+                    "error_type": type(exc).__name__,
+                    "error_detail": "Raw serial response omitted.",
                 })
                 self.in_flight_on_event = None
             if self.source_start_writes or not self.source_verified_off:
                 try:
-                    recovery = self.emergency_stop(f"pilot_abort:{type(exc).__name__}:{exc}")
+                    recovery = self.emergency_stop(f"pilot_abort:{type(exc).__name__}")
                     self.events.append({"emergency_stop": recovery})
                 except Exception:
                     # Propagate the safety failure; the receipt includes it.
@@ -1028,8 +1041,10 @@ def _start_iqs(
     raw_path: Path,
     *,
     duration_ms: int = IQS_DURATION_MS,
+    decimation: int = IQS_DECIMATION,
+    bits: int = IQS_BITS,
 ) -> tuple[IqsStreamReader, int, dict[str, int], str]:
-    command = f"RX IQS {duration_ms} {IQS_DECIMATION} {IQS_BITS} 6"
+    command = f"RX IQS {duration_ms} {decimation} {bits} 6"
     payload = (command + "\n").encode("ascii")
     if port.write(payload) != len(payload):
         raise PilotError("short COM16 IQS command write")
@@ -1041,14 +1056,14 @@ def _start_iqs(
     config_ns = time.perf_counter_ns()
     config_error: str | None = None
     try:
-        config = validate_iqs_config(config_line)
+        config = validate_iqs_config(config_line, decimation=decimation, bits=bits)
     except PilotError as exc:
         config_error = str(exc)
         config = {
             "input_rate_hz": IQS_INPUT_HZ,
-            "decimation": IQS_DECIMATION,
-            "bits": IQS_BITS,
-            "shift": IQS_SHIFT,
+            "decimation": decimation,
+            "bits": bits,
+            "shift": max(0, 15 - bits),
             "mode": IQS_MODE,
             "center_mhz": IQS_CENTER_MHZ,
         }
@@ -1064,10 +1079,13 @@ def run_receiver_only(
     output_dir: Path,
     *,
     duration_ms: int = IQS_DURATION_MS,
+    decimation: int = IQS_DECIMATION,
+    bits: int = IQS_BITS,
 ) -> dict[str, Any]:
     identity = _verify_receiver(receiver)
     reader, config_ns, config, config_line = _start_iqs(
-        receiver, output_dir / "com16-iqs.iqs", duration_ms=duration_ms
+        receiver, output_dir / "com16-iqs.iqs", duration_ms=duration_ms,
+        decimation=decimation, bits=bits,
     )
     reader.join((duration_ms + IQS_JOIN_SLACK_MS) / 1000)
     if reader.is_alive():
@@ -1090,6 +1108,8 @@ def run_authorized_pilot(
     *,
     receiver_identity: dict[str, Any] | None = None,
     duration_ms: int = IQS_DURATION_MS,
+    decimation: int = IQS_DECIMATION,
+    bits: int = IQS_BITS,
 ) -> dict[str, Any]:
     identity = receiver_identity if receiver_identity is not None else _verify_receiver(receiver)
     # Initial source identity/off queries precede IQS. Instantiate a temporary
@@ -1098,7 +1118,8 @@ def run_authorized_pilot(
     source_identity = pre_controller.verify_initial_off()
     schedule_cutoff_ms = duration_ms - IQS_END_GUARD_MS
     reader, config_ns, config, config_line = _start_iqs(
-        receiver, output_dir / "com16-iqs.iqs", duration_ms=duration_ms
+        receiver, output_dir / "com16-iqs.iqs", duration_ms=duration_ms,
+        decimation=decimation, bits=bits,
     )
     controller = SourceController(
         source,
@@ -1182,21 +1203,85 @@ class _HealthyPlaceholder:
 
 def _default_output_dir() -> Path:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    return Path("evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs") / stamp
+    return Path("evidence/physical/auxiliary/cross-family-iqs-pilot/runs") / stamp
 
 
 def main(argv: Iterable[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=_default_output_dir())
     parser.add_argument("--duration-ms", type=int, choices=(2500, 4500, 5000), default=2500)
+    parser.add_argument("--iqs-decimation", type=int, choices=(64, 128, 256, 512, 1024), default=IQS_DECIMATION)
+    parser.add_argument("--iqs-bits", type=int, choices=(4, 8, 16), default=IQS_BITS)
+    parser.add_argument(
+        "--preflight-source-only", action="store_true",
+        help="query one explicitly selected TX source and confirm it is radio/gate-off; sends no ARM/START",
+    )
+    parser.add_argument(
+        "--source-port",
+        help="source port for --preflight-source-only (required; never inferred from a COM number)",
+    )
     parser.add_argument(
         "--execute-authorized-pilot", action="store_true",
-        help="after all identity/readiness/timing gates, run the exact five-pair COM24 pilot",
+        help="after all identity/readiness/timing gates, run the exact five-pair bounded TX pilot",
     )
     args = parser.parse_args(argv)
+    if args.preflight_source_only:
+        if not args.source_port:
+            parser.error("--preflight-source-only requires an explicit --source-port")
+        if args.execute_authorized_pilot:
+            parser.error("--preflight-source-only cannot be combined with --execute-authorized-pilot")
+        output_dir: Path = args.output_dir
+        try:
+            output_dir.mkdir(parents=True, exist_ok=False)
+        except FileExistsError:
+            parser.error(f"refusing to reuse existing output directory: {output_dir}")
+        source = None
+        failure_type = None
+        source_state = None
+        startup_bytes_discarded = None
+        try:
+            source = _open_serial(args.source_port, SOURCE_BAUD)
+            startup_bytes_discarded = getattr(source, "_sdr_startup_bytes_discarded", None)
+            controller = SourceController(
+                source, None, session_start_ns=time.perf_counter_ns(),
+            )
+            source_state = controller.verify_initial_off()
+        except Exception as exc:
+            # Do not persist the raw INFO line: it contains unique chip and MAC identifiers.
+            failure_type = type(exc).__name__
+        finally:
+            if source is not None:
+                source.close()
+        receipt = {
+            "schema": "s3-cross-family-tx-source-preflight/1",
+            "created_utc": utc_now(),
+            "mode": "source-only-read-only-preflight",
+            "port": args.source_port,
+            "baud": SOURCE_BAUD,
+            "read_only_commands": ["INFO", "TX GATE?"],
+            "source_identity": source_state,
+            "startup_bytes_discarded": startup_bytes_discarded,
+            "firmware_image_sha256": None,
+            "firmware_image_hash_status": "NOT-READ; live INFO identifies profile but does not attest image bytes",
+            "arm_or_start_command_sent": False,
+            "receive_session_started": False,
+            "rf_transmission": "none",
+            "result": "PASS" if source_state is not None else "FAIL",
+        }
+        if failure_type is not None:
+            receipt["failure_type"] = failure_type
+            receipt["failure_detail"] = "Read-only identity/gate validation failed; raw response omitted."
+        with (output_dir / "source-preflight.json").open("x", encoding="utf-8", newline="\n") as output:
+            json.dump(receipt, output, indent=2)
+            output.write("\n")
+        print(json.dumps(receipt, indent=2))
+        return 0 if receipt["result"] == "PASS" else 1
+    if args.source_port and not args.execute_authorized_pilot:
+        parser.error("--source-port requires --preflight-source-only or --execute-authorized-pilot")
     if args.execute_authorized_pilot and args.duration_ms != 4500:
         parser.error("source-on mode requires the current preregistered 4500 ms receiver window")
     output_dir: Path = args.output_dir
+    source_port = args.source_port or SOURCE_PORT
     output_dir.mkdir(parents=True, exist_ok=False)
     receiver = source = None
     receipt: dict[str, Any]
@@ -1206,18 +1291,28 @@ def main(argv: Iterable[str] | None = None) -> int:
             # Qualify COM16 before opening the transmitter endpoint.  A
             # receiver identity failure must leave the source port unopened.
             receiver_identity = _verify_receiver(receiver)
-            source = _open_serial(SOURCE_PORT, SOURCE_BAUD)
+            source = _open_serial(source_port, SOURCE_BAUD)
             receipt = run_authorized_pilot(
                 receiver,
                 source,
                 output_dir,
                 receiver_identity=receiver_identity,
                 duration_ms=args.duration_ms,
+                decimation=args.iqs_decimation,
+                bits=args.iqs_bits,
             )
         else:
-            receipt = run_receiver_only(receiver, output_dir, duration_ms=args.duration_ms)
+            receipt = run_receiver_only(
+                receiver, output_dir, duration_ms=args.duration_ms,
+                decimation=args.iqs_decimation, bits=args.iqs_bits,
+            )
     except Exception as exc:
-        receipt = {"mode": "authorized-pilot" if args.execute_authorized_pilot else "receiver-only", "result": "FAIL", "error": f"{type(exc).__name__}: {exc}"}
+        receipt = {
+            "mode": "authorized-pilot" if args.execute_authorized_pilot else "receiver-only",
+            "result": "FAIL",
+            "error_type": type(exc).__name__,
+            "error_detail": "Raw serial response omitted.",
+        }
     finally:
         if source is not None:
             source.close()
@@ -1226,11 +1321,14 @@ def main(argv: Iterable[str] | None = None) -> int:
     receipt.update({
         "schema": "sdr8266-cross-family-iqs-tx-pilot/1",
         "created_utc": utc_now(),
-        "ports": {"receiver": RECEIVER_PORT, "source": SOURCE_PORT if args.execute_authorized_pilot else None},
+        "ports": {"receiver": RECEIVER_PORT, "source": source_port if args.execute_authorized_pilot else None},
         "baud": {"receiver": RECEIVER_BAUD, "source": SOURCE_BAUD if args.execute_authorized_pilot else None},
         "execute_authorized_pilot_flag": bool(args.execute_authorized_pilot),
         "iqs_duration_ms": args.duration_ms,
-        "iqs_command": f"RX IQS {args.duration_ms} {IQS_DECIMATION} {IQS_BITS} 6",
+        "iqs_decimation": args.iqs_decimation,
+        "iqs_bits": args.iqs_bits,
+        "iqs_output_rate_hz": IQS_INPUT_HZ // args.iqs_decimation,
+        "iqs_command": f"RX IQS {args.duration_ms} {args.iqs_decimation} {args.iqs_bits} 6",
         "source_port_opened": source is not None,
         "startup_bytes_discarded_before_commands": {
             "receiver": getattr(receiver, "_sdr_startup_bytes_discarded", None),

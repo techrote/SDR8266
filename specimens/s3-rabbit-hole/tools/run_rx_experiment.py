@@ -13,19 +13,27 @@ import zlib
 from pathlib import Path
 
 import serial
+from clock_brackets import ClockBracket, analyze_affine_clock, parse_clock_reply
 from iqs_telemetry import (
     MAGIC as IQS_TEL_MAGIC,
     MAGIC_V3 as IQS_TEL_MAGIC_V3,
+    MAGIC_V4 as IQS_TEL_MAGIC_V4,
     MAX_RECORDS as IQS_TEL_MAX_RECORDS,
     RECORD_BYTES as IQS_TEL_RECORD_BYTES,
     VERSION as IQS_TEL_VERSION,
     VERSION_V3 as IQS_TEL_VERSION_V3,
+    VERSION_V4 as IQS_TEL_VERSION_V4,
     header_struct_for_prefix as iqs_telemetry_header_for_prefix,
     parse_block as parse_iqs_telemetry,
 )
 
 IQS_HEADER = struct.Struct("<4sIQHBBHBB")
 SPEC_HEADER = struct.Struct("<4sIQIHBBHBB")
+IQS_MAX_PAYLOAD_BYTES = 1024
+IQS_RATE_CODE = 6
+IQS_INPUT_RATE_HZ = 16_000_000
+IQS_MODE = 0
+IQS_CENTER_MHZ = 2412
 REPO_ROOT = Path(__file__).resolve().parents[3]
 REPORT_FIELDS = (
     "status detail units pairs elapsed_us late_max work_max frames drops abandoned ffts stopped_by_host"
@@ -42,11 +50,16 @@ def evaluate_iqs_capture(
     sample_index_gaps: int,
     gap_flags: int,
     drop_flags: int,
+    frame_configuration_errors: int = 0,
     bytes_total: int,
     telemetry_requested: bool = False,
     telemetry_summary: dict | None = None,
 ) -> tuple[str, bool | None, str]:
     """Return continuity, telemetry consistency, and the receipt disposition."""
+    terminal_loss_free = all(
+        reports.get(field) == 0
+        for field in ("drops", "abandoned", "ffts", "stopped_by_host")
+    )
     continuity_ok = (
         frame_count > 0
         and sample_count > 0
@@ -55,6 +68,8 @@ def evaluate_iqs_capture(
         and not sample_index_gaps
         and not gap_flags
         and not drop_flags
+        and not frame_configuration_errors
+        and terminal_loss_free
     )
     continuity = "PASS" if continuity_ok else "FAIL"
 
@@ -72,6 +87,7 @@ def evaluate_iqs_capture(
     passed = (
         reports["status"] == 0
         and reports["frames"] == frame_count
+        and terminal_loss_free
         and continuity == "PASS"
         and (not telemetry_requested or telemetry_consistent is True)
     )
@@ -171,6 +187,51 @@ class Port:
         return self.line()
 
 
+def collect_target_clock_brackets(port: Port, count: int, first_sequence: int) -> list[dict]:
+    """Collect causal host/target timestamp brackets without changing radio state."""
+    if not 1 <= count <= 64 or not 0 <= first_sequence <= 65_535 - count + 1:
+        raise ValueError("clock bracket count or sequence range is invalid")
+    saved_trace = port.read_trace
+    saved_phase = port.trace_phase
+    port.read_trace = None
+    observations = []
+    try:
+        for sequence in range(first_sequence, first_sequence + count):
+            command = f"CLOCK? {sequence}\n".encode("ascii")
+            host_send_ns = time.perf_counter_ns()
+            written = port.serial.write(command)
+            host_write_return_ns = time.perf_counter_ns()
+            if written != len(command):
+                raise IOError(f"short target clock query write: {written}/{len(command)} bytes")
+            raw = port.read_line_bytes()
+            host_receive_ns = time.perf_counter_ns()
+            if not raw:
+                raise TimeoutError(f"target clock query {sequence} timed out")
+            line = raw.decode("ascii", errors="replace").strip()
+            target_us = parse_clock_reply(line, sequence)
+            observation = ClockBracket(
+                sequence=sequence,
+                target_us=target_us,
+                host_send_ns=host_send_ns,
+                host_write_return_ns=host_write_return_ns,
+                host_receive_ns=host_receive_ns,
+            )
+            observations.append(
+                {
+                    "sequence": observation.sequence,
+                    "target_us": observation.target_us,
+                    "host_send_ns": observation.host_send_ns,
+                    "host_write_return_ns": observation.host_write_return_ns,
+                    "host_receive_ns": observation.host_receive_ns,
+                    "reply": line,
+                }
+            )
+    finally:
+        port.read_trace = saved_trace
+        port.trace_phase = saved_phase
+    return observations
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -210,7 +271,13 @@ def validate_spool_candidate(receipt_path: Path, supplied_sha256: str | None, pa
     """Require exact local image and source-patch identities for matched captures."""
     receipt = json.loads(receipt_path.read_text(encoding="utf-8-sig"))
     schema = receipt.get("schema")
-    if schema not in ("s3-psram-spool-build/1", "s3-psram-spool-build/2", "s3-psram-spool-build/3"):
+    if schema not in (
+        "s3-psram-spool-build/1",
+        "s3-psram-spool-build/2",
+        "s3-psram-spool-build/3",
+        "s3-psram-spool-build/4",
+        "s3-psram-spool-build/5",
+    ):
         raise RuntimeError("candidate receipt is not an S3 PSRAM spool build")
     image = receipt_path.parent / receipt.get("artifact", "")
     if not image.is_file() or image.stat().st_size != receipt.get("bytes"):
@@ -239,8 +306,23 @@ def validate_spool_candidate(receipt_path: Path, supplied_sha256: str | None, pa
             or any(memory not in ("internal", "psram") for memory in segment_memory)):
         raise RuntimeError("candidate receipt has an invalid TX queue memory layout")
     txq_timing_telemetry = receipt.get("txq_timing_telemetry", False)
-    if type(txq_timing_telemetry) is not bool or txq_timing_telemetry != (schema == "s3-psram-spool-build/3"):
+    if type(txq_timing_telemetry) is not bool or txq_timing_telemetry != (
+        schema in ("s3-psram-spool-build/3", "s3-psram-spool-build/4", "s3-psram-spool-build/5")
+    ):
         raise RuntimeError("candidate timing telemetry flag disagrees with its build receipt schema")
+    iqs_epoch_telemetry = receipt.get("iqs_epoch_telemetry", False)
+    # Pre-v4 build receipts may serialize this later-added optional field as null.
+    # Since those schemas cannot contain the epoch hook, null means disabled.
+    epoch_schema = schema in ("s3-psram-spool-build/4", "s3-psram-spool-build/5")
+    if not epoch_schema and iqs_epoch_telemetry is None:
+        iqs_epoch_telemetry = False
+    if type(iqs_epoch_telemetry) is not bool or iqs_epoch_telemetry != epoch_schema:
+        raise RuntimeError("candidate IQS epoch telemetry flag disagrees with its build receipt schema")
+    target_clock_bracket = receipt.get("target_clock_bracket", False)
+    if type(target_clock_bracket) is not bool or target_clock_bracket != (schema == "s3-psram-spool-build/5"):
+        raise RuntimeError("candidate target clock bracket flag disagrees with its build receipt schema")
+    if target_clock_bracket and not iqs_epoch_telemetry:
+        raise RuntimeError("target clock brackets require IQS epoch telemetry")
     if txq_timing_telemetry and (queue_bytes != 32_768 or segment_memory != ["internal", "psram"]):
         raise RuntimeError("timing telemetry requires the 32 KiB internal/PSRAM hybrid queue")
     admission = receipt.get("txq_internal_admission")
@@ -260,6 +342,8 @@ def validate_spool_candidate(receipt_path: Path, supplied_sha256: str | None, pa
         "txq_segment_count": segment_count,
         "txq_segment_memory": segment_memory,
         "txq_timing_telemetry": txq_timing_telemetry,
+        "iqs_epoch_telemetry": iqs_epoch_telemetry,
+        "target_clock_bracket": target_clock_bracket,
         "txq_internal_admission": admission,
     }
 
@@ -321,6 +405,32 @@ def verify_idle(port: Port, stage: str) -> dict:
                 "result": "PASS",
             }
     raise RuntimeError(f"{stage}: unexpected safe status replies: {replies!r}")
+
+
+def collect_read_only_preflight(port: Port, board_id: str, port_name: str) -> dict:
+    """Identify an enrolled application and confirm idle state without tuning or RX/TX."""
+    idle = verify_idle(port, "read_only_preflight")
+    version = port.command("VERSION?")
+    caps = port.command("CAPS")
+    if not version.startswith("VERSION ") or not caps.startswith("CAPS "):
+        raise RuntimeError(f"unexpected read-only identity replies: {version!r}, {caps!r}")
+    return {
+        "schema": "s3-rabbit-hole-read-only-preflight/1",
+        "observed_utc": datetime.now(timezone.utc).isoformat(),
+        "result": "PASS_PREFLIGHT",
+        "board_id": board_id,
+        "port": port_name,
+        "identity_method": "private enrolled native-USB identity map; unique current VID/PID match",
+        "transport": "native USB Serial/JTAG; DTR/RTS held low",
+        "read_only_commands": ["SAFEINFO?", "VERSION?", "CAPS"],
+        "safeinfo": idle,
+        "firmware_version": version,
+        "capabilities": caps,
+        "firmware_image_sha256": None,
+        "firmware_image_hash_status": "NOT-READ; obtain from exact-image install receipt or ROM flash readback",
+        "receive_session_started": False,
+        "rf_transmission": "none",
+    }
 
 
 def parse_iqs_report(line: str) -> dict:
@@ -399,13 +509,28 @@ def capture_iqs(
     txq_capacity_bytes: int = 16_384,
     txq_internal_admission: dict | None = None,
     txq_segment_memory: list[str] | None = None,
+    iqs_epoch_telemetry: bool = False,
+    target_clock_bracket: bool = False,
+    clock_brackets_per_side: int = 16,
 ) -> dict:
     capture_started_utc = datetime.now(timezone.utc).isoformat()
-    command = "RX IQSTEL" if telemetry else f"RX IQS {duration_ms} {decimation} {bits} 6"
+    command = "RX IQSTEL" if telemetry else f"RX IQS {duration_ms} {decimation} {bits} {IQS_RATE_CODE}"
     if telemetry:
         if (duration_ms, decimation, bits) != (4500, 128, 8):
             raise ValueError("IQS telemetry uses its fixed 4.5 s / 125 ksample/s / 8-bit profile")
         port.read_trace = []
+    clock_preflight = None
+    clock_pre = []
+    clock_post_preflight = None
+    clock_post = []
+    clock_post_error = None
+    if target_clock_bracket:
+        if not telemetry or not iqs_epoch_telemetry:
+            raise ValueError("target clock brackets require IQTEL4 telemetry capture")
+        if not 1 <= clock_brackets_per_side <= 64:
+            raise ValueError("clock brackets per side must be from 1 through 64")
+        clock_preflight = verify_idle(port, "before_target_clock_preflight")
+        clock_pre = collect_target_clock_brackets(port, clock_brackets_per_side, 0)
     port.trace_phase = "rx-active"
     port.serial.write((command + "\n").encode("ascii"))
     start = port.line()
@@ -433,6 +558,8 @@ def capture_iqs(
                 "port": port_name,
                 "command": command,
                 "firmware_image_sha256": firmware_sha256.upper() if firmware_sha256 else None,
+                "target_clock_preflight": clock_preflight,
+                "target_clock_brackets_before": clock_pre,
                 "txq_capacity_bytes": txq_capacity_bytes,
                 "txq_internal_admission": txq_internal_admission,
                 "firmware_reply": start,
@@ -488,14 +615,25 @@ def capture_iqs(
     if len(config) != 7 or config[0] != "IQS":
         raise RuntimeError(f"unexpected IQS configuration: {config!r}")
     input_rate, got_decimation, got_bits, shift, mode, center_mhz = map(int, config[1:])
-    if (got_decimation, got_bits) != (decimation, bits):
-        raise RuntimeError(f"device accepted unexpected IQS settings: {config!r}")
+    expected_shift = max(0, 15 - bits)
+    expected_configuration = (
+        IQS_INPUT_RATE_HZ, decimation, bits, expected_shift, IQS_MODE, IQS_CENTER_MHZ,
+    )
+    accepted_configuration = (
+        input_rate, got_decimation, got_bits, shift, mode, center_mhz,
+    )
+    if accepted_configuration != expected_configuration:
+        raise RuntimeError(
+            f"device accepted unexpected IQS configuration {accepted_configuration!r}; "
+            f"expected {expected_configuration!r}"
+        )
     if telemetry and (input_rate, shift, mode, center_mhz) != (16_000_000, 7, 0, 2412):
         raise RuntimeError(f"telemetry profile returned unexpected IQS configuration: {config!r}")
 
     path = output_dir / f"{port_name.lower()}-iqs-{label}.iqs"
     sample_count = frame_count = bytes_total = payload_total = 0
     crc_errors = sequence_gaps = sample_index_gaps = gap_flags = drop_flags = 0
+    frame_configuration_errors = 0
     first_index = last_index = None
     previous_sequence = previous_end = None
     reports: dict | None = None
@@ -523,6 +661,11 @@ def capture_iqs(
                 payload_size = count * 2
             else:
                 payload_size = count * 4
+            if payload_size > IQS_MAX_PAYLOAD_BYTES:
+                raise RuntimeError(
+                    f"IQS payload exceeds {IQS_MAX_PAYLOAD_BYTES}-byte frame bound: "
+                    f"{payload_size} bytes for {count} {frame_bits}-bit samples"
+                )
             port.trace_phase = "iqs-frame-payload"
             payload = port.read_exact(payload_size)
             port.trace_phase = "iqs-frame-crc"
@@ -530,7 +673,15 @@ def capture_iqs(
             expected_crc = struct.unpack("<I", crc_bytes)[0]
             actual_crc = zlib.crc32(header + payload) & 0xFFFFFFFF
             crc_errors += int(expected_crc != actual_crc)
-            if previous_sequence is not None and sequence != previous_sequence + 1:
+            frame_configuration_errors += int(
+                frame_bits != got_bits
+                or frame_decimation != got_decimation
+                or frame_shift != shift
+                or bool(flags & ~0x03)
+            )
+            if previous_sequence is None:
+                sequence_gaps += int(sequence != 0)
+            elif sequence != previous_sequence + 1:
                 sequence_gaps += 1
             if previous_end is not None and sample_index != previous_end:
                 sample_index_gaps += 1
@@ -539,6 +690,8 @@ def capture_iqs(
             if flags & 2:
                 drop_flags += 1
             if first_index is None:
+                if sample_index != 0:
+                    sample_index_gaps += 1
                 first_index = sample_index
             last_index = sample_index + count - 1
             previous_sequence = sequence
@@ -555,7 +708,7 @@ def capture_iqs(
     if telemetry:
         port.trace_phase = "telemetry-header"
         marker = port.read_exact(len(IQS_TEL_MAGIC))
-        if marker not in (IQS_TEL_MAGIC, IQS_TEL_MAGIC_V3):
+        if marker not in (IQS_TEL_MAGIC, IQS_TEL_MAGIC_V3, IQS_TEL_MAGIC_V4):
             tail_bytes = port.read_line_bytes()
             telemetry_error = classify_iqs_telemetry_error(marker, tail_bytes)
             rxidle_reply = None
@@ -633,7 +786,11 @@ def capture_iqs(
             raise RuntimeError(f"malformed IQTEL header identity: {exc}") from exc
         header = prefix + port.read_exact(header_struct.size - len(prefix))
         header_values = header_struct.unpack(header)
-        expected_version = IQS_TEL_VERSION_V3 if marker == IQS_TEL_MAGIC_V3 else IQS_TEL_VERSION
+        expected_version = {
+            IQS_TEL_MAGIC: IQS_TEL_VERSION,
+            IQS_TEL_MAGIC_V3: IQS_TEL_VERSION_V3,
+            IQS_TEL_MAGIC_V4: IQS_TEL_VERSION_V4,
+        }[marker]
         if (header_values[1] != expected_version or header_values[2] != header_struct.size
                 or header_values[3] != IQS_TEL_RECORD_BYTES
                 or header_values[5] > IQS_TEL_MAX_RECORDS
@@ -652,6 +809,8 @@ def capture_iqs(
                 trace_path.write_text(json.dumps(port.read_trace, indent=2) + "\n", encoding="utf-8")
                 port.read_trace = None
             raise
+        if iqs_epoch_telemetry and telemetry_block.header["version"] != IQS_TEL_VERSION_V4:
+            raise RuntimeError("candidate receipt requires IQTEL4 epoch telemetry")
         telemetry_summary = {
             **telemetry_block.header,
             "event_count": len(telemetry_block.events),
@@ -675,7 +834,15 @@ def capture_iqs(
         trace_path = output_dir / f"{port_name.lower()}-iqs-telemetry-host-reads.json"
         trace_path.write_text(json.dumps(trace, indent=2) + "\n", encoding="utf-8")
         trace_hash = sha256_file(trace_path)
-    idle_status = verify_idle(port, f"after_iqs_{label}")
+    if target_clock_bracket:
+        clock_post_preflight = verify_idle(port, f"after_iqs_{label}_before_clock")
+        try:
+            clock_post = collect_target_clock_brackets(port, clock_brackets_per_side, clock_brackets_per_side)
+        except Exception as exc:
+            clock_post_error = f"{type(exc).__name__}: {exc}"
+        idle_status = verify_idle(port, f"after_iqs_{label}_clock_queries")
+    else:
+        idle_status = verify_idle(port, f"after_iqs_{label}")
     if reports is None:
         raise RuntimeError("missing IQSEND report")
     path_hash = sha256_file(path)
@@ -688,10 +855,52 @@ def capture_iqs(
         sample_index_gaps=sample_index_gaps,
         gap_flags=gap_flags,
         drop_flags=drop_flags,
+        frame_configuration_errors=frame_configuration_errors,
         bytes_total=bytes_total,
         telemetry_requested=telemetry,
         telemetry_summary=telemetry_summary,
     )
+    clock_correlation = None
+    if target_clock_bracket:
+        clock_correlation = {
+            "result": "FAIL" if clock_post_error else "INCONCLUSIVE",
+            "preflight_radio_off": clock_preflight,
+            "post_capture_preflight_radio_off": clock_post_preflight,
+            "post_query_radio_off": idle_status,
+            "brackets_per_side_requested": clock_brackets_per_side,
+            "brackets_before": clock_pre,
+            "brackets_after": clock_post,
+            "query_error": clock_post_error,
+        }
+        if not clock_post_error and telemetry_summary is not None:
+            target_events = {}
+            for event_name in ("t_start_us", "iqs_index0_materialized_us"):
+                event_time = telemetry_summary.get(event_name)
+                if type(event_time) is int:
+                    target_events[event_name] = event_time
+            if target_events:
+                combined = clock_pre + clock_post
+                try:
+                    clock_analysis = analyze_affine_clock(
+                        [ClockBracket(**{key: item[key] for key in (
+                            "sequence", "target_us", "host_send_ns", "host_write_return_ns", "host_receive_ns"
+                        )}) for item in combined],
+                        target_events,
+                    )
+                    clock_correlation["analysis"] = clock_analysis
+                    clock_correlation["result"] = (
+                        "PASS"
+                        if "t_start_us" in target_events and "iqs_index0_materialized_us" in target_events
+                        else "INCONCLUSIVE"
+                    )
+                    if clock_correlation["result"] == "INCONCLUSIVE":
+                        clock_correlation["analysis_limit"] = "IQTEL4 did not report both capture start and index-zero materialization."
+                except Exception as exc:
+                    clock_correlation["result"] = "FAIL"
+                    clock_correlation["analysis_error"] = f"{type(exc).__name__}: {exc}"
+            else:
+                clock_correlation["result"] = "FAIL"
+                clock_correlation["analysis_error"] = "IQTEL4 event timestamps were unavailable."
     result = {
         "command": command,
         "result": result_disposition,
@@ -713,6 +922,7 @@ def capture_iqs(
         "sample_index_gap_events": sample_index_gaps,
         "gap_flag_frames": gap_flags,
         "drop_flag_frames": drop_flags,
+        "frame_configuration_error_frames": frame_configuration_errors,
         "payload_bytes": payload_total,
         "framed_bytes": bytes_total,
         "host_framed_goodput_bytes_per_second": bytes_total / wall_s if wall_s else 0.0,
@@ -726,6 +936,7 @@ def capture_iqs(
         "artifact": path.name,
         "artifact_bytes": path.stat().st_size,
         "artifact_sha256": path_hash,
+        "firmware_image_sha256_supplied": firmware_sha256.upper() if firmware_sha256 else None,
     }
     if telemetry_summary is not None:
         result["transport_telemetry"] = telemetry_summary
@@ -736,7 +947,8 @@ def capture_iqs(
             "artifact_sha256": trace_hash,
             "read_calls": trace_count,
         }
-        result["firmware_image_sha256_supplied"] = firmware_sha256.upper() if firmware_sha256 else None
+    if clock_correlation is not None:
+        result["target_clock_correlation"] = clock_correlation
     return result
 
 
@@ -843,6 +1055,12 @@ def main() -> None:
         action="store_true",
         help="run the fixed 4.5 s receive-only IQS transport telemetry command (requires diagnostic firmware)",
     )
+    parser.add_argument(
+        "--clock-brackets-per-side",
+        type=int,
+        default=16,
+        help="read-only target timer queries immediately before and after an r10 IQTEL4 capture",
+    )
     parser.add_argument("--firmware-sha256", help="optional exact installed app image SHA-256 for the receipt")
     parser.add_argument("--candidate-receipt", type=Path, help="pinned spool build receipt for matched-image capture")
     parser.add_argument("--require-spool-profile", action="store_true",
@@ -854,6 +1072,11 @@ def main() -> None:
     )
     parser.add_argument("--iqs-decimation", type=int, default=64)
     parser.add_argument("--iqs-bits", type=int, choices=(4, 8, 16), default=8)
+    parser.add_argument(
+        "--preflight-only",
+        action="store_true",
+        help="identify an enrolled board and verify radio-off status without tuning or starting RX/TX",
+    )
     args = parser.parse_args()
     if not 1 <= args.duration_ms <= 5000 or not 1 <= args.stress_ms <= 5000:
         parser.error("durations must be in the firmware's 1–5,000 ms receive bound")
@@ -865,8 +1088,16 @@ def main() -> None:
         parser.error("IQS decimation must be a power of two from 64 through 1024")
     if args.iqs_telemetry and not args.source_patch.is_file():
         parser.error("--source-patch must identify the installed telemetry firmware patch")
+    if not 1 <= args.clock_brackets_per_side <= 64:
+        parser.error("--clock-brackets-per-side must be from 1 through 64")
     if bool(args.board_id) != bool(args.identity_map):
         parser.error("--board-id and --identity-map must be supplied together")
+    if args.preflight_only:
+        if not args.board_id or not args.identity_map:
+            parser.error("--preflight-only requires an enrolled --board-id and --identity-map")
+        if (args.iqs_only or args.iqs_telemetry or args.require_spool_profile
+                or args.candidate_receipt or args.firmware_sha256):
+            parser.error("--preflight-only cannot be combined with receive or candidate-image options")
     if args.identity_map:
         try:
             enrolled = resolve_enrolled_port(args.identity_map, args.board_id)
@@ -889,9 +1120,20 @@ def main() -> None:
             candidate_sha256 = candidate_details["image_sha256"]
         except Exception as exc:
             parser.error(str(exc))
+    preflight_path = args.output_dir / f"{args.board_id.lower()}-preflight.json" if args.preflight_only else None
+    if preflight_path is not None and preflight_path.exists():
+        parser.error(f"refusing to overwrite existing preflight receipt: {preflight_path}")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     port = Port(args.port, args.baudrate)
     try:
+        if args.preflight_only:
+            receipt = collect_read_only_preflight(port, args.board_id, args.port)
+            assert preflight_path is not None
+            with preflight_path.open("x", encoding="utf-8", newline="\n") as output:
+                json.dump(receipt, output, indent=2)
+                output.write("\n")
+            print(json.dumps(receipt, indent=2))
+            return
         before = verify_idle(port, "before")
         version = port.command("VERSION?")
         caps = port.command("CAPS")
@@ -913,6 +1155,10 @@ def main() -> None:
                 raise RuntimeError("candidate receipt requires queue admission reporting absent from CAPS")
             if candidate_details["txq_timing_telemetry"] and "RX_IQS_TEL_TIMING_V1" not in capabilities:
                 raise RuntimeError("candidate receipt requires timing telemetry absent from CAPS")
+            if candidate_details["iqs_epoch_telemetry"] and "RX_IQS_TEL_EPOCH_V1" not in capabilities:
+                raise RuntimeError("candidate receipt requires IQS epoch telemetry absent from CAPS")
+            if candidate_details["target_clock_bracket"] and "TARGET_CLOCK_BRACKET_V1" not in capabilities:
+                raise RuntimeError("candidate receipt requires target clock queries absent from CAPS")
         if args.iqs_telemetry:
             if "RX_IQS_TEL" not in caps.split():
                 raise RuntimeError("firmware CAPS does not advertise RX_IQS_TEL")
@@ -929,6 +1175,9 @@ def main() -> None:
                 txq_capacity_bytes=(candidate_details["txq_capacity_bytes"] if candidate_details else 16_384),
                 txq_internal_admission=(candidate_details["txq_internal_admission"] if candidate_details else None),
                 txq_segment_memory=(candidate_details["txq_segment_memory"] if candidate_details else ["internal"]),
+                iqs_epoch_telemetry=(candidate_details["iqs_epoch_telemetry"] if candidate_details else False),
+                target_clock_bracket=(candidate_details["target_clock_bracket"] if candidate_details else False),
+                clock_brackets_per_side=args.clock_brackets_per_side,
             )
             after = verify_idle(port, "final")
             patch_path = args.source_patch
@@ -949,6 +1198,9 @@ def main() -> None:
                 "txq_segment_count": (candidate_details["txq_segment_count"] if candidate_details else 1),
                 "txq_segment_memory": (candidate_details["txq_segment_memory"] if candidate_details else ["internal"]),
                 "txq_timing_telemetry": (candidate_details["txq_timing_telemetry"] if candidate_details else False),
+                "iqs_epoch_telemetry": (candidate_details["iqs_epoch_telemetry"] if candidate_details else False),
+                "target_clock_bracket": (candidate_details["target_clock_bracket"] if candidate_details else False),
+                "clock_brackets_per_side_requested": args.clock_brackets_per_side,
                 "specimen_source_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
                 "safe_rx_patch_sha256": sha256_file(patch_path),
                 "source_patch": repo_relative(patch_path),
@@ -972,12 +1224,15 @@ def main() -> None:
                 args.duration_ms,
                 args.iqs_decimation,
                 args.iqs_bits,
+                firmware_sha256=args.firmware_sha256,
             )
             after = verify_idle(port, "final")
             receipt = {
                 "schema": "s3-rabbit-hole-iqs-baud-experiment/1",
                 "port": args.port,
+                "board_id": args.board_id,
                 "transport": "native USB Serial/JTAG; DTR/RTS held low",
+                "firmware_image_sha256": args.firmware_sha256.upper() if args.firmware_sha256 else None,
                 "host_line_setting_baudrate": args.baudrate,
                 "iqs_decimation": args.iqs_decimation,
                 "iqs_component_bits": args.iqs_bits,

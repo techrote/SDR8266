@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import struct
 import tempfile
 import types
 import unittest
@@ -91,6 +92,18 @@ def make_v3_block():
     return telemetry.HEADER_V3.pack(*fields) + payload
 
 
+def make_v4_block(*, t_start_us=1_234_567, index0_us=1_235_111):
+    v3 = make_v3_block()
+    fields = list(telemetry.HEADER_V3.unpack_from(v3))
+    fields[0] = telemetry.MAGIC_V4
+    fields[1] = telemetry.VERSION_V4
+    fields[2] = telemetry.HEADER_BYTES_V4
+    epoch_bytes = struct.pack("<QQ", t_start_us, index0_us)
+    fields.extend([t_start_us, index0_us, zlib.crc32(epoch_bytes) & 0xFFFFFFFF])
+    payload = v3[telemetry.HEADER_BYTES_V3:]
+    return telemetry.HEADER_V4.pack(*fields) + payload
+
+
 class IqsTelemetryTests(unittest.TestCase):
     def test_firmware_record_capacity_matches_host_reader(self):
         patch_path = MODULE_PATH.parents[1] / "patches" / "safe-rx-adaptation.patch"
@@ -119,6 +132,36 @@ class IqsTelemetryTests(unittest.TestCase):
         self.assertEqual(block.header["fifo_block_max_cycles"], 900)
         self.assertEqual(sum(block.header["pump_work_histogram_cycles"]), 3)
         self.assertIn("includes time between pump calls", block.header["fifo_block_interval_definition"])
+
+    def test_valid_iqtel4_decodes_epoch_fields_and_retains_iqtel3_metrics(self):
+        block = telemetry.parse_block(make_v4_block(), queue_capacity_bytes=32768)
+        self.assertEqual(block.header["magic"], "IQTEL4")
+        self.assertEqual(block.header["header_bytes"], 236)
+        self.assertEqual(block.header["cpu_frequency_hz"], 240_000_000)
+        self.assertEqual(block.header["timebase"], "esp_timer_get_time_us_since_boot")
+        self.assertEqual(block.header["t_start_us"], 1_234_567)
+        self.assertEqual(block.header["iqs_index0_materialized_us"], 1_235_111)
+        self.assertEqual(block.header["iqs_index0_materialized_offset_us"], 544)
+        self.assertEqual(block.header["epoch_fields_crc32"], f"{zlib.crc32(struct.pack('<QQ', 1_234_567, 1_235_111)) & 0xFFFFFFFF:08X}")
+        self.assertIn("not an RF sample aperture", block.header["sample_time_interpretation"])
+
+    def test_iqtel4_accepts_missing_index_zero_event_with_explicit_sentinel(self):
+        block = telemetry.parse_block(
+            make_v4_block(index0_us=telemetry.NO_IQS_INDEX0_TIMESTAMP), queue_capacity_bytes=32768
+        )
+        self.assertIsNone(block.header["iqs_index0_materialized_us"])
+        self.assertIsNone(block.header["iqs_index0_materialized_offset_us"])
+
+    def test_iqtel4_rejects_bad_epoch_crc_and_impossible_timestamps(self):
+        valid = make_v4_block()
+        fields = list(telemetry.HEADER_V4.unpack_from(valid))
+        fields[-1] ^= 1
+        with self.assertRaisesRegex(ValueError, "epoch fields CRC"):
+            telemetry.parse_block(telemetry.HEADER_V4.pack(*fields) + valid[telemetry.HEADER_BYTES_V4:])
+        with self.assertRaisesRegex(ValueError, "precedes t_start_us"):
+            telemetry.parse_block(make_v4_block(index0_us=1_234_566), queue_capacity_bytes=32768)
+        with self.assertRaisesRegex(ValueError, "reported run end"):
+            telemetry.parse_block(make_v4_block(index0_us=1_239_568), queue_capacity_bytes=32768)
 
     def test_iqtel3_rejects_bad_timing_histograms_and_header_length(self):
         valid = make_v3_block()
@@ -209,7 +252,14 @@ class IqsTelemetryTests(unittest.TestCase):
 
 class IqsReceiptDispositionTests(unittest.TestCase):
     def setUp(self):
-        self.reports = {"status": 0, "frames": 2, "drops": 0}
+        self.reports = {
+            "status": 0,
+            "frames": 2,
+            "drops": 0,
+            "abandoned": 0,
+            "ffts": 0,
+            "stopped_by_host": 0,
+        }
         self.telemetry_summary = {
             "complete": True,
             "frames_enqueued": 2,
@@ -243,6 +293,18 @@ class IqsReceiptDispositionTests(unittest.TestCase):
         for field in ("sequence_gaps", "sample_index_gaps", "gap_flags", "drop_flags", "crc_errors"):
             with self.subTest(field=field):
                 continuity, _, result = self.evaluate(**{field: 1})
+                self.assertEqual(continuity, "FAIL")
+                self.assertEqual(result, "FAIL")
+
+    def test_terminal_only_loss_and_early_stop_cannot_yield_pass(self):
+        for field in ("drops", "abandoned", "ffts", "stopped_by_host"):
+            with self.subTest(field=field):
+                reports = {**self.reports, field: 1}
+                continuity, _, result = self.evaluate(
+                    reports=reports,
+                    telemetry_requested=False,
+                    telemetry_summary=None,
+                )
                 self.assertEqual(continuity, "FAIL")
                 self.assertEqual(result, "FAIL")
 
@@ -367,7 +429,15 @@ class QueueAdmissionTests(unittest.TestCase):
 
 
 class CandidateReceiptTests(unittest.TestCase):
-    def make_candidate(self, directory: Path, segment_memory: list[str], *, timing: bool = False) -> tuple[Path, Path, str]:
+    def make_candidate(
+        self,
+        directory: Path,
+        segment_memory: list[str],
+        *,
+        timing: bool = False,
+        epoch: bool = False,
+        clock: bool = False,
+    ) -> tuple[Path, Path, str]:
         image = directory / "candidate.bin"
         image.write_bytes(b"firmware-image")
         patch = directory / "candidate.patch"
@@ -376,7 +446,12 @@ class CandidateReceiptTests(unittest.TestCase):
         image_sha = hashlib.sha256(image.read_bytes()).hexdigest().upper()
         patch_sha = hashlib.sha256(patch.read_bytes().replace(b"\r\n", b"\n")).hexdigest().upper()
         receipt.write_text(json.dumps({
-            "schema": "s3-psram-spool-build/3" if timing else "s3-psram-spool-build/2",
+            "schema": (
+                "s3-psram-spool-build/5" if clock else
+                "s3-psram-spool-build/4" if epoch else
+                "s3-psram-spool-build/3" if timing else
+                "s3-psram-spool-build/2"
+            ),
             "artifact": image.name,
             "bytes": image.stat().st_size,
             "sha256": image_sha,
@@ -386,6 +461,8 @@ class CandidateReceiptTests(unittest.TestCase):
             "txq_segment_count": 2,
             "txq_segment_memory": segment_memory,
             "txq_timing_telemetry": timing,
+            "iqs_epoch_telemetry": epoch,
+            "target_clock_bracket": clock,
         }), encoding="utf-8")
         return receipt, patch, image_sha
 
@@ -401,12 +478,96 @@ class CandidateReceiptTests(unittest.TestCase):
             candidate = runner.validate_spool_candidate(receipt, image_sha, patch)
             self.assertTrue(candidate["txq_timing_telemetry"])
 
+    def test_epoch_candidate_requires_v4_receipt_and_is_exposed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            receipt, patch, image_sha = self.make_candidate(
+                Path(temporary), ["internal", "psram"], timing=True, epoch=True
+            )
+            candidate = runner.validate_spool_candidate(receipt, image_sha, patch)
+            self.assertTrue(candidate["txq_timing_telemetry"])
+            self.assertTrue(candidate["iqs_epoch_telemetry"])
+
+    def test_epoch_candidate_cannot_use_v3_schema(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            receipt, patch, image_sha = self.make_candidate(
+                Path(temporary), ["internal", "psram"], timing=True
+            )
+            data = json.loads(receipt.read_text(encoding="utf-8"))
+            data["schema"] = "s3-psram-spool-build/3"
+            data["iqs_epoch_telemetry"] = True
+            receipt.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "epoch telemetry flag"):
+                runner.validate_spool_candidate(receipt, image_sha, patch)
+
+    def test_target_clock_candidate_requires_v5_receipt_and_is_exposed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            receipt, patch, image_sha = self.make_candidate(
+                Path(temporary), ["internal", "psram"], timing=True, epoch=True, clock=True
+            )
+            candidate = runner.validate_spool_candidate(receipt, image_sha, patch)
+            self.assertTrue(candidate["iqs_epoch_telemetry"])
+            self.assertTrue(candidate["target_clock_bracket"])
+
+    def test_target_clock_flag_is_rejected_in_v4_receipt(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            receipt, patch, image_sha = self.make_candidate(
+                Path(temporary), ["internal", "psram"], timing=True, epoch=True
+            )
+            data = json.loads(receipt.read_text(encoding="utf-8"))
+            data["target_clock_bracket"] = True
+            receipt.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "target clock bracket flag"):
+                runner.validate_spool_candidate(receipt, image_sha, patch)
+
+    def test_v3_candidate_accepts_unset_epoch_telemetry_flag(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            receipt, patch, image_sha = self.make_candidate(
+                Path(temporary), ["internal", "psram"], timing=True
+            )
+            data = json.loads(receipt.read_text(encoding="utf-8"))
+            data["iqs_epoch_telemetry"] = None
+            receipt.write_text(json.dumps(data), encoding="utf-8")
+            candidate = runner.validate_spool_candidate(receipt, image_sha, patch)
+            self.assertFalse(candidate["iqs_epoch_telemetry"])
+
     def test_invalid_queue_memory_layout_is_rejected(self):
         for layout in (["internal"], ["internal", "external"]):
             with self.subTest(layout=layout), tempfile.TemporaryDirectory() as temporary:
                 receipt, patch, image_sha = self.make_candidate(Path(temporary), layout)
                 with self.assertRaisesRegex(RuntimeError, "memory layout"):
                     runner.validate_spool_candidate(receipt, image_sha, patch)
+
+
+class TargetClockCollectionTests(unittest.TestCase):
+    def test_collector_records_causal_queries_and_restores_trace_state(self):
+        class FakeSerial:
+            def __init__(self):
+                self.writes = []
+                self.replies = []
+
+            def write(self, payload: bytes) -> int:
+                self.writes.append(payload)
+                sequence = int(payload.decode("ascii").split()[1])
+                self.replies.append(f"CLOCK {sequence} {1_000_000 + sequence * 100}\n".encode("ascii"))
+                return len(payload)
+
+        class FakePort:
+            def __init__(self):
+                self.serial = FakeSerial()
+                self.read_trace = [{"existing": True}]
+                self.trace_phase = "preserved-phase"
+
+            def read_line_bytes(self) -> bytes:
+                return self.serial.replies.pop(0)
+
+        port = FakePort()
+        old_trace = port.read_trace
+        brackets = runner.collect_target_clock_brackets(port, count=3, first_sequence=7)
+        self.assertEqual(port.serial.writes, [b"CLOCK? 7\n", b"CLOCK? 8\n", b"CLOCK? 9\n"])
+        self.assertEqual([item["target_us"] for item in brackets], [1_000_700, 1_000_800, 1_000_900])
+        self.assertIs(port.read_trace, old_trace)
+        self.assertEqual(port.trace_phase, "preserved-phase")
+        self.assertTrue(all(item["host_send_ns"] < item["host_receive_ns"] for item in brackets))
 
 
 if __name__ == "__main__":
