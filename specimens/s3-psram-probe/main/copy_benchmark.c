@@ -642,7 +642,7 @@ static bool print_gdma_snapshot_json(async_memcpy_handle_t handle)
     defined(PSRAM_COPY_BENCH_GDMA_RX_NULL_EXTMEM_PHASECYCLE_GAP_SOURCE1_ROTATE8_ORIGIN24_BOUNDARY_INTERNAL_CANARY_NO_RESET_CONTROL)
     printf(",\"pre_start_snapshots\":[");
     for (size_t slot = 0; slot < ESP_ASYNC_MEMCPY_GDMA_PRE_START_SNAPSHOT_COUNT; ++slot) {
-        const esp_async_memcpy_gdma_register_snapshot_t *snapshot = &stats.pre_start_snapshots[slot];
+        const __typeof__(stats.pre_start_snapshots[0]) *snapshot = &stats.pre_start_snapshots[slot];
         printf("%s{\"valid\":%s,\"completed_start_attempts_before\":%" PRIu32
                ",\"current_start_attempt\":%" PRIu32 ",\"fsm_state\":%" PRIu32
                ",\"rx_raw_intr_status\":%" PRIu32 ",\"rx_masked_intr_status\":%" PRIu32
