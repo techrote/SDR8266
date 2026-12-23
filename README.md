@@ -1,5 +1,10 @@
 # SDR8266
 
+[Main raw-register recovery](docs/MAIN-RAWREG-RECOVERY-20261223.md)
+and [separate S3 review](docs/MAIN-S3-REVIEW-20261223.md), 23 December 2026:
+four exact donor commits retained locally; portable fix on a review draft.
+One-shot NOT-RUN; S3 tracked patch HOLD pending named missing inputs.
+
 ## Cross-platform research synthesis — 1 December 2026
 
 The [SDR Renaissance synthesis](research/SDR-RENAISSANCE-SYNTHESIS-001.md) reconciles six frozen branches, independently replays retained RF/transport evidence, prototypes estimator-domain receivers, and ranks the next discrimination experiments. It includes the latest ESP8266 RAW32 results, S3 queue-service and DMA limits, and explicit provenance corrections. This is **cloud research / Draft-HOLD**, with no new physical operation or mainline merge. [Derived receipts and validation](evidence/derived/sdr-renaissance-001/) · [Draft PR #21](https://github.com/techrote/SDR8266/pull/21).

@@ -1,0 +1,942 @@
+{
+  "schema": 1,
+  "base": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
+  "scope": "Recovered local inputs; independent S3 review only; no S3 code on ESP8266 PR",
+  "tracked_patch_sha256": "aa59dd2faf3fb7230d46d46b4396db5d80504e80e61730d33c07da280e4f8718",
+  "inputs": [
+    {
+      "path": "specimens/s3-rabbit-hole/tools/clock_brackets.py",
+      "sha256": "c2cfcf0b8f87586ff12cf0c0860d03b8535d874fe08f472fed8206a48b881027",
+      "bytes": 7806,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/gdma-freeze-frame-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-channelreset-interval-backlog4-control-manifest.json",
+      "sha256": "c3aa67f6727a52ad926928784b3a010f38f7dc3961e7a2e4ca1dbf2c1da770c0",
+      "bytes": 3410,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/idf-5.5.5-async-memcpy-gdma-channel-reset-interval-snapshot-v3.5.patch",
+      "sha256": "8e72822c70b5f1fa10d36dfa38db0d7e138c944188b825cfea56fd4623f389ba",
+      "bytes": 58408,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/gdma-selective-channel-reset-v3.6-manifest.json",
+      "sha256": "7b9914acbd42a9faa0f8e3f9111cc4a209f620cdb3512da722ee1703926abc91",
+      "bytes": 6324,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/idf-5.5.5-async-memcpy-gdma-selective-channel-reset-v3.6.patch",
+      "sha256": "2688ae1f1a43e353360c5148ffad3bbcd5bc89f3037cec259226d3096db5b0f8",
+      "bytes": 69091,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/idf-5.5.5-async-memcpy-gdma-channel-reset-interval-snapshot-v3.5.patch",
+      "sha256": "8e72822c70b5f1fa10d36dfa38db0d7e138c944188b825cfea56fd4623f389ba",
+      "bytes": 58408,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/gdma-transaction-geometry-v3.7-manifest.json",
+      "sha256": "e11a0d3aeb983087bd62515d409e4da31986bf24a0cf308e4dfca21c3e047941",
+      "bytes": 14040,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/idf-5.5.5-async-memcpy-gdma-transaction-geometry-v3.7.patch",
+      "sha256": "82af810548255aa0b5d07b6157fcc2a66a219781ead0944e3016e3b05d0c8581",
+      "bytes": 73648,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/idf-5.5.5-async-memcpy-gdma-selective-channel-reset-v3.6.patch",
+      "sha256": "2688ae1f1a43e353360c5148ffad3bbcd5bc89f3037cec259226d3096db5b0f8",
+      "bytes": 69091,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/build-0.1.1.ps1",
+      "sha256": "7fe2c063f5d8583d37f7f9daf8d330f6a4ccc2fc3a9a10d36f24aee0b3cb773e",
+      "bytes": 13074,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/build-0.1.2.ps1",
+      "sha256": "2343dbe9f5ed68a473aa42c899b97d717b0c97f406f6fec15f1a2b2ba8dcb1c8",
+      "bytes": 13074,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/build-0.1.3.ps1",
+      "sha256": "9cb5fd26b05cedb6c5782158f2bff4df35a1d36b6c66e9a449e81da4c70fadb1",
+      "bytes": 13316,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/build.ps1",
+      "sha256": "77d92a855eb715855140fe55be44baeea12a5212367377dc6bb62d04014264f8",
+      "bytes": 12637,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/README.md",
+      "sha256": "9946e5f08f9eda592c993ac59ed70ba839a7b8b8ce5446ca629cdb933c53fdb4",
+      "bytes": 9248,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/run_capture.ps1",
+      "sha256": "9bb52271df5c3d0afeb2456c084f93a39edecd227df009cab1308e47376bd000",
+      "bytes": 12206,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/build-receipt-0.1.1.json",
+      "sha256": "3a471f01fea213500aee72b443116c371163c8fdd6b25289198608a3b84afa80",
+      "bytes": 3459,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/build-receipt-0.1.2.json",
+      "sha256": "5edb5491119eb3201c765ee45d5e1642d77b81b32ede3d5f7f6f98927696d1af",
+      "bytes": 3459,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/build-receipt-0.1.3.json",
+      "sha256": "cea843b2e8a65ac18a33bf598105806e41b9c3f77c67d0def1540ab911b90bb4",
+      "bytes": 3459,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/build-receipt.json",
+      "sha256": "077e05503c4c7929a125e168c3f55ee540700567989e99afbc23179427848891",
+      "bytes": 3385,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/esp-sdr-iqs-spool-gdma-quad-psram-250k2s-0.1.0.bin",
+      "sha256": "f85ca60f52c7b91b62debfd1c49c81111488d22846f7009c59a20489397569ce",
+      "bytes": 682544,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/esp-sdr-iqs-spool-gdma-quad-psram-250k2s-0.1.1.bin",
+      "sha256": "dc65c8f5c45b393024fcd3b98b7c31ecf95749207f9e2da8d5e6fe36c4aea7e1",
+      "bytes": 682704,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/esp-sdr-iqs-spool-gdma-quad-psram-250k2s-0.1.2.bin",
+      "sha256": "6417b4f19bf1330c3efa3861e32307c6952d9a4fbf967ca8321431edbdc54ba8",
+      "bytes": 682816,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/esp-sdr-iqs-spool-gdma-quad-psram-250k2s-0.1.3.bin",
+      "sha256": "ea8865f2d0e3a99f45bbc72513eb3674803f5e66b5afe2f195f524367ec68ced",
+      "bytes": 682800,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/s3-spool-gdma-rx-full-source-0.1.1.patch",
+      "sha256": "1bf5d577f5b917d2725d933cb9948e5772eeebcedc9169e50ebeffd3f8dc18c8",
+      "bytes": 92254,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/s3-spool-gdma-rx-full-source-0.1.2.patch",
+      "sha256": "b8baa39515e5627bb556e70233a732fbbbbbb9979605206b964e1f4e61972713",
+      "bytes": 93120,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/s3-spool-gdma-rx-full-source-0.1.3.patch",
+      "sha256": "15f71f138acc27b9b8699be60db45c73e1037d5b096c219aefe2adc6ea2bdccd",
+      "bytes": 93120,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/artifacts/s3-spool-gdma-rx-full-source.patch",
+      "sha256": "889ea20d43e47989d0db1e24769cfa7fc761e1a092673444c674f509a1437a5e",
+      "bytes": 90448,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/patches/s3-spool-gdma-integration-0.1.1.patch",
+      "sha256": "5ed240bcb8999ff2937a31de3ff0e91e78aab4571029a07dd1d452dcedd2d33b",
+      "bytes": 43502,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/patches/s3-spool-gdma-integration-0.1.2.patch",
+      "sha256": "d854fc41d27903532418277d22645483392a49820956b666415e43fa108e7bea",
+      "bytes": 44446,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/patches/s3-spool-gdma-integration-0.1.3.patch",
+      "sha256": "fef94b2f1337c00c9e1a439b6b634b5163964874bf45985a28a6db80fda6699b",
+      "bytes": 44582,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/patches/s3-spool-gdma-integration.patch",
+      "sha256": "c62930ab3f065173002f63d9d97b528f06592cfd52b63bbcc36aadd644321519",
+      "bytes": 40930,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "specimens/s3-spool-gdma-rx/tools/generate_integration_patch.py",
+      "sha256": "e4c93853e1c53f7b0260aca2eb7e109041c6914d94286cc310c6c9421a18fc1f",
+      "bytes": 3174,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/paired-comparison01/comparison.json",
+      "sha256": "af8d0ef788a10721cf712fcd3d254615def7db628e5b691eb688592a061a9e29",
+      "bytes": 6067,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/paired-comparison01/comparison.md",
+      "sha256": "b3e8518593723b4b43e1ca025caba654d4d170323c0240fed0d9c6ea8e23b231",
+      "bytes": 2454,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/paired-comparison02/comparison.json",
+      "sha256": "11c97413838b2499f0b5428663dd69115bee661436cf39b566ffc5c145e20ae3",
+      "bytes": 6066,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/paired-comparison02/comparison.md",
+      "sha256": "1891416fdf2219e47f18422f5cc9b4d5136d949443b0a9f5d1a26ef5f8471224",
+      "bytes": 2455,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/repeatability-comparison01/comparison.json",
+      "sha256": "46b020cfd1ee7baeddaf715cf65b1b25be805a3bd8e36b59441c2a0cd950b2c2",
+      "bytes": 7096,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/repeatability-comparison01/comparison.md",
+      "sha256": "c3ba8061b1e380e6fc96e97bb1c50d8b64fae15b207222238c7838c9534e95fe",
+      "bytes": 3434,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/candidate-build.json",
+      "sha256": "cea843b2e8a65ac18a33bf598105806e41b9c3f77c67d0def1540ab911b90bb4",
+      "bytes": 3459,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/candidate-install-S3-B.json",
+      "sha256": "d36b86a639b2d471ed8db5db0683764f3ec2413818dc5d03f5c0fe045a45d28c",
+      "bytes": 1584,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/final-preflight-S3-B.json",
+      "sha256": "2c58569bfb6aef8307258ef3259cf48ec0d0160e4fb2dd6f72f946d1a4b46ec7",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/physical-receipt.json",
+      "sha256": "caf392745cc2d42df99e7e32f642b491ff0df7c1cb457e85a1e9726f843b29fb",
+      "bytes": 1260,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/preflight-S3-B.json",
+      "sha256": "d67f8c496e152cf6795682b41c34f5afc6a72cc7eb8505d50f57014e79fa4fc3",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/restore-S3-B.json",
+      "sha256": "9a73265633e400b761e22a9107df7f25792ddd9d5e80b77c5ba74a7dca5e1816",
+      "bytes": 1143,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/candidate-build.json",
+      "sha256": "cea843b2e8a65ac18a33bf598105806e41b9c3f77c67d0def1540ab911b90bb4",
+      "bytes": 3459,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/candidate-install-S3-B.json",
+      "sha256": "760f68708455e2829b2d0e624d53d5d48d5b9bbcbe0c4c82708e083e58e99d72",
+      "bytes": 1584,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/final-preflight-S3-B.json",
+      "sha256": "45d29f1a0098ea477d92825e52d9db6a58043a93423a8780c4a92efe7429a25a",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/physical-receipt.json",
+      "sha256": "2db0c6eb137f4b100a07a9f0fc58b030b87800d3f721fbe9f4d2b3242ef140aa",
+      "bytes": 1260,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/preflight-S3-B.json",
+      "sha256": "b8fc6a919dea045df043a14410e5122cb2b1f6e716235ec81cd812490afc132b",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/restore-S3-B.json",
+      "sha256": "516f21f5acaaf89bcf9930266dfe83b94c52543aa14e0bb10c2b8ed9ac0bac7b",
+      "bytes": 1143,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/capture/capture-45833565f0fcb2f875ce548ce2927a2d.iqs",
+      "sha256": "34b3bd5153eca95b464df03cc76b0d42136d1e4cedbc1154357b46c555d2b0e4",
+      "bytes": 1027522,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/capture/receipt.json",
+      "sha256": "0cb05fc9b1090b0739dcda71bb0423222681d33b7306110e61a6a675663f567c",
+      "bytes": 6271,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/capture/spool-45833565f0fcb2f875ce548ce2927a2d.sph1",
+      "sha256": "ece32ce76fc97baf02668875d5d8f7bb67c5eaca77f4944d4ab106d08741a99c",
+      "bytes": 1027662,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/cpu-reference/capture-fa0bc3a24322e1c57853d29489ad9b51.iqs",
+      "sha256": "5b76245e901a6ee676a39da3a350a1efdb780473a02ac8e33f735c3019e5ab8d",
+      "bytes": 1027918,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/cpu-reference/receipt.json",
+      "sha256": "00eb7ef82ed9b0a02e23716e3c5bcd00954e68199dd6d419691ddab853d3fa66",
+      "bytes": 6228,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/cpu-reference/spool-fa0bc3a24322e1c57853d29489ad9b51.sph1",
+      "sha256": "b87f3d3e8989ae91cc4c6348d191bf282428866bd6de644f99db55a60cabd32c",
+      "bytes": 1028058,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/sample-analysis/single-capture-analysis.json",
+      "sha256": "46d0a054f31199407438a69aa2664640fc979c63088dd5e3f9937676d591b2e6",
+      "bytes": 357467,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/sample-analysis/single-capture-analysis.md",
+      "sha256": "22bcf8a1bac22be6127025b3d99b620b1bc22369a751cc14db8afbe2f092ab90",
+      "bytes": 1839,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/sample-analysis/spectrum.csv",
+      "sha256": "0315cef35569e83fb2c3340c405b6b31e14f214ce48727c0729f1c86344d3d0f",
+      "bytes": 94888,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/capture/capture-633f78ebbb09bf7bbc31423ac615f3b5.iqs",
+      "sha256": "873cfeadfd9a30ae94657054cd4732f70b87f47b3fc85daf937501cfbed1b8db",
+      "bytes": 1027528,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/capture/receipt.json",
+      "sha256": "3a241e1836e87cc4cc904fadc0131171441e9336bf8f4c71b304831718caaccf",
+      "bytes": 6271,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/capture/spool-633f78ebbb09bf7bbc31423ac615f3b5.sph1",
+      "sha256": "419881003c9a412d87e9c6d9250eba98fc635c608053260512f189180553f120",
+      "bytes": 1027668,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/cpu-reference/capture-fa9b2e235d59c0f46e080a5bd9e62e66.iqs",
+      "sha256": "75790bdbd043a3a9c71a6ffeae644bdfc67aff45b0b01a7f6c3ac77878de5c67",
+      "bytes": 1027924,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/cpu-reference/receipt.json",
+      "sha256": "2bbd2b07592e03143827676bc529da705044b33b341b65956e01ea072c17aa78",
+      "bytes": 6228,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/cpu-reference/spool-fa9b2e235d59c0f46e080a5bd9e62e66.sph1",
+      "sha256": "0616d42941540fe973702a6404e04b3d21aa4c49890d07219ae4aed58840d960",
+      "bytes": 1028064,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/sample-analysis/single-capture-analysis.json",
+      "sha256": "91b648c4b254d8cc0a59df87ea97abebf48259b2de81641d22415d20c5d85316",
+      "bytes": 357534,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/sample-analysis/single-capture-analysis.md",
+      "sha256": "cd4d6789657fa4c09e18f9ac707c76eebb40e6579ba3b913986c836372cf3e8a",
+      "bytes": 1840,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/sample-analysis/spectrum.csv",
+      "sha256": "02d1e5e59816d5db1649c6c4a2997562a46643325d2af930f73b98904fa5b2db",
+      "bytes": 94877,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt01/candidate-build.json",
+      "sha256": "077e05503c4c7929a125e168c3f55ee540700567989e99afbc23179427848891",
+      "bytes": 3385,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt01/candidate-install-S3-A.json",
+      "sha256": "3cdfe48199ea95556f446ae7de0ead8c20445f4109d0958b1c86f09961c39bfe",
+      "bytes": 1584,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt01/final-preflight-S3-A.json",
+      "sha256": "1f42ab830115e74f18951f42318b725e4a1fe81c7bd500c260bb13859d7902b7",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt01/physical-receipt.json",
+      "sha256": "8bab7d2d02854bf7da3391b792672e484840c8957ce2d5f3f03b95f773c8448e",
+      "bytes": 1272,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt01/preflight-S3-A.json",
+      "sha256": "d7286639eda741ccb27da7569b44226274559520f86b44903a19505ec3cd0a98",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt01/restore-S3-A.json",
+      "sha256": "3d89b15bb10f93f44396ec52ef8da9f1cac109e2b00173ff2500f85de71b7426",
+      "bytes": 1143,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt02/candidate-build.json",
+      "sha256": "3a471f01fea213500aee72b443116c371163c8fdd6b25289198608a3b84afa80",
+      "bytes": 3459,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt02/candidate-install-S3-A.json",
+      "sha256": "39baabdb590722ad825688921c5f0ddec40b718a463a5767d81220420da92e75",
+      "bytes": 1584,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt02/final-preflight-S3-A.json",
+      "sha256": "7fb1d6b295867ae764f76158ceb334cec257e7dd7a73e7529bcc8c268e0cc91f",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt02/physical-receipt.json",
+      "sha256": "8d1388e956031be97bb5e8b09a3df922d143e322ad5629e0d857b5a5ff8ba68e",
+      "bytes": 1305,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt02/preflight-S3-A.json",
+      "sha256": "3d30c31ab00be1c9afbd4c13ba608a4f6a68a09bfda0deaee31f00e08ac8df59",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt02/restore-S3-A.json",
+      "sha256": "df8ff358bcf570a1c10fa487035c7d5efba0e5fb3a16941babcd4e6659cd27f3",
+      "bytes": 1143,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt03/candidate-build.json",
+      "sha256": "5edb5491119eb3201c765ee45d5e1642d77b81b32ede3d5f7f6f98927696d1af",
+      "bytes": 3459,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt03/candidate-install-S3-A.json",
+      "sha256": "e5635582d40d7dc72be6b3783628909d22967d4fb2a1eef1120179ab35186101",
+      "bytes": 1584,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt03/final-preflight-S3-A.json",
+      "sha256": "6337fade313fe24731ee12b557e6417ce86c48f305e14a0814a90a4166b45489",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt03/physical-receipt.json",
+      "sha256": "61d3e329d935372fc5ac086422fc0f7981534ae46f0d18d0f0b8e8312a38f4cd",
+      "bytes": 1305,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt03/preflight-S3-A.json",
+      "sha256": "fac92c2933a813a9990830c7ba53f8c06904f274e5ee89237a091ea1a4ae8eff",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt03/restore-S3-A.json",
+      "sha256": "9c96217ee7e7c3ac7a05f798a7783f02d325aaf3b062e354ebc20e66e30d88d5",
+      "bytes": 1143,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/candidate-build.json",
+      "sha256": "cea843b2e8a65ac18a33bf598105806e41b9c3f77c67d0def1540ab911b90bb4",
+      "bytes": 3459,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/candidate-install-S3-A.json",
+      "sha256": "752911d8d7ddc3ddeeb8473344154dc33c2f7d4f978f87cc0faa2041b83efabb",
+      "bytes": 1584,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/final-preflight-S3-A.json",
+      "sha256": "690fce216ee19df1dc3649e23ec2191b6af0b16a4f28638bca1878afa1057239",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/physical-receipt.json",
+      "sha256": "79fe7ed6dd9a2fdfa891145c9bcb05055df9f0bd70d946781a3c9dd88786cc26",
+      "bytes": 1260,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/preflight-S3-A.json",
+      "sha256": "8b3e188ce7fe67bab425bd78f6b69952ffacd5357881c24974e48711599725d8",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/restore-S3-A.json",
+      "sha256": "4e8024be89ae808abeaac108e96ece06cb7f56e7dc948854d3e1a60aa9f4087d",
+      "bytes": 1143,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/candidate-build.json",
+      "sha256": "cea843b2e8a65ac18a33bf598105806e41b9c3f77c67d0def1540ab911b90bb4",
+      "bytes": 3459,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/candidate-install-S3-A.json",
+      "sha256": "ab92df6da55cda5559edaac16973490a5b2ada51958f3196e88547b7c6201828",
+      "bytes": 1584,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/final-preflight-S3-A.json",
+      "sha256": "f8b2a1c9fc7dce87d24eba07b4b78a7a262b441f5439067c9f17550660baf9f5",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/physical-receipt.json",
+      "sha256": "dd3351acabb7ad2b28ffd25dcbde4b5887f8b1ab30305e7ec85ec5b3360d45ab",
+      "bytes": 1260,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/preflight-S3-A.json",
+      "sha256": "084aff660099af494e134388104c287092af5f4d529cc676f884a45cd443e93b",
+      "bytes": 1061,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/restore-S3-A.json",
+      "sha256": "5f95e415717a6500b02f102342bb8e56a60f670b983fb74e28774e8ee75b3eee",
+      "bytes": 1143,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/capture/capture-a438959b253dce14b48e0d5f4f90a1d2.iqs",
+      "sha256": "fac066156b3f406dd85e2cb16c92b6ccd0b2e9d622ceed143b55e56daf2ac23b",
+      "bytes": 1027524,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/capture/receipt.json",
+      "sha256": "4d117d9efd16e931f7e58cc08c153e94e2c1250edbd0252074ce56bbd5f884fc",
+      "bytes": 6271,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/capture/spool-a438959b253dce14b48e0d5f4f90a1d2.sph1",
+      "sha256": "a4338580df61f83f34bc443a235d50178362b8d675ec19c623f9f53e20d554ed",
+      "bytes": 1027664,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/cpu-reference/capture-9490ed13f1c20021a0ae6140b50df51a.iqs",
+      "sha256": "18f00ff6378afd37e1370c86f32ae22e1d2b558c20291fd3929188d0bcebb098",
+      "bytes": 1027916,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/cpu-reference/receipt.json",
+      "sha256": "c1c91bef365465a5b9dedb4a8ea784e42867ecd529e727199594ed5cd650c9fc",
+      "bytes": 6229,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/cpu-reference/spool-9490ed13f1c20021a0ae6140b50df51a.sph1",
+      "sha256": "324af9b39eef9154d37330391486b8ba5a59a3c9fa9f79bc480b029126904162",
+      "bytes": 1028056,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/sample-analysis/single-capture-analysis.json",
+      "sha256": "fd3a99fa405fe640e8efaef7962979ba55646993dfaebe9917d73c677c387b79",
+      "bytes": 357563,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/sample-analysis/single-capture-analysis.md",
+      "sha256": "77db4c1655ec99758c450fd8bb55ef979320239837688640c75b61c778e33d66",
+      "bytes": 1846,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/sample-analysis/spectrum.csv",
+      "sha256": "2ebc53d1d6f6c7176b88c3e18f4bdba7eb5cf00ae04f2d4178717240fa990bdf",
+      "bytes": 94984,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/capture/capture-ec9fda736b939c5f828d7e3dabc0c21c.iqs",
+      "sha256": "fa92d90210e8ec6c7dc51f2d31ea47ae89546aecb5b08325065e02e85fdc40a8",
+      "bytes": 1027520,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/capture/receipt.json",
+      "sha256": "8f4fc54d8759609e9b81332c8a8447c6d49f8624691cf28459aea999b80cf155",
+      "bytes": 6271,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/capture/spool-ec9fda736b939c5f828d7e3dabc0c21c.sph1",
+      "sha256": "69ae2bbe8000f339bfba61cd67ab0896c14027a192b0c0244edb312038bd8f1a",
+      "bytes": 1027660,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/cpu-reference/capture-a66df1b5139b40a9ccb808671f49d62d.iqs",
+      "sha256": "421dfbdeb28be5fa084bf78f5ff8417ea1e89f01b15910af47a4fa343bf5495a",
+      "bytes": 1027916,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/cpu-reference/receipt.json",
+      "sha256": "92ddf89ae6323bd95824fac91332e62922942ffda0f3a010858028572c11b8b8",
+      "bytes": 6229,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/cpu-reference/spool-a66df1b5139b40a9ccb808671f49d62d.sph1",
+      "sha256": "7e6008eec1862135e71a549eec36946ad8cec874be15afa96e88e25374a3aa53",
+      "bytes": 1028056,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/sample-analysis/single-capture-analysis.json",
+      "sha256": "77570a53616288e754ddf0b20ada9678a74c0bdec13c2b1f06d8f174500fd95a",
+      "bytes": 357595,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/sample-analysis/single-capture-analysis.md",
+      "sha256": "bab7c3e644a6441fba05b5fcbf2285f1d90025331aafc65ab34a64523dafbb04",
+      "bytes": 1845,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/sample-analysis/spectrum.csv",
+      "sha256": "96b060fdb77f7422652601bb3a76c31eea0e654abf529627bb4fd56801a7191d",
+      "bytes": 94955,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt03/capture/receipt.json",
+      "sha256": "715676902a6ed5a980f8b3a213dec349b4f2d6693150b4d90c9d560a2e4ca8dc",
+      "bytes": 3974,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt03/cpu-reference/capture-36924c39b9901351e4c6fd678994737c.iqs",
+      "sha256": "bab115d45f2f68fe88d947b7dc848d63568170901bf8410d07f7d83d21d940a9",
+      "bytes": 1027916,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt03/cpu-reference/receipt.json",
+      "sha256": "abedfe02f55d3bd7f7248f7112c2c4940e0fb329274d908c3e8d1f1892363fac",
+      "bytes": 6229,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt03/cpu-reference/spool-36924c39b9901351e4c6fd678994737c.sph1",
+      "sha256": "ca39ae088847c24ce803483417352102ff4a6274a99a3964401e82004bb5aa3f",
+      "bytes": 1028056,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt02/capture/receipt.json",
+      "sha256": "2c19391be573f7a1233924395d481583b27c224f3d1cc42e32c39d45eb349f72",
+      "bytes": 2652,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt02/cpu-reference/capture-64a8d785028f5078c47eabba37099f72.iqs",
+      "sha256": "d01ba1c7235290f6ea2d7bb9d67ff0e92abf7673b01669d5089211e09a9895dd",
+      "bytes": 1027916,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt02/cpu-reference/receipt.json",
+      "sha256": "d28a7a747508857b7e09fc22ab3ec9880c82e38523524a308e6f5f40bf6f1f13",
+      "bytes": 6229,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt02/cpu-reference/spool-64a8d785028f5078c47eabba37099f72.sph1",
+      "sha256": "1d6d4317c233d9e4237cd6891bffac371639ccf7cec5e0b0ec3b6267702d7578",
+      "bytes": 1028056,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt01/capture/receipt.json",
+      "sha256": "e3e8604bf80af5c217d5905f7ad1fa40b203bdbaf700ebc2d68b3b7c1896d1a4",
+      "bytes": 2027,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt01/cpu-reference/capture-1e5851e04998cfb5460ec78d19efa743.iqs",
+      "sha256": "3d1a03584fd92b61fb770f805dc77fc11b5628cd994064e9bf850912f6fcec7b",
+      "bytes": 1027926,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt01/cpu-reference/receipt.json",
+      "sha256": "b0ec64e3b7bf22035b4965b5359ffe17583456b771ae9fc2ad52fe058c38f79d",
+      "bytes": 6223,
+      "publication": "local isolated S3 review only"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt01/cpu-reference/spool-1e5851e04998cfb5460ec78d19efa743.sph1",
+      "sha256": "c20911f36308f995997877ef5262f29fe448945bb8631c1f7ba6240fe7229ec7",
+      "bytes": 1028066,
+      "publication": "local isolated S3 review only"
+    }
+  ],
+  "recorded_hash_checks": [
+    {
+      "path": "specimens/s3-psram-probe/patches/idf-5.5.5-async-memcpy-gdma-channel-reset-interval-snapshot-v3.5.patch",
+      "sha256": "8e72822c70b5f1fa10d36dfa38db0d7e138c944188b825cfea56fd4623f389ba",
+      "record": "gdma-freeze-frame-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-channelreset-interval-backlog4-control-manifest.json",
+      "outcome": "PASS"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/idf-5.5.5-async-memcpy-gdma-selective-channel-reset-v3.6.patch",
+      "sha256": "2688ae1f1a43e353360c5148ffad3bbcd5bc89f3037cec259226d3096db5b0f8",
+      "record": "gdma-selective-channel-reset-v3.6-manifest.json",
+      "outcome": "PASS"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/idf-5.5.5-async-memcpy-gdma-channel-reset-interval-snapshot-v3.5.patch",
+      "sha256": "8e72822c70b5f1fa10d36dfa38db0d7e138c944188b825cfea56fd4623f389ba",
+      "record": "gdma-selective-channel-reset-v3.6-manifest.json",
+      "outcome": "PASS"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/idf-5.5.5-async-memcpy-gdma-transaction-geometry-v3.7.patch",
+      "sha256": "82af810548255aa0b5d07b6157fcc2a66a219781ead0944e3016e3b05d0c8581",
+      "record": "gdma-transaction-geometry-v3.7-manifest.json",
+      "outcome": "PASS"
+    },
+    {
+      "path": "specimens/s3-psram-probe/patches/idf-5.5.5-async-memcpy-gdma-selective-channel-reset-v3.6.patch",
+      "sha256": "2688ae1f1a43e353360c5148ffad3bbcd5bc89f3037cec259226d3096db5b0f8",
+      "record": "gdma-transaction-geometry-v3.7-manifest.json",
+      "outcome": "PASS"
+    },
+    {
+      "candidate": "spool-GDMA 0.1.3",
+      "app_sha256": "ea8865f2d0e3a99f45bbc72513eb3674803f5e66b5afe2f195f524367ec68ced",
+      "source_patch_sha256": "15f71f138acc27b9b8699be60db45c73e1037d5b096c219aefe2adc6ea2bdccd",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/physical-receipt.json",
+      "sha256": "79fe7ed6dd9a2fdfa891145c9bcb05055df9f0bd70d946781a3c9dd88786cc26",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/capture/receipt.json",
+      "sha256": "8f4fc54d8759609e9b81332c8a8447c6d49f8624691cf28459aea999b80cf155",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt04/sample-analysis/single-capture-analysis.json",
+      "sha256": "77570a53616288e754ddf0b20ada9678a74c0bdec13c2b1f06d8f174500fd95a",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/physical-receipt.json",
+      "sha256": "dd3351acabb7ad2b28ffd25dcbde4b5887f8b1ab30305e7ec85ec5b3360d45ab",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/capture/receipt.json",
+      "sha256": "4d117d9efd16e931f7e58cc08c153e94e2c1250edbd0252074ce56bbd5f884fc",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-A/physical-attempt05/sample-analysis/single-capture-analysis.json",
+      "sha256": "fd3a99fa405fe640e8efaef7962979ba55646993dfaebe9917d73c677c387b79",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/physical-receipt.json",
+      "sha256": "caf392745cc2d42df99e7e32f642b491ff0df7c1cb457e85a1e9726f843b29fb",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/capture/receipt.json",
+      "sha256": "3a241e1836e87cc4cc904fadc0131171441e9336bf8f4c71b304831718caaccf",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt01/sample-analysis/single-capture-analysis.json",
+      "sha256": "91b648c4b254d8cc0a59df87ea97abebf48259b2de81641d22415d20c5d85316",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/physical-receipt.json",
+      "sha256": "2db0c6eb137f4b100a07a9f0fc58b030b87800d3f721fbe9f4d2b3242ef140aa",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/capture/receipt.json",
+      "sha256": "0cb05fc9b1090b0739dcda71bb0423222681d33b7306110e61a6a675663f567c",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    },
+    {
+      "path": "evidence/physical/auxiliary/s3-spool-gdma-rx-20261205/S3-B/physical-attempt02/sample-analysis/single-capture-analysis.json",
+      "sha256": "46d0a054f31199407438a69aa2664640fc979c63088dd5e3f9937676d591b2e6",
+      "record": "repeatability comparison",
+      "outcome": "PASS"
+    }
+  ],
+  "hardware": "NOT-RUN",
+  "physical_one_shot": "NOT-RUN",
+  "gdma_clean_base_replay": [
+    {
+      "manifest": "gdma-freeze-frame-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-channelreset-interval-backlog4-control-manifest.json",
+      "base_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+      "base_files": 5,
+      "patched_files": 6,
+      "apply_check": "PASS",
+      "patched_hashes": "PASS"
+    },
+    {
+      "manifest": "gdma-selective-channel-reset-v3.6-manifest.json",
+      "base_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+      "base_files": 5,
+      "patched_files": 6,
+      "apply_check": "PASS",
+      "patched_hashes": "PASS"
+    },
+    {
+      "manifest": "gdma-transaction-geometry-v3.7-manifest.json",
+      "base_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+      "base_files": 5,
+      "patched_files": 6,
+      "apply_check": "PASS",
+      "patched_hashes": "PASS"
+    }
+  ],
+  "spool_candidate_sources": [
+    {
+      "path": "main/CMakeLists.txt",
+      "sha256": "536fa5f583bc5afe9c95b750dbdd0a7af99c203d030b0d51df212c7950262988",
+      "outcome": "PASS"
+    },
+    {
+      "path": "main/common/ring_capture.c",
+      "sha256": "3ffb69df9b60a863dad150c0102318a85cd9c54868f9bdf13628df8873e92292",
+      "outcome": "PASS"
+    },
+    {
+      "path": "main/common/ring_capture.h",
+      "sha256": "7f90e01398d9d9ebb121ce3b0dd17b5ce93449bdb26e2e6bfe57af5e84711916",
+      "outcome": "PASS"
+    },
+    {
+      "path": "main/targets/esp32s3/receiver.c",
+      "sha256": "68b3f9f23b4ceca63439ee513c643a180936b51973e14195ed92c62144be883f",
+      "outcome": "PASS"
+    }
+  ],
+  "offline_checks": {
+    "PSRAM": "90/90 PASS",
+    "telemetry": "37/37 PASS",
+    "spool_envelope": "13/13 PASS",
+    "clock_brackets": "6/6 PASS"
+  }
+}

@@ -1,5 +1,10 @@
 # SDR8266 implementation roadmap
 
+[Main raw-register recovery](MAIN-RAWREG-RECOVERY-20261223.md)
+and [separate S3 review](MAIN-S3-REVIEW-20261223.md), 23 December 2026:
+four exact donor commits retained locally; portable fix on a review draft.
+One-shot NOT-RUN; S3 tracked patch HOLD pending named missing inputs.
+
 ## Active continuation scope — 2026-12-05
 
 The current campaign operates only the three positively identified ESP8266

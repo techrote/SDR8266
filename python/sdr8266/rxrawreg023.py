@@ -122,6 +122,22 @@ def _reserve_one_shot_attempt(*, port: str, device_alias: str,
     }
 
 
+def _require_live_ci_matches_execution(freeze: dict[str, Any],
+                                       live_ci: dict[str, Any],
+                                       execution: dict[str, Any]) -> None:
+    """Compare live detailed CI with the frozen gate's normalized claims."""
+    from .rxrawreg023_freeze import validate_ci_qualification
+
+    git_head = execution.get("git_head")
+    if not isinstance(git_head, str):
+        raise ValueError("execution provenance lacks the verified Git HEAD")
+    normalized_live_ci = validate_ci_qualification(freeze, live_ci, git_head)
+    if normalized_live_ci != execution.get("hosted_ci"):
+        raise ValueError(
+            "verified live hosted-CI core claims differ from the frozen receipt"
+        )
+
+
 def _verify_capture_provenance(*, port: str, build_receipt_path: str | Path,
                                flash_receipt_path: str | Path,
                                one_shot_freeze_path: str | Path,
@@ -142,7 +158,7 @@ def _verify_capture_provenance(*, port: str, build_receipt_path: str | Path,
     if not ci_path.is_relative_to(ROOT):
         raise ValueError("hosted-CI receipt must be inside this repository")
 
-    from .rxrawreg023_freeze import verify_execution_prerequisites
+    from .rxrawreg023_freeze import ci_freeze, verify_execution_prerequisites
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from tools.qualify_rxrawreg023_ci import verify_receipt as verify_live_ci_receipt
@@ -152,8 +168,8 @@ def _verify_capture_provenance(*, port: str, build_receipt_path: str | Path,
         ONE_SHOT_FREEZE_PATH.relative_to(ROOT), ci_path
     )
     live_ci = verify_live_ci_receipt(ci_path, head_sha=execution["git_head"])
-    if live_ci != execution.get("hosted_ci"):
-        raise ValueError("saved hosted-CI receipt differs from the current exact-head workflow state")
+    frozen_ci = ci_freeze(ROOT, ONE_SHOT_FREEZE_PATH.relative_to(ROOT))
+    _require_live_ci_matches_execution(frozen_ci, live_ci, execution)
 
     build, build_sha = finalizer._validate_candidate_build(build_path)
     raw_flash, _raw = finalizer._object(flash_path, "candidate flash/readback receipt")
