@@ -32,8 +32,15 @@ from sdr8266.rxrawreg023 import (
     extract_rx_end_line,
     parse_rx_end_023,
     replay_capture_023,
+    _require_live_ci_matches_execution,
     validate_device_info_023,
     validate_host_timing,
+)
+from sdr8266.rxrawreg023_freeze import (
+    BRANCH as RXRAWREG023_BRANCH,
+    CI_SCHEMA as RXRAWREG023_CI_SCHEMA,
+    REQUIRED_RUNS as RXRAWREG023_REQUIRED_RUNS,
+    validate_ci_qualification,
 )
 from sdr8266 import rxrawreg023 as rxrawreg_module
 from tools import capture_iqest_raw_registers_023 as capture_tool
@@ -790,6 +797,70 @@ class RxRawreg023Tests(unittest.TestCase):
         build_023._validate_pinned_image_sha256(build_023.EXPECTED_IMAGE_SHA256)
         with self.assertRaisesRegex(ValueError, "differs from the prospectively pinned build"):
             build_023._validate_pinned_image_sha256("0" * 64)
+
+    def _detailed_ci_fixture(self) -> tuple[dict, dict, dict]:
+        head = "a" * 40
+        freeze = {"required_runs": [dict(item) for item in RXRAWREG023_REQUIRED_RUNS]}
+        job_names = {
+            "SDR8266 qualification": ("firmware", "host-windows"),
+            "Receiver inference offline laboratory": (
+                "offline (ubuntu-24.04)", "offline (windows-latest)"
+            ),
+        }
+        receipt = {
+            "schema": RXRAWREG023_CI_SCHEMA,
+            "result": "PASS",
+            "head_sha": head,
+            "head_branch": RXRAWREG023_BRANCH,
+            "pull_request": 32,
+            "runs": [],
+        }
+        for index, expected in enumerate(RXRAWREG023_REQUIRED_RUNS):
+            completed = f"2026-12-05T08:0{index}:30.000000Z"
+            workflow = expected["workflow"]
+            run = {
+                **expected,
+                "run_id": 101 + index,
+                "conclusion": "success",
+                "head_sha": head,
+                "head_branch": RXRAWREG023_BRANCH,
+                "completion_basis": "latest_required_job_completed_at",
+                "completed_at_utc": completed,
+                "required_jobs": [
+                    {
+                        "job_id": 1001 + index * 10 + job_index,
+                        "name": job_name,
+                        "conclusion": "success",
+                        "completed_at_utc": completed,
+                    }
+                    for job_index, job_name in enumerate(job_names[workflow])
+                ],
+            }
+            receipt["runs"].append(run)
+        execution = {
+            "git_head": head,
+            "hosted_ci": validate_ci_qualification(freeze, receipt, head),
+        }
+        return freeze, receipt, execution
+
+    def test_live_ci_normalization_accepts_detailed_job_completion_receipt(self) -> None:
+        freeze, live_ci, execution = self._detailed_ci_fixture()
+        self.assertIn("required_jobs", live_ci["runs"][0])
+        self.assertEqual(
+            live_ci["runs"][0]["completion_basis"],
+            "latest_required_job_completed_at",
+        )
+        self.assertNotIn("schema", execution["hosted_ci"])
+        self.assertNotIn("required_jobs", execution["hosted_ci"]["runs"][0])
+
+        _require_live_ci_matches_execution(freeze, live_ci, execution)
+
+    def test_live_ci_normalization_rejects_mismatched_core_run_id(self) -> None:
+        freeze, live_ci, execution = self._detailed_ci_fixture()
+        live_ci["runs"][0]["run_id"] += 100
+
+        with self.assertRaisesRegex(ValueError, "core claims differ"):
+            _require_live_ci_matches_execution(freeze, live_ci, execution)
 
     def test_capture_api_rejects_forged_provenance_mappings_before_serial(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

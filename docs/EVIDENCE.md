@@ -1,5 +1,10 @@
 # Evidence and qualification contract
 
+[Main raw-register recovery](MAIN-RAWREG-RECOVERY-20261223.md)
+and [separate S3 review](MAIN-S3-REVIEW-20261223.md), 23 December 2026:
+four exact donor commits retained locally; portable fix on a review draft.
+One-shot NOT-RUN; S3 tracked patch HOLD pending named missing inputs.
+
 ## RXRAWREG-023 execution-guard hardening — 2026-12-05 10:28Z
 
 Local focused verification passed **110/110** tests for the one-shot capture,
