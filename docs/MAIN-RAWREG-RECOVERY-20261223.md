@@ -44,7 +44,13 @@ would be required before any separately authorized continuation.
 
 ## Related lanes
 
-The [S3 patch review](MAIN-S3-REVIEW-20261223.md) is independent and blocked
-by specifically missing inputs. It is not imported as firmware here.
+The [S3 patch review](MAIN-S3-REVIEW-20261223.md) is independent. Main recovered
+its exact missing inputs and all four scoped offline suites now pass; it is
+retained locally and is not imported as firmware here. The ESP8266 recovery's
+broader 74-test raw-register suite also passes after restoring the pinned
+294,720-byte candidate binary locally (hash verified by the tests). The first
+broader run lacked that ignored binary; no checks were weakened. The binary
+is not published, no new source freeze is claimed, and the one-shot remains
+NOT-RUN.
 USB audio already exists as [USBaudio-ESP32S3 #75](https://github.com/techrote/USBaudio-ESP32S3/pull/75):
 **published draft, not merged**. This recovery does not re-upload its work.
