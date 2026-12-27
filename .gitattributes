@@ -2,3 +2,9 @@
 evidence/** -text
 # This is a unified-diff artifact; blank hunk lines are data, not source edits.
 specimens/s3-rabbit-hole/patches/*.patch text eol=lf whitespace=-blank-at-eol
+
+# Preserve byte-pinned Main S3 research inputs across checkouts.
+specimens/s3-psram-probe/patches/gdma-freeze-frame-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-channelreset-interval-backlog4-control-manifest.json -text
+specimens/s3-psram-probe/patches/gdma-selective-channel-reset-v3.6-manifest.json -text
+specimens/s3-psram-probe/patches/gdma-transaction-geometry-v3.7-manifest.json -text
+specimens/s3-spool-gdma-rx/run_capture.ps1 -text
