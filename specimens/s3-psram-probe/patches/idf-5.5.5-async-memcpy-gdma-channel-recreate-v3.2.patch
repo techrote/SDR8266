@@ -1,0 +1,1027 @@
+diff --git a/components/esp_hw_support/dma/async_memcpy_gdma.c b/components/esp_hw_support/dma/async_memcpy_gdma.c
+index f53b0aaf..5e5a7bdc 100644
+--- a/components/esp_hw_support/dma/async_memcpy_gdma.c
++++ b/components/esp_hw_support/dma/async_memcpy_gdma.c
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include <string.h>
++#include <stdint.h>
+ #include <stdatomic.h>
+ #include <sys/queue.h>
+ #include <sys/param.h>
+@@ -17,6 +18,8 @@
+ #include "esp_err.h"
+ #include "esp_private/gdma.h"
+ #include "esp_private/gdma_link.h"
++#include "gdma_priv.h"
++#undef TAG // Restore this translation unit's async-memcpy logging tag after importing GDMA internals.
+ #include "esp_private/esp_dma_utils.h"
+ #include "esp_memory_utils.h"
+ #include "esp_cache.h"
+@@ -34,6 +37,8 @@ static const char *TAG = "async_mcp.gdma";
+ typedef struct async_memcpy_transaction_t {
+     gdma_link_list_handle_t tx_link_list;  // DMA link list for TX direction
+     gdma_link_list_handle_t rx_link_list;  // DMA link list for RX direction
++    esp_err_t tx_mount_result;
++    esp_err_t rx_mount_result;
+     dma_buffer_split_array_t rx_buf_array; // Split the destination buffer into cache aligned ones, save the splits in this array
+     uint8_t* stash_buffer;                 // Stash buffer for cache aligned buffer
+     async_memcpy_isr_cb_t cb; // user callback
+@@ -52,6 +57,10 @@ typedef struct {
+     size_t tx_int_mem_alignment;   // Required DMA buffer alignment for internal TX memory
+     size_t tx_ext_mem_alignment;   // Required DMA buffer alignment for external TX memory
+     int gdma_bus_id;               // GDMA bus id (AHB, AXI, etc.)
++    esp_err_t (*new_channel_func)(const gdma_channel_alloc_config_t *, gdma_channel_handle_t *);
++    uint32_t dma_burst_size;
++    gdma_trigger_t m2m_trigger;
++    uint32_t channel_generation;
+     gdma_channel_handle_t tx_channel; // GDMA TX channel handle
+     gdma_channel_handle_t rx_channel; // GDMA RX channel handle
+     portMUX_TYPE spin_lock;           // spin lock to avoid threads and isr from accessing the same resource simultaneously
+@@ -61,11 +70,19 @@ typedef struct {
+     async_memcpy_transaction_t *current_transaction; // current transaction object
+     STAILQ_HEAD(, async_memcpy_transaction_t) idle_queue_head;  // Head of the idle queue
+     STAILQ_HEAD(, async_memcpy_transaction_t) ready_queue_head; // Head of the ready queue
++    portMUX_TYPE debug_stats_lock; // Protect diagnostic counters shared with GDMA ISRs
++    esp_async_memcpy_gdma_debug_stats_t debug_stats;
+ } async_memcpy_gdma_context_t;
+ 
+ static bool mcp_gdma_rx_eof_callback(gdma_channel_handle_t dma_chan, gdma_event_data_t *event_data, void *user_data);
++static bool mcp_gdma_rx_descr_err_callback(gdma_channel_handle_t dma_chan, gdma_event_data_t *event_data, void *user_data);
++static bool mcp_gdma_tx_eof_callback(gdma_channel_handle_t dma_chan, gdma_event_data_t *event_data, void *user_data);
++static bool mcp_gdma_tx_descr_err_callback(gdma_channel_handle_t dma_chan, gdma_event_data_t *event_data, void *user_data);
+ static esp_err_t mcp_gdma_del(async_memcpy_context_t *ctx);
+ static esp_err_t mcp_gdma_memcpy(async_memcpy_context_t *ctx, void *dst, void *src, size_t n, async_memcpy_isr_cb_t cb_isr, void *cb_args);
++static esp_err_t mcp_gdma_get_debug_stats(async_memcpy_context_t *ctx, esp_async_memcpy_gdma_debug_stats_t *out_stats);
++static esp_err_t mcp_gdma_reset_channels(async_memcpy_context_t *ctx, int32_t *rx_result, int32_t *tx_result);
++static esp_err_t mcp_gdma_recreate_channels(async_memcpy_context_t *ctx, esp_async_memcpy_gdma_channel_recreate_result_t *out_result);
+ #if SOC_GDMA_SUPPORT_ETM
+ static esp_err_t mcp_new_etm_event(async_memcpy_context_t *ctx, async_memcpy_etm_event_t event_type, esp_etm_event_handle_t *out_event);
+ #endif // SOC_GDMA_SUPPORT_ETM
+@@ -118,6 +135,8 @@ static esp_err_t esp_async_memcpy_install_gdma_template(const async_memcpy_confi
+     ESP_GOTO_ON_FALSE(mcp_gdma->transaction_pool, ESP_ERR_NO_MEM, err, TAG, "no mem for transaction pool");
+ 
+     // create TX channel and RX channel, they should reside in the same DMA pair
++    mcp_gdma->new_channel_func = new_channel_func;
++    mcp_gdma->dma_burst_size = config->dma_burst_size;
+     gdma_channel_alloc_config_t tx_alloc_config = {
+         .flags.reserve_sibling = 1,
+         .direction = GDMA_CHANNEL_DIRECTION_TX,
+@@ -134,6 +153,7 @@ static esp_err_t esp_async_memcpy_install_gdma_template(const async_memcpy_confi
+     uint32_t free_m2m_id_mask = 0;
+     gdma_get_free_m2m_trig_id_mask(mcp_gdma->tx_channel, &free_m2m_id_mask);
+     m2m_trigger.instance_id = __builtin_ctz(free_m2m_id_mask);
++    mcp_gdma->m2m_trigger = m2m_trigger;
+     ESP_GOTO_ON_ERROR(gdma_connect(mcp_gdma->rx_channel, m2m_trigger), err, TAG, "GDMA rx connect failed");
+     ESP_GOTO_ON_ERROR(gdma_connect(mcp_gdma->tx_channel, m2m_trigger), err, TAG, "GDMA tx connect failed");
+ 
+@@ -159,9 +179,17 @@ static esp_err_t esp_async_memcpy_install_gdma_template(const async_memcpy_confi
+     // register rx eof callback
+     gdma_rx_event_callbacks_t cbs = {
+         .on_recv_eof = mcp_gdma_rx_eof_callback,
++        .on_descr_err = mcp_gdma_rx_descr_err_callback,
+     };
++    portMUX_INITIALIZE(&mcp_gdma->debug_stats_lock);
+     ESP_GOTO_ON_ERROR(gdma_register_rx_event_callbacks(mcp_gdma->rx_channel, &cbs, mcp_gdma), err, TAG, "failed to register RX EOF callback");
+ 
++    gdma_tx_event_callbacks_t tx_cbs = {
++        .on_trans_eof = mcp_gdma_tx_eof_callback,
++        .on_descr_err = mcp_gdma_tx_descr_err_callback,
++    };
++    ESP_GOTO_ON_ERROR(gdma_register_tx_event_callbacks(mcp_gdma->tx_channel, &tx_cbs, mcp_gdma), err, TAG, "failed to register TX diagnostic callbacks");
++
+     // initialize transaction queue
+     STAILQ_INIT(&mcp_gdma->idle_queue_head);
+     STAILQ_INIT(&mcp_gdma->ready_queue_head);
+@@ -177,6 +205,9 @@ static esp_err_t esp_async_memcpy_install_gdma_template(const async_memcpy_confi
+     mcp_gdma->num_trans_objs = trans_queue_len;
+ 
+     mcp_gdma->parent.del = mcp_gdma_del;
++    mcp_gdma->parent.get_gdma_debug_stats = mcp_gdma_get_debug_stats;
++    mcp_gdma->parent.reset_gdma_channels = mcp_gdma_reset_channels;
++    mcp_gdma->parent.recreate_gdma_channels = mcp_gdma_recreate_channels;
+     mcp_gdma->parent.memcpy = mcp_gdma_memcpy;
+ #if SOC_GDMA_SUPPORT_ETM
+     mcp_gdma->parent.new_etm_event = mcp_new_etm_event;
+@@ -246,15 +277,91 @@ static void try_start_pending_transaction(async_memcpy_gdma_context_t *mcp_gdma)
+ {
+     async_memcpy_fsm_t expected_fsm = MCP_FSM_IDLE;
+     async_memcpy_transaction_t *trans = NULL;
+-    if (atomic_compare_exchange_strong(&mcp_gdma->fsm, &expected_fsm, MCP_FSM_RUN_WAIT)) {
++    const bool start_cas_succeeded = atomic_compare_exchange_strong(&mcp_gdma->fsm, &expected_fsm, MCP_FSM_RUN_WAIT);
++    portENTER_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++    if (start_cas_succeeded) {
++        ++mcp_gdma->debug_stats.fsm_idle_to_run_wait_cas_success_count;
++    } else {
++        ++mcp_gdma->debug_stats.fsm_idle_to_run_wait_cas_failure_count;
++    }
++    portEXIT_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++    if (start_cas_succeeded) {
+         trans = try_pop_trans_from_ready_queue(mcp_gdma);
+         if (trans) {
+             atomic_store(&mcp_gdma->fsm, MCP_FSM_RUN);
++            portENTER_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++            ++mcp_gdma->debug_stats.fsm_run_wait_to_run_transition_count;
++            portEXIT_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++            // Keep the active transaction pointer synchronized with task-time
++            // diagnostic snapshots and RX EOF handling.
++            portENTER_CRITICAL_SAFE(&mcp_gdma->spin_lock);
+             mcp_gdma->current_transaction = trans;
+-            gdma_start(mcp_gdma->rx_channel, gdma_link_get_head_addr(trans->rx_link_list));
+-            gdma_start(mcp_gdma->tx_channel, gdma_link_get_head_addr(trans->tx_link_list));
++            portEXIT_CRITICAL_SAFE(&mcp_gdma->spin_lock);
++#if CONFIG_IDF_TARGET_ESP32S3
++            // The bounded spool experiment captures hardware EOF latches just
++            // before start 1757, the reproducible operation-657 timeout. This
++            // samples registers only; it never reads descriptor memory.
++            uint32_t next_start_attempt = 0;
++            portENTER_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++            next_start_attempt = mcp_gdma->debug_stats.rx_start_attempt_count + 1;
++            portEXIT_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++            if (next_start_attempt == 1757) {
++                gdma_channel_t *rx_chan = mcp_gdma->rx_channel;
++                gdma_channel_t *tx_chan = mcp_gdma->tx_channel;
++                gdma_group_t *rx_group = rx_chan->pair->group;
++                gdma_group_t *tx_group = tx_chan->pair->group;
++                gdma_dev_t *rx_dev = rx_group->hal.dev;
++                gdma_dev_t *tx_dev = tx_group->hal.dev;
++                if (rx_dev && tx_dev) {
++                    const uintptr_t rx_success_eof_addr =
++                        gdma_ll_rx_get_success_eof_desc_addr(rx_dev, rx_chan->pair->pair_id);
++                    const uintptr_t rx_error_eof_addr =
++                        gdma_ll_rx_get_error_eof_desc_addr(rx_dev, rx_chan->pair->pair_id);
++                    const uintptr_t tx_eof_addr =
++                        gdma_ll_tx_get_eof_desc_addr(tx_dev, tx_chan->pair->pair_id);
++                    const uint32_t rx_raw_status = gdma_hal_read_intr_status(
++                        &rx_group->hal, rx_chan->pair->pair_id, GDMA_CHANNEL_DIRECTION_RX, true);
++                    const uint32_t tx_raw_status = gdma_hal_read_intr_status(
++                        &tx_group->hal, tx_chan->pair->pair_id, GDMA_CHANNEL_DIRECTION_TX, true);
++                    const uint32_t extmem_reject_raw =
++                        rx_dev->extmem_reject_int_raw.val;
++                    const uint32_t extmem_reject_status =
++                        rx_dev->extmem_reject_st.val;
++                    const uintptr_t extmem_reject_address =
++                        rx_dev->extmem_reject_addr;
++                    portENTER_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++                    mcp_gdma->debug_stats.register_snapshot_start_attempt = next_start_attempt;
++                    mcp_gdma->debug_stats.rx_pre_start_success_eof_desc_addr = rx_success_eof_addr;
++                    mcp_gdma->debug_stats.rx_pre_start_error_eof_desc_addr = rx_error_eof_addr;
++                    mcp_gdma->debug_stats.tx_pre_start_eof_desc_addr = tx_eof_addr;
++                    mcp_gdma->debug_stats.rx_pre_start_raw_intr_status = rx_raw_status;
++                    mcp_gdma->debug_stats.tx_pre_start_raw_intr_status = tx_raw_status;
++                    mcp_gdma->debug_stats.extmem_reject_raw_pre_start = extmem_reject_raw;
++                    mcp_gdma->debug_stats.extmem_reject_status_pre_start = extmem_reject_status;
++                    mcp_gdma->debug_stats.extmem_reject_address_pre_start = extmem_reject_address;
++                    portEXIT_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++                }
++            }
++#endif
++            const esp_err_t rx_start_result = gdma_start(mcp_gdma->rx_channel, gdma_link_get_head_addr(trans->rx_link_list));
++            const esp_err_t tx_start_result = gdma_start(mcp_gdma->tx_channel, gdma_link_get_head_addr(trans->tx_link_list));
++            portENTER_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++            ++mcp_gdma->debug_stats.rx_start_attempt_count;
++            mcp_gdma->debug_stats.last_rx_start_result = rx_start_result;
++            if (rx_start_result != ESP_OK) {
++                ++mcp_gdma->debug_stats.rx_start_failure_count;
++            }
++            ++mcp_gdma->debug_stats.tx_start_attempt_count;
++            mcp_gdma->debug_stats.last_tx_start_result = tx_start_result;
++            if (tx_start_result != ESP_OK) {
++                ++mcp_gdma->debug_stats.tx_start_failure_count;
++            }
++            portEXIT_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
+         } else {
+             atomic_store(&mcp_gdma->fsm, MCP_FSM_IDLE);
++            portENTER_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++            ++mcp_gdma->debug_stats.fsm_run_wait_to_idle_transition_count;
++            portEXIT_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
+         }
+     }
+ }
+@@ -369,7 +476,7 @@ static esp_err_t mcp_gdma_memcpy(async_memcpy_context_t *ctx, void *dst, void *s
+             }
+         }
+     };
+-    gdma_link_mount_buffers(trans->tx_link_list, 0, tx_buf_mount_config, 1, NULL);
++    trans->tx_mount_result = gdma_link_mount_buffers(trans->tx_link_list, 0, tx_buf_mount_config, 1, NULL);
+ 
+     // read the cache line size of internal and external memory, we use this information to check if a given memory is behind the cache
+     // write back the source data if it's behind the cache
+@@ -408,7 +515,13 @@ static esp_err_t mcp_gdma_memcpy(async_memcpy_context_t *ctx, void *dst, void *s
+         rx_buf_mount_config[i].buffer_alignment = buffer_alignment;
+         rx_buf_mount_config[i].length = trans->rx_buf_array.aligned_buffer[i].length;
+     }
+-    gdma_link_mount_buffers(trans->rx_link_list, 0, rx_buf_mount_config, 3, NULL);
++    for (int i = 2; i >= 0; i--) {
++        if (rx_buf_mount_config[i].buffer && rx_buf_mount_config[i].length) {
++            rx_buf_mount_config[i].flags.mark_final = GDMA_FINAL_LINK_TO_NULL;
++            break;
++        }
++    }
++    trans->rx_mount_result = gdma_link_mount_buffers(trans->rx_link_list, 0, rx_buf_mount_config, 3, NULL);
+ 
+     // save other transaction context
+     trans->cb = cb_isr;
+@@ -438,12 +551,43 @@ static bool mcp_gdma_rx_eof_callback(gdma_channel_handle_t dma_chan, gdma_event_
+ {
+     bool need_yield = false;
+     async_memcpy_gdma_context_t *mcp_gdma = (async_memcpy_gdma_context_t *)user_data;
++    portENTER_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
++    if (event_data) {
++        uint32_t flags = 0;
++        if (event_data->flags.normal_eof) {
++            ++mcp_gdma->debug_stats.rx_normal_eof_count;
++            flags |= ESP_ASYNC_MEMCPY_GDMA_EOF_FLAG_NORMAL;
++        }
++        if (event_data->flags.abnormal_eof) {
++            ++mcp_gdma->debug_stats.rx_abnormal_eof_count;
++            flags |= ESP_ASYNC_MEMCPY_GDMA_EOF_FLAG_ABNORMAL;
++        }
++        mcp_gdma->debug_stats.last_rx_eof_desc_addr = (uintptr_t)event_data->rx_eof_desc_addr;
++        mcp_gdma->debug_stats.last_rx_eof_flags = flags;
++        mcp_gdma->debug_stats.last_rx_eof_raw_intr_status = event_data->raw_intr_status;
++        mcp_gdma->debug_stats.last_rx_eof_masked_intr_status = event_data->masked_intr_status;
++        if ((event_data->raw_intr_status & (GDMA_LL_EVENT_RX_DESC_ERROR | GDMA_LL_EVENT_RX_SUC_EOF))
++                == (GDMA_LL_EVENT_RX_DESC_ERROR | GDMA_LL_EVENT_RX_SUC_EOF)) {
++            ++mcp_gdma->debug_stats.rx_eof_descriptor_error_coincident_count;
++        }
++    }
++    portEXIT_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
++    portENTER_CRITICAL_ISR(&mcp_gdma->spin_lock);
+     async_memcpy_transaction_t *trans = mcp_gdma->current_transaction;
++    portEXIT_CRITICAL_ISR(&mcp_gdma->spin_lock);
+     dma_buffer_split_array_t *rx_buf_array = &trans->rx_buf_array;
+ 
+     // switch driver state from RUN to IDLE
+     async_memcpy_fsm_t expected_fsm = MCP_FSM_RUN;
+-    if (atomic_compare_exchange_strong(&mcp_gdma->fsm, &expected_fsm, MCP_FSM_IDLE_WAIT)) {
++    const bool complete_cas_succeeded = atomic_compare_exchange_strong(&mcp_gdma->fsm, &expected_fsm, MCP_FSM_IDLE_WAIT);
++    portENTER_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
++    if (complete_cas_succeeded) {
++        ++mcp_gdma->debug_stats.fsm_run_to_idle_wait_cas_success_count;
++    } else {
++        ++mcp_gdma->debug_stats.fsm_run_to_idle_wait_cas_failure_count;
++    }
++    portEXIT_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
++    if (complete_cas_succeeded) {
+         // merge the cache aligned buffers to the original buffer
+         esp_dma_merge_aligned_rx_buffers(rx_buf_array);
+ 
+@@ -458,11 +602,15 @@ static bool mcp_gdma_rx_eof_callback(gdma_channel_handle_t dma_chan, gdma_event_
+         trans->cb = NULL;
+ 
+         portENTER_CRITICAL_ISR(&mcp_gdma->spin_lock);
++        mcp_gdma->current_transaction = NULL;
+         // insert the trans object to the idle queue
+         STAILQ_INSERT_TAIL(&mcp_gdma->idle_queue_head, trans, idle_queue_entry);
+         portEXIT_CRITICAL_ISR(&mcp_gdma->spin_lock);
+ 
+         atomic_store(&mcp_gdma->fsm, MCP_FSM_IDLE);
++        portENTER_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
++        ++mcp_gdma->debug_stats.fsm_idle_wait_to_idle_transition_count;
++        portEXIT_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
+     }
+ 
+     // try start the next pending transaction
+@@ -471,6 +619,386 @@ static bool mcp_gdma_rx_eof_callback(gdma_channel_handle_t dma_chan, gdma_event_
+     return need_yield;
+ }
+ 
++static bool mcp_gdma_rx_descr_err_callback(gdma_channel_handle_t dma_chan,
++                                            gdma_event_data_t *event_data, void *user_data)
++{
++    (void)dma_chan;
++    async_memcpy_gdma_context_t *mcp_gdma = (async_memcpy_gdma_context_t *)user_data;
++    portENTER_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
++    ++mcp_gdma->debug_stats.rx_descriptor_error_count;
++    if (event_data) {
++        mcp_gdma->debug_stats.last_rx_descriptor_error_raw_intr_status = event_data->raw_intr_status;
++        mcp_gdma->debug_stats.last_rx_descriptor_error_masked_intr_status = event_data->masked_intr_status;
++    }
++    portEXIT_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
++    return false;
++}
++
++static bool mcp_gdma_tx_eof_callback(gdma_channel_handle_t dma_chan,
++                                      gdma_event_data_t *event_data, void *user_data)
++{
++    (void)dma_chan;
++    async_memcpy_gdma_context_t *mcp_gdma = (async_memcpy_gdma_context_t *)user_data;
++    portENTER_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
++    ++mcp_gdma->debug_stats.tx_eof_count;
++    if (event_data) {
++        mcp_gdma->debug_stats.last_tx_eof_desc_addr = (uintptr_t)event_data->tx_eof_desc_addr;
++        mcp_gdma->debug_stats.last_tx_eof_raw_intr_status = event_data->raw_intr_status;
++        mcp_gdma->debug_stats.last_tx_eof_masked_intr_status = event_data->masked_intr_status;
++        if ((event_data->raw_intr_status & (GDMA_LL_EVENT_TX_DESC_ERROR | GDMA_LL_EVENT_TX_EOF))
++                == (GDMA_LL_EVENT_TX_DESC_ERROR | GDMA_LL_EVENT_TX_EOF)) {
++            ++mcp_gdma->debug_stats.tx_eof_descriptor_error_coincident_count;
++        }
++    }
++    portEXIT_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
++    return false;
++}
++
++static bool mcp_gdma_tx_descr_err_callback(gdma_channel_handle_t dma_chan,
++                                            gdma_event_data_t *event_data, void *user_data)
++{
++    (void)dma_chan;
++    async_memcpy_gdma_context_t *mcp_gdma = (async_memcpy_gdma_context_t *)user_data;
++    portENTER_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
++    ++mcp_gdma->debug_stats.tx_descriptor_error_count;
++    if (event_data) {
++        mcp_gdma->debug_stats.last_tx_descriptor_error_raw_intr_status = event_data->raw_intr_status;
++        mcp_gdma->debug_stats.last_tx_descriptor_error_masked_intr_status = event_data->masked_intr_status;
++    }
++    portEXIT_CRITICAL_ISR(&mcp_gdma->debug_stats_lock);
++    return false;
++}
++
++static esp_err_t mcp_gdma_get_debug_stats(async_memcpy_context_t *ctx,
++                                          esp_async_memcpy_gdma_debug_stats_t *out_stats)
++{
++    if (!ctx || !out_stats) {
++        return ESP_ERR_INVALID_ARG;
++    }
++    async_memcpy_gdma_context_t *mcp_gdma = __containerof(ctx, async_memcpy_gdma_context_t, parent);
++    portENTER_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++    *out_stats = mcp_gdma->debug_stats;
++    out_stats->fsm_state = (uint32_t)atomic_load(&mcp_gdma->fsm);
++    portEXIT_CRITICAL_SAFE(&mcp_gdma->debug_stats_lock);
++
++    gdma_channel_t *rx_chan = mcp_gdma->rx_channel;
++    gdma_channel_t *tx_chan = mcp_gdma->tx_channel;
++    gdma_group_t *rx_group = rx_chan->pair->group;
++    gdma_group_t *tx_group = tx_chan->pair->group;
++    out_stats->rx_pending_raw_intr_status = gdma_hal_read_intr_status(
++        &rx_group->hal, rx_chan->pair->pair_id, GDMA_CHANNEL_DIRECTION_RX, true);
++    out_stats->rx_pending_masked_intr_status = gdma_hal_read_intr_status(
++        &rx_group->hal, rx_chan->pair->pair_id, GDMA_CHANNEL_DIRECTION_RX, false);
++    out_stats->tx_pending_raw_intr_status = gdma_hal_read_intr_status(
++        &tx_group->hal, tx_chan->pair->pair_id, GDMA_CHANNEL_DIRECTION_TX, true);
++    out_stats->tx_pending_masked_intr_status = gdma_hal_read_intr_status(
++        &tx_group->hal, tx_chan->pair->pair_id, GDMA_CHANNEL_DIRECTION_TX, false);
++
++    // Read-only S3 freeze-frame; the engine can advance while sampled. Protect
++    // the active transaction metadata from concurrent ISR completion/reuse.
++#if CONFIG_IDF_TARGET_ESP32S3
++    out_stats->rx_mount_result = ESP_ERR_INVALID_STATE;
++    out_stats->tx_mount_result = ESP_ERR_INVALID_STATE;
++    portENTER_CRITICAL_SAFE(&mcp_gdma->spin_lock);
++    async_memcpy_transaction_t *trans = mcp_gdma->current_transaction;
++    if (trans) {
++        out_stats->rx_current_link_head_addr = gdma_link_get_head_addr(trans->rx_link_list);
++        out_stats->tx_current_link_head_addr = gdma_link_get_head_addr(trans->tx_link_list);
++        out_stats->rx_mount_result = (int32_t)trans->rx_mount_result;
++        out_stats->tx_mount_result = (int32_t)trans->tx_mount_result;
++    }
++    portEXIT_CRITICAL_SAFE(&mcp_gdma->spin_lock);
++
++    gdma_dev_t *rx_dev = rx_group->hal.dev;
++    gdma_dev_t *tx_dev = tx_group->hal.dev;
++    if (rx_dev && tx_dev) {
++        out_stats->rx_live_success_eof_desc_addr = gdma_ll_rx_get_success_eof_desc_addr(
++            rx_dev, rx_chan->pair->pair_id);
++        out_stats->rx_live_error_eof_desc_addr = gdma_ll_rx_get_error_eof_desc_addr(
++            rx_dev, rx_chan->pair->pair_id);
++        out_stats->tx_live_eof_desc_addr = gdma_ll_tx_get_eof_desc_addr(
++            tx_dev, tx_chan->pair->pair_id);
++        out_stats->rx_live_intr_enable = rx_dev->channel[rx_chan->pair->pair_id].in.int_ena.val;
++        out_stats->tx_live_intr_enable = tx_dev->channel[tx_chan->pair->pair_id].out.int_ena.val;
++        // These are level/status registers only; no FIFO data is read or popped.
++        out_stats->rx_live_fifo_status = rx_dev->channel[rx_chan->pair->pair_id].in.infifo_status.val;
++        out_stats->tx_live_fifo_status = tx_dev->channel[tx_chan->pair->pair_id].out.outfifo_status.val;
++        // Group-level external-memory rejection state is sampled read-only.
++        // Do not write the corresponding clear register from this diagnostic.
++        out_stats->extmem_reject_raw = rx_dev->extmem_reject_int_raw.val;
++        out_stats->extmem_reject_status = rx_dev->extmem_reject_st.val;
++        out_stats->extmem_reject_interrupt_enable = rx_dev->extmem_reject_int_ena.val;
++        out_stats->extmem_reject_address = rx_dev->extmem_reject_addr;
++        out_stats->rx_prefetched_desc_addr = gdma_ll_rx_get_prefetched_desc_addr(
++            rx_dev, rx_chan->pair->pair_id);
++        out_stats->tx_prefetched_desc_addr = gdma_ll_tx_get_prefetched_desc_addr(
++            tx_dev, tx_chan->pair->pair_id);
++        out_stats->rx_link_parked = gdma_ll_rx_is_desc_fsm_idle(
++            rx_dev, rx_chan->pair->pair_id);
++        out_stats->tx_link_parked = gdma_ll_tx_is_desc_fsm_idle(
++            tx_dev, tx_chan->pair->pair_id);
++    }
++#endif
++    return ESP_OK;
++}
++
++static esp_err_t mcp_gdma_reset_channels(async_memcpy_context_t *ctx,
++                                         int32_t *rx_result, int32_t *tx_result)
++{
++    if (!ctx || !rx_result || !tx_result) {
++        return ESP_ERR_INVALID_ARG;
++    }
++    async_memcpy_gdma_context_t *mcp_gdma = __containerof(ctx, async_memcpy_gdma_context_t, parent);
++    if (atomic_load(&mcp_gdma->fsm) != MCP_FSM_IDLE) {
++        return ESP_ERR_INVALID_STATE;
++    }
++    bool no_ready_transaction = false;
++    bool no_current_transaction = false;
++    portENTER_CRITICAL_SAFE(&mcp_gdma->spin_lock);
++    no_ready_transaction = STAILQ_EMPTY(&mcp_gdma->ready_queue_head);
++    no_current_transaction = mcp_gdma->current_transaction == NULL;
++    portEXIT_CRITICAL_SAFE(&mcp_gdma->spin_lock);
++    if (!no_ready_transaction || !no_current_transaction) {
++        return ESP_ERR_INVALID_STATE;
++    }
++    *rx_result = (int32_t)gdma_reset(mcp_gdma->rx_channel);
++    *tx_result = (int32_t)gdma_reset(mcp_gdma->tx_channel);
++    return ESP_OK;
++}
++
++static void mcp_gdma_init_channel_recreate_result(
++    esp_async_memcpy_gdma_channel_recreate_result_t *result)
++{
++    const int32_t not_attempted = INT32_MIN;
++    memset(result, 0, sizeof(*result));
++    result->old_rx_group_id = -1;
++    result->old_rx_pair_id = -1;
++    result->old_tx_group_id = -1;
++    result->old_tx_pair_id = -1;
++    result->old_m2m_trigger_instance_id = -1;
++    result->old_m2m_trigger_bus_id = -1;
++    result->tx_disconnect_result = not_attempted;
++    result->rx_disconnect_result = not_attempted;
++    result->tx_delete_result = not_attempted;
++    result->rx_delete_result = not_attempted;
++    result->tx_create_result = not_attempted;
++    result->rx_create_result = not_attempted;
++    result->rx_connect_result = not_attempted;
++    result->tx_connect_result = not_attempted;
++    result->tx_strategy_result = not_attempted;
++    result->rx_strategy_result = not_attempted;
++    result->tx_transfer_result = not_attempted;
++    result->rx_transfer_result = not_attempted;
++    result->rx_callback_result = not_attempted;
++    result->tx_callback_result = not_attempted;
++    result->new_rx_group_id = -1;
++    result->new_rx_pair_id = -1;
++    result->new_tx_group_id = -1;
++    result->new_tx_pair_id = -1;
++    result->new_m2m_trigger_instance_id = -1;
++    result->new_m2m_trigger_bus_id = -1;
++}
++
++static bool mcp_gdma_is_strictly_idle(async_memcpy_gdma_context_t *mcp_gdma)
++{
++    if (atomic_load(&mcp_gdma->fsm) != MCP_FSM_IDLE) {
++        return false;
++    }
++
++    bool no_ready_transaction = false;
++    bool no_current_transaction = false;
++    size_t idle_transaction_count = 0;
++    portENTER_CRITICAL_SAFE(&mcp_gdma->spin_lock);
++    no_ready_transaction = STAILQ_EMPTY(&mcp_gdma->ready_queue_head);
++    no_current_transaction = mcp_gdma->current_transaction == NULL;
++    async_memcpy_transaction_t *trans = NULL;
++    STAILQ_FOREACH(trans, &mcp_gdma->idle_queue_head, idle_queue_entry) {
++        idle_transaction_count++;
++    }
++    portEXIT_CRITICAL_SAFE(&mcp_gdma->spin_lock);
++
++    return no_ready_transaction && no_current_transaction &&
++           idle_transaction_count == mcp_gdma->num_trans_objs;
++}
++
++static esp_err_t mcp_gdma_recreate_channels(
++    async_memcpy_context_t *ctx,
++    esp_async_memcpy_gdma_channel_recreate_result_t *out_result)
++{
++    if (!ctx || !out_result) {
++        return ESP_ERR_INVALID_ARG;
++    }
++    async_memcpy_gdma_context_t *mcp_gdma =
++        __containerof(ctx, async_memcpy_gdma_context_t, parent);
++    mcp_gdma_init_channel_recreate_result(out_result);
++    out_result->channel_generation = mcp_gdma->channel_generation;
++    out_result->old_m2m_trigger_instance_id = mcp_gdma->m2m_trigger.instance_id;
++    out_result->old_m2m_trigger_bus_id = mcp_gdma->m2m_trigger.bus_id;
++
++    if (!mcp_gdma_is_strictly_idle(mcp_gdma)) {
++        return ESP_ERR_INVALID_STATE;
++    }
++    if (!mcp_gdma->tx_channel || !mcp_gdma->rx_channel || !mcp_gdma->new_channel_func) {
++        return ESP_ERR_INVALID_STATE;
++    }
++
++    int group_id = -1;
++    int pair_id = -1;
++    esp_err_t ret = gdma_get_group_channel_id(mcp_gdma->rx_channel,
++                                               &group_id, &pair_id);
++    if (ret != ESP_OK) {
++        return ret;
++    }
++    out_result->old_rx_group_id = group_id;
++    out_result->old_rx_pair_id = pair_id;
++    ret = gdma_get_group_channel_id(mcp_gdma->tx_channel, &group_id, &pair_id);
++    if (ret != ESP_OK) {
++        return ret;
++    }
++    out_result->old_tx_group_id = group_id;
++    out_result->old_tx_pair_id = pair_id;
++
++    // Disconnect and delete only the GDMA channels. Keep the software context,
++    // callback counters, queues, transaction pool and its metadata allocated.
++    out_result->tx_disconnect_result = (int32_t)gdma_disconnect(mcp_gdma->tx_channel);
++    if (out_result->tx_disconnect_result != ESP_OK) {
++        return (esp_err_t)out_result->tx_disconnect_result;
++    }
++    out_result->rx_disconnect_result = (int32_t)gdma_disconnect(mcp_gdma->rx_channel);
++    if (out_result->rx_disconnect_result != ESP_OK) {
++        // Restore the TX peripheral connection so the still-live handle remains
++        // coherent if the second disconnect unexpectedly fails.
++        gdma_connect(mcp_gdma->tx_channel, mcp_gdma->m2m_trigger);
++        return (esp_err_t)out_result->rx_disconnect_result;
++    }
++
++    out_result->tx_delete_result = (int32_t)gdma_del_channel(mcp_gdma->tx_channel);
++    if (out_result->tx_delete_result != ESP_OK) {
++        return (esp_err_t)out_result->tx_delete_result;
++    }
++    mcp_gdma->tx_channel = NULL;
++    out_result->rx_delete_result = (int32_t)gdma_del_channel(mcp_gdma->rx_channel);
++    if (out_result->rx_delete_result != ESP_OK) {
++        return (esp_err_t)out_result->rx_delete_result;
++    }
++    mcp_gdma->rx_channel = NULL;
++
++    // Install a fresh sibling channel pair and restore the async-memcpy GDMA
++    // configuration without allocating a replacement driver context/pool.
++    gdma_channel_alloc_config_t tx_alloc_config = {
++        .flags.reserve_sibling = 1,
++        .direction = GDMA_CHANNEL_DIRECTION_TX,
++    };
++    out_result->tx_create_result = (int32_t)mcp_gdma->new_channel_func(
++        &tx_alloc_config, &mcp_gdma->tx_channel);
++    if (out_result->tx_create_result != ESP_OK) {
++        return (esp_err_t)out_result->tx_create_result;
++    }
++    gdma_channel_alloc_config_t rx_alloc_config = {
++        .direction = GDMA_CHANNEL_DIRECTION_RX,
++        .sibling_chan = mcp_gdma->tx_channel,
++    };
++    out_result->rx_create_result = (int32_t)mcp_gdma->new_channel_func(
++        &rx_alloc_config, &mcp_gdma->rx_channel);
++    if (out_result->rx_create_result != ESP_OK) {
++        return (esp_err_t)out_result->rx_create_result;
++    }
++
++    uint32_t free_m2m_id_mask = 0;
++    ret = gdma_get_free_m2m_trig_id_mask(mcp_gdma->tx_channel, &free_m2m_id_mask);
++    if (ret != ESP_OK || free_m2m_id_mask == 0) {
++        return ret != ESP_OK ? ret : ESP_ERR_NOT_FOUND;
++    }
++    gdma_trigger_t m2m_trigger = GDMA_MAKE_TRIGGER(GDMA_TRIG_PERIPH_M2M, 0);
++    m2m_trigger.instance_id = __builtin_ctz(free_m2m_id_mask);
++    mcp_gdma->m2m_trigger = m2m_trigger;
++    out_result->new_m2m_trigger_instance_id = mcp_gdma->m2m_trigger.instance_id;
++    out_result->new_m2m_trigger_bus_id = mcp_gdma->m2m_trigger.bus_id;
++
++    out_result->rx_connect_result = (int32_t)gdma_connect(
++        mcp_gdma->rx_channel, mcp_gdma->m2m_trigger);
++    if (out_result->rx_connect_result != ESP_OK) {
++        return (esp_err_t)out_result->rx_connect_result;
++    }
++    out_result->tx_connect_result = (int32_t)gdma_connect(
++        mcp_gdma->tx_channel, mcp_gdma->m2m_trigger);
++    if (out_result->tx_connect_result != ESP_OK) {
++        return (esp_err_t)out_result->tx_connect_result;
++    }
++
++    gdma_strategy_config_t strategy_cfg = {
++        .owner_check = true,
++        .auto_update_desc = true,
++        .eof_till_data_popped = true,
++    };
++    out_result->tx_strategy_result = (int32_t)gdma_apply_strategy(
++        mcp_gdma->tx_channel, &strategy_cfg);
++    if (out_result->tx_strategy_result != ESP_OK) {
++        return (esp_err_t)out_result->tx_strategy_result;
++    }
++    out_result->rx_strategy_result = (int32_t)gdma_apply_strategy(
++        mcp_gdma->rx_channel, &strategy_cfg);
++    if (out_result->rx_strategy_result != ESP_OK) {
++        return (esp_err_t)out_result->rx_strategy_result;
++    }
++
++    gdma_transfer_config_t transfer_cfg = {
++        .max_data_burst_size = mcp_gdma->dma_burst_size,
++        .access_ext_mem = true,
++    };
++    out_result->tx_transfer_result = (int32_t)gdma_config_transfer(
++        mcp_gdma->tx_channel, &transfer_cfg);
++    if (out_result->tx_transfer_result != ESP_OK) {
++        return (esp_err_t)out_result->tx_transfer_result;
++    }
++    out_result->rx_transfer_result = (int32_t)gdma_config_transfer(
++        mcp_gdma->rx_channel, &transfer_cfg);
++    if (out_result->rx_transfer_result != ESP_OK) {
++        return (esp_err_t)out_result->rx_transfer_result;
++    }
++
++    gdma_get_alignment_constraints(mcp_gdma->rx_channel,
++                                   &mcp_gdma->rx_int_mem_alignment,
++                                   &mcp_gdma->rx_ext_mem_alignment);
++    gdma_get_alignment_constraints(mcp_gdma->tx_channel,
++                                   &mcp_gdma->tx_int_mem_alignment,
++                                   &mcp_gdma->tx_ext_mem_alignment);
++
++    gdma_rx_event_callbacks_t rx_cbs = {
++        .on_recv_eof = mcp_gdma_rx_eof_callback,
++        .on_descr_err = mcp_gdma_rx_descr_err_callback,
++    };
++    out_result->rx_callback_result = (int32_t)gdma_register_rx_event_callbacks(
++        mcp_gdma->rx_channel, &rx_cbs, mcp_gdma);
++    if (out_result->rx_callback_result != ESP_OK) {
++        return (esp_err_t)out_result->rx_callback_result;
++    }
++    gdma_tx_event_callbacks_t tx_cbs = {
++        .on_trans_eof = mcp_gdma_tx_eof_callback,
++        .on_descr_err = mcp_gdma_tx_descr_err_callback,
++    };
++    out_result->tx_callback_result = (int32_t)gdma_register_tx_event_callbacks(
++        mcp_gdma->tx_channel, &tx_cbs, mcp_gdma);
++    if (out_result->tx_callback_result != ESP_OK) {
++        return (esp_err_t)out_result->tx_callback_result;
++    }
++
++    ret = gdma_get_group_channel_id(mcp_gdma->rx_channel, &group_id, &pair_id);
++    if (ret != ESP_OK) {
++        return ret;
++    }
++    out_result->new_rx_group_id = group_id;
++    out_result->new_rx_pair_id = pair_id;
++    ret = gdma_get_group_channel_id(mcp_gdma->tx_channel, &group_id, &pair_id);
++    if (ret != ESP_OK) {
++        return ret;
++    }
++    out_result->new_tx_group_id = group_id;
++    out_result->new_tx_pair_id = pair_id;
++    out_result->channel_generation = ++mcp_gdma->channel_generation;
++    return ESP_OK;
++}
++
+ #if SOC_GDMA_SUPPORT_ETM
+ static esp_err_t mcp_new_etm_event(async_memcpy_context_t *ctx, async_memcpy_etm_event_t event_type, esp_etm_event_handle_t *out_event)
+ {
+diff --git a/components/esp_hw_support/dma/esp_async_memcpy.c b/components/esp_hw_support/dma/esp_async_memcpy.c
+index c57c92fa..b7b5586c 100644
+--- a/components/esp_hw_support/dma/esp_async_memcpy.c
++++ b/components/esp_hw_support/dma/esp_async_memcpy.c
+@@ -6,6 +6,7 @@
+ 
+ #include "esp_check.h"
+ #include "esp_async_memcpy.h"
++#include "esp_async_memcpy_debug.h"
+ #include "esp_async_memcpy_priv.h"
+ 
+ static const char *TAG = "async_mcp";
+@@ -22,6 +23,43 @@ esp_err_t esp_async_memcpy(async_memcpy_handle_t asmcp, void *dst, void *src, si
+     return asmcp->memcpy(asmcp, dst, src, n, cb_isr, cb_args);
+ }
+ 
++esp_err_t esp_async_memcpy_gdma_get_debug_stats(async_memcpy_handle_t asmcp,
++                                                esp_async_memcpy_gdma_debug_stats_t *out_stats)
++{
++    if (!asmcp || !out_stats) {
++        return ESP_ERR_INVALID_ARG;
++    }
++    if (!asmcp->get_gdma_debug_stats) {
++        return ESP_ERR_NOT_SUPPORTED;
++    }
++    return asmcp->get_gdma_debug_stats(asmcp, out_stats);
++}
++
++esp_err_t esp_async_memcpy_gdma_reset_channels(async_memcpy_handle_t asmcp,
++                                                int32_t *rx_result, int32_t *tx_result)
++{
++    if (!asmcp || !rx_result || !tx_result) {
++        return ESP_ERR_INVALID_ARG;
++    }
++    if (!asmcp->reset_gdma_channels) {
++        return ESP_ERR_NOT_SUPPORTED;
++    }
++    return asmcp->reset_gdma_channels(asmcp, rx_result, tx_result);
++}
++
++esp_err_t esp_async_memcpy_gdma_recreate_channels(
++    async_memcpy_handle_t asmcp,
++    esp_async_memcpy_gdma_channel_recreate_result_t *out_result)
++{
++    if (!asmcp || !out_result) {
++        return ESP_ERR_INVALID_ARG;
++    }
++    if (!asmcp->recreate_gdma_channels) {
++        return ESP_ERR_NOT_SUPPORTED;
++    }
++    return asmcp->recreate_gdma_channels(asmcp, out_result);
++}
++
+ #if SOC_ETM_SUPPORTED
+ esp_err_t esp_async_memcpy_new_etm_event(async_memcpy_handle_t asmcp, async_memcpy_etm_event_t event_type, esp_etm_event_handle_t *out_event)
+ {
+diff --git a/components/esp_hw_support/dma/esp_async_memcpy_priv.h b/components/esp_hw_support/dma/esp_async_memcpy_priv.h
+index 3b85b77a..b516ca82 100644
+--- a/components/esp_hw_support/dma/esp_async_memcpy_priv.h
++++ b/components/esp_hw_support/dma/esp_async_memcpy_priv.h
+@@ -11,6 +11,7 @@
+ #include "esp_err.h"
+ #include "esp_etm.h"
+ #include "esp_async_memcpy.h"
++#include "esp_async_memcpy_debug.h"
+ #include "soc/soc_caps.h"
+ 
+ #define DEFAULT_TRANSACTION_QUEUE_LENGTH 4
+@@ -37,6 +38,12 @@ struct async_memcpy_context_t {
+ #endif // SOC_ETM_SUPPORTED
+     /// @brief Delete async memcpy driver context
+     esp_err_t (*del)(async_memcpy_context_t *ctx);
++    /// @brief Read backend-specific GDMA diagnostics when supported
++    esp_err_t (*get_gdma_debug_stats)(async_memcpy_context_t *ctx, esp_async_memcpy_gdma_debug_stats_t *out_stats);
++    /// @brief Reset connected GDMA channels when the backend is safely idle
++    esp_err_t (*reset_gdma_channels)(async_memcpy_context_t *ctx, int32_t *rx_result, int32_t *tx_result);
++    /// @brief Recreate connected GDMA channels while retaining backend state
++    esp_err_t (*recreate_gdma_channels)(async_memcpy_context_t *ctx, esp_async_memcpy_gdma_channel_recreate_result_t *out_result);
+ };
+ 
+ #ifdef __cplusplus
+diff --git a/components/esp_hw_support/dma/gdma.c b/components/esp_hw_support/dma/gdma.c
+index 7d386209..e57c6585 100644
+--- a/components/esp_hw_support/dma/gdma.c
++++ b/components/esp_hw_support/dma/gdma.c
+@@ -846,6 +846,7 @@ void gdma_default_rx_isr(void *args)
+     // clear pending interrupt event first
+     // reading the raw interrupt status because we also want to know the EOF status, even if the EOF interrupt is not enabled
+     uint32_t intr_status = gdma_hal_read_intr_status(hal, pair_id, GDMA_CHANNEL_DIRECTION_RX, true);
++    uint32_t masked_intr_status = gdma_hal_read_intr_status(hal, pair_id, GDMA_CHANNEL_DIRECTION_RX, false);
+     gdma_hal_clear_intr(hal, pair_id, GDMA_CHANNEL_DIRECTION_RX, intr_status);
+ 
+     // prepare data for different events
+@@ -860,6 +861,8 @@ void gdma_default_rx_isr(void *args)
+     }
+     gdma_event_data_t edata = {
+         .rx_eof_desc_addr = eof_addr,
++        .raw_intr_status = intr_status,
++        .masked_intr_status = masked_intr_status,
+         .flags = {
+             .abnormal_eof = abnormal_eof,
+             .normal_eof = normal_eof,
+@@ -867,9 +870,8 @@ void gdma_default_rx_isr(void *args)
+     };
+ 
+     if ((intr_status & GDMA_LL_EVENT_RX_DESC_ERROR) && rx_chan->cbs.on_descr_err) {
+-        // in the future, we may add more information about the error descriptor into the event data,
+-        // but for now, we just pass NULL
+-        need_yield |= rx_chan->cbs.on_descr_err(&rx_chan->base, NULL, rx_chan->user_data);
++        // Pass the sampled channel status with the descriptor-error event for diagnostics.
++        need_yield |= rx_chan->cbs.on_descr_err(&rx_chan->base, &edata, rx_chan->user_data);
+     }
+ 
+     // we expect the caller will do data process in the recv_done callback first, and handle the EOF event later
+@@ -893,20 +895,22 @@ void gdma_default_tx_isr(void *args)
+     gdma_hal_context_t *hal = &group->hal;
+     int pair_id = pair->pair_id;
+     bool need_yield = false;
+-    // clear pending interrupt event
++    // Keep the existing masked dispatch/clear behavior while preserving both status views.
+     uint32_t intr_status = gdma_hal_read_intr_status(hal, pair_id, GDMA_CHANNEL_DIRECTION_TX, false);
++    uint32_t raw_intr_status = gdma_hal_read_intr_status(hal, pair_id, GDMA_CHANNEL_DIRECTION_TX, true);
+     gdma_hal_clear_intr(hal, pair_id, GDMA_CHANNEL_DIRECTION_TX, intr_status);
++    gdma_event_data_t edata = {
++        .raw_intr_status = raw_intr_status,
++        .masked_intr_status = intr_status,
++    };
+ 
+     if ((intr_status & GDMA_LL_EVENT_TX_EOF) && tx_chan->cbs.on_trans_eof) {
+-        uint32_t eof_addr = gdma_hal_get_eof_desc_addr(hal, pair_id, GDMA_CHANNEL_DIRECTION_TX, true);
+-        gdma_event_data_t edata = {
+-            .tx_eof_desc_addr = eof_addr,
+-            .flags.normal_eof = true,
+-        };
++        edata.tx_eof_desc_addr = gdma_hal_get_eof_desc_addr(hal, pair_id, GDMA_CHANNEL_DIRECTION_TX, true);
++        edata.flags.normal_eof = true;
+         need_yield |= tx_chan->cbs.on_trans_eof(&tx_chan->base, &edata, tx_chan->user_data);
+     }
+     if ((intr_status & GDMA_LL_EVENT_TX_DESC_ERROR) && tx_chan->cbs.on_descr_err) {
+-        need_yield |= tx_chan->cbs.on_descr_err(&tx_chan->base, NULL, tx_chan->user_data);
++        need_yield |= tx_chan->cbs.on_descr_err(&tx_chan->base, &edata, tx_chan->user_data);
+     }
+ #if GDMA_LL_EVENT_TX_LINK_SWITCH
+     if (gdma_hal_is_tx_link_switch_event_supported(hal) &&
+diff --git a/components/esp_hw_support/dma/include/esp_private/gdma.h b/components/esp_hw_support/dma/include/esp_private/gdma.h
+index 552f56dc..78815466 100644
+--- a/components/esp_hw_support/dma/include/esp_private/gdma.h
++++ b/components/esp_hw_support/dma/include/esp_private/gdma.h
+@@ -43,6 +43,8 @@ typedef struct {
+         intptr_t rx_eof_desc_addr; /*!< EOF descriptor address of RX channel (only valid for EOF event) */
+         intptr_t tx_eof_desc_addr; /*!< EOF descriptor address of TX channel (only valid for EOF event) */
+     };
++    uint32_t raw_intr_status;    /*!< Raw interrupt status sampled by the channel ISR */
++    uint32_t masked_intr_status; /*!< Enabled interrupt status sampled by the channel ISR */
+     struct {
+         uint32_t abnormal_eof: 1; /*!< If set, means the current DMA block has an abnormal/error EOF flag being set.
+                                        It doesn't mean GDMA goes into an error condition, but indicates peripheral (e.g. UHCI) goes into an abnormal state */
+diff --git a/components/esp_hw_support/include/esp_async_memcpy_debug.h b/components/esp_hw_support/include/esp_async_memcpy_debug.h
+new file mode 100644
+index 00000000..db00db6f
+--- /dev/null
++++ b/components/esp_hw_support/include/esp_async_memcpy_debug.h
+@@ -0,0 +1,191 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OpenAI
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#pragma once
++
++#include <stdint.h>
++#include "esp_async_memcpy.h"
++#include "esp_err.h"
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++/**
++ * @brief Snapshot of diagnostic events from the AHB/AXI GDMA async memcpy backend.
++ *
++ * This structure is specific to the instrumented SDR8266 PSRAM investigation.
++ * The descriptor-error callbacks supplied by ESP-IDF do not identify the
++ * offending descriptor. Raw/masked ISR status fields expose the interrupt
++ * events that produced callbacks; interrupt-register and engine fields are
++ * best-effort task-context reads that can race with the GDMA ISR.
++ */
++typedef struct {
++    uint32_t rx_normal_eof_count;
++    uint32_t rx_abnormal_eof_count;
++    uint32_t rx_descriptor_error_count;
++    uint32_t tx_eof_count;
++    uint32_t tx_descriptor_error_count;
++    uintptr_t last_rx_eof_desc_addr;
++    uintptr_t last_tx_eof_desc_addr;
++    uint32_t last_rx_eof_flags;
++    uint32_t last_rx_eof_raw_intr_status;
++    uint32_t last_rx_eof_masked_intr_status;
++    uint32_t last_rx_descriptor_error_raw_intr_status;
++    uint32_t last_rx_descriptor_error_masked_intr_status;
++    uint32_t rx_eof_descriptor_error_coincident_count;
++    uint32_t last_tx_eof_raw_intr_status;
++    uint32_t last_tx_eof_masked_intr_status;
++    uint32_t last_tx_descriptor_error_raw_intr_status;
++    uint32_t last_tx_descriptor_error_masked_intr_status;
++    uint32_t tx_eof_descriptor_error_coincident_count;
++    uint32_t rx_pending_raw_intr_status;
++    uint32_t rx_pending_masked_intr_status;
++    uint32_t tx_pending_raw_intr_status;
++    uint32_t tx_pending_masked_intr_status;
++    uint32_t register_snapshot_start_attempt;
++    uint32_t rx_pre_start_raw_intr_status;
++    uint32_t tx_pre_start_raw_intr_status;
++    uintptr_t rx_pre_start_success_eof_desc_addr;
++    uintptr_t rx_pre_start_error_eof_desc_addr;
++    uintptr_t tx_pre_start_eof_desc_addr;
++    uintptr_t rx_live_success_eof_desc_addr;
++    uintptr_t rx_live_error_eof_desc_addr;
++    uintptr_t tx_live_eof_desc_addr;
++    uint32_t rx_live_intr_enable;
++    uint32_t tx_live_intr_enable;
++    uint32_t rx_live_fifo_status;
++    uint32_t tx_live_fifo_status;
++    uint32_t extmem_reject_raw;
++    uint32_t extmem_reject_status;
++    uint32_t extmem_reject_interrupt_enable;
++    uintptr_t extmem_reject_address;
++    uint32_t extmem_reject_raw_pre_start;
++    uint32_t extmem_reject_status_pre_start;
++    uintptr_t extmem_reject_address_pre_start;
++    uintptr_t rx_current_link_head_addr;
++    uintptr_t tx_current_link_head_addr;
++    uint32_t rx_prefetched_desc_addr;
++    uint32_t tx_prefetched_desc_addr;
++    uint32_t rx_link_parked;
++    uint32_t tx_link_parked;
++    int32_t rx_mount_result;
++    int32_t tx_mount_result;
++    uint32_t rx_start_attempt_count;
++    uint32_t rx_start_failure_count;
++    int32_t last_rx_start_result;
++    uint32_t tx_start_attempt_count;
++    uint32_t tx_start_failure_count;
++    int32_t last_tx_start_result;
++    uint32_t fsm_idle_to_run_wait_cas_success_count;
++    uint32_t fsm_idle_to_run_wait_cas_failure_count;
++    uint32_t fsm_run_to_idle_wait_cas_success_count;
++    uint32_t fsm_run_to_idle_wait_cas_failure_count;
++    uint32_t fsm_run_wait_to_run_transition_count;
++    uint32_t fsm_run_wait_to_idle_transition_count;
++    uint32_t fsm_idle_wait_to_idle_transition_count;
++    uint32_t fsm_state;
++} esp_async_memcpy_gdma_debug_stats_t;
++
++/**
++ * @brief Per-call record for the diagnostic channel-pair recreation operation.
++ *
++ * Status fields are ESP error values. `INT32_MIN` means the operation was not
++ * attempted. Channel IDs are GDMA pair IDs returned by gdma_get_group_channel_id.
++ */
++typedef struct {
++    int32_t old_rx_group_id;
++    int32_t old_rx_pair_id;
++    int32_t old_tx_group_id;
++    int32_t old_tx_pair_id;
++    int32_t old_m2m_trigger_instance_id;
++    int32_t old_m2m_trigger_bus_id;
++    int32_t tx_disconnect_result;
++    int32_t rx_disconnect_result;
++    int32_t tx_delete_result;
++    int32_t rx_delete_result;
++    int32_t tx_create_result;
++    int32_t rx_create_result;
++    int32_t rx_connect_result;
++    int32_t tx_connect_result;
++    int32_t tx_strategy_result;
++    int32_t rx_strategy_result;
++    int32_t tx_transfer_result;
++    int32_t rx_transfer_result;
++    int32_t rx_callback_result;
++    int32_t tx_callback_result;
++    int32_t new_rx_group_id;
++    int32_t new_rx_pair_id;
++    int32_t new_tx_group_id;
++    int32_t new_tx_pair_id;
++    int32_t new_m2m_trigger_instance_id;
++    int32_t new_m2m_trigger_bus_id;
++    uint32_t channel_generation;
++} esp_async_memcpy_gdma_channel_recreate_result_t;
++
++/** RX EOF flag bits stored in last_rx_eof_flags. */
++#define ESP_ASYNC_MEMCPY_GDMA_EOF_FLAG_NORMAL   (1u << 0)
++#define ESP_ASYNC_MEMCPY_GDMA_EOF_FLAG_ABNORMAL (1u << 1)
++
++/** Numeric state values stored in fsm_state (matches async_memcpy_fsm_t). */
++#define ESP_ASYNC_MEMCPY_GDMA_FSM_IDLE_WAIT (0u)
++#define ESP_ASYNC_MEMCPY_GDMA_FSM_IDLE      (1u)
++#define ESP_ASYNC_MEMCPY_GDMA_FSM_RUN_WAIT  (2u)
++#define ESP_ASYNC_MEMCPY_GDMA_FSM_RUN       (3u)
++
++/**
++ * @brief Read a task-context snapshot of per-handle GDMA async memcpy diagnostics.
++ *
++ * The handle must come from an ESP-IDF GDMA async memcpy install call. Other
++ * async memcpy backends return ESP_ERR_NOT_SUPPORTED. Call only from task
++ * context while the handle is alive. A snapshot taken while a transfer is active
++ * can include events from that transfer; individual fields are protected, but
++ * the snapshot is not a transfer-completion barrier or coherent hardware freeze.
++ *
++ * @param handle Async memcpy handle returned by ESP-IDF
++ * @param[out] out_stats Destination for the diagnostic snapshot
++ * @return ESP_OK on success, ESP_ERR_INVALID_ARG for invalid pointers, or
++ *         ESP_ERR_NOT_SUPPORTED for a backend without GDMA diagnostics
++ */
++esp_err_t esp_async_memcpy_gdma_get_debug_stats(async_memcpy_handle_t handle,
++                                                esp_async_memcpy_gdma_debug_stats_t *out_stats);
++
++/**
++ * @brief Reset the connected RX and TX GDMA channels while retaining the handle.
++ *
++ * This diagnostic-only operation is accepted only while the async memcpy
++ * backend is idle with no active or ready transaction. It pulses the hardware
++ * channel reset via gdma_reset(), preserving the peripheral connection and all
++ * async memcpy software state and counters.
++ *
++ * @param handle Async memcpy handle returned by ESP-IDF
++ * @param[out] rx_result Result returned by gdma_reset() for the RX channel
++ * @param[out] tx_result Result returned by gdma_reset() for the TX channel
++ * @return ESP_OK when both reset operations were issued, ESP_ERR_INVALID_STATE
++ *         if the backend is not idle, or another error for invalid/unsupported handles
++ */
++esp_err_t esp_async_memcpy_gdma_reset_channels(async_memcpy_handle_t handle,
++                                                int32_t *rx_result, int32_t *tx_result);
++
++/**
++ * @brief Replace only the GDMA RX/TX channel objects for an idle AHB/AXI handle.
++ *
++ * This diagnostic-only operation retains the async-memcpy context, transaction
++ * pool, queues, counters and link-list metadata. It deletes and reallocates the
++ * channel objects, reinstalls callbacks, and reconnects the M2M trigger. It is
++ * accepted only at a strict idle barrier where the FSM is idle, no transaction
++ * is active or ready, and every transaction object is back in the idle queue.
++ *
++ * The result reports old/new group and pair IDs and each lifecycle/configuration
++ * status. On failure after channel deletion, the surviving handle is left
++ * uninstallable but must not be used for another copy operation.
++ */
++esp_err_t esp_async_memcpy_gdma_recreate_channels(
++    async_memcpy_handle_t handle,
++    esp_async_memcpy_gdma_channel_recreate_result_t *out_result);
++
++#ifdef __cplusplus
++}
++#endif

@@ -1,0 +1,105 @@
+{
+  "schema": "s3-psram-gdma-instrumentation/1",
+  "variant": "transaction-geometry-v3.20-rx-done-pointer-capture-1752",
+  "base_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "patch_mode": "cumulative_standalone_from_pinned_base",
+  "patch_file": "idf-5.5.5-async-memcpy-gdma-transaction-geometry-v3.20-rx-done-pointer-capture-1752.patch",
+  "patch_sha256": "6604417884C988B87E3A97EAB1E16C10C70DD7B50B7117FDB61A704350AA1A0E",
+  "parent_patch_file": "idf-5.5.5-async-memcpy-gdma-transaction-geometry-v3.19-rx-done-observer-1752.patch",
+  "parent_patch_sha256": "06E96B0DBCD73BE12A6E973B5A205007EDCA32DF44CE7D6910FE78834EFC75BE",
+  "profile": "s3-quad-psram-copybench-4.45.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-op651-runtime-history-window-rx-done-pointer-capture-ab-1752-v3.20-control",
+  "artifact": "specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.45.0-rx-done-pointer-capture-ab-1752-v3.20-control.bin",
+  "receipt": "specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.45.0-rx-done-pointer-capture-ab-1752-v3.20-control.json",
+  "build_status": "PASS",
+  "hardware_status": "CAPTURE_COMPLETE; eight radio-off cells, all INCONCLUSIVE for the attempt-1752 DMA timeout, all restored",
+  "verification": {
+    "patch_apply_check_against_clean_pinned_base": "PASS",
+    "application_build": "PASS; ESP-IDF 5.5.5 pinned base b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "focused_tests": "PASS; v4.44/v4.45 host validation and v4.45 flash enrollment",
+    "physical_experiment": "CAPTURE_COMPLETE; eight restored cells, DMA completion INCONCLUSIVE in all cells, radio disabled"
+  },
+  "expected_modified_source_list": [
+    "components/esp_hw_support/dma/async_memcpy_gdma.c",
+    "components/esp_hw_support/dma/esp_async_memcpy.c",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h",
+    "components/esp_hw_support/dma/gdma.c",
+    "components/esp_hw_support/dma/gdma_link.c",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h",
+    "components/esp_hw_support/dma/include/esp_private/gdma_link.h",
+    "components/esp_hw_support/dma/linker.lf",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h"
+  ],
+  "git_status": [
+    " A components/esp_hw_support/include/esp_async_memcpy_debug.h",
+    " M components/esp_hw_support/dma/async_memcpy_gdma.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy_priv.h",
+    " M components/esp_hw_support/dma/gdma.c",
+    " M components/esp_hw_support/dma/gdma_link.c",
+    " M components/esp_hw_support/dma/include/esp_private/gdma.h",
+    " M components/esp_hw_support/dma/include/esp_private/gdma_link.h",
+    " M components/esp_hw_support/dma/linker.lf"
+  ],
+  "base_files_sha256": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "8CB719FC412DA92A59EC88261940FB41488F08D952287BF94B7B322718C37ED3",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "9594F3B76DA02B847A330D4C797895815EEB586029948C930A9A7EEDB2420FD1",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "10B708C6038B362A74519C4AF938CC68BAEE68D7A09E369F5315E0041621BA32",
+    "components/esp_hw_support/dma/gdma.c": "CA03BF98F5D5A90139653F3DC5AE08C1A93CF7A06D3ADB14209B441020BBA868",
+    "components/esp_hw_support/dma/gdma_link.c": "DC56AB8146A1C34379E7E41AE93B6682258F26A81770B735328986F29A1FC00C",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h": "DE5150F3F4C2521320BD2338D8FD8EE4874C07D13F8113D46034B12A88B920A5",
+    "components/esp_hw_support/dma/include/esp_private/gdma_link.h": "7A671CB83472E5AE869E90A940EDAC0E68405152211EBEC3402075AC31B06373",
+    "components/esp_hw_support/dma/linker.lf": "5842DABA4CE5CB26C42FD38401DF5313C1D618790E80CF6C6A3A6104A8E449A5",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h": "ABSENT"
+  },
+  "patched_files_sha256_lf_normalized": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "3C14E7A0CE2E5256B158281F92F7D5B664B9DBF2F299652F139405B197AE05EC",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "DC58C9086CEAE8655D18B3424B54F27C065BA97B20241C67A84977E5AEB34FE7",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "A3BE114640E122C0CDBA9B007DFC2005B36B8F2622EE5165F65E73C059E16419",
+    "components/esp_hw_support/dma/gdma.c": "6C7C3290BF629D3CAD95B691EC60879BC833336318DDD6BAEA60D3722CA79101",
+    "components/esp_hw_support/dma/gdma_link.c": "7D2A2528D2E9198C37E784957F6201BD5D1DE5B4C4B5B2DA7DCF6A2E1D1657C9",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h": "3047A7BC0B9C827F0279970639677CCED772EC935EE129F5D386531DE4123F9C",
+    "components/esp_hw_support/dma/include/esp_private/gdma_link.h": "33D7D449C89F99F266DC2C5E938E0F5493DD2D3943EADF0C3228C8C64D7A77F7",
+    "components/esp_hw_support/dma/linker.lf": "0ECA9EB262A581D9F96E4D3D7F31DA96C03AA63D9073440DDFF74600F73DBC2D",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h": "FB53B1E6307CDFD30708C5B58E08E0790F84D871543E22408389DF0E299B4388"
+  },
+  "instrumentation_contract": {
+    "attempts": [
+      1,
+      1752
+    ],
+    "observer": "Keep the v4.44 RX_DONE observer enabled for both pointer-capture arms; configure the new pointer sampler idle-only, disabled by default, and toggle only its sampling state.",
+    "record": "On each RX_DONE callback tagged to attempt 1 or 1752, sample raw IN_STATE, IN_SUC_EOF_DES_ADDR, IN_DSCR, IN_DSCR_BF0 and IN_DSCR_BF1 register values plus raw/masked interrupt status and event EOF descriptor address. Store no more than three records per attempt. The ISR uses only bounded register reads, counters and scalar stores; it does not log, allocate, clear buffers or call memory-copy helpers. These raw fields receive no silicon ownership interpretation in firmware or host validation.",
+    "control": "One v4.45 image; observer enabled in both arms; pointer-register reads disabled/enabled. Preserve the registered radio-off workload, strict-idle reset and restore gates. Counterbalance board and order with two repeats per cell.",
+    "scope": "radio-off internal-memory-to-quad-PSRAM GDMA copy experiment",
+    "physical_capture": "CAPTURE_COMPLETE; eight counterbalanced cells; all timed out at attempt 1752",
+    "physical_comparison": "evidence/offline/s3-psram-copybench-20261204-v4450-rx-done-pointer-capture-ab-comparison.json",
+    "target": "Distinguish the documented ESP32-S3 TRM pointer interpretation from the differing pinned ESP-IDF comments by recording register words in the known successful attempt 1 and stalled attempt 1752."
+  },
+  "build_evidence": {
+    "status": "PASS",
+    "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "target": "esp32s3",
+    "radio_initialization": "absent",
+    "psram_mode": "quad",
+    "psram_clock_mhz": 40,
+    "rx_done_pointer_capture_instrumentation": true,
+    "image": "specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.45.0-rx-done-pointer-capture-ab-1752-v3.20-control.bin",
+    "image_bytes": 272704,
+    "image_sha256": "49653F14799AAEEED20C8CBC8F325CF4A0D769C50E87F55C53AFA6151F2FAEC0",
+    "build_receipt": "specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.45.0-rx-done-pointer-capture-ab-1752-v3.20-control.json",
+    "build_receipt_sha256": "C011BBDA0BFA7CC9340FDBCACAC0D94F8F0A3674A69724571F398F1C5478DFBE"
+  },
+  "physical_evidence": {
+    "status": "CAPTURE_COMPLETE; outcome INCONCLUSIVE",
+    "setup_only_boards": ["S3-A", "S3-B"],
+    "pointer_capture_ab_cells": 8,
+    "candidate_flashes": 10,
+    "radio_off_restores": 10,
+    "comparison": "evidence/offline/s3-psram-copybench-20261204-v4450-rx-done-pointer-capture-ab-comparison.json",
+    "comparison_sha256": "11AFCD3426B423EFF459C0E156F1E1D092EE3B7EF76491DF56ABDBCABE0976F1",
+    "plan": "evidence/offline/s3-psram-copybench-20261204-v4450-rx-done-pointer-capture-ab-plan.json",
+    "plan_sha256": "802C00529668DA8D8DACA269018C2857EDC9F9589B846A674B421A284D46033C",
+    "first_setup_attempt": "PREFLIGHT_BLOCKED_NO_WRITE; candidate mode missing from enrollment tool registry; no flash attempted"
+  },
+  "parent_manifest": "gdma-transaction-geometry-v3.19-rx-done-observer-1752-manifest.json"
+}

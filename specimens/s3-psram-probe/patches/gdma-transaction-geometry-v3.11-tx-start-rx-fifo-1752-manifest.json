@@ -1,0 +1,102 @@
+{
+  "schema": "s3-psram-gdma-instrumentation/1",
+  "variant": "transaction-geometry-v3.11-tx-start-rx-fifo-1752",
+  "base_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "patch_mode": "cumulative_standalone_from_pinned_base",
+  "patch_file": "idf-5.5.5-async-memcpy-gdma-transaction-geometry-v3.11-tx-start-rx-fifo-1752.patch",
+  "patch_sha256": "E0846DDE16BC4E590A23FE043236540C8C900550879B50824CA0E13A77CA8D46",
+  "parent_patch_file": "idf-5.5.5-async-memcpy-gdma-transaction-geometry-v3.10-pretx-rx-fifo-1752.patch",
+  "parent_patch_sha256": "FA717C361A8F5EB50F9A6E473EBF0B670DB6028A1B77D198F8BADDBA614B9376",
+  "profile": "s3-quad-psram-copybench-v4.33-attempt-1752-tx-start-rx-fifo-snapshot",
+  "artifact": "specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.33.0-op651-runtime-history-window-tx-start-rx-fifo-1752-capture-v3.11-control.bin",
+  "receipt": "specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.33.0-op651-runtime-history-window-tx-start-rx-fifo-1752-capture-v3.11-control.json",
+  "build_status": "PASS",
+  "hardware_status": "PASS for candidate verification, radio-off preflight, and IQTEL2 restoration in all 12 cells; mapped-copy result remains INCONCLUSIVE for the 4 head-history cells. No RF initialization or emission.",
+  "verification": {
+    "patch_apply_check_against_clean_pinned_base": "PASS; git apply --check on the clean canonical ESP-IDF 5.5.5 pinned base",
+    "application_build": "PASS; ESP32-S3 radio-off image compiled and linked with all v4.30 through v4.33 definitions verified. First configure attempt hit ESP-IDF CMock submodule clone collision; retained build log, then successful build used IDF_SKIP_CHECK_SUBMODULES=1.",
+    "focused_tests": "PASS; 28 v4.18/v4.2/v4.3 and v4.30-v4.33 unittests, 27 flash-helper CLI tests, Python compilation, and PowerShell parser checks",
+    "physical_experiment": "PASS execution and restoration in all 12 counterbalanced cells on S3-A/COM16 and S3-B/COM27; early/late PASS_PREFIX 8/8 (CRC 76C6B656); head INCONCLUSIVE 4/4 timeout at operation 652 without mapped CRC/canary. Radio-off only; no RF."
+  },
+  "physical_evidence": {
+    "report_markdown": "evidence/physical/auxiliary/s3-psram-copybench-20261203-v433-runtime-history-tx-start-rx-fifo-1752-comparison.md",
+    "report_markdown_sha256": "BB3B0AEAB7C057A4229A4EF75A834A39081FFE85B05F29F418191817F702F876",
+    "report_json": "evidence/physical/auxiliary/s3-psram-copybench-20261203-v433-runtime-history-tx-start-rx-fifo-1752-comparison.json",
+    "report_json_sha256": "83F4821CD8AD9101493DF7A586F62E2C302A15805F3AED596E476E1CB89B96CD",
+    "candidate_image_sha256": "1CAF410F6F2E6B09E598C147F39F0EB882F6833EB28CC82A23AE02A3E9A6CF24",
+    "build_receipt_sha256": "30ABA9867A5AFF50FE2BF9B462F22CF69B12C617530E7919F45474F69EE6785B",
+    "cell_count": 12,
+    "candidate_preflight_pass_count": 12,
+    "restoration_pass_count": 12,
+    "early_late_pass_prefix_count": 8,
+    "head_timeout_inconclusive_count": 4,
+    "radio_scope": "Radio-off memory-to-quad-PSRAM diagnostic; no RF initialization or emission",
+    "fifo_observation": "pre-start and pre-TX are empty in all cells; inside TX-start is 24 bytes/full in all cells; after-both is head 20 bytes/not-full (4/4) and early/late 24 bytes/full (8/8)",
+    "interpretation": "First observed history separation is between the inside-TX-start sample and the after-both sample. Temporal localization only; asynchronous progress and measurement perturbation preclude causal attribution."
+  },
+  "expected_modified_source_list": [
+    "components/esp_hw_support/dma/async_memcpy_gdma.c",
+    "components/esp_hw_support/dma/esp_async_memcpy.c",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h",
+    "components/esp_hw_support/dma/gdma.c",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h",
+    "components/esp_hw_support/dma/linker.lf",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h"
+  ],
+  "git_status": [
+    " M components/esp_hw_support/dma/async_memcpy_gdma.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy_priv.h",
+    " M components/esp_hw_support/dma/gdma.c",
+    " M components/esp_hw_support/dma/include/esp_private/gdma.h",
+    " M components/esp_hw_support/dma/linker.lf",
+    " A components/esp_hw_support/include/esp_async_memcpy_debug.h"
+  ],
+  "base_files_sha256": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "8CB719FC412DA92A59EC88261940FB41488F08D952287BF94B7B322718C37ED3",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "9594F3B76DA02B847A330D4C797895815EEB586029948C930A9A7EEDB2420FD1",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "10B708C6038B362A74519C4AF938CC68BAEE68D7A09E369F5315E0041621BA32",
+    "components/esp_hw_support/dma/gdma.c": "CA03BF98F5D5A90139653F3DC5AE08C1A93CF7A06D3ADB14209B441020BBA868",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h": "DE5150F3F4C2521320BD2338D8FD8EE4874C07D13F8113D46034B12A88B920A5",
+    "components/esp_hw_support/dma/linker.lf": "5842DABA4CE5CB26C42FD38401DF5313C1D618790E80CF6C6A3A6104A8E449A5",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h": "ABSENT"
+  },
+  "patched_files_sha256_lf_normalized": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "BB9DA406BFBD340020EEFC49CD37C3E30196CDC0A891C6C9A0D9C37DE608771D",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "89551E153D7CF65CAD24DDEF0DE0CEFCCD433648594A8334C69C29419E02A1EF",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "DD1E6B53708A2BF4C0DBB44DDB53B5BCF755CD425BEE9CE0226C5E454E39DB4E",
+    "components/esp_hw_support/dma/gdma.c": "F26678777E509F847FA0A92B218433FDB49E641DD98A766B2E301A633AD110D2",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h": "31EE14EB68946D114D58F7DDED3C5D44F4212C35E80321516524123C4470ADFF",
+    "components/esp_hw_support/dma/linker.lf": "F6A93999CD759300DA8C7EC3165111AE20C1272255A448D4DB6FC4C38732A245",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h": "72A7625DCB96AAF9397A48C1775D7E529FE694D42B8882ABD57029EEA4DE3F76"
+  },
+  "instrumentation_contract": {
+    "attempt": 1752,
+    "pre_start_capture": "retained from v3.8 immediately before RX/TX gdma_start calls",
+    "pre_tx_rx_fifo_capture": "retained from v3.10 after RX start returns and before TX start",
+    "tx_start_rx_fifo_capture": "one read of the paired S3 RX INFIFO_STATUS immediately after the TX start request inside gdma_start_with_rx_fifo_status and before the TX channel critical section exits",
+    "tx_start_sample_stage": 2,
+    "post_start_capture": "retained after both start calls return; stage 3 when the v3.11 opt-in is enabled",
+    "hardware_access": "one additional read-only RX FIFO status access on attempt 1752 only; no status clear, descriptor-memory access, or radio initialization",
+    "runtime_control": "explicit setter, disabled by default, accepted only while async memcpy state is idle",
+    "scope": "radio-off internal memory-to-quad-PSRAM GDMA copy experiment; the read may perturb asynchronous timing and is not atomic at the hardware start edge"
+  },
+  "build_evidence": {
+    "artifact_bytes": 261776,
+    "artifact_sha256": "1CAF410F6F2E6B09E598C147F39F0EB882F6833EB28CC82A23AE02A3E9A6CF24",
+    "receipt_sha256": "30ABA9867A5AFF50FE2BF9B462F22CF69B12C617530E7919F45474F69EE6785B",
+    "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "target": "esp32s3",
+    "profile": "s3-quad-psram-copybench-4.33.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-op651-runtime-history-window-tx-start-rx-fifo-1752-capture-v3.11-control",
+    "radio_initialization": "absent",
+    "psram_mode": "quad",
+    "psram_clock_mhz": 40,
+    "pre_start_snapshot_compile_definition_verified": true,
+    "post_start_snapshot_compile_definition_verified": true,
+    "pre_tx_rx_fifo_compile_definition_verified": true,
+    "tx_start_rx_fifo_compile_definition_verified": true,
+    "idf_submodule_check_skipped": true,
+    "build_directory": "C:/cyd-diviner/s3-psram-copybench-v4.33-tx-start-rx-fifo-1752-build",
+    "idf_worktree_after_build": "C:/cyd-diviner/esp-idf-v5.5.5-gdma-v3.7-transaction-geometry restored to the exact v3.9 poststart patch state"
+  }
+}

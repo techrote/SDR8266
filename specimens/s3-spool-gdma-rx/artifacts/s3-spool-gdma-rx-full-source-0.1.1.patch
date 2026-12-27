@@ -1,0 +1,2127 @@
+diff --git a/main/CMakeLists.txt b/main/CMakeLists.txt
+index bb82010..df225b7 100644
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -18,8 +18,11 @@ if(IDF_TARGET STREQUAL "esp32s31")
+ endif()
+ set(receiver "${target_dir}/receiver.c")
+ set(sources "common/burst_serial.c" "common/burst_gpio.c" "common/burst_version.c" "common/spectrum_stats.c" "common/rx_recalibration.c" "common/rx_calibration_state.c")
+-set(dependencies esp_driver_gpio esp_hw_support esp_phy esp_wifi nvs_flash esp_timer esp_driver_uart esp-dsp)
++set(dependencies esp_driver_gpio esp_hw_support esp_phy esp_wifi nvs_flash esp_timer esp_driver_uart esp-dsp esp_psram)
+ option(RING_PROBE "Build bounded experimental ring diagnostics (never package)" OFF)
++option(S3_IQS_TELEMETRY "Build the fixed receive-only post-capture IQS transport telemetry profile" OFF)
++option(S3_IQS_SPOOL "Build the fixed receive-only finite PSRAM IQS spool profile" OFF)
++option(S3_IQS_GDMA_SPOOL "Build the bounded core1-stage/core0 raw-LL GDMA spool experiment" OFF)
+ if(IDF_TARGET STREQUAL "esp32c61" OR IDF_TARGET STREQUAL "esp32c6")
+     list(APPEND sources "common/ring_capture.c")
+ endif()
+@@ -48,6 +51,15 @@ if(IDF_TARGET STREQUAL "esp32s3")
+     list(APPEND dependencies esp-dsp)
+     list(APPEND fragments "${target_dir}/linker.lf")
+     list(APPEND probes SAMPLE_RATE_PROBE FILTER_REGISTER_PROBE S3_RF_PROBE)
++    if(S3_IQS_TELEMETRY)
++        list(APPEND probes S3_IQS_TELEMETRY)
++    endif()
++    if(S3_IQS_SPOOL)
++        list(APPEND probes S3_IQS_SPOOL)
++    endif()
++    if(S3_IQS_GDMA_SPOOL)
++        list(APPEND probes S3_IQS_GDMA_SPOOL)
++    endif()
+ elseif(IDF_TARGET STREQUAL "esp32c5" OR IDF_TARGET STREQUAL "esp32c6" OR IDF_TARGET STREQUAL "esp32c61")
+     set(receiver "families/c5_c6_c61/receiver.c")
+     if(IDF_TARGET STREQUAL "esp32c6" AND FILTER_REGISTER_PROBE)
+@@ -56,6 +68,16 @@ elseif(IDF_TARGET STREQUAL "esp32c5" OR IDF_TARGET STREQUAL "esp32c6" OR IDF_TAR
+     list(APPEND probes SAMPLE_RATE_PROBE FILTER_REGISTER_PROBE C5_TUNE_PROBE)
+ endif()
+ 
++if(S3_IQS_TELEMETRY AND NOT IDF_TARGET STREQUAL "esp32s3")
++    message(FATAL_ERROR "S3_IQS_TELEMETRY is only available for the ESP32-S3 safe-RX specimen")
++endif()
++if(S3_IQS_SPOOL AND (NOT IDF_TARGET STREQUAL "esp32s3" OR NOT S3_IQS_TELEMETRY))
++    message(FATAL_ERROR "S3_IQS_SPOOL requires the ESP32-S3 S3_IQS_TELEMETRY build profile")
++endif()
++if(S3_IQS_GDMA_SPOOL AND (NOT IDF_TARGET STREQUAL "esp32s3" OR NOT S3_IQS_SPOOL OR NOT S3_IQS_TELEMETRY))
++    message(FATAL_ERROR "S3_IQS_GDMA_SPOOL requires ESP32-S3 S3_IQS_SPOOL and S3_IQS_TELEMETRY")
++endif()
++
+ if(IDF_TARGET STREQUAL "esp32s31")
+     list(APPEND sources "${target_dir}/s31_fft_rnd.S" "${target_dir}/s31_unpack.S")
+     list(APPEND fragments "${target_dir}/linker.lf")
+@@ -68,7 +90,8 @@ endif()
+ idf_component_register(SRCS "${receiver}" ${sources}
+     LDFRAGMENTS ${fragments}
+     PRIV_INCLUDE_DIRS "common" ${target_includes} "diagnostics"
+-    REQUIRES ${dependencies})
++    REQUIRES ${dependencies}
++    PRIV_REQUIRES esp_mm)
+ 
+ # Regenerate at build time (not only CMake configure time). The embedded record
+ # is also the artifact exporter's source of revision and UTC build time.
+diff --git a/main/common/burst_gain.h b/main/common/burst_gain.h
+index 58b5530..989ce64 100644
+--- a/main/common/burst_gain.h
++++ b/main/common/burst_gain.h
+@@ -87,10 +87,11 @@ static void gain_apply(void) {
+     force_rx_gain(manual, gain_code, 0);
+ #endif
+ }
+-#if CONFIG_IDF_TARGET_ESP32S3
++#if CONFIG_IDF_TARGET_ESP32S3 && !defined(ESP_SDR_RECEIVE_ONLY)
+ /* S3 gain changes refresh stale calibration and verify the latched gain. */
+ static void gain_reconfigure(void);
+ #endif
++#if !defined(ESP_SDR_RECEIVE_ONLY)
+ static bool gain_command(const char *line) {
+     unsigned code;
+     char extra;
+@@ -124,3 +125,4 @@ static bool gain_command(const char *line) {
+     reply("OK\n");
+     return true;
+ }
++#endif
+diff --git a/main/common/ring_capture.c b/main/common/ring_capture.c
+index 02d3887..aff509d 100644
+--- a/main/common/ring_capture.c
++++ b/main/common/ring_capture.c
+@@ -28,6 +28,22 @@
+ #include "spectrum.h"
+ #include "spectrum_stats.h"
+ #include "sdkconfig.h"
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_TELEMETRY)
++#include "esp_psram.h"
++#endif
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_SPOOL)
++#include "esp_memory_utils.h"
++#endif
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_GDMA_SPOOL)
++#include "esp_cache.h"
++#include "esp_err.h"
++#include "esp_private/gdma.h"
++#include "esp_private/gdma_link.h"
++#include "hal/cache_hal.h"
++#include "hal/cache_ll.h"
++#include "hal/gdma_ll.h"
++#include "soc/gdma_struct.h"
++#endif
+ 
+ #include <math.h>
+ #include <string.h>
+@@ -266,10 +282,970 @@ RING_SWITCH static uint32_t find_end(unsigned b, unsigned origin, unsigned write
+ #else
+ #define TXQ_SIZE 16384u /* 7 frames of 2048 bins, 56 of 256 */
+ #endif
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_TELEMETRY)
++/* Keep the 16 KiB queue internal, but allocate before radio startup rather
++ * than crowding static sections into the fixed RF-ring aperture. */
++static uint8_t *txq;
++static bool txq_prepare(void) {
++    if (!txq) txq = heap_caps_calloc(1, TXQ_SIZE, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    return txq != NULL;
++}
++#else
+ static uint8_t txq[TXQ_SIZE];
++#endif
+ static uint32_t txq_head, txq_tail; /* free-running byte counters */
+ _Static_assert((TXQ_SIZE & (TXQ_SIZE - 1u)) == 0, "queue size");
+ 
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_TELEMETRY)
++#define IQS_TEL_MAX_RECORDS 1200u
++#define IQS_TEL_MAGIC      "IQTEL2"
++#define IQS_TEL_VERSION    2u
++#define IQS_TEL_HEADER_LEN 136u
++#define IQS_TEL_RECORD_LEN 12u
++
++typedef struct __attribute__((packed)) {
++    uint32_t enqueue_us_from_start;
++    uint32_t sample_index;
++    uint16_t queue_bytes_after;
++    uint8_t enqueued;
++    uint8_t reserved;
++} iqs_tel_record_t;
++_Static_assert(sizeof(iqs_tel_record_t) == IQS_TEL_RECORD_LEN, "IQS telemetry record");
++
++typedef struct __attribute__((packed)) {
++    uint8_t magic[6];
++    uint8_t version;
++    uint8_t header_bytes;
++    uint16_t record_bytes;
++    uint16_t flags; /* bit0: capture status OK; bit1: telemetry overflow; bit2: TX queue not drained; bit3: capture error */
++    uint32_t record_count;
++    uint32_t payload_bytes;
++    uint32_t payload_crc32;
++    uint32_t capture_elapsed_us;
++    uint32_t total_elapsed_us;
++    uint32_t frames_enqueued;
++    uint32_t frames_dropped;
++    uint16_t queue_high_water_bytes;
++    uint16_t reserved0;
++    uint32_t pump_nonempty_calls;
++    uint32_t accepted_write_calls;
++    uint32_t accepted_bytes;
++    uint32_t zero_write_attempts;
++    uint32_t max_consecutive_zero_writes;
++    uint32_t fifo_not_writable;
++    uint16_t queue_remaining_bytes;
++    uint16_t reserved1;
++    uint32_t pump_interval_hist[8];
++    uint32_t accepted_interval_hist[8];
++} iqs_tel_header_t;
++_Static_assert(sizeof(iqs_tel_header_t) == IQS_TEL_HEADER_LEN, "IQS telemetry header");
++
++static struct {
++    uint8_t *block;
++    uint32_t records, enqueued, dropped;
++    uint32_t producer_queue_high_water, pump_queue_high_water;
++    uint32_t pump_calls, accepted_calls, accepted_bytes, zero_writes, zero_run, max_zero_run;
++    uint32_t pump_interval_hist[8], accepted_interval_hist[8];
++    uint32_t last_pump_cycle, last_accepted_cycle;
++    uint64_t start_us;
++    uint32_t queue_remaining;
++    bool active, overflow, finalized;
++} iqs_tel;
++
++bool ring_capture_iqs_telemetry_prepare(void) {
++    if (!esp_psram_is_initialized() || !txq_prepare()) return false;
++    if (!iqs_tel.block)
++        iqs_tel.block = heap_caps_calloc(1, IQS_TEL_HEADER_LEN + IQS_TEL_MAX_RECORDS * IQS_TEL_RECORD_LEN,
++                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
++    return iqs_tel.block != NULL;
++}
++
++void ring_capture_iqs_telemetry_reset(void) {
++    iqs_tel.active = false;
++    iqs_tel.finalized = false;
++    iqs_tel.records = iqs_tel.enqueued = iqs_tel.dropped = 0;
++    iqs_tel.producer_queue_high_water = iqs_tel.pump_queue_high_water = 0;
++    iqs_tel.pump_calls = iqs_tel.accepted_calls = iqs_tel.accepted_bytes = 0;
++    iqs_tel.zero_writes = iqs_tel.zero_run = iqs_tel.max_zero_run = 0;
++    memset(iqs_tel.pump_interval_hist, 0, sizeof(iqs_tel.pump_interval_hist));
++    memset(iqs_tel.accepted_interval_hist, 0, sizeof(iqs_tel.accepted_interval_hist));
++    iqs_tel.last_pump_cycle = iqs_tel.last_accepted_cycle = 0;
++    iqs_tel.start_us = 0;
++    iqs_tel.queue_remaining = 0;
++    iqs_tel.overflow = false;
++    if (iqs_tel.block) memset(iqs_tel.block, 0, IQS_TEL_HEADER_LEN);
++    ring_io_iqs_telemetry_reset();
++}
++
++const uint8_t *ring_capture_iqs_telemetry_result(size_t *bytes) {
++    if (bytes) *bytes = 0;
++    if (!iqs_tel.block || !iqs_tel.finalized || iqs_tel.queue_remaining) return NULL;
++    const iqs_tel_header_t *h = (const iqs_tel_header_t *)iqs_tel.block;
++    if (bytes) *bytes = IQS_TEL_HEADER_LEN + h->payload_bytes;
++    return iqs_tel.block;
++}
++
++static inline void iqs_tel_histogram_add(uint32_t histogram[8], uint32_t cycles) {
++    static const uint32_t limits[7] = {1000u, 2000u, 4000u, 8000u, 16000u, 32000u, 64000u};
++    unsigned bin = 0;
++    while (bin < 7 && cycles > limits[bin]) bin++;
++    histogram[bin]++;
++}
++
++static IRAM_ATTR void iqs_tel_note_enqueue(bool pushed, uint64_t sample_index) {
++    if (!iqs_tel.active) return;
++    if (pushed)
++        iqs_tel.enqueued++;
++    else
++        iqs_tel.dropped++;
++    uint32_t head = *(volatile uint32_t *)&txq_head;
++    uint32_t tail = *(volatile uint32_t *)&txq_tail;
++    uint32_t queued = head - tail;
++    if (queued > iqs_tel.producer_queue_high_water) iqs_tel.producer_queue_high_water = queued;
++    if (iqs_tel.records >= IQS_TEL_MAX_RECORDS || sample_index > UINT32_MAX) {
++        iqs_tel.overflow = true;
++        return;
++    }
++    iqs_tel_record_t *records = (iqs_tel_record_t *)(iqs_tel.block + IQS_TEL_HEADER_LEN);
++    iqs_tel_record_t *event = &records[iqs_tel.records++];
++    uint64_t now_us = (uint64_t)esp_timer_get_time();
++    uint64_t offset_us = now_us >= iqs_tel.start_us ? now_us - iqs_tel.start_us : UINT32_MAX + 1ull;
++    if (offset_us > UINT32_MAX) {
++        iqs_tel.overflow = true;
++        iqs_tel.records--;
++        return;
++    }
++    event->enqueue_us_from_start = (uint32_t)offset_us;
++    event->sample_index = (uint32_t)sample_index;
++    event->queue_bytes_after = (uint16_t)queued;
++    event->enqueued = pushed ? 1u : 0u;
++    event->reserved = 0;
++}
++
++static void iqs_tel_note_pump(uint32_t used, int written) {
++    if (!iqs_tel.active) return;
++    if (used > iqs_tel.pump_queue_high_water) iqs_tel.pump_queue_high_water = used;
++    uint32_t now = esp_cpu_get_cycle_count();
++    if (iqs_tel.pump_calls) iqs_tel_histogram_add(iqs_tel.pump_interval_hist, now - iqs_tel.last_pump_cycle);
++    iqs_tel.last_pump_cycle = now;
++    iqs_tel.pump_calls++;
++    if (written > 0) {
++        if (iqs_tel.accepted_calls)
++            iqs_tel_histogram_add(iqs_tel.accepted_interval_hist, now - iqs_tel.last_accepted_cycle);
++        iqs_tel.last_accepted_cycle = now;
++        iqs_tel.accepted_calls++;
++        iqs_tel.accepted_bytes += (uint32_t)written;
++        iqs_tel.zero_run = 0;
++    } else {
++        iqs_tel.zero_writes++;
++        if (++iqs_tel.zero_run > iqs_tel.max_zero_run) iqs_tel.max_zero_run = iqs_tel.zero_run;
++    }
++}
++
++static void iqs_tel_finish(const ring_result_t *result) {
++    if (!iqs_tel.active) return;
++    uint32_t head = *(volatile uint32_t *)&txq_head;
++    uint32_t tail = *(volatile uint32_t *)&txq_tail;
++    uint32_t queued = head - tail;
++    iqs_tel.queue_remaining = queued;
++    uint32_t hwm = iqs_tel.producer_queue_high_water;
++    if (iqs_tel.pump_queue_high_water > hwm) hwm = iqs_tel.pump_queue_high_water;
++    uint8_t *payload = iqs_tel.block + IQS_TEL_HEADER_LEN;
++    uint32_t payload_bytes = iqs_tel.records * IQS_TEL_RECORD_LEN;
++    iqs_tel_header_t *h = (iqs_tel_header_t *)iqs_tel.block;
++    memcpy(h->magic, IQS_TEL_MAGIC, sizeof(h->magic));
++    h->version = IQS_TEL_VERSION;
++    h->header_bytes = IQS_TEL_HEADER_LEN;
++    h->record_bytes = IQS_TEL_RECORD_LEN;
++    h->flags = (!result->status ? 1u : 0u) | (iqs_tel.overflow ? 2u : 0u) | (queued ? 4u : 0u) |
++               (result->status ? 8u : 0u);
++    h->record_count = iqs_tel.records;
++    h->payload_bytes = payload_bytes;
++    h->payload_crc32 = esp_rom_crc32_le(0, payload, payload_bytes);
++    h->capture_elapsed_us = result->elapsed_us > UINT32_MAX ? UINT32_MAX : (uint32_t)result->elapsed_us;
++    uint64_t total_us = (uint64_t)esp_timer_get_time() - iqs_tel.start_us;
++    h->total_elapsed_us = total_us > UINT32_MAX ? UINT32_MAX : (uint32_t)total_us;
++    h->frames_enqueued = iqs_tel.enqueued;
++    h->frames_dropped = iqs_tel.dropped;
++    h->queue_high_water_bytes = hwm > UINT16_MAX ? UINT16_MAX : (uint16_t)hwm;
++    h->reserved0 = 0;
++    h->pump_nonempty_calls = iqs_tel.pump_calls;
++    h->accepted_write_calls = iqs_tel.accepted_calls;
++    h->accepted_bytes = iqs_tel.accepted_bytes;
++    h->zero_write_attempts = iqs_tel.zero_writes;
++    h->max_consecutive_zero_writes = iqs_tel.max_zero_run;
++    h->fifo_not_writable = ring_io_iqs_telemetry_fifo_not_writable();
++    h->queue_remaining_bytes = queued > UINT16_MAX ? UINT16_MAX : (uint16_t)queued;
++    h->reserved1 = 0;
++    memcpy(h->pump_interval_hist, iqs_tel.pump_interval_hist, sizeof(h->pump_interval_hist));
++    memcpy(h->accepted_interval_hist, iqs_tel.accepted_interval_hist, sizeof(h->accepted_interval_hist));
++    iqs_tel.active = false;
++    iqs_tel.finalized = true;
++}
++#endif
++
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_SPOOL)
++#define IQS_SPOOL_MAX_FRAMES 1200u
++#define IQS_SPOOL_CAPACITY   1262400u
++#define IQS_SPOOL_GUARD      32u
++#define IQS_SPOOL_RESERVE    (IQS_SPOOL_CAPACITY + 2u * IQS_SPOOL_GUARD)
++#define IQS_SPOOL_MIN_FREE   (256u * 1024u)
++#if defined(S3_IQS_GDMA_SPOOL)
++#define IQS_SPOOL_GDMA_FRAME_BYTES 1052u
++#define IQS_SPOOL_GDMA_BATCH_FRAMES 8u
++#define IQS_SPOOL_GDMA_BATCH_BYTES (IQS_SPOOL_GDMA_FRAME_BYTES * IQS_SPOOL_GDMA_BATCH_FRAMES)
++#define IQS_SPOOL_GDMA_QUEUE_BATCHES 2u
++#define IQS_SPOOL_GDMA_SLOT_STRIDE 8448u
++#define IQS_SPOOL_GDMA_QUEUE_BYTES (IQS_SPOOL_GDMA_SLOT_STRIDE * IQS_SPOOL_GDMA_QUEUE_BATCHES)
++#define IQS_SPOOL_GDMA_DESC_COUNT 3u
++#define IQS_SPOOL_GDMA_BURST_BYTES 32u
++#define IQS_SPOOL_GDMA_DESC0_BYTES 4064u
++#define IQS_SPOOL_GDMA_DESC1_BYTES 4064u
++#define IQS_SPOOL_GDMA_DESC2_BYTES (IQS_SPOOL_GDMA_BATCH_BYTES - IQS_SPOOL_GDMA_DESC0_BYTES - IQS_SPOOL_GDMA_DESC1_BYTES)
++#define IQS_SPOOL_GDMA_MAX_TRANSFER_CYCLES 160000u
++#define IQS_SPOOL_GDMA_MAX_SERVICE_CYCLES 170000u
++#define IQS_SPOOL_GDMA_LIVE_STOP_TIMEOUT_CYCLES 4096u
++#define IQS_SPOOL_GDMA_STOP_TIMEOUT_CYCLES 2400000u
++#define IQS_SPOOL_INTERNAL_MIN_FREE (32u * 1024u)
++_Static_assert(IQS_SPOOL_GDMA_BATCH_BYTES == 8416u, "eight IQS frames form an aligned batch");
++_Static_assert(IQS_SPOOL_GDMA_SLOT_STRIDE % 64u == 0u, "queue slots remain cache-line aligned");
++_Static_assert(IQS_SPOOL_CAPACITY % IQS_SPOOL_GDMA_BATCH_BYTES == 0u, "spool holds whole DMA batches");
++_Static_assert(IQS_SPOOL_GDMA_DESC0_BYTES <= 4095u && IQS_SPOOL_GDMA_DESC1_BYTES <= 4095u &&
++               IQS_SPOOL_GDMA_DESC2_BYTES <= 4095u, "AHB descriptor size field");
++_Static_assert(IQS_SPOOL_GDMA_DESC0_BYTES % IQS_SPOOL_GDMA_BURST_BYTES == 0u &&
++               IQS_SPOOL_GDMA_DESC1_BYTES % IQS_SPOOL_GDMA_BURST_BYTES == 0u &&
++               IQS_SPOOL_GDMA_DESC2_BYTES % IQS_SPOOL_GDMA_BURST_BYTES == 0u,
++               "32-byte burst descriptors preserve alignment");
++#endif
++
++typedef enum {
++    IQS_SPOOL_EMPTY,
++    IQS_SPOOL_CAPTURING,
++    IQS_SPOOL_READY,
++    IQS_SPOOL_FAILED,
++    IQS_SPOOL_EXPORTED,
++} iqs_spool_state_t;
++
++static struct {
++    uint8_t *allocation;
++    uint32_t bytes, frames, overflows, dropped_frames;
++    uint64_t samples, elapsed_us;
++    uint32_t crc32;
++    uint16_t guards;
++    uint32_t free_before, largest_before, free_after;
++    uint32_t frame_flags;
++    uint32_t free_internal_before, free_internal_after;
++    uint32_t admission_failure_stage;
++    uint32_t append_max_cycles;
++    bool use_gdma;
++    bool tail_allowed;
++    bool content_invalid;
++    iqs_spool_state_t state;
++} iqs_spool;
++
++#if defined(S3_IQS_GDMA_SPOOL)
++typedef struct {
++    uint32_t dw0;
++    void *buffer;
++    void *next;
++} iqs_spool_gdma_desc_t;
++_Static_assert(sizeof(iqs_spool_gdma_desc_t) == 12u, "pinned ESP-IDF 5.5.5 AHB descriptor size");
++_Static_assert(offsetof(iqs_spool_gdma_desc_t, buffer) == 4u, "pinned AHB buffer field offset");
++_Static_assert(offsetof(iqs_spool_gdma_desc_t, next) == 8u, "pinned AHB next field offset");
++
++#define IQS_SPOOL_GDMA_DESC_SIZE_MASK 0x00000fffu
++#define IQS_SPOOL_GDMA_DESC_LENGTH_SHIFT 12u
++#define IQS_SPOOL_GDMA_DESC_SUC_EOF (1u << 30)
++#define IQS_SPOOL_GDMA_DESC_OWNER_DMA (1u << 31)
++
++static struct {
++    uint8_t *staging;
++    volatile uint32_t producer_seq;
++    volatile uint32_t consumer_seq;
++    uint32_t partial_bytes;
++    uint32_t partial_frames;
++    uint32_t batches;
++    uint32_t live_batches;
++    uint32_t max_cycles;
++    uint32_t live_max_cycles;
++    uint32_t failures;
++    uint32_t queue_high_water;
++    uint32_t cpu_tail_bytes;
++    gdma_channel_handle_t tx;
++    gdma_channel_handle_t rx;
++    gdma_link_list_handle_t tx_list;
++    gdma_link_list_handle_t rx_list;
++    gdma_dev_t *dev;
++    int tx_group, tx_id, rx_group, rx_id;
++    size_t tx_alignment, rx_alignment;
++    uintptr_t tx_head, rx_head;
++    bool ready;
++} iqs_spool_gdma;
++#endif
++
++IRAM_ATTR static inline uint8_t *iqs_spool_data(void) {
++    return iqs_spool.allocation ? iqs_spool.allocation + IQS_SPOOL_GUARD : NULL;
++}
++
++static void iqs_spool_set_guards(void) {
++    if (!iqs_spool.allocation) return;
++    for (unsigned i = 0; i < IQS_SPOOL_GUARD; i++) {
++        iqs_spool.allocation[i] = (uint8_t)(0xa5u ^ (i * 13u));
++        iqs_spool.allocation[IQS_SPOOL_GUARD + IQS_SPOOL_CAPACITY + i] = (uint8_t)(0x5au ^ (i * 29u));
++    }
++}
++
++static bool iqs_spool_guards_ok(void) {
++    if (!iqs_spool.allocation) return false;
++    for (unsigned i = 0; i < IQS_SPOOL_GUARD; i++) {
++        if (iqs_spool.allocation[i] != (uint8_t)(0xa5u ^ (i * 13u)) ||
++            iqs_spool.allocation[IQS_SPOOL_GUARD + IQS_SPOOL_CAPACITY + i] != (uint8_t)(0x5au ^ (i * 29u)))
++            return false;
++    }
++    return true;
++}
++
++static uint8_t iqs_spool_pattern(size_t index, unsigned round) {
++    return (uint8_t)((index * 37u) ^ (index >> 7u) ^ (0x5au + round * 61u));
++}
++
++static bool iqs_spool_memory_test(void) {
++    uint8_t pattern[256];
++    uint8_t *data = iqs_spool_data();
++    for (unsigned round = 0; round < 3; round++) {
++        uint32_t expected_crc = 0;
++        for (size_t offset = 0; offset < IQS_SPOOL_CAPACITY; offset += sizeof(pattern)) {
++            size_t n = IQS_SPOOL_CAPACITY - offset;
++            if (n > sizeof(pattern)) n = sizeof(pattern);
++            for (size_t j = 0; j < n; j++) pattern[j] = iqs_spool_pattern(offset + j, round);
++            expected_crc = esp_rom_crc32_le(expected_crc, pattern, n);
++            memcpy(data + offset, pattern, n);
++        }
++        if (esp_rom_crc32_le(0, data, IQS_SPOOL_CAPACITY) != expected_crc || !iqs_spool_guards_ok()) return false;
++    }
++    memset(data, 0, IQS_SPOOL_CAPACITY);
++    for (size_t i = 0; i < IQS_SPOOL_CAPACITY; i++)
++        if (data[i] != 0) return false;
++    return iqs_spool_guards_ok();
++}
++
++static void iqs_spool_copy_info(ring_iqs_spool_info_t *info) {
++    if (!info) return;
++    info->frame_count = iqs_spool.frames;
++    info->sample_count = iqs_spool.samples;
++    info->stream_bytes = iqs_spool.bytes;
++    info->overflow_count = iqs_spool.overflows;
++    info->drop_count = iqs_spool.dropped_frames;
++    info->elapsed_us = iqs_spool.elapsed_us;
++    info->stream_crc32 = iqs_spool.crc32;
++    info->guard_flags = iqs_spool.guards;
++    info->free_psram_before = iqs_spool.free_before;
++    info->largest_psram_before = iqs_spool.largest_before;
++    info->free_psram_after = iqs_spool.free_after;
++    info->free_internal_before = iqs_spool.free_internal_before;
++    info->free_internal_after = iqs_spool.free_internal_after;
++    info->admission_failure_stage = iqs_spool.admission_failure_stage;
++#if defined(S3_IQS_GDMA_SPOOL)
++    info->dma_batches = iqs_spool_gdma.batches;
++    info->dma_live_batches = iqs_spool_gdma.live_batches;
++    info->dma_max_cycles = iqs_spool_gdma.max_cycles;
++    info->dma_live_max_cycles = iqs_spool_gdma.live_max_cycles;
++    info->dma_failures = iqs_spool_gdma.failures;
++    info->dma_queue_high_water = iqs_spool_gdma.queue_high_water;
++    info->cpu_tail_bytes = iqs_spool_gdma.cpu_tail_bytes;
++    info->append_max_cycles = iqs_spool.append_max_cycles;
++    info->dma_enabled = iqs_spool.use_gdma;
++#endif
++}
++
++#if defined(S3_IQS_GDMA_SPOOL)
++static void iqs_spool_gdma_release(void) {
++    if (iqs_spool_gdma.rx_list) {
++        (void)gdma_del_link_list(iqs_spool_gdma.rx_list);
++        iqs_spool_gdma.rx_list = NULL;
++    }
++    if (iqs_spool_gdma.tx_list) {
++        (void)gdma_del_link_list(iqs_spool_gdma.tx_list);
++        iqs_spool_gdma.tx_list = NULL;
++    }
++    if (iqs_spool_gdma.rx) {
++        (void)gdma_del_channel(iqs_spool_gdma.rx);
++        iqs_spool_gdma.rx = NULL;
++    }
++    if (iqs_spool_gdma.tx) {
++        (void)gdma_del_channel(iqs_spool_gdma.tx);
++        iqs_spool_gdma.tx = NULL;
++    }
++    iqs_spool_gdma.dev = NULL;
++    iqs_spool_gdma.tx_head = iqs_spool_gdma.rx_head = 0;
++    iqs_spool_gdma.ready = false;
++}
++
++static bool iqs_spool_gdma_mount(uint8_t *source, uint8_t *destination,
++                                 gdma_buffer_mount_config_t tx_segments[IQS_SPOOL_GDMA_DESC_COUNT],
++                                 gdma_buffer_mount_config_t rx_segments[IQS_SPOOL_GDMA_DESC_COUNT]) {
++    const size_t lengths[IQS_SPOOL_GDMA_DESC_COUNT] = {
++        IQS_SPOOL_GDMA_DESC0_BYTES, IQS_SPOOL_GDMA_DESC1_BYTES, IQS_SPOOL_GDMA_DESC2_BYTES};
++    size_t offset = 0;
++    for (unsigned i = 0; i < IQS_SPOOL_GDMA_DESC_COUNT; i++) {
++        const bool final = i + 1u == IQS_SPOOL_GDMA_DESC_COUNT;
++        tx_segments[i] = (gdma_buffer_mount_config_t){
++            .buffer = source + offset,
++            .buffer_alignment = iqs_spool_gdma.tx_alignment,
++            .length = lengths[i],
++            .flags = {.mark_eof = final,
++                      .mark_final = final ? GDMA_FINAL_LINK_TO_NULL : GDMA_FINAL_LINK_TO_DEFAULT},
++        };
++        rx_segments[i] = (gdma_buffer_mount_config_t){
++            .buffer = destination + offset,
++            .buffer_alignment = iqs_spool_gdma.rx_alignment,
++            .length = lengths[i],
++            .flags = {.mark_eof = final,
++                      .mark_final = final ? GDMA_FINAL_LINK_TO_NULL : GDMA_FINAL_LINK_TO_DEFAULT},
++        };
++        offset += lengths[i];
++    }
++    return offset == IQS_SPOOL_GDMA_BATCH_BYTES;
++}
++
++static bool iqs_spool_gdma_configure(void) {
++    if (iqs_spool_gdma.ready) return true;
++    if (!iqs_spool_gdma.staging) {
++        iqs_spool_gdma.staging = heap_caps_aligned_alloc(
++            64u, IQS_SPOOL_GDMA_QUEUE_BYTES,
++            MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
++        if (!iqs_spool_gdma.staging || !esp_ptr_internal(iqs_spool_gdma.staging) ||
++            ((uintptr_t)iqs_spool_gdma.staging & 63u)) return false;
++    }
++
++    esp_err_t err;
++    gdma_channel_alloc_config_t tx_alloc = {
++        .direction = GDMA_CHANNEL_DIRECTION_TX,
++        .flags.reserve_sibling = true,
++    };
++    gdma_channel_alloc_config_t rx_alloc = {
++        .direction = GDMA_CHANNEL_DIRECTION_RX,
++    };
++    if ((err = gdma_new_ahb_channel(&tx_alloc, &iqs_spool_gdma.tx)) != ESP_OK) goto failed;
++    rx_alloc.sibling_chan = iqs_spool_gdma.tx;
++    if ((err = gdma_new_ahb_channel(&rx_alloc, &iqs_spool_gdma.rx)) != ESP_OK) goto failed;
++
++    const gdma_transfer_config_t transfer = {
++        .max_data_burst_size = IQS_SPOOL_GDMA_BURST_BYTES,
++        .access_ext_mem = true,
++    };
++    if ((err = gdma_config_transfer(iqs_spool_gdma.tx, &transfer)) != ESP_OK ||
++        (err = gdma_config_transfer(iqs_spool_gdma.rx, &transfer)) != ESP_OK) goto failed;
++    const gdma_strategy_config_t strategy = {
++        .owner_check = true,
++        .auto_update_desc = true,
++        .eof_till_data_popped = true,
++    };
++    if ((err = gdma_apply_strategy(iqs_spool_gdma.tx, &strategy)) != ESP_OK ||
++        (err = gdma_apply_strategy(iqs_spool_gdma.rx, &strategy)) != ESP_OK) goto failed;
++
++    uint32_t trigger_mask = 0;
++    if ((err = gdma_get_free_m2m_trig_id_mask(iqs_spool_gdma.tx, &trigger_mask)) != ESP_OK ||
++        !trigger_mask) goto failed;
++    gdma_trigger_t trigger = GDMA_MAKE_TRIGGER(GDMA_TRIG_PERIPH_M2M, 0);
++    trigger.instance_id = (uint32_t)__builtin_ctz(trigger_mask);
++    if ((err = gdma_connect(iqs_spool_gdma.tx, trigger)) != ESP_OK ||
++        (err = gdma_connect(iqs_spool_gdma.rx, trigger)) != ESP_OK) goto failed;
++
++    const gdma_link_list_config_t list_config = {
++        .item_alignment = GDMA_LL_AHB_DESC_ALIGNMENT,
++        .num_items = IQS_SPOOL_GDMA_DESC_COUNT,
++        .flags = {.check_owner = true},
++    };
++    if ((err = gdma_new_link_list(&list_config, &iqs_spool_gdma.tx_list)) != ESP_OK ||
++        (err = gdma_new_link_list(&list_config, &iqs_spool_gdma.rx_list)) != ESP_OK) goto failed;
++    size_t rx_internal_alignment = 0;
++    if ((err = gdma_get_alignment_constraints(iqs_spool_gdma.tx, &iqs_spool_gdma.tx_alignment, NULL)) != ESP_OK ||
++        (err = gdma_get_alignment_constraints(iqs_spool_gdma.rx, &rx_internal_alignment,
++                                               &iqs_spool_gdma.rx_alignment)) != ESP_OK)
++        goto failed;
++    (void)rx_internal_alignment;
++    if (!iqs_spool_gdma.tx_alignment || !iqs_spool_gdma.rx_alignment ||
++        ((uintptr_t)iqs_spool_gdma.staging & (iqs_spool_gdma.tx_alignment - 1u)) ||
++        ((uintptr_t)iqs_spool_data() & (iqs_spool_gdma.rx_alignment - 1u))) {
++        err = ESP_ERR_INVALID_ARG;
++        goto failed;
++    }
++    gdma_buffer_mount_config_t tx_segments[IQS_SPOOL_GDMA_DESC_COUNT];
++    gdma_buffer_mount_config_t rx_segments[IQS_SPOOL_GDMA_DESC_COUNT];
++    if (!iqs_spool_gdma_mount(iqs_spool_gdma.staging, iqs_spool_data(), tx_segments, rx_segments) ||
++        (err = gdma_link_mount_buffers(iqs_spool_gdma.tx_list, 0, tx_segments,
++                                       IQS_SPOOL_GDMA_DESC_COUNT, NULL)) != ESP_OK ||
++        (err = gdma_link_mount_buffers(iqs_spool_gdma.rx_list, 0, rx_segments,
++                                       IQS_SPOOL_GDMA_DESC_COUNT, NULL)) != ESP_OK) goto failed;
++    for (unsigned i = 0; i < IQS_SPOOL_GDMA_DESC_COUNT; i++) {
++        if ((err = gdma_link_set_owner(iqs_spool_gdma.tx_list, (int)i, GDMA_LLI_OWNER_CPU)) != ESP_OK ||
++            (err = gdma_link_set_owner(iqs_spool_gdma.rx_list, (int)i, GDMA_LLI_OWNER_CPU)) != ESP_OK)
++            goto failed;
++    }
++    iqs_spool_gdma.tx_head = gdma_link_get_head_addr(iqs_spool_gdma.tx_list);
++    iqs_spool_gdma.rx_head = gdma_link_get_head_addr(iqs_spool_gdma.rx_list);
++    if (!iqs_spool_gdma.tx_head || !iqs_spool_gdma.rx_head ||
++        !esp_ptr_internal((const void *)iqs_spool_gdma.tx_head) ||
++        !esp_ptr_internal((const void *)iqs_spool_gdma.rx_head)) {
++        err = ESP_ERR_INVALID_ARG;
++        goto failed;
++    }
++    if ((err = gdma_get_group_channel_id(iqs_spool_gdma.tx, &iqs_spool_gdma.tx_group,
++                                         &iqs_spool_gdma.tx_id)) != ESP_OK ||
++        (err = gdma_get_group_channel_id(iqs_spool_gdma.rx, &iqs_spool_gdma.rx_group,
++                                         &iqs_spool_gdma.rx_id)) != ESP_OK ||
++        iqs_spool_gdma.tx_group != iqs_spool_gdma.rx_group ||
++        (iqs_spool_gdma.dev = GDMA_LL_GET_HW(iqs_spool_gdma.rx_group)) == NULL) {
++        err = ESP_ERR_INVALID_ARG;
++        goto failed;
++    }
++    gdma_ll_rx_enable_interrupt(iqs_spool_gdma.dev, (uint32_t)iqs_spool_gdma.rx_id,
++                                GDMA_LL_RX_EVENT_MASK, false);
++    gdma_ll_tx_enable_interrupt(iqs_spool_gdma.dev, (uint32_t)iqs_spool_gdma.tx_id,
++                                GDMA_LL_TX_EVENT_MASK, false);
++    gdma_ll_rx_clear_interrupt_status(iqs_spool_gdma.dev, (uint32_t)iqs_spool_gdma.rx_id,
++                                      GDMA_LL_RX_EVENT_MASK);
++    gdma_ll_tx_clear_interrupt_status(iqs_spool_gdma.dev, (uint32_t)iqs_spool_gdma.tx_id,
++                                      GDMA_LL_TX_EVENT_MASK);
++    iqs_spool_gdma.ready = true;
++    return true;
++
++failed:
++    iqs_spool_gdma_release();
++    return false;
++}
++
++IRAM_ATTR static bool iqs_spool_gdma_rearm(uintptr_t tx_head, uintptr_t rx_head,
++                                           const uint8_t *source, uint8_t *destination) {
++    const size_t lengths[IQS_SPOOL_GDMA_DESC_COUNT] = {
++        IQS_SPOOL_GDMA_DESC0_BYTES, IQS_SPOOL_GDMA_DESC1_BYTES, IQS_SPOOL_GDMA_DESC2_BYTES};
++    volatile iqs_spool_gdma_desc_t *tx = (volatile iqs_spool_gdma_desc_t *)tx_head;
++    volatile iqs_spool_gdma_desc_t *rx = (volatile iqs_spool_gdma_desc_t *)rx_head;
++    size_t offset = 0;
++    for (unsigned i = 0; i < IQS_SPOOL_GDMA_DESC_COUNT; i++) {
++        const size_t length = lengths[i];
++        if (length > IQS_SPOOL_GDMA_DESC_SIZE_MASK || length % IQS_SPOOL_GDMA_BURST_BYTES ||
++            ((uintptr_t)(source + offset) & (iqs_spool_gdma.tx_alignment - 1u)) ||
++            ((uintptr_t)(destination + offset) & (iqs_spool_gdma.rx_alignment - 1u))) return false;
++        const uint32_t eof = i + 1u == IQS_SPOOL_GDMA_DESC_COUNT ? IQS_SPOOL_GDMA_DESC_SUC_EOF : 0u;
++        const uint32_t word = (uint32_t)length | ((uint32_t)length << IQS_SPOOL_GDMA_DESC_LENGTH_SHIFT) |
++                              eof | IQS_SPOOL_GDMA_DESC_OWNER_DMA;
++        tx[i].buffer = (void *)(source + offset);
++        tx[i].dw0 = word;
++        rx[i].buffer = destination + offset;
++        rx[i].dw0 = word;
++        offset += length;
++    }
++    __asm__ volatile("memw" ::: "memory");
++    return offset == IQS_SPOOL_GDMA_BATCH_BYTES;
++}
++
++IRAM_ATTR static uint32_t iqs_spool_gdma_owner_mask(uintptr_t head) {
++    uint32_t mask = 0;
++    const volatile iqs_spool_gdma_desc_t *desc = (const volatile iqs_spool_gdma_desc_t *)head;
++    for (unsigned i = 0; i < IQS_SPOOL_GDMA_DESC_COUNT; i++)
++        if ((desc[i].dw0 & IQS_SPOOL_GDMA_DESC_OWNER_DMA) == 0u) mask |= 1u << i;
++    return mask;
++}
++
++IRAM_ATTR static bool iqs_spool_gdma_transfer(uint32_t *elapsed_cycles, bool live) {
++    const uint32_t rx_errors = GDMA_LL_EVENT_RX_ERR_EOF | GDMA_LL_EVENT_RX_DESC_ERROR |
++        GDMA_LL_EVENT_RX_DESC_EMPTY | GDMA_LL_EVENT_RX_L1_FIFO_UDF | GDMA_LL_EVENT_RX_L1_FIFO_OVF |
++        GDMA_LL_EVENT_RX_L3_FIFO_UDF | GDMA_LL_EVENT_RX_L3_FIFO_OVF;
++    const uint32_t tx_errors = GDMA_LL_EVENT_TX_DESC_ERROR | GDMA_LL_EVENT_TX_L1_FIFO_UDF |
++        GDMA_LL_EVENT_TX_L1_FIFO_OVF | GDMA_LL_EVENT_TX_L3_FIFO_UDF | GDMA_LL_EVENT_TX_L3_FIFO_OVF;
++    gdma_dev_t *dev = iqs_spool_gdma.dev;
++    const uint32_t rx_id = (uint32_t)iqs_spool_gdma.rx_id;
++    const uint32_t tx_id = (uint32_t)iqs_spool_gdma.tx_id;
++    gdma_ll_rx_clear_interrupt_status(dev, rx_id, GDMA_LL_RX_EVENT_MASK);
++    gdma_ll_tx_clear_interrupt_status(dev, tx_id, GDMA_LL_TX_EVENT_MASK);
++    const uint32_t started = esp_cpu_get_cycle_count();
++    gdma_ll_rx_set_desc_addr(dev, rx_id, (uint32_t)iqs_spool_gdma.rx_head);
++    gdma_ll_tx_set_desc_addr(dev, tx_id, (uint32_t)iqs_spool_gdma.tx_head);
++    __asm__ volatile("memw" ::: "memory");
++    gdma_ll_rx_start(dev, rx_id);
++    gdma_ll_tx_start(dev, tx_id);
++    uint32_t rx_status = 0, tx_status = 0;
++    bool completed = false;
++    while ((uint32_t)(esp_cpu_get_cycle_count() - started) < IQS_SPOOL_GDMA_MAX_TRANSFER_CYCLES) {
++        rx_status = gdma_ll_rx_get_interrupt_status(dev, rx_id, true);
++        tx_status = gdma_ll_tx_get_interrupt_status(dev, tx_id, true);
++        if ((rx_status & rx_errors) || (tx_status & tx_errors)) break;
++        if ((rx_status & (GDMA_LL_EVENT_RX_DONE | GDMA_LL_EVENT_RX_SUC_EOF)) ==
++                (GDMA_LL_EVENT_RX_DONE | GDMA_LL_EVENT_RX_SUC_EOF) &&
++            (tx_status & (GDMA_LL_EVENT_TX_DONE | GDMA_LL_EVENT_TX_EOF)) ==
++                (GDMA_LL_EVENT_TX_DONE | GDMA_LL_EVENT_TX_EOF) &&
++            gdma_ll_rx_is_desc_fsm_idle(dev, rx_id) && gdma_ll_tx_is_desc_fsm_idle(dev, tx_id)) {
++            completed = true;
++            break;
++        }
++    }
++    if (!completed) {
++        gdma_ll_rx_stop(dev, rx_id);
++        gdma_ll_tx_stop(dev, tx_id);
++        __asm__ volatile("memw" ::: "memory");
++        const uint32_t stop_started = esp_cpu_get_cycle_count();
++        const uint32_t stop_timeout = live ? IQS_SPOOL_GDMA_LIVE_STOP_TIMEOUT_CYCLES :
++                                             IQS_SPOOL_GDMA_STOP_TIMEOUT_CYCLES;
++        while ((uint32_t)(esp_cpu_get_cycle_count() - stop_started) < stop_timeout) {
++            if (gdma_ll_rx_is_desc_fsm_idle(dev, rx_id) && gdma_ll_tx_is_desc_fsm_idle(dev, tx_id)) break;
++        }
++    }
++    const uint32_t elapsed = esp_cpu_get_cycle_count() - started;
++    *elapsed_cycles = elapsed;
++    const uint32_t owner_mask = (1u << IQS_SPOOL_GDMA_DESC_COUNT) - 1u;
++    return completed && gdma_ll_rx_is_desc_fsm_idle(dev, rx_id) &&
++           gdma_ll_tx_is_desc_fsm_idle(dev, tx_id) &&
++           iqs_spool_gdma_owner_mask(iqs_spool_gdma.rx_head) == owner_mask &&
++           iqs_spool_gdma_owner_mask(iqs_spool_gdma.tx_head) == owner_mask &&
++           gdma_ll_rx_get_success_eof_desc_addr(dev, rx_id) ==
++               iqs_spool_gdma.rx_head + (IQS_SPOOL_GDMA_DESC_COUNT - 1u) * sizeof(iqs_spool_gdma_desc_t) &&
++           gdma_ll_tx_get_eof_desc_addr(dev, tx_id) ==
++               iqs_spool_gdma.tx_head + (IQS_SPOOL_GDMA_DESC_COUNT - 1u) * sizeof(iqs_spool_gdma_desc_t);
++}
++
++static bool iqs_spool_gdma_quiesce(void) {
++    if (!iqs_spool_gdma.ready || !iqs_spool_gdma.dev) return false;
++    gdma_ll_rx_stop(iqs_spool_gdma.dev, (uint32_t)iqs_spool_gdma.rx_id);
++    gdma_ll_tx_stop(iqs_spool_gdma.dev, (uint32_t)iqs_spool_gdma.tx_id);
++    __asm__ volatile("memw" ::: "memory");
++    const uint32_t started = esp_cpu_get_cycle_count();
++    while ((uint32_t)(esp_cpu_get_cycle_count() - started) < IQS_SPOOL_GDMA_STOP_TIMEOUT_CYCLES) {
++        if (gdma_ll_rx_is_desc_fsm_idle(iqs_spool_gdma.dev, (uint32_t)iqs_spool_gdma.rx_id) &&
++            gdma_ll_tx_is_desc_fsm_idle(iqs_spool_gdma.dev, (uint32_t)iqs_spool_gdma.tx_id)) return true;
++    }
++    return gdma_ll_rx_is_desc_fsm_idle(iqs_spool_gdma.dev, (uint32_t)iqs_spool_gdma.rx_id) &&
++           gdma_ll_tx_is_desc_fsm_idle(iqs_spool_gdma.dev, (uint32_t)iqs_spool_gdma.tx_id);
++}
++
++IRAM_ATTR static bool iqs_spool_gdma_service(bool live) {
++    if (!iqs_spool_gdma.ready) return false;
++    const uint32_t seq = iqs_spool_gdma.consumer_seq;
++    if (seq == iqs_spool_gdma.producer_seq) return true;
++    const uint32_t slot = seq % IQS_SPOOL_GDMA_QUEUE_BATCHES;
++    const uint8_t *source = iqs_spool_gdma.staging + slot * IQS_SPOOL_GDMA_SLOT_STRIDE;
++    if (iqs_spool.bytes > IQS_SPOOL_CAPACITY - IQS_SPOOL_GDMA_BATCH_BYTES) goto failed;
++    uint8_t *destination = iqs_spool_data();
++    if (!destination) goto failed;
++    destination += iqs_spool.bytes;
++    if ((uintptr_t)destination & (IQS_SPOOL_GDMA_BURST_BYTES - 1u)) goto failed;
++    const uint32_t started = esp_cpu_get_cycle_count();
++    if (!iqs_spool_gdma_rearm(iqs_spool_gdma.tx_head, iqs_spool_gdma.rx_head,
++                              source, destination)) goto failed;
++    uint32_t transfer_cycles = 0;
++    if (!iqs_spool_gdma_transfer(&transfer_cycles, live)) goto failed;
++    const uint32_t service_cycles = esp_cpu_get_cycle_count() - started;
++    if (service_cycles > IQS_SPOOL_GDMA_MAX_SERVICE_CYCLES) goto failed;
++    if (transfer_cycles > iqs_spool_gdma.max_cycles) iqs_spool_gdma.max_cycles = transfer_cycles;
++    iqs_spool.bytes += IQS_SPOOL_GDMA_BATCH_BYTES;
++    iqs_spool_gdma.batches++;
++    if (live) {
++        iqs_spool_gdma.live_batches++;
++        if (transfer_cycles > iqs_spool_gdma.live_max_cycles) iqs_spool_gdma.live_max_cycles = transfer_cycles;
++    }
++    __asm__ volatile("memw" ::: "memory");
++    iqs_spool_gdma.consumer_seq = seq + 1u;
++    return true;
++
++failed:
++    iqs_spool_gdma.failures++;
++    iqs_spool.state = IQS_SPOOL_FAILED;
++    return false;
++}
++#endif
++
++bool ring_capture_iqs_spool_prepare(ring_iqs_spool_info_t *info, bool use_gdma) {
++    iqs_spool.admission_failure_stage = 0;
++    if (iqs_spool.state != IQS_SPOOL_EMPTY || !esp_psram_is_initialized() ||
++        !ring_capture_iqs_telemetry_prepare()) {
++        iqs_spool.admission_failure_stage = 1u;
++        goto failed;
++    }
++    iqs_spool.free_internal_before = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
++    if (!iqs_spool.allocation) {
++        iqs_spool.free_before = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
++        iqs_spool.largest_before = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM);
++        if (iqs_spool.free_before < IQS_SPOOL_RESERVE + IQS_SPOOL_MIN_FREE ||
++            iqs_spool.largest_before < IQS_SPOOL_RESERVE) {
++            iqs_spool.admission_failure_stage = 2u;
++            goto failed;
++        }
++        iqs_spool.allocation = heap_caps_aligned_alloc(64u, IQS_SPOOL_RESERVE,
++                                                       MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
++        if (!iqs_spool.allocation || !esp_ptr_external_ram(iqs_spool.allocation) ||
++            !esp_ptr_external_ram(iqs_spool.allocation + IQS_SPOOL_RESERVE - 1u) ||
++            ((uintptr_t)iqs_spool.allocation & 63u)) {
++            iqs_spool.admission_failure_stage = 3u;
++            goto failed;
++        }
++        iqs_spool.free_after = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
++        if (iqs_spool.free_after < IQS_SPOOL_MIN_FREE) {
++            iqs_spool.admission_failure_stage = 4u;
++            goto failed;
++        }
++    } else {
++        iqs_spool.free_before = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
++        iqs_spool.largest_before = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM);
++        iqs_spool.free_after = iqs_spool.free_before;
++        if (iqs_spool.free_after < IQS_SPOOL_MIN_FREE) {
++            iqs_spool.admission_failure_stage = 4u;
++            goto failed;
++        }
++    }
++    iqs_spool_set_guards();
++    if (!iqs_spool_memory_test()) {
++        iqs_spool.admission_failure_stage = 5u;
++        goto failed;
++    }
++#if defined(S3_IQS_GDMA_SPOOL)
++    if (use_gdma) {
++        const size_t cache_line = cache_hal_get_cache_line_size(CACHE_LL_LEVEL_EXT_MEM, CACHE_TYPE_DATA);
++        if (cache_line != IQS_SPOOL_GDMA_BURST_BYTES ||
++            ((uintptr_t)iqs_spool_data() & (cache_line - 1u))) {
++            iqs_spool.admission_failure_stage = 6u;
++            goto failed;
++        }
++        if (!iqs_spool_gdma_configure()) {
++            iqs_spool.admission_failure_stage = 7u;
++            goto failed;
++        }
++        iqs_spool.free_internal_after = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
++        if (iqs_spool.free_internal_after < IQS_SPOOL_INTERNAL_MIN_FREE) {
++            iqs_spool.admission_failure_stage = 8u;
++            goto failed;
++        }
++        if (esp_cache_msync(iqs_spool_data(), IQS_SPOOL_CAPACITY,
++                            ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_INVALIDATE) != ESP_OK) {
++            iqs_spool.admission_failure_stage = 9u;
++            goto failed;
++        }
++    }
++#else
++    if (use_gdma) {
++        iqs_spool.admission_failure_stage = 10u;
++        goto failed;
++    }
++#endif
++    iqs_spool.free_internal_after = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
++    iqs_spool.use_gdma = use_gdma;
++    iqs_spool.state = IQS_SPOOL_EMPTY;
++    iqs_spool_copy_info(info);
++    return true;
++
++failed:
++    iqs_spool.free_after = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
++    iqs_spool.free_internal_after = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
++    iqs_spool_copy_info(info);
++    return false;
++}
++
++bool ring_capture_iqs_spool_begin(void) {
++    if (!iqs_spool.allocation || iqs_spool.state != IQS_SPOOL_EMPTY || !iqs_spool_guards_ok()) return false;
++    iqs_spool.bytes = iqs_spool.frames = iqs_spool.overflows = iqs_spool.dropped_frames = 0;
++    iqs_spool.samples = iqs_spool.elapsed_us = 0;
++    iqs_spool.crc32 = iqs_spool.frame_flags = 0;
++    iqs_spool.append_max_cycles = 0;
++    iqs_spool.tail_allowed = false;
++#if defined(S3_IQS_GDMA_SPOOL)
++    iqs_spool_gdma.producer_seq = 0;
++    iqs_spool_gdma.consumer_seq = 0;
++    iqs_spool_gdma.partial_bytes = 0;
++    iqs_spool_gdma.partial_frames = 0;
++#endif
++    iqs_spool.content_invalid = false;
++    iqs_spool.append_max_cycles = 0;
++    iqs_spool.tail_allowed = false;
++#if defined(S3_IQS_GDMA_SPOOL)
++    if (iqs_spool.use_gdma) {
++        iqs_spool_gdma.producer_seq = 0;
++        iqs_spool_gdma.consumer_seq = 0;
++        iqs_spool_gdma.partial_bytes = 0;
++        iqs_spool_gdma.partial_frames = 0;
++        iqs_spool_gdma.batches = 0;
++        iqs_spool_gdma.live_batches = 0;
++        iqs_spool_gdma.max_cycles = 0;
++        iqs_spool_gdma.live_max_cycles = 0;
++        iqs_spool_gdma.failures = 0;
++        iqs_spool_gdma.queue_high_water = 0;
++        iqs_spool_gdma.cpu_tail_bytes = 0;
++    }
++#endif
++    iqs_spool.guards = 1u;
++    iqs_spool.state = IQS_SPOOL_CAPTURING;
++    ring_capture_iqs_telemetry_reset(); /* allocate the same telemetry block in both comparison modes */
++    return true;
++}
++
++void ring_capture_iqs_spool_abort(void) {
++    if (iqs_spool.state == IQS_SPOOL_CAPTURING) iqs_spool.state = IQS_SPOOL_FAILED;
++}
++
++IRAM_ATTR static bool iqs_spool_append(const uint8_t *frame, uint32_t bytes, uint32_t samples) {
++    if (iqs_spool.state != IQS_SPOOL_CAPTURING) return false;
++    if (!frame || bytes < 28u || bytes > 1052u || !samples || iqs_spool.frames >= IQS_SPOOL_MAX_FRAMES ||
++        bytes > IQS_SPOOL_CAPACITY - iqs_spool.bytes) {
++        iqs_spool.overflows++;
++        iqs_spool.dropped_frames++;
++        iqs_spool.state = IQS_SPOOL_FAILED;
++        return false;
++    }
++    uint32_t sequence;
++    uint64_t sample_index;
++    uint16_t frame_samples;
++    memcpy(&sequence, frame + 4, sizeof(sequence));
++    memcpy(&sample_index, frame + 8, sizeof(sample_index));
++    memcpy(&frame_samples, frame + 16, sizeof(uint16_t));
++    uint8_t flags = frame[19];
++    if (sequence != iqs_spool.frames || sample_index != iqs_spool.samples || frame_samples != samples || flags)
++        iqs_spool.content_invalid = true;
++    iqs_spool.frame_flags |= flags;
++#if defined(S3_IQS_GDMA_SPOOL)
++    if (iqs_spool.use_gdma) {
++        if ((bytes != IQS_SPOOL_GDMA_FRAME_BYTES && !iqs_spool.tail_allowed) ||
++            iqs_spool_gdma.partial_frames >= IQS_SPOOL_GDMA_BATCH_FRAMES) goto overflow;
++        const uint32_t producer = iqs_spool_gdma.producer_seq;
++        const uint32_t consumer = iqs_spool_gdma.consumer_seq;
++        if (!iqs_spool_gdma.partial_frames && (uint32_t)(producer - consumer) >= IQS_SPOOL_GDMA_QUEUE_BATCHES)
++            goto overflow;
++        uint8_t *batch = iqs_spool_gdma.staging +
++                         (producer % IQS_SPOOL_GDMA_QUEUE_BATCHES) * IQS_SPOOL_GDMA_SLOT_STRIDE;
++        if (iqs_spool_gdma.partial_bytes > IQS_SPOOL_GDMA_BATCH_BYTES - bytes) goto overflow;
++        const uint32_t copy_start = esp_cpu_get_cycle_count();
++        memcpy(batch + iqs_spool_gdma.partial_bytes, frame, bytes);
++        const uint32_t copy_cycles = esp_cpu_get_cycle_count() - copy_start;
++        if (copy_cycles > iqs_spool.append_max_cycles) iqs_spool.append_max_cycles = copy_cycles;
++        iqs_spool_gdma.partial_bytes += bytes;
++        iqs_spool_gdma.partial_frames++;
++        if (iqs_spool_gdma.partial_frames == IQS_SPOOL_GDMA_BATCH_FRAMES) {
++            if (iqs_spool_gdma.partial_bytes == IQS_SPOOL_GDMA_BATCH_BYTES) {
++                __asm__ volatile("memw" ::: "memory");
++                iqs_spool_gdma.producer_seq = producer + 1u;
++                const uint32_t depth = (producer + 1u) - iqs_spool_gdma.consumer_seq;
++                if (depth > iqs_spool_gdma.queue_high_water) iqs_spool_gdma.queue_high_water = depth;
++                iqs_spool_gdma.partial_bytes = 0;
++                iqs_spool_gdma.partial_frames = 0;
++            } else if (!iqs_spool.tail_allowed) {
++                goto overflow;
++            }
++        }
++    } else
++#endif
++    {
++        const uint32_t copy_start = esp_cpu_get_cycle_count();
++        memcpy(iqs_spool_data() + iqs_spool.bytes, frame, bytes);
++        const uint32_t copy_cycles = esp_cpu_get_cycle_count() - copy_start;
++        if (copy_cycles > iqs_spool.append_max_cycles) iqs_spool.append_max_cycles = copy_cycles;
++        iqs_spool.bytes += bytes;
++    }
++    iqs_spool.frames++;
++    iqs_spool.samples += samples;
++    return true;
++
++#if defined(S3_IQS_GDMA_SPOOL)
++overflow:
++    iqs_spool.overflows++;
++    iqs_spool.dropped_frames++;
++    iqs_spool.state = IQS_SPOOL_FAILED;
++    return false;
++#endif
++}
++
++bool ring_capture_iqs_spool_finalize(const ring_result_t *result, bool shutdown_ok, bool radio_off,
++                                     ring_iqs_spool_info_t *info) {
++    if ((iqs_spool.state != IQS_SPOOL_CAPTURING && iqs_spool.state != IQS_SPOOL_FAILED) || !result) return false;
++    iqs_spool.elapsed_us = result->elapsed_us;
++    iqs_spool.dropped_frames = result->drops;
++#if defined(S3_IQS_GDMA_SPOOL)
++    bool dma_finalized = true;
++    if (iqs_spool.use_gdma) {
++        dma_finalized = iqs_spool.state == IQS_SPOOL_CAPTURING && result->status == RING_OK &&
++                        shutdown_ok && radio_off;
++        while (dma_finalized && iqs_spool_gdma.consumer_seq != iqs_spool_gdma.producer_seq)
++            dma_finalized = iqs_spool_gdma_service(false);
++        if (!dma_finalized && !iqs_spool_gdma_quiesce()) iqs_spool_gdma.failures++;
++        if (dma_finalized && iqs_spool_gdma.batches &&
++            esp_cache_msync(iqs_spool_data(), IQS_SPOOL_CAPACITY,
++                            ESP_CACHE_MSYNC_FLAG_DIR_M2C) != ESP_OK) {
++            iqs_spool_gdma.failures++;
++            dma_finalized = false;
++        }
++        if (dma_finalized && iqs_spool_gdma.partial_bytes) {
++            const uint32_t slot = iqs_spool_gdma.producer_seq % IQS_SPOOL_GDMA_QUEUE_BATCHES;
++            const uint8_t *tail = iqs_spool_gdma.staging + slot * IQS_SPOOL_GDMA_SLOT_STRIDE;
++            if (!iqs_spool_gdma.partial_frames ||
++                iqs_spool_gdma.partial_bytes > IQS_SPOOL_CAPACITY - iqs_spool.bytes) {
++                iqs_spool_gdma.failures++;
++                dma_finalized = false;
++            } else {
++                memcpy(iqs_spool_data() + iqs_spool.bytes, tail, iqs_spool_gdma.partial_bytes);
++                iqs_spool.bytes += iqs_spool_gdma.partial_bytes;
++                iqs_spool_gdma.cpu_tail_bytes = iqs_spool_gdma.partial_bytes;
++                iqs_spool_gdma.partial_bytes = 0;
++                iqs_spool_gdma.partial_frames = 0;
++            }
++        }
++        if (!dma_finalized) iqs_spool.state = IQS_SPOOL_FAILED;
++    }
++#else
++    const bool dma_finalized = true;
++#endif
++    iqs_spool.guards |= 2u;
++    bool guards_ok = iqs_spool_guards_ok();
++    if (guards_ok && dma_finalized) iqs_spool.crc32 = esp_rom_crc32_le(0, iqs_spool_data(), iqs_spool.bytes);
++    iqs_spool.free_after = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
++#if defined(S3_IQS_GDMA_SPOOL)
++    bool dma_integrity = !iqs_spool.use_gdma || (!iqs_spool_gdma.failures &&
++        iqs_spool_gdma.consumer_seq == iqs_spool_gdma.producer_seq &&
++        !iqs_spool_gdma.partial_bytes && !iqs_spool_gdma.partial_frames);
++#else
++    const bool dma_integrity = true;
++#endif
++    bool valid = shutdown_ok && radio_off && dma_finalized && dma_integrity && guards_ok &&
++                 result->status == RING_OK && result->drops == 0u &&
++                 result->ffts == 0u && result->abandoned == 0u && !iqs_spool.overflows &&
++                 !iqs_spool.dropped_frames && !iqs_spool.content_invalid && !iqs_spool.frame_flags &&
++                 result->frames == iqs_spool.frames && iqs_spool.frames > 0u &&
++                 iqs_spool.frames <= IQS_SPOOL_MAX_FRAMES && iqs_spool.samples > 0u &&
++                 iqs_spool.bytes > 0u && iqs_spool.bytes <= IQS_SPOOL_CAPACITY &&
++                 iqs_spool.bytes == iqs_spool.frames * 28u + iqs_spool.samples * 2u && iqs_spool.free_after >= IQS_SPOOL_MIN_FREE;
++    iqs_spool.state = valid ? IQS_SPOOL_READY : IQS_SPOOL_FAILED;
++    iqs_spool_copy_info(info);
++    return valid;
++}
++
++bool ring_capture_iqs_spool_ready(ring_iqs_spool_info_t *info) {
++    if (iqs_spool.state != IQS_SPOOL_READY || !iqs_spool_guards_ok() ||
++        heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < IQS_SPOOL_MIN_FREE ||
++        esp_rom_crc32_le(0, iqs_spool_data(), iqs_spool.bytes) != iqs_spool.crc32) {
++        if (iqs_spool.state == IQS_SPOOL_READY) iqs_spool.state = IQS_SPOOL_FAILED;
++        return false;
++    }
++    iqs_spool.guards |= 4u;
++    iqs_spool_copy_info(info);
++    return true;
++}
++
++const uint8_t *ring_capture_iqs_spool_claim_export(ring_iqs_spool_info_t *info) {
++    if (!ring_capture_iqs_spool_ready(info) || iqs_spool.guards != 7u) return NULL;
++    iqs_spool.state = IQS_SPOOL_EXPORTED; /* one-shot even if the host disconnects mid-transfer */
++    return iqs_spool_data();
++}
++
++void ring_capture_iqs_spool_discard(void) {
++    if (iqs_spool.allocation) {
++        memset(iqs_spool_data(), 0, IQS_SPOOL_CAPACITY);
++        iqs_spool_set_guards();
++    }
++    iqs_spool.bytes = iqs_spool.frames = iqs_spool.overflows = iqs_spool.dropped_frames = 0;
++    iqs_spool.samples = iqs_spool.elapsed_us = 0;
++    iqs_spool.crc32 = iqs_spool.frame_flags = 0;
++    iqs_spool.guards = 0;
++    iqs_spool.content_invalid = false;
++    iqs_spool.state = IQS_SPOOL_EMPTY;
++}
++#endif
++
+ RING_HOT static bool txq_push(const void *data, size_t n) {
+     if (TXQ_SIZE - (txq_head - txq_tail) < n) return false;
+     const uint8_t *s = data;
+@@ -290,6 +1266,9 @@ RING_HOT static void txq_pump(void) {
+     if (n > 64) n = 64;
+     int written = ring_write(txq + off, n);
+     if (written > 0) txq_tail += (uint32_t)written;
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_TELEMETRY)
++    iqs_tel_note_pump(used, written);
++#endif
+ }
+ 
+ RING_HOT static bool host_input(void) {
+@@ -911,13 +1890,29 @@ IRAM_ATTR static void iqs_flush(void) {
+     uint32_t len = sizeof(h) + iqs.fill;
+     uint32_t crc = esp_rom_crc32_le(0, iqs.out, len);
+     memcpy(iqs.out + len, &crc, 4);
+-    if (txq_push(iqs.out, len + 4)) {
++    bool pushed = false;
++#if defined(S3_IQS_SPOOL)
++    if (st.cfg->iq_spool)
++        pushed = iqs_spool_append(iqs.out, len + 4u, h.samples);
++    else
++#endif
++        pushed = txq_push(iqs.out, len + 4u);
++#if defined(S3_IQS_TELEMETRY)
++    iqs_tel_note_enqueue(pushed, iqs.frame_index);
++#endif
++    if (pushed) {
+         st.res->frames++;
+         iqs.frame++;
+         iqs.flags = 0;
+     } else {
+         st.res->drops++;
+         iqs.flags |= 2;
++#if defined(S3_IQS_SPOOL)
++        if (st.cfg->iq_spool && !st.res->status) {
++            st.res->status = RING_FAIL_SPOOL;
++            st.res->detail = iqs_spool.overflows;
++        }
++#endif
+     }
+     iqs.frame_index = iqs.out_index;
+     iqs.fill = 0;
+@@ -1442,7 +2437,9 @@ IRAM_ATTR static void c1_iq_unit(const c1_unit_t *u) {
+ out:
+     if (c1.bank_seq[u->bank] == u->seq) c1.bank_seq[u->bank] = 0; /* bank free */
+     MEMW();
+-    ld.c1_busy += esp_cpu_get_cycle_count() - tu;
++    uint32_t elapsed = esp_cpu_get_cycle_count() - tu;
++    if (elapsed > c1.block_max) c1.block_max = elapsed;
++    ld.c1_busy += elapsed;
+ }
+ 
+ IRAM_ATTR void s3_core1_main(void) {
+@@ -1533,6 +2530,12 @@ static inline bool bank_idle(bool dual, unsigned b) {
+ 
+ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
+     memset(r, 0, sizeof(*r));
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_TELEMETRY)
++    if (!txq_prepare()) {
++        fail(r, RING_FAIL_ARG, 6);
++        return;
++    }
++#endif
+     memset(&st, 0, sizeof(st));
+ #if !CONFIG_IDF_TARGET_ESP32S3
+     memset(&scalar, 0, sizeof(scalar));
+@@ -1544,6 +2547,28 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
+     const bool capture = cfg->mode == RING_MODE_CAPTURE;
+ #if CONFIG_IDF_TARGET_ESP32S3
+     const bool iq = cfg->mode == RING_MODE_IQ;
++#if defined(S3_IQS_TELEMETRY)
++    if ((cfg->iq_telemetry &&
++        (!iq || cfg->duration_ms != 4500u || cfg->rate != 6u || cfg->iq_dec != 128u || cfg->iq_bits != 8u ||
++         cfg->iq_shift != 7u || cfg->iq_rot || !iqs_tel.block)) ||
++#if defined(S3_IQS_SPOOL)
++        (cfg->iq_spool &&
++         (!iq || cfg->duration_ms != 2000u || cfg->rate != 6u || cfg->iq_dec != 64u || cfg->iq_bits != 8u ||
++          cfg->iq_shift != 7u || cfg->iq_rot || cfg->iq_telemetry || !iqs_spool.allocation ||
++          iqs_spool.state != IQS_SPOOL_CAPTURING)) ||
++#else
++        cfg->iq_spool ||
++#endif
++        (cfg->iq_telemetry && cfg->iq_spool)) {
++        fail(r, RING_FAIL_ARG, 5);
++        return;
++    }
++#else
++    if (cfg->iq_telemetry) {
++        fail(r, RING_FAIL_ARG, 5);
++        return;
++    }
++#endif
+     if (iq) {
+         unsigned d = cfg->iq_dec, l = 0;
+         /* Validate before deriving log2: an unbounded shift loop never ends on Xtensa. */
+@@ -1552,6 +2577,12 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
+             fail(r, RING_FAIL_ARG, 2);
+             return;
+         }
++#if !defined(S3_IQS_TELEMETRY)
++        if (cfg->iq_telemetry || cfg->iq_spool) {
++            fail(r, RING_FAIL_ARG, 5);
++            return;
++        }
++#endif
+         while ((1u << l) < d) l++;
+         memset(&iqs, 0, offsetof(typeof(iqs), out));
+         iqs.dec = d;
+@@ -1717,6 +2748,13 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
+     uint64_t index = 0;
+     unsigned b = 0;
+     bool prepared = false;
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_TELEMETRY)
++    if (cfg->iq_telemetry) {
++        ring_capture_iqs_telemetry_reset();
++        iqs_tel.start_us = (uint64_t)t_start;
++        iqs_tel.active = true;
++    }
++#endif
+ 
+     for (unsigned unit = 0;; unit++) {
+         const unsigned next = (b + 1) % RING_BANKS;
+@@ -1728,6 +2766,7 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
+         uint32_t write_index, written;
+         bool stop = !need_next, stop_checked = false;
+         for (;;) {
++            if (r->status) break;
+             write_index = REG_READ(DUMP_WRITE_INDEX_REG) & RING_MASK;
+             written = (write_index - expected) & RING_MASK;
+             uint32_t age = esp_cpu_get_cycle_count() - epoch;
+@@ -1820,6 +2859,30 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
+             write_index = REG_READ(DUMP_WRITE_INDEX_REG) & RING_MASK;
+             written = (write_index - expected) & RING_MASK;
+             if (written >= THRESHOLD) continue;
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_GDMA_SPOOL)
++            if (iq && dual && cfg->iq_spool && iqs_spool.use_gdma && prepared &&
++                iqs_spool_gdma.consumer_seq != iqs_spool_gdma.producer_seq) {
++                const uint32_t admission_pairs =
++                    (IQS_SPOOL_GDMA_MAX_SERVICE_CYCLES + cpp - 1u) / cpp + 256u;
++                const uint32_t dma_limit = THRESHOLD + LATE_LIMIT / 2u;
++                if (written + admission_pairs < dma_limit) {
++                    const uint32_t dma_start = esp_cpu_get_cycle_count();
++                    if (!iqs_spool_gdma_service(true)) {
++                        fail(r, RING_FAIL_SPOOL, iqs_spool_gdma.failures);
++                        break;
++                    }
++                    const uint32_t dma_cycles = esp_cpu_get_cycle_count() - dma_start;
++                    ld.c0_busy += dma_cycles;
++                    if (dma_cycles > IQS_SPOOL_GDMA_MAX_SERVICE_CYCLES) {
++                        fail(r, RING_FAIL_SPOOL, dma_cycles);
++                        break;
++                    }
++                    write_index = REG_READ(DUMP_WRITE_INDEX_REG) & RING_MASK;
++                    written = (write_index - expected) & RING_MASK;
++                    if (written >= THRESHOLD) continue;
++                }
++            }
++#endif
+             /* Start a slice only if the longest one seen so far still fits
+              * before the switch; at 40/80 Msps most blocks are skipped. */
+ #if CONFIG_IDF_TARGET_ESP32S3
+@@ -2004,18 +3067,35 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
+         MEMW();
+         while (!c1.done) txq_pump();
+         MEMW();
++#if defined(S3_IQS_GDMA_SPOOL)
++        if (cfg->iq_spool && iqs_spool.use_gdma) iqs_spool.tail_allowed = true;
++#endif
+         r->abandoned += c0_lost;
+         r->work_max = c1.block_max; /* longest core-1 block (unpack..accumulate) */
+         ring_capture_c0_blocks = cl.c0_blocks;
+         if (iq) {
++#if defined(S3_IQS_SPOOL)
++            if (!cfg->iq_spool || !r->status) iqs_flush();
++            else iqs.pending = false;
++#else
+             iqs_flush();
++#endif
+             r->ffts = iqs.lost_pairs;
+             r->work_max = 0;
+             fir_free();
+         }
+     } else if (iq) {
++#if defined(S3_IQS_SPOOL)
++        if (!cfg->iq_spool || !r->status) {
++            while (iqs_slice(4096u)) txq_pump();
++            iqs_flush();
++        } else {
++            iqs.pending = false;
++        }
++#else
+         while (iqs_slice(4096u)) txq_pump();
+         iqs_flush();
++#endif
+         r->ffts = iqs.lost_pairs;
+         fir_free();
+         r->work_max = iqs_done ? (uint32_t)(iqs_cyc * 100u / iqs_done) : 0; /* cycles/pair x100 */
+@@ -2032,4 +3112,7 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
+     /* Drain the queue with a deadline; the host may have stopped reading. */
+     int64_t deadline = esp_timer_get_time() + 500000;
+     while (txq_head != txq_tail && esp_timer_get_time() < deadline) txq_pump();
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_TELEMETRY)
++    if (cfg->iq_telemetry) iqs_tel_finish(r);
++#endif
+ }
+diff --git a/main/common/ring_capture.h b/main/common/ring_capture.h
+index 3c070a2..0c3ab2f 100644
+--- a/main/common/ring_capture.h
++++ b/main/common/ring_capture.h
+@@ -4,6 +4,7 @@
+ #pragma once
+ 
+ #include <stdbool.h>
++#include <stddef.h>
+ #include <stdint.h>
+ #include "sdkconfig.h"
+ #include "spectrum_dc.h"
+@@ -45,6 +46,7 @@ typedef enum {
+     RING_FAIL_END,       /* unit end not inside its sentinel window */
+     RING_FAIL_LENGTH,    /* implausible unit length: detail = pairs */
+     RING_FAIL_TRANSPORT, /* SPEC requested over UART */
++    RING_FAIL_SPOOL,     /* finite IQS1 frame could not be retained atomically */
+ } ring_status_t;
+ 
+ typedef enum { RING_MODE_STATS, RING_MODE_CAPTURE, RING_MODE_SPEC, RING_MODE_IQ } ring_mode_t;
+@@ -63,6 +65,8 @@ typedef struct {
+     unsigned iq_bits;         /* IQ: 4, 8 or 16 bits per component */
+     unsigned iq_shift;        /* IQ: rounding right shift of the FIR output (10-bit sample * 32) */
+     bool iq_rot;              /* IQ: shift by +fs/4 before the FIR (LO tuned fs/4 below) */
++    bool iq_telemetry;        /* S3 diagnostic image: post-capture IQS transport telemetry */
++    bool iq_spool;            /* S3 candidate: retain complete IQS1 frames in preallocated PSRAM */
+ } ring_config_t;
+ 
+ typedef struct {
+@@ -82,10 +86,60 @@ typedef struct {
+     ring_unit_t cap[RING_BANKS];
+ } ring_result_t;
+ 
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_SPOOL)
++typedef struct {
++    uint32_t frame_count;
++    uint64_t sample_count;
++    uint32_t stream_bytes;
++    uint32_t overflow_count; /* rejected whole-frame appends */
++    uint32_t drop_count;     /* whole IQS1 frames not retained */
++    uint64_t elapsed_us;
++    uint32_t stream_crc32;
++    uint16_t guard_flags;
++    uint32_t free_psram_before;
++    uint32_t largest_psram_before;
++    uint32_t free_psram_after;
++    uint32_t free_internal_before;
++    uint32_t free_internal_after;
++    uint32_t admission_failure_stage;
++    uint32_t dma_batches;
++    uint32_t dma_live_batches;
++    uint32_t dma_max_cycles;
++    uint32_t dma_live_max_cycles;
++    uint32_t dma_failures;
++    uint32_t dma_queue_high_water;
++    uint32_t cpu_tail_bytes;
++    uint32_t append_max_cycles;
++    bool dma_enabled;
++} ring_iqs_spool_info_t;
++#endif
++
+ void ring_capture_init(void);
+ /* Caller has prepared the receiver (tuning, gain, filter). Interrupts are
+  * disabled throughout bank rotation. */
+ void ring_capture_run(const ring_config_t *config, ring_result_t *result);
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_TELEMETRY)
++/* Allocate the bounded telemetry block before any receive operation. */
++bool ring_capture_iqs_telemetry_prepare(void);
++void ring_capture_iqs_telemetry_reset(void);
++/* NULL means capture/drain did not produce a complete export block. */
++const uint8_t *ring_capture_iqs_telemetry_result(size_t *bytes);
++#endif
++#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_SPOOL)
++/* Allocate and fully exercise the bounded external spool before radio startup. */
++bool ring_capture_iqs_spool_prepare(ring_iqs_spool_info_t *info, bool use_gdma);
++/* Reset capture counters and verify pre-capture guards. */
++bool ring_capture_iqs_spool_begin(void);
++void ring_capture_iqs_spool_abort(void);
++/* Finalize only after the command layer verified receiver teardown/radio-off. */
++bool ring_capture_iqs_spool_finalize(const ring_result_t *result, bool shutdown_ok, bool radio_off,
++                                     ring_iqs_spool_info_t *info);
++/* READY performs the post-capture stream/guard check and records guard bit 2. */
++bool ring_capture_iqs_spool_ready(ring_iqs_spool_info_t *info);
++/* Final pre-export guard/CRC check; successful call consumes the one-shot export. */
++const uint8_t *ring_capture_iqs_spool_claim_export(ring_iqs_spool_info_t *info);
++void ring_capture_iqs_spool_discard(void);
++#endif
+ const uint32_t *ring_capture_bank(unsigned bank);
+ unsigned ring_capture_rate_hz(unsigned rate);
+ bool ring_capture_valid_nfft(unsigned n);
+diff --git a/main/common/ring_io.h b/main/common/ring_io.h
+index 3d9b918..3f654e5 100644
+--- a/main/common/ring_io.h
++++ b/main/common/ring_io.h
+@@ -6,6 +6,14 @@
+ #include "hal/uart_ll.h"
+ #include "soc/uart_struct.h"
+ #include "soc/soc_caps.h"
++#if defined(S3_IQS_TELEMETRY)
++#include <stdint.h>
++static uint32_t ring_io_iqs_fifo_not_writable;
++static inline void ring_io_iqs_telemetry_reset(void) { ring_io_iqs_fifo_not_writable = 0; }
++static inline uint32_t ring_io_iqs_telemetry_fifo_not_writable(void) {
++    return ring_io_iqs_fifo_not_writable;
++}
++#endif
+ #if SOC_USB_SERIAL_JTAG_SUPPORTED
+ #include "hal/usb_serial_jtag_ll.h"
+ #endif
+@@ -32,7 +40,12 @@ static int ring_read_byte(uint8_t *b) {
+ static int ring_write(const uint8_t *p, unsigned n) {
+     if (burst_serial_port() == BURST_SERIAL_UART) return uart_tx_chars(UART_NUM_0, (const char *)p, n);
+ #if SOC_USB_SERIAL_JTAG_SUPPORTED
+-    if (!usb_serial_jtag_ll_txfifo_writable()) return 0;
++    if (!usb_serial_jtag_ll_txfifo_writable()) {
++#if defined(S3_IQS_TELEMETRY)
++        ring_io_iqs_fifo_not_writable++;
++#endif
++        return 0;
++    }
+ #if CONFIG_IDF_TARGET_ESP32S3
+     /* The ring is the only USB writer and flushes every packet, so a writable
+      * FIFO is empty and holds the caller's <= 64 bytes. Skip the generic
+diff --git a/main/targets/esp32s3/receiver.c b/main/targets/esp32s3/receiver.c
+index 6b042aa..c3e7df0 100644
+--- a/main/targets/esp32s3/receiver.c
++++ b/main/targets/esp32s3/receiver.c
+@@ -27,6 +27,12 @@
+ #include "rx_lo.h"
+ #include "esp_rom_sys.h"
+ #include "ring_capture.h"
++#include "esp_system.h"
++#if defined(S3_IQS_SPOOL)
++#include "esp_random.h"
++#include "freertos/FreeRTOS.h"
++#include "freertos/task.h"
++#endif
+ 
+ /* Vendor S3 adctrig uses the 64 KiB aperture at 0x3fcd0000 (MAC_DUMP_USAGE=4).
+  * The continuous ring also uses the two banks below it. Keep all three, in
+@@ -71,6 +77,13 @@ static bool frequency_valid(unsigned mhz) {
+ }
+ static unsigned frequency_mhz = 2412;
+ static bool rx_ready;
++/* The stock ESP-SDR image starts Wi-Fi/PHY reception in app_main().  This
++ * specimen keeps the receiver off until one explicitly prefixed, bounded RX
++ * command arrives, then stops Wi-Fi before returning to the command loop. */
++static bool rx_wifi_initialized;
++static bool rx_wifi_started;
++static int rx_init_stage;
++static esp_err_t rx_init_error;
+ #ifdef S3_RF_PROBE
+ static unsigned rx_clock = 0;
+ static unsigned rx_source, rx_mode, rx_flag, rx_wide, rx_prep = 3, rx_pack, rx_agc;
+@@ -106,8 +119,8 @@ int cmd_parse(char *cmd, char *name, int *argc, char **argv) {
+ static void reply(const char *s) {
+     (void)send_bytes(s, strlen(s));
+ }
++#define ESP_SDR_RECEIVE_ONLY 1
+ #include "burst_gain.h"
+-#include "burst_limits.h"
+ 
+ static void prepare_rx(void) {
+     if (rx_ready && !rx_recalibration_stale()) {
+@@ -136,6 +149,91 @@ static void prepare_rx(void) {
+     gain_apply();
+     rx_ready = true;
+ }
++
++static bool rx_radio_stop(void);
++
++static bool rx_radio_start(void) {
++    if (rx_wifi_initialized || rx_wifi_started) return false;
++    rx_init_stage = 1;
++    rx_init_error = ESP_OK;
++    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
++    /* This capture profile uses no stored Wi-Fi configuration. Disable the
++     * driver's NVS dependency rather than initializing or mutating NVS. */
++    cfg.nvs_enable = 0;
++    rx_init_stage = 2;
++    esp_err_t err = esp_wifi_init(&cfg);
++    if (err != ESP_OK) {
++        rx_init_error = err;
++        return false;
++    }
++    rx_wifi_initialized = true;
++    rx_init_stage = 3;
++    if ((err = esp_wifi_set_storage(WIFI_STORAGE_RAM)) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_init_stage = 4;
++    if ((err = esp_wifi_set_mode(WIFI_MODE_NULL)) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_init_stage = 5;
++    if ((err = esp_wifi_start()) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_wifi_started = true;
++    rx_init_stage = 6;
++    if ((err = esp_wifi_set_ps(WIFI_PS_NONE)) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_init_stage = 7;
++    if ((err = esp_wifi_set_promiscuous(true)) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_init_stage = 8;
++    if ((err = esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE)) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_init_stage = 9;
++    prepare_rx();
++    rx_init_stage = 0;
++    rx_init_error = ESP_OK;
++    return rx_ready;
++}
++
++static bool rx_radio_stop(void) {
++    bool ok = true;
++    if (rx_wifi_started) {
++        /* This API only stops the PHY's test-tone generator; no TX command is
++         * present in this adapted command surface. */
++        phy_stop_tx_tone(1);
++        phy_pbus_xpd_tx_off();
++        if (esp_wifi_set_promiscuous(false) != ESP_OK) ok = false;
++        if (esp_wifi_stop() != ESP_OK) ok = false;
++    }
++    if (rx_wifi_initialized && esp_wifi_deinit() != ESP_OK) ok = false;
++    rx_wifi_started = false;
++    rx_wifi_initialized = false;
++    rx_ready = false;
++    gain_applied = false;
++    if (!ok) {
++        /* Any uncertain radio teardown forces a processor reset into the
++         * radio-uninitialized startup path before this session can continue. */
++        esp_restart();
++    }
++    return ok;
++}
++#if !defined(ESP_SDR_RECEIVE_ONLY)
+ /* Changing gain needs no channel/PBUS reconfiguration. That setup releases
+  * forced gain and briefly selects the PHY's default gain. */
+ static void gain_reconfigure(void) {
+@@ -144,6 +242,7 @@ static void gain_reconfigure(void) {
+     else
+         gain_apply();
+ }
++#endif
+ #include "filter_probe.h"
+ #include "dump_probe.h"
+ 
+@@ -226,6 +325,298 @@ static void ring_report(const char *tag, const ring_result_t *r) {
+              r->frames, r->drops, r->abandoned, r->ffts, (unsigned)r->stopped_by_host);
+     reply(h);
+ }
++#if defined(S3_IQS_SPOOL)
++#define SPOOL_HEADER_BYTES 88u
++#define SPOOL_FOOTER_BYTES 52u
++#define SPOOL_EXPORT_TIMEOUT_US 15000000ll
++#define SPOOL_CAPTURE_MS 2000u
++#define SPOOL_DECIMATION 64u
++
++static uint8_t spool_capture_id[16];
++static bool spool_capture_id_valid;
++
++static void spool_id_hex(const uint8_t id[16], char text[33]) {
++    static const char hex[] = "0123456789abcdef";
++    for (unsigned i = 0; i < 16; i++) {
++        text[2u * i] = hex[id[i] >> 4];
++        text[2u * i + 1u] = hex[id[i] & 15u];
++    }
++    text[32] = '\0';
++}
++
++static int spool_hex_nibble(char c) {
++    if (c >= '0' && c <= '9') return c - '0';
++    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
++    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
++    return -1;
++}
++
++static bool spool_parse_id(const char *text, uint8_t id[16]) {
++    if (strlen(text) != 32u) return false;
++    for (unsigned i = 0; i < 16; i++) {
++        int hi = spool_hex_nibble(text[2u * i]);
++        int lo = spool_hex_nibble(text[2u * i + 1u]);
++        if (hi < 0 || lo < 0) return false;
++        id[i] = (uint8_t)((hi << 4) | lo);
++    }
++    return true;
++}
++
++static bool spool_id_matches(const char *text) {
++    uint8_t candidate[16];
++    return spool_capture_id_valid && spool_parse_id(text, candidate) && !memcmp(candidate, spool_capture_id, 16);
++}
++
++static void spool_put_u16(uint8_t *dst, uint16_t value) {
++    dst[0] = (uint8_t)value;
++    dst[1] = (uint8_t)(value >> 8);
++}
++
++static void spool_put_u32(uint8_t *dst, uint32_t value) {
++    dst[0] = (uint8_t)value;
++    dst[1] = (uint8_t)(value >> 8);
++    dst[2] = (uint8_t)(value >> 16);
++    dst[3] = (uint8_t)(value >> 24);
++}
++
++static void spool_put_u64(uint8_t *dst, uint64_t value) {
++    spool_put_u32(dst, (uint32_t)value);
++    spool_put_u32(dst + 4, (uint32_t)(value >> 32));
++}
++
++static bool spool_send_bounded(const void *data, size_t bytes, int64_t deadline_us) {
++    const uint8_t *p = data;
++    while (bytes) {
++        if (esp_timer_get_time() >= deadline_us) return false;
++        size_t written = burst_serial_try_send(p, bytes > 4096u ? 4096u : bytes);
++        if (written) {
++            p += written;
++            bytes -= written;
++        } else {
++            taskYIELD();
++        }
++    }
++    return esp_timer_get_time() <= deadline_us;
++}
++
++static void spool_make_header(uint8_t header[SPOOL_HEADER_BYTES], const ring_iqs_spool_info_t *info) {
++    memset(header, 0, SPOOL_HEADER_BYTES);
++    memcpy(header, "SPH1", 4);
++    spool_put_u16(header + 4, 1u);
++    spool_put_u16(header + 6, SPOOL_HEADER_BYTES);
++    memcpy(header + 8, spool_capture_id, sizeof(spool_capture_id));
++    spool_put_u32(header + 24, 0x3fu); /* complete, teardown/off, no overflows/drops, guards */
++    spool_put_u32(header + 28, info->frame_count);
++    spool_put_u64(header + 32, info->sample_count);
++    spool_put_u32(header + 40, info->stream_bytes);
++    spool_put_u32(header + 44, info->overflow_count);
++    spool_put_u32(header + 48, info->drop_count);
++    spool_put_u64(header + 52, info->elapsed_us);
++    spool_put_u32(header + 60, SPOOL_CAPTURE_MS);
++    spool_put_u32(header + 64, frequency_mhz);
++    spool_put_u32(header + 68, 16000000u);
++    spool_put_u16(header + 72, SPOOL_DECIMATION);
++    header[74] = 8u;
++    header[75] = 7u;
++    header[76] = 6u;
++    header[77] = 0u;
++    spool_put_u16(header + 78, info->guard_flags);
++    spool_put_u32(header + 80, info->stream_crc32);
++    spool_put_u32(header + 84, esp_rom_crc32_le(0, header, 84u));
++}
++
++static void spool_make_footer(uint8_t footer[SPOOL_FOOTER_BYTES], const ring_iqs_spool_info_t *info) {
++    memset(footer, 0, SPOOL_FOOTER_BYTES);
++    memcpy(footer, "SPF1", 4);
++    spool_put_u16(footer + 4, 1u);
++    spool_put_u16(footer + 6, SPOOL_FOOTER_BYTES);
++    memcpy(footer + 8, spool_capture_id, sizeof(spool_capture_id));
++    spool_put_u32(footer + 24, 1u); /* all declared firmware write calls completed */
++    spool_put_u32(footer + 28, info->frame_count);
++    spool_put_u64(footer + 32, info->sample_count);
++    spool_put_u32(footer + 40, info->stream_bytes);
++    spool_put_u32(footer + 44, info->stream_crc32);
++    spool_put_u32(footer + 48, esp_rom_crc32_le(0, footer, 48u));
++}
++
++static bool handle_spool_capture(bool use_gdma) {
++    if (burst_serial_port() != BURST_SERIAL_USB) {
++        reply("ERR transport\n");
++        return true;
++    }
++    ring_iqs_spool_info_t admission = {0};
++    if (!ring_capture_iqs_spool_prepare(&admission, use_gdma)) {
++        char error_line[160];
++        snprintf(error_line, sizeof(error_line),
++                 "ERR spool_admission stage=%" PRIu32 " psram_free=%" PRIu32
++                 " psram_largest=%" PRIu32 " internal_before=%" PRIu32
++                 " internal_after=%" PRIu32 "\n",
++                 admission.admission_failure_stage, admission.free_psram_after,
++                 admission.largest_psram_before, admission.free_internal_before,
++                 admission.free_internal_after);
++        reply(error_line);
++        return true;
++    }
++    esp_fill_random(spool_capture_id, sizeof(spool_capture_id));
++    bool zero_id = true;
++    for (unsigned i = 0; i < sizeof(spool_capture_id); i++) zero_id &= spool_capture_id[i] == 0;
++    if (zero_id) spool_capture_id[15] = 1u;
++    spool_capture_id_valid = true;
++    if (!ring_capture_iqs_spool_begin()) {
++        ring_capture_iqs_spool_discard();
++        spool_capture_id_valid = false;
++        reply("ERR spool_state\n");
++        return true;
++    }
++    char id_text[33], line[160];
++    spool_id_hex(spool_capture_id, id_text);
++    snprintf(line, sizeof(line),
++             "SPOOL ADMITTED free_before=%" PRIu32 " largest_before=%" PRIu32 " free_after=%" PRIu32
++             " spool_bytes=1262400 min_free=262144 internal_before=%" PRIu32 " internal_after=%" PRIu32 "\n",
++             admission.free_psram_before, admission.largest_psram_before, admission.free_psram_after,
++             admission.free_internal_before, admission.free_internal_after);
++    if (!send_bytes(line, strlen(line))) {
++        ring_capture_iqs_spool_abort();
++        ring_capture_iqs_spool_discard();
++        spool_capture_id_valid = false;
++        return true;
++    }
++    snprintf(line, sizeof(line), "SPOOL CAPTURE_STARTED id=%s\n", id_text);
++    if (!send_bytes(line, strlen(line))) {
++        ring_capture_iqs_spool_abort();
++        ring_capture_iqs_spool_discard();
++        spool_capture_id_valid = false;
++        return true;
++    }
++    if (!rx_radio_start()) {
++        bool stopped = rx_radio_stop();
++        (void)stopped;
++        ring_capture_iqs_spool_abort();
++        snprintf(line, sizeof(line), "SPOOL CAPTURE_INVALID id=%s reason=rx_init\n", id_text);
++        reply(line);
++        reply("RXIDLE\n");
++        return true;
++    }
++    reply("RXACTIVE bounded\n");
++    prepare_rx();
++    if (!gain_applied) {
++        (void)rx_radio_stop();
++        ring_capture_iqs_spool_abort();
++        snprintf(line, sizeof(line), "SPOOL CAPTURE_INVALID id=%s reason=gain\n", id_text);
++        reply(line);
++        reply("RXIDLE\n");
++        return true;
++    }
++    ring_config_t c = {.mode = RING_MODE_IQ,
++                       .rate = 6u,
++                       .duration_ms = SPOOL_CAPTURE_MS,
++                       .iq_dec = SPOOL_DECIMATION,
++                       .iq_bits = 8u,
++                       .iq_shift = 7u,
++                       .iq_rot = false,
++                       .iq_telemetry = false,
++                       .iq_spool = true};
++    ring_result_t result;
++    rx_filter_apply();
++    ring_capture_run(&c, &result);
++    rx_filter_restore();
++    bool stop_ok = rx_radio_stop();
++    bool radio_off = !rx_wifi_initialized && !rx_wifi_started && !rx_ready;
++    ring_iqs_spool_info_t summary = {0};
++    bool ready = ring_capture_iqs_spool_finalize(&result, stop_ok, radio_off, &summary);
++    ring_report("SPOOLRX", &result);
++    snprintf(line, sizeof(line),
++             "SPOOL PATH mode=%s batches=%" PRIu32 " live_batches=%" PRIu32 " dma_max_cycles=%" PRIu32
++             " live_max_cycles=%" PRIu32 " dma_failures=%" PRIu32 " queue_hwm=%" PRIu32
++             " cpu_tail_bytes=%" PRIu32 " append_max_cycles=%" PRIu32 "\n",
++             summary.dma_enabled ? "gdma" : "cpu", summary.dma_batches, summary.dma_live_batches,
++             summary.dma_max_cycles, summary.dma_live_max_cycles, summary.dma_failures,
++             summary.dma_queue_high_water, summary.cpu_tail_bytes, summary.append_max_cycles);
++    (void)send_bytes(line, strlen(line));
++    if (ready) {
++        snprintf(line, sizeof(line), "SPOOL CAPTURE_COMPLETE id=%s frames=%" PRIu32 " samples=%" PRIu64
++                                    " bytes=%" PRIu32 "\n",
++                 id_text, summary.frame_count, summary.sample_count, summary.stream_bytes);
++    } else {
++        snprintf(line, sizeof(line), "SPOOL CAPTURE_INVALID id=%s status=%" PRIu32 " overflow=%" PRIu32
++                                    " dropped=%" PRIu32 " guards=%u rx_off=%u\n",
++                 id_text, result.status, summary.overflow_count, summary.drop_count, summary.guard_flags,
++                 (unsigned)radio_off);
++    }
++    reply(line);
++    reply("RXIDLE\n");
++    return true;
++}
++
++static bool handle_spool_command(const char *line) {
++    if (strncmp(line, "SPOOL ", 6)) return false;
++    if (burst_serial_port() != BURST_SERIAL_USB) {
++        reply("ERR transport\n");
++        return true;
++    }
++    const bool radio_off = !rx_wifi_initialized && !rx_wifi_started && !rx_ready;
++    if (!radio_off) {
++        reply("ERR radio_on\n");
++        return true;
++    }
++    char operation[16], id_text[33], extra;
++    if (sscanf(line, "SPOOL %15s %32s %c", operation, id_text, &extra) != 2) {
++        reply("ERR spool_args\n");
++        return true;
++    }
++    if (!spool_id_matches(id_text)) {
++        reply("ERR spool_id\n");
++        return true;
++    }
++    if (!strcmp(operation, "STATUS")) {
++        ring_iqs_spool_info_t info = {0};
++        if (!ring_capture_iqs_spool_ready(&info)) {
++            reply("ERR spool_not_ready\n");
++            return true;
++        }
++        spool_id_hex(spool_capture_id, id_text);
++        char answer[192];
++        snprintf(answer, sizeof(answer), "SPOOL READY id=%s frames=%" PRIu32 " samples=%" PRIu64
++                                        " bytes=%" PRIu32 " overflow=%" PRIu32 " dropped=%" PRIu32
++                                        " guards=%u rx_off=1\n",
++                 id_text, info.frame_count, info.sample_count, info.stream_bytes, info.overflow_count,
++                 info.drop_count, info.guard_flags);
++        reply(answer);
++        return true;
++    }
++    if (!strcmp(operation, "DISCARD")) {
++        char answer[64];
++        snprintf(answer, sizeof(answer), "SPOOL DISCARDED id=%s\n", id_text);
++        ring_capture_iqs_spool_discard();
++        spool_capture_id_valid = false;
++        reply(answer);
++        return true;
++    }
++    if (!strcmp(operation, "EXPORT")) {
++        ring_iqs_spool_info_t info = {0};
++        const uint8_t *payload = ring_capture_iqs_spool_claim_export(&info);
++        if (!payload) {
++            reply("ERR spool_not_ready\n");
++            return true;
++        }
++        char begin[96];
++        snprintf(begin, sizeof(begin), "SPOOL_EXPORT_BEGIN id=%s header_bytes=%u\n", id_text, SPOOL_HEADER_BYTES);
++        uint8_t header[SPOOL_HEADER_BYTES], footer[SPOOL_FOOTER_BYTES];
++        spool_make_header(header, &info);
++        spool_make_footer(footer, &info);
++        int64_t deadline = esp_timer_get_time() + SPOOL_EXPORT_TIMEOUT_US;
++        if (!spool_send_bounded(begin, strlen(begin), deadline) ||
++            !spool_send_bounded(header, sizeof(header), deadline) ||
++            !spool_send_bounded(payload, info.stream_bytes, deadline) ||
++            !spool_send_bounded(footer, sizeof(footer), deadline)) {
++            return true; /* consumed one-shot; no footer/line can validate an incomplete export */
++        }
++        return true;
++    }
++    reply("ERR spool_command\n");
++    return true;
++}
++#endif
+ /* RINGCAP payload: "RINGDATA units rate_hz n0 n1 n2 crc32\n", then the units'
+  * raw 32-bit IQ words back to back (gapless), then the RINGCAP report. */
+ static void ring_send_capture(const ring_result_t *r, unsigned rate) {
+@@ -431,6 +822,26 @@ static bool ring_command(const char *line) {
+         tag = "IQSEND";
+         snprintf(start_reply, sizeof(start_reply), "IQS %u %u %u %u %u %u\n", ring_capture_rate_hz(rate),
+                  stride, nfft, upf, mode, frequency_mhz);
++#if defined(S3_IQS_TELEMETRY)
++    } else if (!strcmp(line, "IQSTEL")) {
++        /* Fixed receive-only diagnostic profile. The telemetry event block is
++         * held in preallocated RAM and emitted only after IQS and radio stop. */
++        if (!usb) {
++            reply("ERR transport\n");
++            return true;
++        }
++        c.mode = RING_MODE_IQ;
++        c.rate = 6;
++        c.duration_ms = 4500;
++        c.iq_dec = 128;
++        c.iq_bits = 8;
++        c.iq_shift = 7;
++        c.iq_rot = false;
++        c.iq_telemetry = true;
++        tag = "IQSEND";
++        snprintf(start_reply, sizeof(start_reply), "IQS %u %u %u %u 0 %u\n", ring_capture_rate_hz(6),
++                 128u, 8u, 7u, frequency_mhz);
++#endif
+     } else
+         return false;
+     ring_result_t r;
+@@ -452,86 +863,145 @@ static bool ring_command(const char *line) {
+ #define BURST_MAX_RATE 6
+ #include "burst_commands.h"
+ 
+-static void handle_command(char *line) {
+-    if (burst_version_command(line)) return;
+-    if (burst_gpio_command(line)) return;
+-#ifdef FILTER_REGISTER_PROBE
+-    if (filter_probe_command(line)) return;
++static bool rx_operation_valid(const char *line) {
++    unsigned f[7] = {0};
++    int n;
++    if (!strncmp(line, "CAP ", 4) || !strncmp(line, "CAP20 ", 6) || !strncmp(line, "CAP16 ", 6)) {
++        const char *args = line + (!strncmp(line, "CAP ", 4) ? 4 : 6);
++        n = burst_parse_uints(args, f, 7);
++        return n == 2 && f[0] >= 256 && f[0] <= IQ_WORDS &&
++               (f[1] == 0 || f[1] == 1 || f[1] == BURST_MAX_RATE);
++    }
++    if (!strncmp(line, "IQS ", 4)) {
++        n = burst_parse_uints(line + 4, f, 7);
++        return n >= 4 && n <= 6 && f[0] > 0 && f[0] <= 5000 && f[1] >= 64 && f[1] <= 1024 &&
++               !(f[1] & (f[1] - 1)) && (f[2] == 4 || f[2] == 8 || f[2] == 16) &&
++               (f[3] == 0 || f[3] == 1 || f[3] == 6) && (n < 5 || f[4] <= 24) &&
++               (n < 6 || f[5] == 0 || f[5] == 2);
++    }
++#if defined(S3_IQS_TELEMETRY)
++    if (!strcmp(line, "IQSTEL")) return true;
+ #endif
+-#ifdef S3_RF_PROBE
+-    if (dump_probe_command(line)) return;
++#if defined(S3_IQS_SPOOL)
++    if (!strcmp(line, "IQSSPOOL")) return true;
++#if defined(S3_IQS_GDMA_SPOOL)
++    if (!strcmp(line, "IQSSPOOL_GDMA")) return true;
+ #endif
+-    if (limits_command(line)) return;
+-    if (gain_command(line)) return;
+-    if (ring_command(line)) return;
+-    if (burst_common_command(line)) return;
+-    unsigned n;
+-    unsigned rate __attribute__((unused)); /* only the diagnostic probes use it */
+-    char extra;
+-    if (!strcmp(line, "CAPS")) {
+-        reply("CAPS VERSION GPIO UARTBAUD RXLIMITS SERIALLEASE "
+-#if CONFIG_ESP_SDR_UART_ENABLED
+-              "DUALSERIAL "
+ #endif
+-              "TUNEEXT RX40 RX16 LPFANA GAIN HWAGC IQ8 RING SPEC SPECN SPECCAPS SPECSTAT DCT\n");
+-    } else if (sscanf(line, "BANDWIDTH %u %c", &n, &extra) == 1 &&
+-               (!n || (n >= RX_BANDWIDTH_MIN && n <= RX_BANDWIDTH_MAX))) {
+-        rx_filter = rx_bandwidth_dcap(n);
+-        reply("OK\n");
+-    } else if (!strcmp(line, "LPF AUTO")) {
+-        rx_filter = -1;
+-        reply("OK\n");
+-    } else if (sscanf(line, "LPF %u %c", &n, &extra) == 1 && n <= 63) {
+-        rx_filter = n;
+-        reply("OK\n");
+-    } else if (!strcmp(line, "LPF?")) {
+-        char answer[80];
+-        snprintf(answer, sizeof(answer), "LPF %d %u %u\n", rx_filter, rom_chip_i2c_readReg(0x67, 0, 4) & 63,
+-                 rom_chip_i2c_readReg(0x67, 0, 5) & 63);
+-        reply(answer);
++    if (!strncmp(line, "SPEC ", 5)) {
++        n = burst_parse_uints(line + 5, f, 7);
++        return n >= 4 && n <= 7 && f[0] > 0 && f[0] <= 5000 && f[1] >= 1 && f[1] <= 64 &&
++               f[2] >= 1 && f[2] <= 1000 && f[3] <= 1 &&
++               (n < 5 || f[4] == 0 || f[4] == 1 || f[4] == 6) &&
++               (n < 6 || ring_capture_valid_nfft(f[5])) && (n < 7 || f[6] <= 1);
+     }
+-#ifdef SAMPLE_RATE_PROBE
+-    else if (sscanf(line, "RXPROBE %u %u %c", &n, &rate, &extra) == 2 && n < 2048 && rate < 8) {
+-        probe_source = n;
+-        probe_clock = rate;
+-        probe_capture = true;
+-        capture(16380, 0, 20);
+-        probe_capture = false;
+-    } else if (sscanf(line, "ADCCLOCK %u %c", &n, &extra) == 1 && n <= 4) {
+-        probe_adc = n;
+-        reply("OK\n");
+-    } else if (!strcmp(line, "ADCCLOCK?")) {
+-        char h[64];
+-        snprintf(h, sizeof(h), "ADC %u\n", rom_chip_i2c_readReg(0x66, 0, 4));
+-        reply(h);
++    if (!strncmp(line, "RINGCAP ", 8)) {
++        n = burst_parse_uints(line + 8, f, 7);
++        return n == 2 && f[0] >= 1 && f[0] <= RING_BANKS && (f[1] == 0 || f[1] == 1 || f[1] == 6);
++    }
++    return false;
++}
++
++static bool handle_receive_operation(char *line) {
++    if (strncmp(line, "RX ", 3)) return false;
++    char *operation = line + 3;
++    if (!rx_operation_valid(operation)) {
++        reply("ERR rx_args\n");
++        return true;
+     }
++#if defined(S3_IQS_SPOOL)
++    if (!strcmp(operation, "IQSSPOOL")) return handle_spool_capture(false);
++#if defined(S3_IQS_GDMA_SPOOL)
++    if (!strcmp(operation, "IQSSPOOL_GDMA")) return handle_spool_capture(true);
+ #endif
+-    else
+-        reply("ERR command\n");
++#endif
++#if defined(S3_IQS_TELEMETRY)
++    bool telemetry = !strcmp(operation, "IQSTEL");
++    if (telemetry) {
++#if defined(S3_IQS_SPOOL)
++        ring_iqs_spool_info_t admission = {0};
++        if (!ring_capture_iqs_spool_prepare(&admission, false)) {
++            reply("ERR spool_admission\n");
++            return true;
++        }
++        ring_capture_iqs_spool_discard(); /* keep both PSRAM allocations for the matched live mode */
++#else
++        if (!ring_capture_iqs_telemetry_prepare()) {
++            reply("ERR telemetry_unavailable\n");
++            return true;
++        }
++#endif
++        ring_capture_iqs_telemetry_reset();
++    }
++#endif
++    if (!rx_radio_start()) {
++        (void)rx_radio_stop();
++        char error[64];
++        snprintf(error, sizeof(error), "ERR rx_init stage=%d code=%d\n", rx_init_stage, rx_init_error);
++        reply(error);
++        return true;
++    }
++    reply("RXACTIVE bounded\n");
++    memmove(line, operation, strlen(operation) + 1);
++    if (!ring_command(line) && !burst_common_command(line)) reply("ERR rx_command\n");
++    rx_radio_stop();
++#if defined(S3_IQS_TELEMETRY)
++    if (telemetry) {
++        size_t bytes = 0;
++        const uint8_t *block = ring_capture_iqs_telemetry_result(&bytes);
++        if (block && bytes) (void)send_bytes(block, bytes);
++        else reply("IQTELERR\n");
++    }
++#endif
++    reply("RXIDLE\n");
++    return true;
++}
++
++static void handle_command(char *line) {
++    if (burst_version_command(line)) return;
++#if defined(S3_IQS_SPOOL)
++    if (handle_spool_command(line)) return;
++#endif
++    if (handle_receive_operation(line)) return;
++    if (!strcmp(line, "SAFEINFO?")) {
++        char answer[160];
++        snprintf(answer, sizeof(answer),
++                 "SAFEINFO radio=off wifi_initialized=%u wifi_started=%u rx_ready=%u nvs=driver-disabled "
++                 "rx=operator-command tx=not-exposed max_rx_ms=5000\n",
++                 (unsigned)rx_wifi_initialized, (unsigned)rx_wifi_started, (unsigned)rx_ready);
++        reply(answer);
++    } else if (!strcmp(line, "CAPS")) {
++#if defined(S3_IQS_SPOOL)
++#if defined(S3_IQS_GDMA_SPOOL)
++        reply("CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_IQS_TEL RX_IQS_SPOOL_V1 RX_IQS_SPOOL_250K2S_V1 RX_IQS_SPOOL_GDMA_V1 SPOOL_EXPORT_V1 RX_RINGCAP\n");
++#else
++        reply("CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_IQS_TEL RX_IQS_SPOOL_V1 RX_IQS_SPOOL_250K2S_V1 SPOOL_EXPORT_V1 RX_RINGCAP\n");
++#endif
++#elif defined(S3_IQS_TELEMETRY)
++        reply("CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_IQS_TEL RX_RINGCAP\n");
++#else
++        reply("CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_RINGCAP\n");
++#endif
++    } else {
++        unsigned mhz;
++        char extra;
++        if (sscanf(line, "FREQ %u %c", &mhz, &extra) == 1 && frequency_valid(mhz)) {
++            frequency_mhz = mhz;
++            rx_ready = false;
++            reply("OK stored\n");
++        } else {
++            reply("ERR command\n");
++        }
++    }
+ }
+ 
+ void app_main(void) {
+     esp_log_level_set("*", ESP_LOG_NONE);
+-    esp_err_t e = nvs_flash_init();
+-    if (e == ESP_ERR_NVS_NO_FREE_PAGES || e == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+-        ESP_ERROR_CHECK(nvs_flash_erase());
+-        e = nvs_flash_init();
+-    }
+-    ESP_ERROR_CHECK(e);
++    /* USB and DSP initialization are radio independent.  Wi-Fi/NVS and the
++     * undocumented PHY are untouched until an explicit RX <bounded-op>. */
+     usb_serial_jtag_driver_config_t usb = {.tx_buffer_size = 8192, .rx_buffer_size = 8192};
+     ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
+     ESP_ERROR_CHECK(esp_event_loop_create_default());
+-    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+-    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+-    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
+-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_NULL));
+-    ESP_ERROR_CHECK(esp_wifi_start());
+-    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+-    ESP_ERROR_CHECK(esp_wifi_set_promiscuous(true));
+-    ESP_ERROR_CHECK(esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE));
+-    prepare_rx();
+-    esp_log_level_set("*", ESP_LOG_NONE);
+-    /* USB may be unplugged when the host uses the UART bridge. */
+     (void)usb_serial_jtag_wait_tx_done(pdMS_TO_TICKS(100));
+     ESP_ERROR_CHECK(usb_serial_jtag_driver_uninstall());
+     burst_serial_init();
+diff --git a/sdkconfig.defaults.esp32s3 b/sdkconfig.defaults.esp32s3
+index 9d8f7b0..f1e1972 100644
+--- a/sdkconfig.defaults.esp32s3
++++ b/sdkconfig.defaults.esp32s3
+@@ -1,5 +1,5 @@
+ CONFIG_IDF_TARGET="esp32s3"
+-CONFIG_ESPTOOLPY_FLASHSIZE_2MB=y
++CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+ CONFIG_ESP_PHY_ENABLE_CERT_TEST=y
+ CONFIG_ESP_PHY_DEBUG=y
+ CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+diff --git a/tools/generate_version.py b/tools/generate_version.py
+index c2bc634..b195642 100644
+--- a/tools/generate_version.py
++++ b/tools/generate_version.py
+@@ -3,6 +3,7 @@
+ import argparse
+ from datetime import datetime, timezone
+ import json
++import os
+ from pathlib import Path
+ import subprocess
+ 
+@@ -17,7 +18,15 @@ def metadata(root, profile):
+             revision += '-dirty'
+     except (OSError, subprocess.CalledProcessError):
+         revision = 'unknown'
+-    stamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
++    fixed_stamp = os.environ.get('ESP_SDR_BUILD_TIMESTAMP')
++    if fixed_stamp:
++        try:
++            stamp = datetime.strptime(fixed_stamp, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
++        except ValueError as exc:
++            raise ValueError('ESP_SDR_BUILD_TIMESTAMP must use YYYY-MM-DDTHH:MM:SSZ') from exc
++    else:
++        stamp = datetime.now(timezone.utc)
++    stamp = stamp.strftime('%Y-%m-%dT%H:%M:%SZ')
+     return dict(revision=revision, build_date=stamp[:10], build_timestamp=stamp, profile=profile)
+ 
+ 

@@ -1,0 +1,29 @@
+{
+  "schema": "s3-psram-gdma-instrumentation/1",
+  "base_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "patch_file": "idf-5.5.5-async-memcpy-gdma-debug.patch",
+  "patch_sha256": "9DE4BA30E156B1BBC634E2842F69B94C9E29BD665EAA75AA43C6AD1E6C007D4D",
+  "base_files_sha256": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "8CB719FC412DA92A59EC88261940FB41488F08D952287BF94B7B322718C37ED3",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "9594F3B76DA02B847A330D4C797895815EEB586029948C930A9A7EEDB2420FD1",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "10B708C6038B362A74519C4AF938CC68BAEE68D7A09E369F5315E0041621BA32",
+    "components/esp_hw_support/include/esp_async_memcpy.h": "72738D0C4CC2996BD3355351E2F235B484C50E99ECCCFBAD9F66D18DE1C2B0E1"
+  },
+  "patched_files_sha256_lf_normalized": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "EE10CDEC1AE6D10AA2D11ACC7BFE58A84807C2017E201BF57AB3ECFC05F6DD1E",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "23C90B44688E4DFC5FBBA2B8749C59564252AE6A0FFABEF67A4BE66D504E8DC3",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "0DA7B2E8EC15112E906BE571778FBDC4010BFEDC53F4E7C3B68261CB2D2EA2D9",
+    "components/esp_hw_support/include/esp_async_memcpy.h": "72738D0C4CC2996BD3355351E2F235B484C50E99ECCCFBAD9F66D18DE1C2B0E1",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h": "B5CD892B4C43F79D7346616273388CE624EFE4CA90E076212F9379EAF2AEB85E"
+  },
+  "variant": "callbacks",
+  "profile": "s3-quad-psram-copybench-0.8.0-gdma-diag",
+  "artifact": "s3-psram-spool-copybench-0.8.0-gdma-diag.bin",
+  "receipt": "copybench-build-receipt-0.8.0-gdma-diag.json",
+  "git_status": [
+    " M components/esp_hw_support/dma/async_memcpy_gdma.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy_priv.h",
+    " A components/esp_hw_support/include/esp_async_memcpy_debug.h"
+  ]
+}

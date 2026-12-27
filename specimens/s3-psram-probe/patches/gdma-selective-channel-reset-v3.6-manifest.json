@@ -1,0 +1,128 @@
+{
+  "schema": "s3-psram-gdma-instrumentation/1",
+  "variant": "selective-channel-reset-v3.6",
+  "base_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "patch_mode": "cumulative_standalone_from_pinned_base",
+  "patch_file": "idf-5.5.5-async-memcpy-gdma-selective-channel-reset-v3.6.patch",
+  "patch_sha256": "2688AE1F1A43E353360C5148FFAD3BBCD5BC89F3037CEC259226D3096DB5B0F8",
+  "parent_patch_file": "idf-5.5.5-async-memcpy-gdma-channel-reset-interval-snapshot-v3.5.patch",
+  "parent_patch_sha256": "8E72822C70B5F1FA10D36DFA38DB0D7E138C944188B825CFEA56FD4623F389BA",
+  "profile": "s3-quad-psram-copybench-v3.6-selective-channel-reset",
+  "artifact": null,
+  "receipt": null,
+  "build_status": "NOT_BUILT",
+  "hardware_status": "NOT_ACCESSED",
+  "verification": {
+    "apply_check_against_clean_pinned_base": "PASS",
+    "git_diff_check": "PASS",
+    "application_build": "NOT_RUN",
+    "hardware_experiment": "NOT_RUN"
+  },
+  "expected_modified_source_list": [
+    "components/esp_hw_support/dma/async_memcpy_gdma.c",
+    "components/esp_hw_support/dma/esp_async_memcpy.c",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h",
+    "components/esp_hw_support/dma/gdma.c",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h"
+  ],
+  "v3_6_delta_source_list": [
+    "components/esp_hw_support/dma/async_memcpy_gdma.c",
+    "components/esp_hw_support/dma/esp_async_memcpy.c",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h"
+  ],
+  "git_status": [
+    " M components/esp_hw_support/dma/async_memcpy_gdma.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy_priv.h",
+    " M components/esp_hw_support/dma/gdma.c",
+    " M components/esp_hw_support/dma/include/esp_private/gdma.h",
+    " A components/esp_hw_support/include/esp_async_memcpy_debug.h"
+  ],
+  "base_files_sha256": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "8CB719FC412DA92A59EC88261940FB41488F08D952287BF94B7B322718C37ED3",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "9594F3B76DA02B847A330D4C797895815EEB586029948C930A9A7EEDB2420FD1",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "10B708C6038B362A74519C4AF938CC68BAEE68D7A09E369F5315E0041621BA32",
+    "components/esp_hw_support/dma/gdma.c": "CA03BF98F5D5A90139653F3DC5AE08C1A93CF7A06D3ADB14209B441020BBA868",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h": "DE5150F3F4C2521320BD2338D8FD8EE4874C07D13F8113D46034B12A88B920A5"
+  },
+  "patched_files_sha256_lf_normalized": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "298C7E6230D59D3A6B9DF2C6585E53425DFA868BD5FE7CEEA7DBE719A2593905",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "BD677D3016CE42EBA22400EF5E42AAB4435239D2CF33B3621EEBA5C5EA54C8F9",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "A2C024EE0CF43D1D3514AA84D6519DB5AB402B8880E1752CBF6460775AFFC26C",
+    "components/esp_hw_support/dma/gdma.c": "72BEEA5582D3B26E27AE6F49FAF9E9CACD0133E278E6AAC82A4C859C77F4EACE",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h": "784D7E1A796A20F9A78204A0BE461C51817E55CD40D850D7A0C28F91F9DF8F21",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h": "7C72218B51A611FE0C3BA3E6533654E02DAD811DE302D1CB0196E8F1D2FD4A46"
+  },
+  "selective_reset_api": {
+    "signature": "esp_err_t esp_async_memcpy_gdma_reset_one_channel(async_memcpy_handle_t handle, uint32_t channel_mask, esp_async_memcpy_gdma_selective_reset_result_t *out_result)",
+    "mask_rx": "ESP_ASYNC_MEMCPY_GDMA_RESET_MASK_RX",
+    "mask_tx": "ESP_ASYNC_MEMCPY_GDMA_RESET_MASK_TX",
+    "rejects": [
+      "zero mask",
+      "both direction bits",
+      "unknown bits"
+    ],
+    "result_fields": [
+      "selected_mask",
+      "rx_result",
+      "tx_result"
+    ],
+    "unattempted_result": "INT32_MIN / ESP_ASYNC_MEMCPY_GDMA_RESET_NOT_ATTEMPTED",
+    "strict_idle_guard": "MCP_FSM_IDLE; ready queue empty; current transaction null",
+    "hardware_action": "one gdma_reset() call on the selected existing channel only",
+    "routing_or_irq_changes": false,
+    "existing_reset_channels_behavior_changed": false
+  },
+  "pre_start_snapshots": [
+    {
+      "array_slot": 0,
+      "current_start_attempt": 1755,
+      "completed_start_attempts_before": 1754,
+      "purpose": "capture the earlier unreset-channel boundary candidate"
+    },
+    {
+      "array_slot": 1,
+      "current_start_attempt": 1757,
+      "completed_start_attempts_before": 1756,
+      "purpose": "retain the v3.5 comparison snapshot"
+    },
+    {
+      "array_slot": 2,
+      "current_start_attempt": 2854,
+      "completed_start_attempts_before": 2853,
+      "purpose": "capture the selectively reset-channel boundary candidate"
+    }
+  ],
+  "pre_start_snapshot_fields": [
+    "valid",
+    "completed_start_attempts_before",
+    "current_start_attempt",
+    "fsm_state",
+    "rx_raw_intr_status",
+    "rx_masked_intr_status",
+    "tx_raw_intr_status",
+    "tx_masked_intr_status",
+    "rx_success_eof_desc_addr",
+    "rx_error_eof_desc_addr",
+    "tx_eof_desc_addr",
+    "rx_intr_enable",
+    "tx_intr_enable",
+    "rx_fifo_status",
+    "tx_fifo_status",
+    "extmem_reject_raw",
+    "extmem_reject_status",
+    "extmem_reject_interrupt_enable",
+    "extmem_reject_address",
+    "rx_link_head_addr",
+    "tx_link_head_addr",
+    "rx_prefetched_desc_addr",
+    "tx_prefetched_desc_addr",
+    "rx_link_parked",
+    "tx_link_parked",
+    "rx_mount_result",
+    "tx_mount_result"
+  ],
+  "experiment_note": "Cumulative source patch derived from the v3.5 reset-interval instrumentation. Adds a strict-idle selective reset API without changing esp_async_memcpy_gdma_reset_channels(), plus independent pre-start snapshots at global attempts 1755, 1757, and 2854. Attempts 1755 and 2854 distinguish the two candidate per-direction reset-age boundaries after one channel is reset at the 1,099-operation barrier. Snapshot fields are best-effort register reads before gdma_start(); the device is not frozen, descriptor memory is not read, and no status is cleared."
+}

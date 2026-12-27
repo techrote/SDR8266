@@ -1,0 +1,165 @@
+param(
+    [string[]]$Boards = @('S3-A', 'S3-B'),
+    [int]$Repetitions = 3,
+    [string]$IdentityMap = 'C:/Users/_/.codex/hardware-private/SDR8266-S3-pair/luna-ready-20261130/identities.json'
+)
+
+$ErrorActionPreference = 'Stop'
+$repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
+$python = 'C:/Users/_/.codex/idf-tools-v5.5.5/python_env/idf5.5_py3.12_env/Scripts/python.exe'
+$flashTool = Join-Path $repoRoot 'specimens/s3-spool/tools/flash_s3_app.py'
+$captureTool = Join-Path $PSScriptRoot 'capture_gdma_geometry_1052.py'
+$candidate = Join-Path $repoRoot 'specimens/s3-psram-probe/artifacts/s3-gdma-eof-geometry-1052-source-phase-sweep-0.6.0.bin'
+$buildReceipt = Join-Path $repoRoot 'specimens/s3-psram-probe/artifacts/s3-gdma-eof-geometry-1052-source-phase-sweep-0.6.0.build.json'
+$baseline = Join-Path $repoRoot 'specimens/s3-rabbit-hole/artifacts/esp-sdr-iqtel2-quad-psram-0.1.0.bin'
+$baselineSha = 'E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA'
+$boardManifest = Join-Path $repoRoot 'evidence/physical/auxiliary/s3-luna-ready-20261130/boards.json'
+$campaignRoot = Join-Path $repoRoot 'evidence/physical/auxiliary/s3-gdma-eof-geometry-1052-source-phase-sweep-20261204/physical-attempt01'
+
+foreach ($path in @($python, $flashTool, $captureTool, $candidate, $buildReceipt, $baseline, $boardManifest, $IdentityMap)) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required campaign input is missing: $path" }
+}
+$candidateSha = (Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash.ToUpperInvariant()
+$build = Get-Content -LiteralPath $buildReceipt -Raw | ConvertFrom-Json
+if ($candidateSha -ne $build.image.sha256) { throw 'Candidate image does not match its build receipt' }
+if ($build.profile -ne 's3-gdma-eof-geometry-1052-source-phase-sweep-0.6.0' -or
+    $build.experiment.condition_count_per_memory_domain -ne 60 -or
+    $build.build.radio_initialization_in_source -ne $false -or
+    $build.build.rf_path_in_source -ne $false -or
+    $build.build.psram_boot_initialization_enabled -ne $true -or
+    $build.build.psram_allocations_in_source -ne $true -or
+    $build.build.psram_mode -ne 'quad' -or $build.build.psram_clock_mhz -ne 40 -or
+    $build.build.cpu_clock_mhz -ne 240 -or
+    $build.experiment.transfer_bytes -ne 1052 -or
+    (@($build.experiment.configured_burst_sizes) -join ',') -ne '16,32,64' -or
+    $build.experiment.raw_descriptor_bytes_emitted_after_dma -ne $true -or
+    $build.experiment.destination_phase_bytes -ne 0) {
+    throw 'Candidate build receipt does not match the pinned radio-off source-phase sweep profile'
+}
+$expectedPartitions = [ordered]@{
+    'g1052' = @(1052)
+    'g28-1024' = @(28, 1024)
+    'g32-1020' = @(32, 1020)
+    'g33-1019' = @(33, 1019)
+    'g48-1004' = @(48, 1004)
+}
+$observedPartitionProperties = $build.experiment.descriptor_partitions.PSObject.Properties
+if (@($observedPartitionProperties).Count -ne $expectedPartitions.Count) {
+    throw 'Candidate build receipt descriptor partition count does not match the preregistered matrix'
+}
+$expectedPhases = @{ '16' = @(0, 4, 8, 12); '32' = @(0, 8, 16, 24); '64' = @(0, 16, 32, 48) }
+$observedPhaseProperties = $build.experiment.source_phases_by_burst_bytes.PSObject.Properties
+if (@($observedPhaseProperties).Count -ne $expectedPhases.Count) {
+    throw 'Candidate build receipt source-phase count does not match the preregistered matrix'
+}
+foreach ($burst in $expectedPhases.Keys) {
+    $property = $observedPhaseProperties[$burst]
+    if ($null -eq $property -or (@($property.Value) -join ',') -ne (@($expectedPhases[$burst]) -join ',')) {
+        throw "Candidate build receipt source phases do not match burst $burst"
+    }
+}
+foreach ($name in $expectedPartitions.Keys) {
+    $property = $observedPartitionProperties[$name]
+    if ($null -eq $property -or (@($property.Value) -join ',') -ne (@($expectedPartitions[$name]) -join ',')) {
+        throw "Candidate build receipt partition mismatch for $name"
+    }
+}
+if ($build.image.bytes -le 0 -or $build.image.flash_offset -ne '0x10000' -or $build.image.application_only -ne $true) {
+    throw 'Candidate build receipt has an unsupported app image layout'
+}
+if ((Get-FileHash -LiteralPath $baseline -Algorithm SHA256).Hash.ToUpperInvariant() -ne $baselineSha) {
+    throw 'Qualified radio-off restoration image identity does not match'
+}
+if (-not (1 -le $Repetitions -and $Repetitions -le 10)) { throw 'Repetitions must be 1 through 10' }
+if ($Boards.Count -eq 0 -or ($Boards | Where-Object { $_ -notin @('S3-A','S3-B') })) {
+    throw 'Only enrolled S3-A/S3-B identities can be selected'
+}
+if (Test-Path -LiteralPath $campaignRoot) { throw "Refusing to overwrite physical campaign directory: $campaignRoot" }
+New-Item -ItemType Directory -Path $campaignRoot | Out-Null
+
+function Invoke-FlashTool([string[]]$ToolArgs) {
+    & $python $flashTool @ToolArgs
+    if ($LASTEXITCODE -ne 0) { throw "App-only flash helper failed for $($ToolArgs[1])" }
+}
+
+# Read-only preflight all selected boards before the first candidate write.
+foreach ($board in $Boards) {
+    $preflight = Join-Path $campaignRoot "preflight-$board.json"
+    $preflightArgs = @(
+        '--board-id', $board,
+        '--board-manifest', $boardManifest,
+        '--identity-map', $IdentityMap,
+        '--image', $baseline,
+        '--sha256', $baselineSha,
+        '--capability-mode', 'baseline',
+        '--require-current-capability-mode', 'baseline',
+        '--preflight-only',
+        '--output', $preflight
+    )
+    Invoke-FlashTool $preflightArgs
+}
+
+foreach ($board in $Boards) {
+    $boardRoot = Join-Path $campaignRoot $board
+    New-Item -ItemType Directory -Path $boardRoot | Out-Null
+    $privateLogs = "C:/Users/_/.codex/hardware-private/SDR8266-S3-pair/s3-gdma-geometry-1052-source-phase-sweep-$board"
+    $candidateAttempted = $false
+    try {
+        $candidateReceipt = Join-Path $boardRoot "candidate-flash-$board.json"
+        $candidateArgs = @(
+            '--board-id', $board,
+            '--board-manifest', $boardManifest,
+            '--identity-map', $IdentityMap,
+            '--image', $candidate,
+            '--sha256', $candidateSha,
+            '--capability-mode', 'gdma-eof-geometry-1052-source-phase-sweep',
+            '--require-current-capability-mode', 'baseline',
+            '--output', $candidateReceipt,
+            '--private-log-dir', $privateLogs
+        )
+        $candidateAttempted = $true
+        Invoke-FlashTool $candidateArgs
+
+        $captureReceipt = Join-Path $boardRoot "capture-$board.json"
+        $captureArgs = @('--board-id', $board, '--identity-map', $IdentityMap,
+                         '--output', $captureReceipt, '--repetitions', $Repetitions)
+        & $python $captureTool @captureArgs
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Capture disposition on $board is retained in $captureReceipt; continuing after radio-off restoration."
+        }
+    }
+    finally {
+        if ($candidateAttempted) {
+            $restoreReceipt = Join-Path $boardRoot "restore-$board.json"
+            $restoreArgs = @(
+                '--board-id', $board,
+                '--board-manifest', $boardManifest,
+                '--identity-map', $IdentityMap,
+                '--image', $baseline,
+                '--sha256', $baselineSha,
+                '--capability-mode', 'baseline',
+                '--output', $restoreReceipt,
+                '--private-log-dir', $privateLogs
+            )
+            Invoke-FlashTool $restoreArgs
+
+            $finalPreflight = Join-Path $boardRoot "final-preflight-$board.json"
+            $finalArgs = @(
+                '--board-id', $board,
+                '--board-manifest', $boardManifest,
+                '--identity-map', $IdentityMap,
+                '--image', $baseline,
+                '--sha256', $baselineSha,
+                '--capability-mode', 'baseline',
+                '--require-current-capability-mode', 'baseline',
+                '--preflight-only',
+                '--output', $finalPreflight,
+                '--private-log-dir', $privateLogs
+            )
+            Invoke-FlashTool $finalArgs
+        }
+    }
+}
+
+Write-Output "Physical GDMA source-phase and descriptor-cut sweep complete. Candidate image SHA-256: $candidateSha"
+Write-Output "Receipts: $campaignRoot"

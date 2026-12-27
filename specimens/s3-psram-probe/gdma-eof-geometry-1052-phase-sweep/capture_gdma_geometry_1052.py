@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""Capture the radio-off paired GDMA destination-phase and descriptor-cut sweep."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import sys
+import time
+from typing import Any
+
+PROJECT = Path(__file__).resolve().parent
+ROOT = PROJECT.parents[2]
+FLASH_TOOL = ROOT / "specimens" / "s3-spool" / "tools" / "flash_s3_app.py"
+ARTIFACTS = ROOT / "specimens" / "s3-psram-probe" / "artifacts"
+sys.path.insert(0, str(PROJECT))
+from raw_geometry_analysis import best_prefix_candidate, sample_byte, source_backing_buffer, source_payload  # noqa: E402
+
+PROFILE = "s3-gdma-eof-geometry-1052-phase-sweep-0.5.0"
+MODE = "gdma-eof-geometry-1052-phase-sweep"
+TRANSFER_BYTES = 1052
+BURST_SIZES = (16, 32, 64)
+GEOMETRIES: dict[str, tuple[int, ...]] = {
+    "g1052": (1052,),
+    "g28-1024": (28, 1024),
+    "g32-1020": (32, 1020),
+    "g33-1019": (33, 1019),
+    "g48-1004": (48, 1004),
+}
+PHASES_BY_BURST = {16: (0, 16, 32, 48), 32: (0, 32), 64: (0,)}
+CONDITIONS = tuple(
+    (geometry_id, domain, burst_bytes, phase_bytes)
+    for geometry_id in GEOMETRIES
+    for domain in ("sram", "psram")
+    for burst_bytes in BURST_SIZES
+    for phase_bytes in PHASES_BY_BURST[burst_bytes]
+)
+sys.path.insert(0, str(FLASH_TOOL.parent))
+import flash_s3_app as FLASH  # noqa: E402
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+
+
+def control_command(port: Any, text: str, prefix: str, timeout_s: float = 3.0) -> str:
+    port.write(text.encode("ascii") + b"\n")
+    port.flush()
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        raw = port.readline()
+        if not raw:
+            continue
+        line = raw.decode("ascii", errors="replace").rstrip("\r\n")
+        if line.startswith("ERR "):
+            raise RuntimeError(f"device rejected {text}: {line}")
+        if line.startswith(prefix):
+            return line
+    raise TimeoutError(f"device did not return {prefix.strip()} within {timeout_s:g} s")
+
+
+def capture_case(port: Any, memory_domain: str, geometry_id: str,
+                 burst_bytes: int, phase_bytes: int, command_id: int) -> list[dict[str, Any]]:
+    command_text = f"RUN {memory_domain.upper()} {burst_bytes} {phase_bytes} {geometry_id} {command_id}"
+    port.write(command_text.encode("ascii") + b"\n")
+    port.flush()
+    deadline = time.monotonic() + 8.0
+    records: list[dict[str, Any]] = []
+    expected_domain = "internal_to_psram" if memory_domain == "psram" else "internal_to_internal"
+    while time.monotonic() < deadline:
+        raw = port.readline()
+        if not raw:
+            continue
+        line = raw.decode("ascii", errors="replace").rstrip("\r\n")
+        if line.startswith("ERR "):
+            records.append({"type": "protocol_rejected", "command": command_text,
+                            "command_id": command_id, "detail": line})
+            return records
+        if not line.startswith("DMPROBE "):
+            records.append({"type": "unclassified_line", "raw_line": line[:512]})
+            continue
+        try:
+            record = json.loads(line[len("DMPROBE "):])
+        except json.JSONDecodeError:
+            records.append({"type": "malformed", "raw_line": line[:512]})
+            continue
+        if not isinstance(record, dict):
+            records.append({"type": "malformed", "raw_line": line[:512]})
+            continue
+        records.append(record)
+        if (record.get("type") == "complete"
+                and record.get("memory_domain") == expected_domain
+                and record.get("geometry_id") == geometry_id
+                and record.get("command_id") == command_id
+                and record.get("burst_bytes") == burst_bytes
+                and record.get("destination_phase_bytes") == phase_bytes):
+            return records
+    records.append({
+        "type": "host_timeout",
+        "command": command_text,
+        "command_id": command_id,
+        "detail": "command did not reach its matching DMPROBE complete within 8 seconds",
+    })
+    return records
+
+
+def _address(value: Any) -> int | None:
+    if not isinstance(value, str) or not value.startswith("0x"):
+        return None
+    try:
+        return int(value, 16)
+    except ValueError:
+        return None
+
+
+def analyze_case(memory_domain: str, geometry_id: str, burst_bytes: int, phase_bytes: int,
+                 command_id: int, records: list[dict[str, Any]]) -> dict[str, Any]:
+    memory_domain = memory_domain.lower()
+    expected_domain = "internal_to_psram" if memory_domain == "psram" else "internal_to_internal"
+    lengths = list(GEOMETRIES[geometry_id])
+    expected_mask = (1 << len(lengths)) - 1
+    if any(row.get("type") == "protocol_rejected" for row in records):
+        return {"memory_domain": memory_domain, "geometry_id": geometry_id,
+                "burst_bytes": burst_bytes, "destination_phase_bytes": phase_bytes,
+                "command_id": command_id, "descriptor_lengths": lengths,
+                "result": "NOT-RUN", "reason": "firmware rejected the requested command",
+                "raw_probe_records": records}
+    if any(row.get("type") == "host_timeout" for row in records):
+        observed = [row for row in records if row.get("type") == "result"
+                    and row.get("command_id") == command_id]
+        if any(row.get("result") in {"FAIL", "TIMEOUT"} for row in observed):
+            disposition = "FAIL"
+            reason = "target reported an unsuccessful run before the host timeout"
+        else:
+            disposition = "INCONCLUSIVE"
+            reason = "host did not observe the matching command completion"
+        return {"memory_domain": memory_domain, "geometry_id": geometry_id,
+                "burst_bytes": burst_bytes, "destination_phase_bytes": phase_bytes,
+                "command_id": command_id, "descriptor_lengths": lengths,
+                "result": disposition, "reason": reason,
+                "raw_probe_records": records}
+
+    cases = [row for row in records if row.get("type") == "case"]
+    results = [row for row in records if row.get("type") == "result"]
+    completions = [row for row in records if row.get("type") == "complete"]
+    data_records = [row for row in records if row.get("type") == "data"]
+    errors = [row for row in records if row.get("type") == "error"]
+    issues: list[str] = []
+    for record in [*cases, *results, *completions, *data_records, *errors]:
+        if record.get("command_id") != command_id:
+            issues.append(f"{record.get('type')} command_id does not match requested command")
+        if record.get("geometry_id") != geometry_id:
+            issues.append(f"{record.get('type')} geometry identity does not match request")
+        if record.get("memory_domain") != expected_domain:
+            issues.append(f"{record.get('type')} memory domain does not match request")
+        if record.get("burst_bytes") != burst_bytes:
+            issues.append(f"{record.get('type')} burst size does not match request")
+        if record.get("destination_phase_bytes") != phase_bytes:
+            issues.append(f"{record.get('type')} destination phase does not match request")
+    if len(cases) != 1:
+        issues.append(f"expected one case record, observed {len(cases)}")
+    if len(results) != 1:
+        issues.append(f"expected one result record, observed {len(results)}")
+    if len(completions) != 1:
+        issues.append(f"expected one completion record, observed {len(completions)}")
+    if errors:
+        issues.append("firmware emitted a correlated target error")
+
+    case = cases[0] if len(cases) == 1 else {}
+    result = results[0] if len(results) == 1 else {}
+    completion = completions[0] if len(completions) == 1 else {}
+    expected_psram = memory_domain == "psram"
+    raw_segments: list[dict[str, Any]] = []
+
+    if case:
+        identity = {
+            "command_id": command_id,
+            "geometry_id": geometry_id,
+            "memory_domain": expected_domain,
+            "eof_mode": "terminal",
+            "burst_bytes": burst_bytes,
+            "rx_descriptor_lengths": lengths,
+            "eof_index": len(lengths) - 1,
+            "radio_initialized": False,
+            "source_internal": True,
+            "descriptor_lists_internal": True,
+            "destination_is_external_ram_by_descriptor": [expected_psram] * len(lengths),
+            "access_ext_mem": expected_psram,
+        }
+        for field, expected in identity.items():
+            if case.get(field) != expected:
+                issues.append(f"case {field}={case.get(field)!r}, expected {expected!r}")
+        for field in ("source_address", "tx_descriptor_head", "rx_descriptor_head"):
+            if _address(case.get(field)) is None:
+                issues.append(f"invalid hexadecimal address: {field}")
+        addresses = case.get("destination_addresses")
+        if not isinstance(addresses, list) or len(addresses) != len(lengths) or any(
+                _address(address) is None for address in addresses):
+            issues.append("destination address list does not match descriptor count")
+        bases = case.get("destination_allocation_bases")
+        if (not isinstance(bases, list) or len(bases) != len(lengths)
+                or any(_address(address) is None for address in bases)):
+            issues.append("destination allocation bases do not match descriptor count")
+        elif any(int(_address(address)) % 64 != 0 for address in bases):
+            issues.append("destination allocation base is not 64-byte aligned")
+        if isinstance(addresses, list) and len(addresses) == len(lengths) and all(
+                _address(address) is not None for address in addresses):
+            if any(int(_address(address)) % 64 != phase_bytes for address in addresses):
+                issues.append("destination addresses do not have the requested modulo-64 phase")
+        if case.get("destination_phase_bytes_by_segment") != [phase_bytes] * len(lengths):
+            issues.append("reported destination pointer phases do not match requested phase")
+        allocation_sizes = case.get("destination_allocated_bytes")
+        if (not isinstance(allocation_sizes, list) or len(allocation_sizes) != len(lengths)
+                or any(type(size) is not int or size < length
+                       for size, length in zip(allocation_sizes, lengths))):
+            issues.append("destination allocation sizes do not cover each descriptor")
+        elif isinstance(addresses, list) and len(addresses) == len(lengths) and all(
+                _address(address) is not None for address in addresses):
+            regions = sorted((int(_address(address)), int(_address(address)) + size)
+                             for address, size in zip(addresses, allocation_sizes))
+            if any(regions[index][0] < regions[index - 1][1]
+                   for index in range(1, len(regions))):
+                issues.append("destination descriptor allocations overlap")
+        for field in ("tx_buffer_alignment", "rx_buffer_alignment"):
+            value = case.get(field)
+            if type(value) is not int or value <= 0:
+                issues.append(f"invalid DMA alignment: {field}")
+        expected_rx_alignment = burst_bytes if expected_psram else 4
+        if case.get("rx_buffer_alignment") != expected_rx_alignment:
+            issues.append("RX buffer alignment does not match the established memory-domain constraint")
+        if type(case.get("rx_channel_id")) is not int or case["rx_channel_id"] < 0:
+            issues.append("invalid RX channel identity")
+        if type(case.get("psram_bytes")) is not int or case["psram_bytes"] <= 0:
+            issues.append("target did not report initialized PSRAM capacity")
+
+    if result:
+        identity = {
+            "command_id": command_id,
+            "geometry_id": geometry_id,
+            "memory_domain": expected_domain,
+            "eof_mode": "terminal",
+            "result": "PASS",
+            "repetitions_requested": 1,
+            "repetitions_completed": 1,
+            "bytes_per_transfer": TRANSFER_BYTES,
+            "burst_bytes": burst_bytes,
+            "destination_phase_bytes": phase_bytes,
+            "bytes_accounted_total": TRANSFER_BYTES,
+            "expected_bytes_total": TRANSFER_BYTES,
+            "bytes_matched_total": TRANSFER_BYTES,
+            "bytes_sentinel_total": 0,
+            "bytes_other_total": 0,
+            "segment_bytes_matched": lengths,
+            "segment_bytes_sentinel": [0] * len(lengths),
+            "segment_bytes_other": [0] * len(lengths),
+            "rx_descriptor_lengths": lengths,
+            "rx_eof_total": 1,
+            "tx_eof_total": 1,
+            "rx_error_total": 0,
+            "tx_error_total": 0,
+            "rx_owner_cpu_mask_first": expected_mask,
+            "rx_owner_cpu_mask_last": expected_mask,
+            "expected_rx_owner_cpu_mask": expected_mask,
+            "rx_owner_cpu_mask_stable": True,
+            "tx_owner_cpu": True,
+            "rx_engine_idle": True,
+            "tx_engine_idle": True,
+            "timeout": False,
+            "radio_initialized": False,
+        }
+        for field, expected in identity.items():
+            if result.get(field) != expected:
+                issues.append(f"result {field}={result.get(field)!r}, expected {expected!r}")
+        if type(result.get("rx_done_callback_total")) is not int or result["rx_done_callback_total"] < 0:
+            issues.append("RX_DONE callback count is not a valid observation")
+        elapsed = result.get("task_elapsed_us")
+        if type(elapsed) is not int or elapsed < 0:
+            issues.append("task elapsed time is not a nonnegative integer")
+
+        if result.get("rx_engine_idle") is True and result.get("tx_engine_idle") is True:
+            source = source_payload()
+            source_buffer = source_backing_buffer()
+            if len(data_records) != len(lengths):
+                issues.append(f"expected one raw-data record per descriptor, observed {len(data_records)}")
+            by_index = {record.get("segment_index"): record for record in data_records}
+            if len(by_index) != len(data_records):
+                issues.append("raw-data records contain duplicate descriptor indices")
+            sentinel = 0xA5
+            offset = 0
+            observed_matching: list[int] = []
+            observed_sentinel: list[int] = []
+            observed_other: list[int] = []
+            for segment_index, length in enumerate(lengths):
+                record = by_index.get(segment_index, {})
+                encoded = record.get("data_hex")
+                if (record.get("segment_length") != length or not isinstance(encoded, str)
+                        or len(encoded) != 2 * length):
+                    issues.append(f"raw-data descriptor {segment_index} has an invalid length or hex payload")
+                    offset += length
+                    continue
+                try:
+                    observed = bytes.fromhex(encoded)
+                except ValueError:
+                    issues.append(f"raw-data descriptor {segment_index} contains invalid hex")
+                    offset += length
+                    continue
+                expected = source[offset:offset + length]
+                matching = sum(actual == wanted for actual, wanted in zip(observed, expected))
+                sentinel_count = sum(value == sentinel for value in observed)
+                other_count = length - matching - sentinel_count
+                observed_matching.append(matching)
+                observed_sentinel.append(sentinel_count)
+                observed_other.append(other_count)
+                payload_offset, payload_matching, payload_probe = best_prefix_candidate(observed, source)
+                buffer_offset, buffer_matching, buffer_probe = best_prefix_candidate(observed, source_buffer)
+                raw_segments.append({
+                    "segment_index": segment_index,
+                    "segment_length": length,
+                    "sha256": hashlib.sha256(observed).hexdigest().upper(),
+                    "expected_source_offset": offset,
+                    "matched_expected_bytes": matching,
+                    "sentinel_bytes": sentinel_count,
+                    "other_bytes": other_count,
+                    "tx_payload_offset_candidate": payload_offset,
+                    "tx_payload_candidate_matched_bytes": payload_matching,
+                    "tx_payload_candidate_prefix_bytes": payload_probe,
+                    "source_buffer_offset_candidate": buffer_offset,
+                    "source_buffer_candidate_matched_bytes": buffer_matching,
+                    "source_buffer_candidate_prefix_bytes": buffer_probe,
+                    "first_32_bytes_hex": observed[:32].hex().upper(),
+                    "last_32_bytes_hex": observed[-32:].hex().upper(),
+                })
+                offset += length
+            if len(observed_matching) == len(lengths):
+                if (result.get("segment_bytes_matched") != observed_matching
+                        or result.get("segment_bytes_sentinel") != observed_sentinel
+                        or result.get("segment_bytes_other") != observed_other):
+                    issues.append("firmware byte counters disagree with independent raw-data classification")
+
+    if completion:
+        identity = {
+            "command_id": command_id,
+            "geometry_id": geometry_id,
+            "memory_domain": expected_domain,
+            "eof_mode": "terminal",
+            "burst_bytes": burst_bytes,
+            "destination_phase_bytes": phase_bytes,
+        }
+        for field, expected in identity.items():
+            if completion.get(field) != expected:
+                issues.append(f"completion {field}={completion.get(field)!r}, expected {expected!r}")
+
+    if errors and len(completions) == 1:
+        disposition = "FAIL"
+    elif issues:
+        disposition = "FAIL" if result.get("result") in {"FAIL", "TIMEOUT"} else "INCONCLUSIVE"
+    elif result.get("result") == "PASS":
+        disposition = "PASS"
+    elif result.get("result") in {"FAIL", "TIMEOUT"}:
+        disposition = "FAIL"
+    else:
+        disposition = "INCONCLUSIVE"
+    return {
+        "memory_domain": memory_domain,
+        "geometry_id": geometry_id,
+        "burst_bytes": burst_bytes,
+        "destination_phase_bytes": phase_bytes,
+        "descriptor_lengths": lengths,
+        "command_id": command_id,
+        "result": disposition,
+        "target_result": result.get("result"),
+        "target_errors": errors,
+        "validation_issues": issues,
+        "case": case,
+        "result_record": result,
+        "completion": completion,
+        "raw_data_segments": raw_segments,
+        "raw_probe_records": records,
+    }
+
+
+def capture(board_id: str, identity_map_path: Path, output: Path,
+            repetitions: int) -> dict[str, Any]:
+    if output.exists():
+        raise FileExistsError(f"refusing to overwrite capture receipt: {output}")
+    identity_map = FLASH.read_json(identity_map_path)
+    _, enrolled = FLASH.enrolled_port(identity_map, board_id)
+    private_logs = Path(
+        f"C:/Users/_/.codex/hardware-private/SDR8266-S3-pair/"
+        f"s3-gdma-geometry-1052-phase-sweep-{board_id}"
+    )
+    verified_port, version, caps, probe_line = FLASH.verify_application(
+        board_id, identity_map, MODE, private_logs,
+    )
+    if verified_port != enrolled.device:
+        raise RuntimeError("USB endpoint changed between enrollment and firmware verification")
+    try:
+        import serial
+    except ImportError as exc:
+        raise RuntimeError("pinned Python environment must provide pyserial") from exc
+
+    image = ARTIFACTS / f"{PROFILE}.bin"
+    build_receipt = image.with_suffix(".build.json")
+    if not image.is_file() or not build_receipt.is_file():
+        raise FileNotFoundError("candidate image or build receipt is missing")
+    build = json.loads(build_receipt.read_text(encoding="utf-8"))
+    image_hash = sha256(image)
+    expected_partitions = {name: list(lengths) for name, lengths in GEOMETRIES.items()}
+    expected_phases = {str(burst): list(phases) for burst, phases in PHASES_BY_BURST.items()}
+    if (build.get("profile") != PROFILE
+            or image_hash != build.get("image", {}).get("sha256")
+            or build.get("experiment", {}).get("configured_burst_sizes") != list(BURST_SIZES)
+            or build.get("experiment", {}).get("descriptor_partitions") != expected_partitions
+            or build.get("experiment", {}).get("destination_phases_by_burst_bytes") != expected_phases
+            or build.get("experiment", {}).get("condition_count_per_memory_domain") != 35
+            or build.get("build", {}).get("radio_initialization_in_source") is not False
+            or build.get("build", {}).get("rf_path_in_source") is not False):
+        raise ValueError("candidate image does not match its build receipt")
+
+    port = serial.Serial(port=None, baudrate=2_000_000, timeout=0.2, write_timeout=2.0,
+                         rtscts=False, dsrdtr=False)
+    port.port = enrolled.device
+    port.dtr = False
+    port.rts = False
+    port.open()
+    port.dtr = False
+    port.rts = False
+    runs: list[dict[str, Any]] = []
+    try:
+        port.reset_input_buffer()
+        safe = control_command(port, "SAFEINFO?", "SAFEINFO ")
+        observed_version = control_command(port, "VERSION?", "VERSION ")
+        observed_caps = control_command(port, "CAPS", "CAPS ")
+        observed_probe = control_command(port, "PROBE?", "PROBE ")
+        probe = json.loads(observed_probe[len("PROBE "):])
+        expected_version = f'VERSION {{"revision":"{PROFILE}","profile":"esp32s3"}}'
+        expected_caps = "CAPS SAFEINFO GDMA_EOF_GEOMETRY_1052_PHASE_SWEEP_V1"
+        if (safe != FLASH.PREP.SAFEINFO or observed_version != expected_version
+                or observed_caps != expected_caps
+                or probe.get("radio_initialized") is not False
+                or probe.get("memory_domain") != "internal_sram_and_psram_destination"
+                or probe.get("psram_initialized") is not True):
+            raise RuntimeError("running firmware identity, radio-off status, or PSRAM readiness changed")
+
+        schedule: list[dict[str, Any]] = []
+        for repetition in range(repetitions):
+            offset = repetition % len(CONDITIONS)
+            ordered = CONDITIONS[offset:] + CONDITIONS[:offset]
+            schedule.extend({"geometry_id": geometry_id, "memory_domain": domain,
+                             "burst_bytes": burst_bytes,
+                             "destination_phase_bytes": phase_bytes,
+                             "descriptor_lengths": list(GEOMETRIES[geometry_id]),
+                             "repeat": repetition + 1}
+                            for geometry_id, domain, burst_bytes, phase_bytes in ordered)
+        for sequence, item in enumerate(schedule, start=1):
+            geometry_id = item["geometry_id"]
+            domain = item["memory_domain"]
+            burst_bytes = item["burst_bytes"]
+            phase_bytes = item["destination_phase_bytes"]
+            try:
+                records = capture_case(port, domain, geometry_id, burst_bytes,
+                                       phase_bytes, sequence)
+                analyzed = analyze_case(domain, geometry_id, burst_bytes,
+                                        phase_bytes, sequence, records)
+            except Exception as exc:
+                analyzed = {
+                    "memory_domain": domain,
+                    "geometry_id": geometry_id,
+                    "burst_bytes": burst_bytes,
+                    "destination_phase_bytes": phase_bytes,
+                    "descriptor_lengths": item["descriptor_lengths"],
+                    "command_id": sequence,
+                    "result": "INCONCLUSIVE",
+                    "reason": f"capture exception: {type(exc).__name__}: {exc}",
+                }
+            runs.append({"sequence": sequence, **item, **analyzed})
+            if analyzed.get("result") in {"INCONCLUSIVE", "NOT-RUN"} and any(
+                    row.get("type") == "host_timeout"
+                    for row in analyzed.get("raw_probe_records", [])):
+                break
+    finally:
+        port.close()
+
+    expected_runs = repetitions * len(CONDITIONS)
+    if len(runs) == expected_runs and all(run.get("result") == "PASS" for run in runs):
+        overall = "PASS_ALL_PHASE_CONDITIONS"
+    elif any(run.get("result") == "FAIL" for run in runs):
+        overall = "FAIL"
+    elif runs:
+        overall = "INCONCLUSIVE"
+    else:
+        overall = "NOT-RUN"
+    receipt = {
+        "schema": "s3-gdma-eof-geometry-1052-phase-sweep-capture/1",
+        "started_utc": utc_now(),
+        "board_id": board_id,
+        "port": enrolled.device,
+        "chip": "ESP32-S3",
+        "firmware_version_reply": observed_version,
+        "firmware_caps_reply": observed_caps,
+        "firmware_probe_reply": observed_probe,
+        "radio_initialized": False,
+        "psram_initialized": True,
+        "psram_bytes": probe.get("psram_bytes"),
+        "firmware_image_sha256": image_hash,
+        "build_receipt_sha256": sha256(build_receipt),
+        "repetitions_per_condition": repetitions,
+        "conditions": [
+            {"geometry_id": geometry_id, "descriptor_lengths": list(GEOMETRIES[geometry_id]),
+             "memory_domain": domain, "burst_bytes": burst_bytes,
+             "destination_phase_bytes": phase_bytes}
+            for geometry_id, domain, burst_bytes, phase_bytes in CONDITIONS
+        ],
+        "schedule": schedule,
+        "runs": runs,
+        "result": overall,
+        "claim_scope": (
+            "Physical radio-off ESP32-S3 AHB-GDMA memory-to-memory copy using a fixed 1,052-byte "
+            "internal-SRAM TX source, five RX descriptor partitions, a terminal EOF, internal-SRAM "
+            "or PSRAM destination, configured 16-, 32-, or 64-byte bursts, and destination address phases "
+            "within a 64-byte cache line. This finite-copy test does not "
+            "qualify RF acquisition, continuous DMA streaming, or arbitrary PSRAM DMA use."
+        ),
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    return receipt
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--board-id", choices=("S3-A", "S3-B"), required=True)
+    parser.add_argument("--identity-map", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--repetitions", type=int, default=3)
+    args = parser.parse_args()
+    if not 1 <= args.repetitions <= 10:
+        raise SystemExit("repetitions must be 1 through 10")
+    receipt = capture(args.board_id, args.identity_map, args.output, args.repetitions)
+    print(json.dumps({"board_id": receipt["board_id"], "result": receipt["result"],
+                      "runs": len(receipt["runs"]), "output": str(args.output)}, sort_keys=True))
+    return 0 if receipt["result"] == "PASS_ALL_PHASE_CONDITIONS" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,52 @@
+diff --git a/main/targets/esp32s3/receiver.c b/main/targets/esp32s3/receiver.c
+--- a/main/targets/esp32s3/receiver.c
++++ b/main/targets/esp32s3/receiver.c
+@@ -329,7 +329,8 @@
+ #define SPOOL_HEADER_BYTES 88u
+ #define SPOOL_FOOTER_BYTES 52u
+ #define SPOOL_EXPORT_TIMEOUT_US 15000000ll
+-#define SPOOL_CAPTURE_MS 4500u
++#define SPOOL_CAPTURE_MS 2000u
++#define SPOOL_DECIMATION 64u
+ 
+ static uint8_t spool_capture_id[16];
+ static bool spool_capture_id_valid;
+@@ -414,7 +415,7 @@
+     spool_put_u32(header + 60, SPOOL_CAPTURE_MS);
+     spool_put_u32(header + 64, frequency_mhz);
+     spool_put_u32(header + 68, 16000000u);
+-    spool_put_u16(header + 72, 128u);
++    spool_put_u16(header + 72, SPOOL_DECIMATION);
+     header[74] = 8u;
+     header[75] = 7u;
+     header[76] = 6u;
+@@ -500,7 +501,7 @@
+     ring_config_t c = {.mode = RING_MODE_IQ,
+                        .rate = 6u,
+                        .duration_ms = SPOOL_CAPTURE_MS,
+-                       .iq_dec = 128u,
++                       .iq_dec = SPOOL_DECIMATION,
+                        .iq_bits = 8u,
+                        .iq_shift = 7u,
+                        .iq_rot = false,
+@@ -948,7 +949,7 @@
+         reply(answer);
+     } else if (!strcmp(line, "CAPS")) {
+ #if defined(S3_IQS_SPOOL)
+-        reply("CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_IQS_TEL RX_IQS_SPOOL_V1 SPOOL_EXPORT_V1 RX_RINGCAP\n");
++        reply("CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_IQS_TEL RX_IQS_SPOOL_V1 RX_IQS_SPOOL_250K2S_V1 SPOOL_EXPORT_V1 RX_RINGCAP\n");
+ #elif defined(S3_IQS_TELEMETRY)
+         reply("CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_IQS_TEL RX_RINGCAP\n");
+ #else
+diff --git a/main/common/ring_capture.c b/main/common/ring_capture.c
+--- a/main/common/ring_capture.c
++++ b/main/common/ring_capture.c
+@@ -1990,7 +1990,7 @@
+          cfg->iq_shift != 7u || cfg->iq_rot || !iqs_tel.block)) ||
+ #if defined(S3_IQS_SPOOL)
+         (cfg->iq_spool &&
+-         (!iq || cfg->duration_ms != 4500u || cfg->rate != 6u || cfg->iq_dec != 128u || cfg->iq_bits != 8u ||
++         (!iq || cfg->duration_ms != 2000u || cfg->rate != 6u || cfg->iq_dec != 64u || cfg->iq_bits != 8u ||
+           cfg->iq_shift != 7u || cfg->iq_rot || cfg->iq_telemetry || !iqs_spool.allocation ||
+           iqs_spool.state != IQS_SPOOL_CAPTURING)) ||
+ #else

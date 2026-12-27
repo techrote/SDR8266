@@ -1,0 +1,106 @@
+{
+  "schema": "s3-psram-gdma-instrumentation/1",
+  "variant": "transaction-geometry-v3.10-pretx-rx-fifo-1752",
+  "base_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "patch_mode": "cumulative_standalone_from_pinned_base",
+  "patch_file": "idf-5.5.5-async-memcpy-gdma-transaction-geometry-v3.10-pretx-rx-fifo-1752.patch",
+  "patch_sha256": "FA717C361A8F5EB50F9A6E473EBF0B670DB6028A1B77D198F8BADDBA614B9376",
+  "parent_patch_file": "idf-5.5.5-async-memcpy-gdma-transaction-geometry-v3.9-poststart-1752.patch",
+  "parent_patch_sha256": "E272F615026E40FB89F6860A7DF7C0DE124B511FB6AC74840B061932559C613B",
+  "profile": "s3-quad-psram-copybench-v4.32-attempt-1752-pre-tx-rx-fifo-snapshot",
+  "artifact": "specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-4.32.0-op651-runtime-history-window-pretx-rx-fifo-1752-capture-v3.10-control.bin",
+  "receipt": "specimens/s3-psram-probe/artifacts/copybench-build-receipt-4.32.0-op651-runtime-history-window-pretx-rx-fifo-1752-capture-v3.10-control.json",
+  "build_status": "PASS",
+  "hardware_status": "MEASURED on S3-A/COM16 and S3-B/COM27: all 12 candidate checks, radio-off preflights, and IQTEL2 restores PASS; early/late prefixes PASS 8/8; head cells time out at operation 652 in 4/4 and remain INCONCLUSIVE for mapped-copy integrity. The attempt-1752 pre-start and pre-TX RX FIFO snapshots are identical across all 12 cells (RX L1 0 bytes, empty); after-both-start RX L1 state is 20 bytes/not-full for head and 24 bytes/full for early/late. This brackets the observed association to the interval after the pre-TX sample and through TX start, but does not establish cause. No RF was initialized or emitted.",
+  "verification": {
+    "patch_apply_check_against_clean_pinned_base": "PASS",
+    "application_build": "PASS; ESP32-S3 radio-off image compiled and linked against ESP-IDF v5.5.5 base b774170ff46c393eeb5e495ea37936038d3f4f4f with v3.10 patch; v4.30/v4.31/v4.32 compile definitions verified",
+    "focused_tests": "PASS; 38 v4.30/v4.31/v4.32 and flash-helper unittest checks, Python compilation, and PowerShell parser checks; pytest module unavailable in the local venv",
+    "physical_experiment": "PASS for counterbalanced execution, candidate identity, radio-off preflight, and restoration; mapped-copy mechanism INCONCLUSIVE. No RF was initialized or emitted."
+  },
+  "expected_modified_source_list": [
+    "components/esp_hw_support/dma/async_memcpy_gdma.c",
+    "components/esp_hw_support/dma/esp_async_memcpy.c",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h",
+    "components/esp_hw_support/dma/gdma.c",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h"
+  ],
+  "git_status": [
+    " M components/esp_hw_support/dma/async_memcpy_gdma.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy_priv.h",
+    " M components/esp_hw_support/dma/gdma.c",
+    " M components/esp_hw_support/dma/include/esp_private/gdma.h",
+    "?? components/esp_hw_support/include/esp_async_memcpy_debug.h"
+  ],
+  "base_files_sha256": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "8CB719FC412DA92A59EC88261940FB41488F08D952287BF94B7B322718C37ED3",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "9594F3B76DA02B847A330D4C797895815EEB586029948C930A9A7EEDB2420FD1",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "10B708C6038B362A74519C4AF938CC68BAEE68D7A09E369F5315E0041621BA32",
+    "components/esp_hw_support/dma/gdma.c": "CA03BF98F5D5A90139653F3DC5AE08C1A93CF7A06D3ADB14209B441020BBA868",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h": "DE5150F3F4C2521320BD2338D8FD8EE4874C07D13F8113D46034B12A88B920A5"
+  },
+  "patched_files_sha256_lf_normalized": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "67D43B078BB23854988A6FEAD02D9F7E1906F6628F982D79B4EC68F0B3201E69",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "BD677D3016CE42EBA22400EF5E42AAB4435239D2CF33B3621EEBA5C5EA54C8F9",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "A2C024EE0CF43D1D3514AA84D6519DB5AB402B8880E1752CBF6460775AFFC26C",
+    "components/esp_hw_support/dma/gdma.c": "72BEEA5582D3B26E27AE6F49FAF9E9CACD0133E278E6AAC82A4C859C77F4EACE",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h": "784D7E1A796A20F9A78204A0BE461C51817E55CD40D850D7A0C28F91F9DF8F21",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h": "16483FA0C2DAD7C38082AF7B594DF77D6D1F5F37381C118615A8B8AB2C7ABB02"
+  },
+  "instrumentation_contract": {
+    "attempt": 1752,
+    "pre_start_capture": "retained from v3.8 immediately before RX/TX gdma_start calls",
+    "pre_tx_rx_fifo_capture": "one read of RX INFIFO_STATUS immediately after RX gdma_start returns and before TX gdma_start is called; the value is kept local until TX start returns",
+    "pre_tx_sample_stage": 1,
+    "pre_tx_fields": [
+      "valid",
+      "completed_start_attempts_before",
+      "current_start_attempt",
+      "sample_stage",
+      "rx_start_result",
+      "rx_fifo_status"
+    ],
+    "post_start_capture": "retained from v3.9 after both gdma_start calls return and before start-result counters are committed",
+    "post_start_sample_stage": 2,
+    "hardware_access": "one read of RX INFIFO_STATUS between starts; other retained reads match v3.9; no status clear, descriptor-memory access, or RF initialization",
+    "scope": "radio-off internal memory-to-quad-PSRAM GDMA copy experiment; the added MMIO read may perturb asynchronous timing"
+  },
+  "build_evidence": {
+    "artifact_bytes": 260256,
+    "artifact_sha256": "9CB82C6344097D27E6F4F75253713479F7D0851ADB8F429BC11115B504555189",
+    "receipt_sha256": "6DE473069FB117ACDAAD3F7D28F37D5B1A52BF3BA733D136F6D532B6641E0781",
+    "target": "esp32s3",
+    "profile": "s3-quad-psram-copybench-4.32.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-boundary-dual-reset-extended-epoch-op651-runtime-history-window-pretx-rx-fifo-1752-capture-v3.10-control",
+    "radio_initialization": "absent",
+    "psram_mode": "quad",
+    "psram_clock_mhz": 40,
+    "pre_start_snapshot_compile_definition_verified": true,
+    "post_start_snapshot_compile_definition_verified": true,
+    "pre_tx_rx_fifo_compile_definition_verified": true,
+    "build_directory": "C:/cyd-diviner/s3-psram-copybench-v4.32-runtime-history-pretx-rx-fifo-1752-build3",
+    "idf_root": "C:/cyd-diviner/esp-idf-v5.5.5-gdma-v3.7-transaction-geometry (restored to the exact v3.9 poststart patch state; all six LF-normalized file hashes match the v3.9 manifest; no staged content)"
+  },
+  "physical_evidence": {
+    "comparison_report": "evidence/physical/auxiliary/s3-psram-copybench-20261203-v432-runtime-history-pretx-rx-fifo-1752-retry1-comparison.md",
+    "comparison_json": "evidence/physical/auxiliary/s3-psram-copybench-20261203-v432-runtime-history-pretx-rx-fifo-1752-retry1-comparison.json",
+    "comparison_report_sha256": "52CCE7A2A0A685C38F31DCDCE8D2B712B613B706465BEF379EC84DA37DA0F5AB",
+    "comparison_json_sha256": "9EAE28C0B5507D0508812485C934583E49BC10E705B98DA35F86D9846058C1F8",
+    "counterbalanced_cells": 12,
+    "candidate_preflight_restore_passes": 12,
+    "early_prefix_passes": 4,
+    "late_prefix_passes": 4,
+    "head_timeout_cells": 4,
+    "head_copy_integrity": "INCONCLUSIVE; operation 652 DMA completion timeout; no mapped CRC/canary result",
+    "pre_start_snapshot": "identical across all cells; RX L1 FIFO 0 bytes, empty",
+    "pre_tx_snapshot": "attempt 1752 immediately after RX gdma_start and before TX gdma_start; identical raw RX INFIFO_STATUS 0x0000002A in all cells; decoded 0 bytes, full=0, empty=1; RX start result 0",
+    "post_start_rx_l1_fifo": {
+      "head": "20 bytes; full=0; empty=0",
+      "early_and_late": "24 bytes; full=1; empty=0"
+    },
+    "causal_interpretation": "Pre-TX states do not distinguish history; post-start states do. The change is temporally bracketed by the post-RX/pre-TX sample and the after-both-start sample, but TX-start causality is unproven because asynchronous time also elapses and the instrumentation may perturb timing.",
+    "first_attempt": "PREFLIGHT_BLOCKED_NO_WRITE; helper CLI rejected v4.32 before serial/device access because the mode was missing from argparse choices; retained at evidence/physical/auxiliary/s3-psram-copybench-20261203-v432-runtime-history-pretx-rx-fifo-1752-S3-A/head-r1/session-summary.json"
+  },
+  "updated_utc": "2026-12-03T14:57:05Z"
+}

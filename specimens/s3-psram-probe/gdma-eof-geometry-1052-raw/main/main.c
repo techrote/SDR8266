@@ -1,0 +1,798 @@
+/*
+ * Radio-off ESP32-S3 AHB-GDMA descriptor-partition discriminator.
+ *
+ * One internal-SRAM source sends exactly 1,052 bytes to a terminal-EOF RX
+ * chain. The host selects one of four partitions and an internal-SRAM or
+ * PSRAM destination. Descriptor lists remain in internal SRAM. No Wi-Fi/PHY
+ * or RF API is initialized.
+ */
+#include <inttypes.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "esp_cache.h"
+#include "esp_cpu.h"
+#include "esp_err.h"
+#include "esp_heap_caps.h"
+#include "esp_memory_utils.h"
+#include "esp_psram.h"
+#include "esp_system.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "esp_private/gdma.h"
+#include "esp_private/gdma_link.h"
+#include "hal/cache_hal.h"
+#include "hal/cache_ll.h"
+#include "hal/gdma_ll.h"
+#include "soc/gdma_struct.h"
+
+#define PROBE_PROFILE "s3-gdma-eof-geometry-1052-raw-0.1.1"
+#define MAX_RX_DESC_COUNT 3u
+#define TRANSFER_BYTES 1052u
+#define FIXED_BURST_BYTES 32u
+#define RUN_TIMEOUT_MS 500u
+#define CACHE_SAFE_BYTES 4096u
+#define SENTINEL_BYTE 0xA5u
+
+typedef struct {
+    const char *id;
+    unsigned count;
+    size_t lengths[MAX_RX_DESC_COUNT];
+} geometry_t;
+
+static const geometry_t geometries[] = {
+    {"g1052", 1u, {1052u, 0u, 0u}},
+    {"g4-1048", 2u, {4u, 1048u, 0u}},
+    {"g1028-24", 2u, {1028u, 24u, 0u}},
+    {"g4-1024-24", 3u, {4u, 1024u, 24u}},
+};
+#define GEOMETRY_COUNT (sizeof(geometries) / sizeof(geometries[0]))
+
+typedef struct {
+    volatile uint32_t rx_done_count;
+    volatile uint32_t rx_eof_count;
+    volatile uint32_t rx_error_count;
+    volatile uint32_t tx_eof_count;
+    volatile uint32_t tx_error_count;
+    TaskHandle_t waiter;
+} run_state_t;
+
+typedef struct {
+    uint32_t matching[MAX_RX_DESC_COUNT];
+    uint32_t sentinel[MAX_RX_DESC_COUNT];
+    uint32_t other[MAX_RX_DESC_COUNT];
+} segment_accounting_t;
+
+static DRAM_ATTR uint8_t source_data[CACHE_SAFE_BYTES] __attribute__((aligned(64)));
+static DRAM_ATTR uint8_t sram_parts[MAX_RX_DESC_COUNT][CACHE_SAFE_BYTES]
+    __attribute__((aligned(64)));
+static uint8_t *destination_parts[MAX_RX_DESC_COUNT];
+static size_t destination_allocated_bytes[MAX_RX_DESC_COUNT];
+static const geometry_t *active_geometry;
+static bool destination_is_psram;
+
+static uint8_t sample_byte(size_t index)
+{
+    return (uint8_t)(((index * 73u + (index >> 3) * 19u + 0x27u) ^ (index >> 5)) & 0x7Fu);
+}
+
+static size_t round_up_64(size_t value)
+{
+    return (value + 63u) & ~(size_t)63u;
+}
+
+static uint32_t expected_owner_mask(void)
+{
+    return (1u << active_geometry->count) - 1u;
+}
+
+static void print_case_error(const char *where, esp_err_t error,
+                             const char *memory_domain, uint32_t command_id)
+{
+    printf("DMPROBE {\"type\":\"error\",\"where\":\"%s\",\"error\":%d,"
+           "\"error_name\":\"%s\",\"memory_domain\":\"%s\","
+           "\"geometry_id\":\"%s\",\"command_id\":%" PRIu32 ","
+           "\"burst_bytes\":%u,\"radio_initialized\":false}\n",
+           where, (int)error, esp_err_to_name(error), memory_domain,
+           active_geometry->id, command_id, FIXED_BURST_BYTES);
+}
+
+static void print_case_complete(const char *memory_domain, uint32_t command_id)
+{
+    printf("DMPROBE {\"type\":\"complete\",\"memory_domain\":\"%s\","
+           "\"geometry_id\":\"%s\",\"command_id\":%" PRIu32 ","
+           "\"eof_mode\":\"terminal\",\"burst_bytes\":%u}\n",
+           memory_domain, active_geometry->id, command_id, FIXED_BURST_BYTES);
+}
+
+static IRAM_ATTR bool notify_waiter_from_isr(run_state_t *state)
+{
+    BaseType_t higher_priority_task_woken = pdFALSE;
+    if (state->waiter != NULL) {
+        vTaskNotifyGiveFromISR(state->waiter, &higher_priority_task_woken);
+    }
+    return higher_priority_task_woken == pdTRUE;
+}
+
+static IRAM_ATTR bool rx_done_callback(gdma_channel_handle_t channel,
+                                      gdma_event_data_t *event, void *user_data)
+{
+    (void)channel;
+    (void)event;
+    run_state_t *state = (run_state_t *)user_data;
+    state->rx_done_count++;
+    return notify_waiter_from_isr(state);
+}
+
+static IRAM_ATTR bool rx_eof_callback(gdma_channel_handle_t channel,
+                                      gdma_event_data_t *event, void *user_data)
+{
+    (void)channel;
+    (void)event;
+    run_state_t *state = (run_state_t *)user_data;
+    state->rx_eof_count++;
+    return notify_waiter_from_isr(state);
+}
+
+static IRAM_ATTR bool rx_error_callback(gdma_channel_handle_t channel,
+                                        gdma_event_data_t *event, void *user_data)
+{
+    (void)channel;
+    (void)event;
+    run_state_t *state = (run_state_t *)user_data;
+    state->rx_error_count++;
+    return notify_waiter_from_isr(state);
+}
+
+static IRAM_ATTR bool tx_eof_callback(gdma_channel_handle_t channel,
+                                      gdma_event_data_t *event, void *user_data)
+{
+    (void)channel;
+    (void)event;
+    run_state_t *state = (run_state_t *)user_data;
+    state->tx_eof_count++;
+    return notify_waiter_from_isr(state);
+}
+
+static IRAM_ATTR bool tx_error_callback(gdma_channel_handle_t channel,
+                                        gdma_event_data_t *event, void *user_data)
+{
+    (void)channel;
+    (void)event;
+    run_state_t *state = (run_state_t *)user_data;
+    state->tx_error_count++;
+    return notify_waiter_from_isr(state);
+}
+
+static esp_err_t sync_memory(void *address, size_t bytes, bool external, bool before_dma)
+{
+    const size_t line_size = cache_hal_get_cache_line_size(
+        external ? CACHE_LL_LEVEL_EXT_MEM : CACHE_LL_LEVEL_INT_MEM, CACHE_TYPE_DATA);
+    if (line_size == 0u) return ESP_OK;
+    const int flags = before_dma
+        ? (ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_INVALIDATE)
+        : ESP_CACHE_MSYNC_FLAG_DIR_M2C;
+    return esp_cache_msync(address, bytes, flags);
+}
+
+static esp_err_t allocate_destination(bool use_psram)
+{
+    destination_is_psram = use_psram;
+    memset(destination_parts, 0, sizeof(destination_parts));
+    memset(destination_allocated_bytes, 0, sizeof(destination_allocated_bytes));
+    for (unsigned i = 0; i < active_geometry->count; ++i) {
+        if (!use_psram) {
+            destination_parts[i] = sram_parts[i];
+            destination_allocated_bytes[i] = CACHE_SAFE_BYTES;
+            continue;
+        }
+        const size_t allocation_size = round_up_64(active_geometry->lengths[i]);
+        destination_parts[i] = heap_caps_aligned_calloc(
+            64u, 1u, allocation_size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+        destination_allocated_bytes[i] = allocation_size;
+        if (destination_parts[i] == NULL || !esp_ptr_external_ram(destination_parts[i])) {
+            return ESP_ERR_NO_MEM;
+        }
+    }
+    return ESP_OK;
+}
+
+static void free_destination(void)
+{
+    if (destination_is_psram) {
+        for (unsigned i = 0; i < active_geometry->count; ++i) {
+            free(destination_parts[i]);
+        }
+    }
+    memset(destination_parts, 0, sizeof(destination_parts));
+    memset(destination_allocated_bytes, 0, sizeof(destination_allocated_bytes));
+}
+
+static void account_destination(segment_accounting_t *total)
+{
+    size_t source_offset = 0;
+    for (unsigned part = 0; part < active_geometry->count; ++part) {
+        for (size_t byte = 0; byte < active_geometry->lengths[part]; ++byte) {
+            const uint8_t observed = destination_parts[part][byte];
+            if (observed == source_data[source_offset]) {
+                total->matching[part]++;
+            } else if (observed == SENTINEL_BYTE) {
+                total->sentinel[part]++;
+            } else {
+                total->other[part]++;
+            }
+            source_offset++;
+        }
+    }
+}
+
+static uint32_t rx_owner_cpu_mask(gdma_link_list_handle_t list)
+{
+    uint32_t mask = 0;
+    for (unsigned i = 0; i < active_geometry->count; ++i) {
+        gdma_lli_owner_t owner = GDMA_LLI_OWNER_DMA;
+        if (gdma_link_get_owner(list, (int)i, &owner) == ESP_OK && owner == GDMA_LLI_OWNER_CPU) {
+            mask |= (1u << i);
+        }
+    }
+    return mask;
+}
+
+static bool tx_owner_cpu(gdma_link_list_handle_t list)
+{
+    gdma_lli_owner_t owner = GDMA_LLI_OWNER_DMA;
+    return gdma_link_get_owner(list, 0, &owner) == ESP_OK && owner == GDMA_LLI_OWNER_CPU;
+}
+
+static void print_lengths(const size_t *lengths)
+{
+    putchar('[');
+    for (unsigned i = 0; i < active_geometry->count; ++i) {
+        if (i != 0u) putchar(',');
+        printf("%u", (unsigned)lengths[i]);
+    }
+    putchar(']');
+}
+
+static void print_destination_addresses(void)
+{
+    putchar('[');
+    for (unsigned i = 0; i < active_geometry->count; ++i) {
+        if (i != 0u) putchar(',');
+        printf("\"0x%" PRIXPTR "\"", (uintptr_t)destination_parts[i]);
+    }
+    putchar(']');
+}
+
+static void print_destination_classes(void)
+{
+    putchar('[');
+    for (unsigned i = 0; i < active_geometry->count; ++i) {
+        if (i != 0u) putchar(',');
+        fputs(esp_ptr_external_ram(destination_parts[i]) ? "true" : "false", stdout);
+    }
+    putchar(']');
+}
+
+static void print_case_layout(const char *memory_domain, uint32_t command_id,
+                              gdma_link_list_handle_t tx_list,
+                              gdma_link_list_handle_t rx_list,
+                              size_t tx_alignment, size_t rx_alignment,
+                              int rx_channel_id)
+{
+    const uintptr_t tx_head = gdma_link_get_head_addr(tx_list);
+    const uintptr_t rx_head = gdma_link_get_head_addr(rx_list);
+    printf("DMPROBE {\"type\":\"case\",\"command_id\":%" PRIu32 ","
+           "\"geometry_id\":\"%s\",\"memory_domain\":\"%s\","
+           "\"eof_mode\":\"terminal\",\"source_address\":\"0x%" PRIXPTR "\","
+           "\"source_internal\":%s,\"tx_descriptor_head\":\"0x%" PRIXPTR "\","
+           "\"rx_descriptor_head\":\"0x%" PRIXPTR "\",\"descriptor_lists_internal\":%s,"
+           "\"destination_addresses\":",
+           command_id, active_geometry->id, memory_domain, (uintptr_t)source_data,
+           esp_ptr_internal(source_data) ? "true" : "false", tx_head, rx_head,
+           esp_ptr_internal((void *)tx_head) && esp_ptr_internal((void *)rx_head) ? "true" : "false");
+    print_destination_addresses();
+    fputs(",\"destination_allocated_bytes\":", stdout);
+    print_lengths(destination_allocated_bytes);
+    fputs(",\"destination_is_external_ram_by_descriptor\":", stdout);
+    print_destination_classes();
+    fputs(",\"rx_descriptor_lengths\":", stdout);
+    print_lengths(active_geometry->lengths);
+    printf(",\"eof_index\":%u,\"rx_channel_id\":%d,\"burst_bytes\":%u,"
+           "\"tx_buffer_alignment\":%u,\"rx_buffer_alignment\":%u,"
+           "\"access_ext_mem\":%s,\"psram_bytes\":%u,"
+           "\"radio_initialized\":false}\n",
+           active_geometry->count - 1u, rx_channel_id, FIXED_BURST_BYTES,
+           (unsigned)tx_alignment, (unsigned)rx_alignment,
+           destination_is_psram ? "true" : "false",
+           esp_psram_is_initialized() ? (unsigned)esp_psram_get_size() : 0u);
+}
+
+static bool prepare_buffers_for_dma(void)
+{
+    if (sync_memory(source_data, CACHE_SAFE_BYTES, false, true) != ESP_OK) return false;
+    for (unsigned i = 0; i < active_geometry->count; ++i) {
+        memset(destination_parts[i], SENTINEL_BYTE, destination_allocated_bytes[i]);
+        if (sync_memory(destination_parts[i], destination_allocated_bytes[i],
+                        destination_is_psram, true) != ESP_OK) return false;
+    }
+    return true;
+}
+
+static bool make_buffers_cpu_visible(void)
+{
+    for (unsigned i = 0; i < active_geometry->count; ++i) {
+        if (sync_memory(destination_parts[i], destination_allocated_bytes[i],
+                        destination_is_psram, false) != ESP_OK) return false;
+    }
+    return true;
+}
+
+static void print_u32_segments(const uint32_t *values)
+{
+    putchar('[');
+    for (unsigned i = 0; i < active_geometry->count; ++i) {
+        if (i != 0u) putchar(',');
+        printf("%" PRIu32, values[i]);
+    }
+    putchar(']');
+}
+
+static void print_raw_segments(const char *memory_domain, uint32_t command_id)
+{
+    for (unsigned segment = 0; segment < active_geometry->count; ++segment) {
+        printf("DMPROBE {\"type\":\"data\",\"command_id\":%" PRIu32 ","
+               "\"geometry_id\":\"%s\",\"memory_domain\":\"%s\","
+               "\"segment_index\":%u,"
+               "\"segment_length\":%u,\"data_hex\":\"",
+               command_id, active_geometry->id, memory_domain, segment,
+               (unsigned)active_geometry->lengths[segment]);
+        for (size_t byte = 0; byte < active_geometry->lengths[segment]; ++byte) {
+            printf("%02X", destination_parts[segment][byte]);
+        }
+        puts("\"}");
+    }
+}
+
+static void print_result(const char *memory_domain, uint32_t command_id,
+                         uint32_t elapsed_us, uint32_t completed,
+                         const segment_accounting_t *accounting,
+                         uint32_t rx_done_total, uint32_t rx_eof_total,
+                         uint32_t rx_error_total, uint32_t tx_eof_total,
+                         uint32_t tx_error_total, uint32_t owner_mask_first,
+                         uint32_t owner_mask_last, bool owner_mask_stable,
+                         bool tx_owned_by_cpu, bool rx_idle, bool tx_idle,
+                         bool timed_out)
+{
+    uint32_t matched_total = 0;
+    uint32_t sentinel_total = 0;
+    uint32_t other_total = 0;
+    for (unsigned i = 0; i < active_geometry->count; ++i) {
+        matched_total += accounting->matching[i];
+        sentinel_total += accounting->sentinel[i];
+        other_total += accounting->other[i];
+    }
+    size_t segment_total = 0;
+    for (unsigned i = 0; i < active_geometry->count; ++i) segment_total += active_geometry->lengths[i];
+    const uint32_t mask = expected_owner_mask();
+    const uint32_t expected_accounted = completed * (uint32_t)segment_total;
+    const uint32_t accounted = matched_total + sentinel_total + other_total;
+    const bool pass = !timed_out && completed == 1u && segment_total == TRANSFER_BYTES &&
+        accounted == expected_accounted && matched_total == expected_accounted &&
+        sentinel_total == 0u && other_total == 0u && rx_eof_total == completed &&
+        rx_error_total == 0u && tx_eof_total == completed && tx_error_total == 0u &&
+        owner_mask_first == mask && owner_mask_last == mask && owner_mask_stable &&
+        tx_owned_by_cpu && rx_idle && tx_idle;
+    printf("DMPROBE {\"type\":\"result\",\"command_id\":%" PRIu32 ","
+           "\"geometry_id\":\"%s\",\"memory_domain\":\"%s\","
+           "\"eof_mode\":\"terminal\",\"result\":\"%s\","
+           "\"repetitions_requested\":1,\"repetitions_completed\":%" PRIu32 ","
+           "\"bytes_per_transfer\":%u,\"burst_bytes\":%u,"
+           "\"bytes_accounted_total\":%" PRIu32 ",\"expected_bytes_total\":%" PRIu32 ","
+           "\"bytes_matched_total\":%" PRIu32 ",\"bytes_sentinel_total\":%" PRIu32 ","
+           "\"bytes_other_total\":%" PRIu32 ",\"segment_bytes_matched\":",
+           command_id, active_geometry->id, memory_domain,
+           pass ? "PASS" : (timed_out ? "TIMEOUT" : "FAIL"), completed,
+           TRANSFER_BYTES, FIXED_BURST_BYTES, accounted, expected_accounted,
+           matched_total, sentinel_total, other_total);
+    print_u32_segments(accounting->matching);
+    fputs(",\"segment_bytes_sentinel\":", stdout);
+    print_u32_segments(accounting->sentinel);
+    fputs(",\"segment_bytes_other\":", stdout);
+    print_u32_segments(accounting->other);
+    fputs(",\"rx_descriptor_lengths\":", stdout);
+    print_lengths(active_geometry->lengths);
+    printf(",\"rx_done_callback_total\":%" PRIu32 ",\"rx_eof_total\":%" PRIu32 ","
+           "\"tx_eof_total\":%" PRIu32 ",\"rx_error_total\":%" PRIu32 ","
+           "\"tx_error_total\":%" PRIu32 ",\"rx_owner_cpu_mask_first\":%" PRIu32 ","
+           "\"rx_owner_cpu_mask_last\":%" PRIu32 ",\"expected_rx_owner_cpu_mask\":%" PRIu32 ","
+           "\"rx_owner_cpu_mask_stable\":%s,\"owner_mask_confirmation_delay_ticks\":1,"
+           "\"tx_owner_cpu\":%s,"
+           "\"rx_engine_idle\":%s,\"tx_engine_idle\":%s,\"timeout\":%s,"
+           "\"task_elapsed_us\":%" PRIu32 ","
+           "\"timing_contract\":\"esp_timer_get_time task context before RX start through task observation of RX/TX EOF and idle engines\","
+           "\"radio_initialized\":false}\n",
+           rx_done_total, rx_eof_total, tx_eof_total, rx_error_total, tx_error_total,
+           owner_mask_first, owner_mask_last, mask, owner_mask_stable ? "true" : "false",
+           tx_owned_by_cpu ? "true" : "false", rx_idle ? "true" : "false",
+           tx_idle ? "true" : "false", timed_out ? "true" : "false", elapsed_us);
+}
+
+static void run_case(bool use_psram, uint32_t command_id)
+{
+    const char *memory_domain = use_psram ? "internal_to_psram" : "internal_to_internal";
+    const char *failure_stage = "destination_allocation";
+    esp_err_t error = allocate_destination(use_psram);
+    if (error != ESP_OK) {
+        print_case_error(failure_stage, error, memory_domain, command_id);
+        free_destination();
+        print_case_complete(memory_domain, command_id);
+        return;
+    }
+
+    run_state_t state = {.waiter = xTaskGetCurrentTaskHandle()};
+    gdma_channel_handle_t tx_channel = NULL;
+    gdma_channel_handle_t rx_channel = NULL;
+    gdma_link_list_handle_t tx_list = NULL;
+    gdma_link_list_handle_t rx_list = NULL;
+    bool rx_started = false;
+    bool rx_idle = false;
+    int group_id = -1;
+    int rx_channel_id = -1;
+    int tx_group_id = -1;
+    int tx_channel_id = -1;
+    uint32_t elapsed_us = 0;
+    uint32_t completed = 0;
+    segment_accounting_t accounting = {0};
+    uint32_t rx_done_total = 0;
+    uint32_t rx_eof_total = 0;
+    uint32_t rx_error_total = 0;
+    uint32_t tx_eof_total = 0;
+    uint32_t tx_error_total = 0;
+    uint32_t owner_mask_first = 0;
+    uint32_t owner_mask_last = 0;
+    bool owner_mask_seen = false;
+    bool owner_mask_stable = true;
+    bool timed_out = false;
+    bool tx_owned_by_cpu_at_end = false;
+    bool tx_idle = false;
+    bool buffers_cpu_visible = false;
+
+    for (size_t i = 0; i < TRANSFER_BYTES; ++i) source_data[i] = sample_byte(i);
+
+    gdma_channel_alloc_config_t tx_alloc = {
+        .direction = GDMA_CHANNEL_DIRECTION_TX,
+        .flags.reserve_sibling = true,
+    };
+    failure_stage = "allocate_tx_channel";
+    error = gdma_new_ahb_channel(&tx_alloc, &tx_channel);
+    if (error != ESP_OK) goto failed;
+    gdma_channel_alloc_config_t rx_alloc = {
+        .direction = GDMA_CHANNEL_DIRECTION_RX,
+        .sibling_chan = tx_channel,
+    };
+    failure_stage = "allocate_rx_channel";
+    error = gdma_new_ahb_channel(&rx_alloc, &rx_channel);
+    if (error != ESP_OK) goto failed;
+
+    gdma_transfer_config_t transfer_config = {
+        .max_data_burst_size = FIXED_BURST_BYTES,
+        .access_ext_mem = use_psram,
+    };
+    failure_stage = "configure_tx_transfer";
+    error = gdma_config_transfer(tx_channel, &transfer_config);
+    if (error != ESP_OK) goto failed;
+    failure_stage = "configure_rx_transfer";
+    error = gdma_config_transfer(rx_channel, &transfer_config);
+    if (error != ESP_OK) goto failed;
+    gdma_strategy_config_t strategy = {.owner_check = true, .auto_update_desc = true};
+    failure_stage = "apply_tx_strategy";
+    error = gdma_apply_strategy(tx_channel, &strategy);
+    if (error != ESP_OK) goto failed;
+    failure_stage = "apply_rx_strategy";
+    error = gdma_apply_strategy(rx_channel, &strategy);
+    if (error != ESP_OK) goto failed;
+
+    uint32_t trigger_mask = 0;
+    failure_stage = "find_m2m_trigger";
+    error = gdma_get_free_m2m_trig_id_mask(tx_channel, &trigger_mask);
+    if (error != ESP_OK) goto failed;
+    if (trigger_mask == 0u) {
+        error = ESP_ERR_NOT_FOUND;
+        goto failed;
+    }
+    gdma_trigger_t trigger = GDMA_MAKE_TRIGGER(GDMA_TRIG_PERIPH_M2M, 0);
+    trigger.instance_id = __builtin_ctz(trigger_mask);
+    failure_stage = "connect_tx_trigger";
+    error = gdma_connect(tx_channel, trigger);
+    if (error != ESP_OK) goto failed;
+    failure_stage = "connect_rx_trigger";
+    error = gdma_connect(rx_channel, trigger);
+    if (error != ESP_OK) goto failed;
+
+    gdma_link_list_config_t tx_list_config = {
+        .item_alignment = GDMA_LL_AHB_DESC_ALIGNMENT,
+        .num_items = 1u,
+        .flags = {.check_owner = true},
+    };
+    gdma_link_list_config_t rx_list_config = {
+        .item_alignment = GDMA_LL_AHB_DESC_ALIGNMENT,
+        .num_items = active_geometry->count,
+        .flags = {.check_owner = true},
+    };
+    failure_stage = "allocate_tx_descriptor_list";
+    error = gdma_new_link_list(&tx_list_config, &tx_list);
+    if (error != ESP_OK) goto failed;
+    failure_stage = "allocate_rx_descriptor_list";
+    error = gdma_new_link_list(&rx_list_config, &rx_list);
+    if (error != ESP_OK) goto failed;
+
+    size_t tx_internal_alignment = 0;
+    size_t rx_internal_alignment = 0;
+    size_t rx_external_alignment = 0;
+    failure_stage = "tx_alignment_constraints";
+    error = gdma_get_alignment_constraints(tx_channel, &tx_internal_alignment, NULL);
+    if (error != ESP_OK) goto failed;
+    failure_stage = "rx_alignment_constraints";
+    error = gdma_get_alignment_constraints(rx_channel, &rx_internal_alignment,
+                                           &rx_external_alignment);
+    if (error != ESP_OK) goto failed;
+    const size_t rx_buffer_alignment = use_psram ? rx_external_alignment : rx_internal_alignment;
+    if (tx_internal_alignment == 0u || rx_buffer_alignment == 0u ||
+        (((uintptr_t)source_data) & (tx_internal_alignment - 1u)) != 0u) {
+        failure_stage = "buffer_alignment_constraints";
+        error = ESP_ERR_INVALID_ARG;
+        goto failed;
+    }
+    for (unsigned i = 0; i < active_geometry->count; ++i) {
+        if ((((uintptr_t)destination_parts[i]) & (rx_buffer_alignment - 1u)) != 0u) {
+            failure_stage = "destination_alignment";
+            error = ESP_ERR_INVALID_ARG;
+            goto failed;
+        }
+        if (use_psram ? !esp_ptr_external_ram(destination_parts[i])
+                      : !esp_ptr_internal(destination_parts[i])) {
+            failure_stage = "destination_memory_domain";
+            error = ESP_ERR_INVALID_ARG;
+            goto failed;
+        }
+    }
+
+    gdma_buffer_mount_config_t tx_buffer = {
+        .buffer = source_data,
+        .buffer_alignment = tx_internal_alignment,
+        .length = TRANSFER_BYTES,
+        .flags = {.mark_eof = true, .mark_final = GDMA_FINAL_LINK_TO_NULL},
+    };
+    gdma_buffer_mount_config_t rx_buffers[MAX_RX_DESC_COUNT] = {0};
+    for (unsigned i = 0; i < active_geometry->count; ++i) {
+        rx_buffers[i].buffer = destination_parts[i];
+        rx_buffers[i].buffer_alignment = rx_buffer_alignment;
+        rx_buffers[i].length = active_geometry->lengths[i];
+        rx_buffers[i].flags.mark_eof = (i == active_geometry->count - 1u);
+        rx_buffers[i].flags.mark_final = i == active_geometry->count - 1u
+            ? GDMA_FINAL_LINK_TO_NULL : GDMA_FINAL_LINK_TO_DEFAULT;
+    }
+
+    gdma_rx_event_callbacks_t rx_callbacks = {
+        .on_recv_eof = rx_eof_callback,
+        .on_descr_err = rx_error_callback,
+        .on_recv_done = rx_done_callback,
+    };
+    failure_stage = "register_rx_callbacks";
+    error = gdma_register_rx_event_callbacks(rx_channel, &rx_callbacks, &state);
+    if (error != ESP_OK) goto failed;
+    gdma_tx_event_callbacks_t tx_callbacks = {
+        .on_trans_eof = tx_eof_callback,
+        .on_descr_err = tx_error_callback,
+    };
+    failure_stage = "register_tx_callbacks";
+    error = gdma_register_tx_event_callbacks(tx_channel, &tx_callbacks, &state);
+    if (error != ESP_OK) goto failed;
+    failure_stage = "rx_channel_identity";
+    error = gdma_get_group_channel_id(rx_channel, &group_id, &rx_channel_id);
+    if (error != ESP_OK) goto failed;
+    failure_stage = "tx_channel_identity";
+    error = gdma_get_group_channel_id(tx_channel, &tx_group_id, &tx_channel_id);
+    if (error != ESP_OK) goto failed;
+    if (tx_group_id != group_id) {
+        failure_stage = "channel_group_match";
+        error = ESP_ERR_INVALID_ARG;
+        goto failed;
+    }
+    if (GDMA_LL_GET_HW(group_id) == NULL) {
+        failure_stage = "channel_group_registers";
+        error = ESP_ERR_INVALID_ARG;
+        goto failed;
+    }
+
+    state.rx_done_count = 0;
+    state.rx_eof_count = 0;
+    state.rx_error_count = 0;
+    state.tx_eof_count = 0;
+    state.tx_error_count = 0;
+    while (ulTaskNotifyTake(pdTRUE, 0) != 0) {}
+    failure_stage = "mount_tx_buffer";
+    error = gdma_link_mount_buffers(tx_list, 0, &tx_buffer, 1u, NULL);
+    if (error != ESP_OK) goto failed;
+    failure_stage = "mount_rx_buffer";
+    error = gdma_link_mount_buffers(rx_list, 0, rx_buffers, active_geometry->count, NULL);
+    if (error != ESP_OK) goto failed;
+    print_case_layout(memory_domain, command_id, tx_list, rx_list,
+                      tx_internal_alignment, rx_buffer_alignment, rx_channel_id);
+    failure_stage = "prepare_buffers_for_dma";
+    if (!prepare_buffers_for_dma()) {
+        error = ESP_FAIL;
+        goto failed;
+    }
+
+    const int64_t started_us = esp_timer_get_time();
+    failure_stage = "start_rx_channel";
+    error = gdma_start(rx_channel, gdma_link_get_head_addr(rx_list));
+    if (error != ESP_OK) goto failed;
+    rx_started = true;
+    failure_stage = "start_tx_channel";
+    error = gdma_start(tx_channel, gdma_link_get_head_addr(tx_list));
+    if (error != ESP_OK) goto failed;
+
+    const TickType_t deadline = xTaskGetTickCount() + pdMS_TO_TICKS(RUN_TIMEOUT_MS);
+    while (xTaskGetTickCount() < deadline &&
+           (state.rx_eof_count == 0u || state.tx_eof_count == 0u) &&
+           state.rx_error_count == 0u && state.tx_error_count == 0u) {
+        (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(5));
+    }
+
+    rx_idle = gdma_ll_rx_is_desc_fsm_idle(GDMA_LL_GET_HW(group_id),
+                                          (uint32_t)rx_channel_id);
+    tx_idle = gdma_ll_tx_is_desc_fsm_idle(GDMA_LL_GET_HW(group_id),
+                                          (uint32_t)tx_channel_id);
+    const TickType_t idle_deadline = xTaskGetTickCount() + pdMS_TO_TICKS(10);
+    while ((!rx_idle || !tx_idle) && xTaskGetTickCount() < idle_deadline) {
+        vTaskDelay(1);
+        rx_idle = gdma_ll_rx_is_desc_fsm_idle(GDMA_LL_GET_HW(group_id),
+                                               (uint32_t)rx_channel_id);
+        tx_idle = gdma_ll_tx_is_desc_fsm_idle(GDMA_LL_GET_HW(group_id),
+                                               (uint32_t)tx_channel_id);
+    }
+    const int64_t completed_us = esp_timer_get_time();
+    if (rx_idle && tx_idle) rx_started = false;
+
+    rx_done_total = state.rx_done_count;
+    rx_eof_total = state.rx_eof_count;
+    rx_error_total = state.rx_error_count;
+    tx_eof_total = state.tx_eof_count;
+    tx_error_total = state.tx_error_count;
+    if (rx_idle && tx_idle) {
+        owner_mask_first = rx_owner_cpu_mask(rx_list);
+        owner_mask_seen = true;
+        vTaskDelay(1);
+        rx_idle = gdma_ll_rx_is_desc_fsm_idle(GDMA_LL_GET_HW(group_id),
+                                              (uint32_t)rx_channel_id);
+        tx_idle = gdma_ll_tx_is_desc_fsm_idle(GDMA_LL_GET_HW(group_id),
+                                              (uint32_t)tx_channel_id);
+        owner_mask_last = rx_owner_cpu_mask(rx_list);
+        tx_owned_by_cpu_at_end = tx_owner_cpu(tx_list);
+        owner_mask_stable = owner_mask_seen && rx_idle && tx_idle &&
+            owner_mask_first == owner_mask_last;
+    }
+    if (rx_idle && tx_idle) {
+        if (!make_buffers_cpu_visible()) {
+            error = ESP_FAIL;
+            failure_stage = "make_buffers_cpu_visible";
+            goto failed;
+        }
+        buffers_cpu_visible = true;
+        account_destination(&accounting);
+    }
+
+    if (state.rx_eof_count == 0u || state.tx_eof_count == 0u || !rx_idle || !tx_idle ||
+        state.rx_error_count != 0u || state.tx_error_count != 0u) {
+        timed_out = (state.rx_error_count == 0u && state.tx_error_count == 0u &&
+                     (state.rx_eof_count == 0u || state.tx_eof_count == 0u || !rx_idle || !tx_idle));
+    } else {
+        elapsed_us = (uint32_t)(completed_us - started_us);
+        completed = 1u;
+    }
+    print_result(memory_domain, command_id, elapsed_us, completed, &accounting,
+                 rx_done_total, rx_eof_total, rx_error_total, tx_eof_total, tx_error_total,
+                 owner_mask_first, owner_mask_last, owner_mask_stable,
+                 tx_owned_by_cpu_at_end, rx_idle, tx_idle, timed_out);
+    if (buffers_cpu_visible) print_raw_segments(memory_domain, command_id);
+    if (rx_started && (!rx_idle || !tx_idle)) {
+        fflush(stdout);
+        esp_restart();
+    }
+    goto cleanup;
+
+failed:
+    print_case_error(failure_stage, error, memory_domain, command_id);
+    if (rx_started) {
+        fflush(stdout);
+        esp_restart();
+    }
+
+cleanup:
+    if (rx_list != NULL) (void)gdma_del_link_list(rx_list);
+    if (tx_list != NULL) (void)gdma_del_link_list(tx_list);
+    if (rx_channel != NULL) (void)gdma_del_channel(rx_channel);
+    if (tx_channel != NULL) (void)gdma_del_channel(tx_channel);
+    free_destination();
+    print_case_complete(memory_domain, command_id);
+}
+
+static const geometry_t *find_geometry(const char *id)
+{
+    for (size_t i = 0; i < GEOMETRY_COUNT; ++i) {
+        if (strcmp(id, geometries[i].id) == 0) return &geometries[i];
+    }
+    return NULL;
+}
+
+static void version(void)
+{
+    printf("VERSION {\"revision\":\"%s\",\"profile\":\"esp32s3\"}\n", PROBE_PROFILE);
+}
+
+static void probe_info(void)
+{
+    const bool psram_ready = esp_psram_is_initialized();
+    printf("PROBE {\"profile\":\"%s\",\"radio_initialized\":false,"
+           "\"test_ready\":true,\"memory_domain\":\"internal_sram_and_psram_destination\","
+           "\"psram_initialized\":%s,\"psram_bytes\":%u,\"transport\":\"usb_serial_jtag\"}\n",
+           PROBE_PROFILE, psram_ready ? "true" : "false",
+           psram_ready ? (unsigned)esp_psram_get_size() : 0u);
+}
+
+void app_main(void)
+{
+    setvbuf(stdout, NULL, _IONBF, 0);
+    vTaskDelay(pdMS_TO_TICKS(1200));
+    puts("SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000");
+    version();
+    puts("CAPS SAFEINFO GDMA_EOF_GEOMETRY_1052_RAW_V1");
+    char line[96];
+    while (true) {
+        if (!fgets(line, sizeof(line), stdin)) {
+            clearerr(stdin);
+            vTaskDelay(pdMS_TO_TICKS(20));
+            continue;
+        }
+        if (!strncmp(line, "SAFEINFO?", 9)) {
+            puts("SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000");
+        } else if (!strncmp(line, "VERSION?", 8)) {
+            version();
+        } else if (!strncmp(line, "CAPS", 4)) {
+            puts("CAPS SAFEINFO GDMA_EOF_GEOMETRY_1052_RAW_V1");
+        } else if (!strncmp(line, "PROBE?", 6)) {
+            probe_info();
+        } else {
+            char memory[8] = {0};
+            char geometry_id[24] = {0};
+            char trailing = '\0';
+            unsigned burst = 0;
+            uint32_t command_id = 0;
+            const int fields = sscanf(line, "RUN %7s %u %23s %" SCNu32 " %c",
+                                      memory, &burst, geometry_id, &command_id, &trailing);
+            const geometry_t *geometry = (fields == 4 && command_id != 0u &&
+                                          burst == FIXED_BURST_BYTES)
+                ? find_geometry(geometry_id) : NULL;
+            const bool use_psram = strcmp(memory, "PSRAM") == 0;
+            if (geometry == NULL || (!use_psram && strcmp(memory, "SRAM") != 0)) {
+                puts("ERR unsupported_command");
+                continue;
+            }
+            active_geometry = geometry;
+            if (use_psram && !esp_psram_is_initialized()) {
+                print_case_error("psram_not_initialized", ESP_ERR_NOT_SUPPORTED,
+                                 "internal_to_psram", command_id);
+                print_case_complete("internal_to_psram", command_id);
+                continue;
+            }
+            run_case(use_psram, command_id);
+        }
+    }
+}

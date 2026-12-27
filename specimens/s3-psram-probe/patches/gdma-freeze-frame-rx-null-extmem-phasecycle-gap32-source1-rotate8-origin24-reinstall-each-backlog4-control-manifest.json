@@ -1,0 +1,34 @@
+{
+  "schema": "s3-psram-gdma-instrumentation/1",
+  "variant": "freeze-frame-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-reinstall-each-backlog4-control",
+  "base_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "patch_file": "idf-5.5.5-async-memcpy-gdma-freeze-frame-rx-null-extmem-channelreset-control.patch",
+  "patch_sha256": "396D1BFFC82940A49E9CE396CEC3035327171A483D6F4AD32D20E614CE1A45C0",
+  "profile": "s3-quad-psram-copybench-3.1.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-reinstall-each-backlog4-control",
+  "artifact": "s3-psram-spool-copybench-3.1.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-reinstall-each-backlog4-control.bin",
+  "receipt": "copybench-build-receipt-3.1.0-rx-null-extmem-phasecycle-gap32-source1-rotate8-origin24-reinstall-each-backlog4-control.json",
+  "git_status": [
+    " M components/esp_hw_support/dma/async_memcpy_gdma.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy.c",
+    " M components/esp_hw_support/dma/esp_async_memcpy_priv.h",
+    " M components/esp_hw_support/dma/gdma.c",
+    " M components/esp_hw_support/dma/include/esp_private/gdma.h",
+    " A components/esp_hw_support/include/esp_async_memcpy_debug.h"
+  ],
+  "base_files_sha256": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "8CB719FC412DA92A59EC88261940FB41488F08D952287BF94B7B322718C37ED3",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "9594F3B76DA02B847A330D4C797895815EEB586029948C930A9A7EEDB2420FD1",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "10B708C6038B362A74519C4AF938CC68BAEE68D7A09E369F5315E0041621BA32",
+    "components/esp_hw_support/dma/gdma.c": "CA03BF98F5D5A90139653F3DC5AE08C1A93CF7A06D3ADB14209B441020BBA868",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h": "DE5150F3F4C2521320BD2338D8FD8EE4874C07D13F8113D46034B12A88B920A5"
+  },
+  "patched_files_sha256_lf_normalized": {
+    "components/esp_hw_support/dma/async_memcpy_gdma.c": "FFA1F467E81BF5817D6CB6417F920775CBFDBE389B8BF8548794D55AA839EFFE",
+    "components/esp_hw_support/dma/esp_async_memcpy.c": "39336ED7974FEBD6799A4D1A001250E7F556BD6D842FA1C6DB3537A6C03B0A4D",
+    "components/esp_hw_support/dma/esp_async_memcpy_priv.h": "BEBDD74F7C3FF21A0B45F61E82CE08E081B4055F059D583CE071C8694D3E06CA",
+    "components/esp_hw_support/dma/gdma.c": "8B77555309FEDDFF123B7A89ACCB601902243718AA34BB3073BD5F3C1271BF0C",
+    "components/esp_hw_support/dma/include/esp_private/gdma.h": "812823D4BA794A95C14A255BA4205F3F8E842FEF73677F8C77306E0358FBD4DB",
+    "components/esp_hw_support/include/esp_async_memcpy_debug.h": "AE7E5483888C5991C1F30590C951C5C8350798AEEF24B97B949F75FA2B9AF41D"
+  },
+  "experiment_note": "Diagnostic-only v3.1 specimen uses the stock per-transaction GDMA link-list allocation lifecycle with the matched origin-24/source-one/rotate-eight workload, backlog 4, and fresh async-memcpy handle after each 1,099-copy trial. Four trials are planned; radio initialization is absent."
+}
